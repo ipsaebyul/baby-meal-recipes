@@ -7,142 +7,6 @@
   ],
   "recipes": [
     {
-      "id": "sogogi-yachae-bokkeumbap",
-      "name": "소고기 야채 볶음밥",
-      "category": "밥",
-      "ingredients": [
-        {
-          "name": "밥",
-          "amount": "1공기"
-        },
-        {
-          "name": "소고기 다짐육",
-          "amount": "40g"
-        },
-        {
-          "name": "당근",
-          "amount": "20g"
-        },
-        {
-          "name": "애호박",
-          "amount": "20g"
-        },
-        {
-          "name": "양파",
-          "amount": "15g"
-        },
-        {
-          "name": "참기름",
-          "amount": "약간"
-        }
-      ],
-      "steps": [
-        "야채는 아기가 먹기 좋은 크기로 잘게 다져요.",
-        "팬에 소고기를 먼저 볶다가 야채를 넣고 같이 볶아요.",
-        "밥을 넣고 고루 섞이도록 볶아요.",
-        "불을 끄고 참기름을 살짝 둘러요."
-      ],
-      "memo": "냉장고에 남은 야채를 넣어도 좋아요. 간은 하지 않아요.",
-      "photo": "",
-      "example": true
-    },
-    {
-      "id": "cheese-gyeranjjim",
-      "name": "치즈 계란찜",
-      "category": "반찬",
-      "ingredients": [
-        {
-          "name": "계란",
-          "amount": "2개"
-        },
-        {
-          "name": "물 또는 육수",
-          "amount": "100ml"
-        },
-        {
-          "name": "아기 치즈",
-          "amount": "1장"
-        },
-        {
-          "name": "당근",
-          "amount": "다진 것 조금 (선택)"
-        }
-      ],
-      "steps": [
-        "계란을 풀어 물과 섞고 체에 내려요.",
-        "다진 당근을 넣고 뚝배기에 담아요.",
-        "약불에서 저어가며 익혀요.",
-        "거의 익으면 치즈를 올리고 뚜껑을 덮어 1분 기다려요."
-      ],
-      "memo": "부드러워서 밥 반찬으로 잘 먹어요. 전자레인지용 용기로 만들면 더 간단해요.",
-      "photo": "",
-      "example": true
-    },
-    {
-      "id": "sogogi-muguk",
-      "name": "소고기 무국",
-      "category": "국",
-      "ingredients": [
-        {
-          "name": "소고기",
-          "amount": "국거리 50g"
-        },
-        {
-          "name": "무",
-          "amount": "80g"
-        },
-        {
-          "name": "대파",
-          "amount": "조금"
-        },
-        {
-          "name": "물 또는 육수",
-          "amount": "500ml"
-        },
-        {
-          "name": "참기름",
-          "amount": "약간"
-        }
-      ],
-      "steps": [
-        "무는 얇고 작게 썰어요.",
-        "냄비에 참기름을 두르고 소고기를 볶아요.",
-        "무를 넣고 같이 볶다가 물을 부어 끓여요.",
-        "무가 투명해지면 대파를 넣고 한소끔 더 끓여요."
-      ],
-      "memo": "아기에게는 간장 대신 국물 맛으로만. 어른은 따로 간해서 먹어요.",
-      "photo": "",
-      "example": true
-    },
-    {
-      "id": "goguma-cheese-ball",
-      "name": "고구마 치즈볼",
-      "category": "간식",
-      "ingredients": [
-        {
-          "name": "고구마",
-          "amount": "1개"
-        },
-        {
-          "name": "아기 치즈",
-          "amount": "1장"
-        },
-        {
-          "name": "우유",
-          "amount": "1큰술"
-        }
-      ],
-      "steps": [
-        "고구마를 찌거나 전자레인지에 익혀요.",
-        "뜨거울 때 으깨고 우유를 섞어요.",
-        "한입 크기로 빚으며 가운데 치즈를 넣어요.",
-        "오븐이나 에어프라이어에 겉이 살짝 노릇해지게 구워요."
-      ],
-      "memo": "식으면 치즈가 굳으니 따뜻할 때 주세요.",
-      "photo": "",
-      "example": true
-    },
-    {
       "id": "yogurt-pancake",
       "name": "아기 요거트 팬케이크",
       "category": "간식",
@@ -174,7 +38,8 @@
       "photo": "",
       "example": false,
       "source": "https://m.blog.naver.com/coavl07/224446871477",
-      "source_label": "네이버 블로그"
+      "source_label": "네이버 블로그",
+      "icon": "icons/pancake.svg"
     }
   ]
 }
