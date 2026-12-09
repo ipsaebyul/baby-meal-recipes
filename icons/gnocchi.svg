@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FDF6E8"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="148" rx="66" ry="20" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 크림소스 -->
+  <ellipse cx="100" cy="136" rx="54" ry="18" fill="#FFF3DC"/>
+  <ellipse cx="100" cy="133" rx="54" ry="17" fill="#FFF9EC"/>
+  <!-- 뇨끼 -->
+  <ellipse cx="70" cy="130" rx="13" ry="10" fill="#F7CD8B"/>
+  <path d="M62 126 Q70 122 78 126" fill="none" stroke="#E8B45F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M62 130 Q70 126 78 130" fill="none" stroke="#E8B45F" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="132" cy="132" rx="13" ry="10" fill="#F7CD8B"/>
+  <path d="M124 128 Q132 124 140 128" fill="none" stroke="#E8B45F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M124 132 Q132 128 140 132" fill="none" stroke="#E8B45F" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 가운데 뇨끼 (얼굴) -->
+  <ellipse cx="100" cy="126" rx="16" ry="12" fill="#F2BE6D"/>
+  <ellipse cx="99" cy="123" rx="15" ry="11" fill="#F7CD8B"/>
+  <path d="M88 119 Q99 114 110 119" fill="none" stroke="#E8B45F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M88 123 Q99 118 110 123" fill="none" stroke="#E8B45F" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="93" cy="126" r="3.2" fill="#6B4E45"/>
+  <circle cx="106" cy="126" r="3.2" fill="#6B4E45"/>
+  <path d="M95 132 Q100 136 104 132" fill="none" stroke="#6B4E45" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="85" cy="131" r="3.2" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="114" cy="131" r="3.2" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 애호박 양파 조각 -->
+  <circle cx="82" cy="142" r="4" fill="#8CC97F"/>
+  <circle cx="120" cy="144" r="4" fill="#8CC97F"/>
+  <ellipse cx="102" cy="146" rx="5" ry="3" fill="#FFF9F1" stroke="#EDE0C8" stroke-width="1.5"/>
+  <!-- 김 -->
+  <path d="M62 60 Q68 68 62 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M138 60 Q144 68 138 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 감자 소품 -->
+  <ellipse cx="160" cy="124" rx="12" ry="14" fill="#EBCB96"/>
+  <circle cx="156" cy="120" r="1.6" fill="#C9A266"/>
+  <circle cx="164" cy="126" r="1.6" fill="#C9A266"/>
+  <circle cx="158" cy="130" r="1.6" fill="#C9A266"/>
+</svg>
