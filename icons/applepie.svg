@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFE9E2"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="150" rx="64" ry="18" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 파이 본체 -->
+  <path d="M56 142 L100 78 Q104 72 110 78 L144 128 Q148 136 138 140 L64 146 Q54 148 56 142 Z" fill="#F2C94C"/>
+  <path d="M64 138 L102 82 L136 130 Q140 136 132 138 L70 144 Q62 145 64 138 Z" fill="#FFD977"/>
+  <!-- 격자 파이 껍질 -->
+  <path d="M82 116 L120 138" stroke="#E8B04B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 100 L132 126" stroke="#E8B04B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M70 134 L100 96" stroke="#E8B04B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M88 140 L116 112" stroke="#E8B04B" stroke-width="6" stroke-linecap="round"/>
+  <!-- 사과 속 -->
+  <circle cx="96" cy="126" r="7" fill="#F27D6B"/>
+  <circle cx="112" cy="132" r="6" fill="#EF8B7B"/>
+  <!-- 얼굴 -->
+  <circle cx="88" cy="136" r="3.6" fill="#6B4E45"/>
+  <circle cx="110" cy="142" r="3.6" fill="#6B4E45"/>
+  <path d="M93 143 Q99 149 105 145" fill="none" stroke="#6B4E45" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="78" cy="144" r="3.6" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="120" cy="148" r="3.6" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 김 -->
+  <path d="M62 64 Q68 72 62 80" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M138 60 Q144 68 138 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 사과 소품 -->
+  <circle cx="156" cy="128" r="12" fill="#F27D6B"/>
+  <path d="M156 116 Q156 110 152 107" fill="none" stroke="#8A5A44" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M157 114 Q165 108 168 116 Q161 120 157 114 Z" fill="#57B393"/>
+  <circle cx="151" cy="125" r="2.5" fill="#FFB3A6"/>
+</svg>
