@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#F7F0E6"/>
+  <!-- 잎 -->
+  <path d="M100 52 Q88 30 72 26 Q86 42 90 54" fill="#7FC8A9"/>
+  <path d="M100 52 Q106 26 122 22 Q110 40 108 54" fill="#57B393"/>
+  <!-- 무 -->
+  <path d="M100 50 Q140 58 138 100 Q136 140 106 172 Q100 178 94 172 Q64 140 62 100 Q60 58 100 50 Z" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="5"/>
+  <path d="M100 50 Q140 58 138 100 L62 100 Q60 58 100 50 Z" fill="#D9EFC9"/>
+  <!-- 얼굴 -->
+  <circle cx="88" cy="116" r="4.5" fill="#6B4E45"/>
+  <circle cx="112" cy="116" r="4.5" fill="#6B4E45"/>
+  <path d="M93 125 Q100 131 107 125" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="77" cy="125" r="4" fill="#F7A8C0" opacity="0.75"/>
+  <circle cx="123" cy="125" r="4" fill="#F7A8C0" opacity="0.75"/>
+</svg>
