@@ -78,6 +78,7 @@
       <h2 id="auth-title" class="modal-title">로그인</h2>
       <p id="auth-desc" class="modal-desc">계정으로 로그인하면 냉장고가 저장돼요.</p>
       <input type="email" id="auth-email" class="modal-input" placeholder="이메일 (아이디)" autocomplete="email">
+      <input type="text" id="auth-nickname" class="modal-input" placeholder="닉네임 (화면에 보여요)" maxlength="20" autocomplete="nickname" hidden>
       <input type="password" id="auth-password" class="modal-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
       <input type="password" id="auth-password2" class="modal-input" placeholder="비밀번호 한 번 더" autocomplete="new-password" hidden>
       <p id="auth-error" class="auth-error"></p>
@@ -96,6 +97,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
