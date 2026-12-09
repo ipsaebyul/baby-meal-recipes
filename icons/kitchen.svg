@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260">
+  <!-- 배경 -->
+  <rect x="6" y="6" width="748" height="248" rx="24" fill="#FFEFD2"/>
+  <circle cx="70" cy="46" r="5" fill="#F7DFAE"/>
+  <circle cx="700" cy="40" r="6" fill="#F7DFAE"/>
+  <circle cx="360" cy="34" r="4" fill="#F7DFAE"/>
+  <circle cx="540" cy="58" r="4" fill="#F7DFAE"/>
+  <!-- 바닥 -->
+  <path d="M6 208 L754 208 L754 230 Q754 254 730 254 L30 254 Q6 254 6 230 Z" fill="#F3DFC0"/>
+
+  <!-- 가랜드 -->
+  <path d="M30 26 Q190 60 350 30 Q520 62 730 24" fill="none" stroke="#C98B91" stroke-width="3"/>
+  <path d="M70 34 L86 34 L78 52 Z" fill="#E4B8BC"/>
+  <path d="M140 44 L156 44 L148 62 Z" fill="#8CD0BB"/>
+  <path d="M210 46 L226 46 L218 64 Z" fill="#FFC93C"/>
+  <path d="M300 38 L316 38 L308 56 Z" fill="#E4B8BC"/>
+  <path d="M420 42 L436 42 L428 60 Z" fill="#8CD0BB"/>
+  <path d="M510 46 L526 46 L518 64 Z" fill="#FFC93C"/>
+  <path d="M600 40 L616 40 L608 58 Z" fill="#E4B8BC"/>
+  <path d="M670 30 L686 30 L678 48 Z" fill="#8CD0BB"/>
+
+  <!-- 창문 -->
+  <rect x="330" y="52" width="96" height="66" rx="12" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="4"/>
+  <line x1="378" y1="52" x2="378" y2="118" stroke="#E8D4BC" stroke-width="4"/>
+  <line x1="330" y1="85" x2="426" y2="85" stroke="#E8D4BC" stroke-width="4"/>
+  <circle cx="356" cy="69" r="10" fill="#FFC93C"/>
+
+  <!-- 냉장고 (민트) -->
+  <rect x="56" y="74" width="92" height="138" rx="14" fill="#8CD0BB"/>
+  <rect x="56" y="74" width="92" height="138" rx="14" fill="none" stroke="#4FA98D" stroke-width="5"/>
+  <line x1="56" y1="132" x2="148" y2="132" stroke="#4FA98D" stroke-width="5"/>
+  <rect x="66" y="92" width="7" height="24" rx="3.5" fill="#FFFDF8"/>
+  <rect x="66" y="144" width="7" height="32" rx="3.5" fill="#FFFDF8"/>
+  <circle cx="102" cy="162" r="4.5" fill="#6B4E45"/>
+  <circle cx="124" cy="162" r="4.5" fill="#6B4E45"/>
+  <path d="M108 171 Q113 176 118 171" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="94" cy="170" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="132" cy="170" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 냉장고 위 자석 -->
+  <circle cx="120" cy="100" r="6" fill="#FFC93C"/>
+  <rect x="88" y="98" width="12" height="12" rx="3" fill="#E4B8BC"/>
+
+  <!-- 선반 (오른쪽) -->
+  <rect x="500" y="78" width="204" height="12" rx="6" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="3"/>
+  <rect x="500" y="136" width="204" height="12" rx="6" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="3"/>
+  <!-- 잼 병들 -->
+  <rect x="514" y="44" width="30" height="34" rx="7" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="3"/>
+  <rect x="517" y="56" width="24" height="19" rx="5" fill="#E4B8BC"/>
+  <rect x="519" y="40" width="20" height="8" rx="4" fill="#C98B91"/>
+  <rect x="556" y="50" width="30" height="28" rx="7" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="3"/>
+  <rect x="559" y="60" width="24" height="15" rx="5" fill="#8CD0BB"/>
+  <rect x="561" y="46" width="20" height="8" rx="4" fill="#4FA98D"/>
+  <rect x="598" y="44" width="30" height="34" rx="7" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="3"/>
+  <rect x="601" y="54" width="24" height="21" rx="5" fill="#FFC93C"/>
+  <rect x="603" y="40" width="20" height="8" rx="4" fill="#E0A92E"/>
+  <!-- 화분 -->
+  <path d="M654 78 L654 58 Q670 44 678 58 Q690 48 694 62 Q700 74 686 78 Z" fill="#8CD0BB"/>
+  <rect x="656" y="78" width="34" height="0" rx="0" fill="none"/>
+  <path d="M652 78 L692 78 L688 108 L656 108 Z" fill="#E4B8BC"/>
+  <!-- 걸어둔 도구 -->
+  <line x1="530" y1="148" x2="530" y2="168" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="530" cy="180" rx="10" ry="14" fill="#FFFDF8" stroke="#C9B8A8" stroke-width="4"/>
+  <line x1="570" y1="148" x2="570" y2="176" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="570" cy="190" r="12" fill="none" stroke="#C9B8A8" stroke-width="4"/>
+  <line x1="562" y1="182" x2="578" y2="198" stroke="#C9B8A8" stroke-width="3"/>
+  <line x1="578" y1="182" x2="562" y2="198" stroke="#C9B8A8" stroke-width="3"/>
+  <!-- 도마 -->
+  <rect x="616" y="158" width="52" height="40" rx="8" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="4"/>
+  <circle cx="660" cy="168" r="4" fill="#E8D4BC"/>
+
+  <!-- 카운터 (핑크) -->
+  <rect x="172" y="112" width="300" height="16" rx="8" fill="#FFFDF8" stroke="#E8D4BC" stroke-width="4"/>
+  <rect x="184" y="128" width="276" height="84" rx="12" fill="#F7A8C0"/>
+  <rect x="184" y="128" width="276" height="84" rx="12" fill="none" stroke="#EF87A8" stroke-width="4"/>
+  <line x1="276" y1="128" x2="276" y2="212" stroke="#EF87A8" stroke-width="4"/>
+  <line x1="368" y1="128" x2="368" y2="212" stroke="#EF87A8" stroke-width="4"/>
+  <rect x="216" y="142" width="28" height="7" rx="3.5" fill="#FFFDF8"/>
+  <rect x="308" y="142" width="28" height="7" rx="3.5" fill="#FFFDF8"/>
+  <rect x="400" y="142" width="28" height="7" rx="3.5" fill="#FFFDF8"/>
+  <!-- 카운터 얼굴 -->
+  <circle cx="310" cy="180" r="4.5" fill="#6B4E45"/>
+  <circle cx="334" cy="180" r="4.5" fill="#6B4E45"/>
+  <path d="M316 189 Q322 194 328 189" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="300" cy="188" r="4" fill="#FFFDF8" opacity="0.8"/>
+  <circle cx="344" cy="188" r="4" fill="#FFFDF8" opacity="0.8"/>
+
+  <!-- 냄비 (노랑) -->
+  <path d="M206 76 Q212 66 206 58" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M228 76 Q234 66 228 58" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <rect x="186" y="82" width="64" height="30" rx="8" fill="#FFC93C"/>
+  <rect x="186" y="82" width="64" height="30" rx="8" fill="none" stroke="#E0A92E" stroke-width="4"/>
+  <ellipse cx="218" cy="82" rx="30" ry="7" fill="#FFFDF8" stroke="#E0A92E" stroke-width="4"/>
+  <circle cx="218" cy="74" r="5" fill="#E0A92E"/>
+  <rect x="176" y="88" width="12" height="8" rx="4" fill="#E0A92E"/>
+  <rect x="248" y="88" width="12" height="8" rx="4" fill="#E0A92E"/>
+
+  <!-- 주전자 (민트) -->
+  <path d="M398 112 L398 92 Q398 76 416 76 Q434 76 434 92 L434 112 Z" fill="#8CD0BB" stroke="#4FA98D" stroke-width="4"/>
+  <path d="M434 88 Q452 84 450 98 Q449 108 436 106" fill="none" stroke="#4FA98D" stroke-width="4"/>
+  <path d="M404 76 Q416 60 428 76" fill="none" stroke="#4FA98D" stroke-width="4"/>
+  <circle cx="416" cy="70" r="4" fill="#4FA98D"/>
+
+  <!-- 앞치마 걸이 -->
+  <path d="M236 212 L236 226" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M222 226 L250 226 L246 254 L226 254 Z" fill="#FFFDF8" stroke="#E4B8BC" stroke-width="4"/>
+  <path d="M230 226 Q236 214 242 226" fill="none" stroke="#E4B8BC" stroke-width="4"/>
+
+  <!-- 바닥 소품: 양동이 -->
+  <path d="M560 224 L596 224 L590 254 L566 254 Z" fill="#FFFDF8" stroke="#8CD0BB" stroke-width="4"/>
+  <path d="M564 224 Q578 208 592 224" fill="none" stroke="#8CD0BB" stroke-width="4"/>
+</svg>
