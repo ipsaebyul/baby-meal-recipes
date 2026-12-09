@@ -9,7 +9,7 @@
 <body>
   <header class="site-header">
     <h1>🥣 아기밥 레시피 저장소</h1>
-    <p class="subtitle">직접 만들어 준 이유식, 잊지 않게 저장해 두는 곳</p>
+    <p class="subtitle">직접 만들어 준 아기밥, 잊지 않게 저장해 두는 곳</p>
   </header>
 
   <main>
@@ -21,12 +21,6 @@
         placeholder="이름이나 재료로 찾기 (예: 단호박)"
         autocomplete="off"
       >
-      <div class="stage-filters" id="stage-filters">
-        <button class="chip active" data-stage="all">전체</button>
-        <button class="chip" data-stage="전기">전기</button>
-        <button class="chip" data-stage="중기">중기</button>
-        <button class="chip" data-stage="후기">후기</button>
-      </div>
     </div>
 
     <p class="result-count" id="result-count"></p>
@@ -46,7 +40,6 @@
       <div class="modal-body">
         <div class="badge-row" id="modal-badges"></div>
         <h2 id="modal-title"></h2>
-        <p class="modal-months" id="modal-months"></p>
         <h3>재료</h3>
         <ul class="ingredient-list" id="modal-ingredients"></ul>
         <h3>만드는 법</h3>
