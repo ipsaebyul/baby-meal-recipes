@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFE8D1"/>
+  <!-- 잎 -->
+  <path d="M100 56 Q92 30 78 24 Q90 40 92 56" fill="#7FC8A9"/>
+  <path d="M100 56 Q100 26 114 18 Q108 40 106 56" fill="#57B393"/>
+  <path d="M100 56 Q112 34 128 30 Q114 44 110 58" fill="#7FC8A9"/>
+  <!-- 당근 몸통 -->
+  <path d="M100 54 Q132 60 130 92 Q128 130 104 170 Q100 176 96 170 Q72 130 70 92 Q68 60 100 54 Z" fill="#F2994A"/>
+  <path d="M82 88 Q88 92 94 88" stroke="#D97B2F" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M106 110 Q112 114 118 110" stroke="#D97B2F" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- 얼굴 -->
+  <circle cx="90" cy="100" r="4.5" fill="#6B4E45"/>
+  <circle cx="112" cy="100" r="4.5" fill="#6B4E45"/>
+  <path d="M95 109 Q101 115 107 109" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="80" cy="109" r="4" fill="#F7A8C0" opacity="0.75"/>
+  <circle cx="122" cy="109" r="4" fill="#F7A8C0" opacity="0.75"/>
+</svg>
