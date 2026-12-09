@@ -31,7 +31,7 @@ async function loadData() {
 }
 
 function iconFor(recipe) {
-  return CATEGORY_ICONS[recipe.category] || FALLBACK_ICON;
+  return recipe.icon || CATEGORY_ICONS[recipe.category] || FALLBACK_ICON;
 }
 
 /* ---------- 냉장고 (localStorage, 기기별 저장) ---------- */
