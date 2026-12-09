@@ -1,0 +1,59 @@
+/* 아기밥 레시피 오프라인 캐시 (설치용) */
+const CACHE = 'baby-meal-v1';
+const SHELL = [
+  './',
+  './index.html',
+  './style.css?v=5',
+  './app.js?v=9',
+  './config.js?v=1',
+  './manifest.webmanifest',
+  './recipes.json',
+  './icons/kitchen.svg',
+  './icons/fridge.svg',
+  './icons/bap.svg',
+  './icons/carrot.svg',
+  './icons/app/icon-192.png',
+  './icons/app/icon-512.png',
+  './icons/app/apple-touch-icon.png'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // 화면 이동과 레시피 데이터는 새 것을 먼저 보여주고, 안 되면 저장본 사용
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('/recipes.json')) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html')))
+    );
+    return;
+  }
+  // 그림·코드 파일은 저장본 먼저 (빠르게), 없으면 가져와서 저장
+  e.respondWith(
+    caches.match(e.request).then((hit) => {
+      if (hit) return hit;
+      return fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        return res;
+      });
+    })
+  );
+});
