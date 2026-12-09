@@ -1,0 +1,320 @@
+/* 아기밥 레시피 저장소 — 따뜻한 파스텔 모바일 우선 디자인 */
+
+:root {
+  --bg: #fff8f1;
+  --card: #ffffff;
+  --ink: #5b4a42;
+  --ink-soft: #9a8578;
+  --peach: #ffc9a8;
+  --peach-deep: #f49f6e;
+  --cream: #fff1e3;
+  --green: #cfe8cf;
+  --green-ink: #4c7a52;
+  --yellow: #ffe8b3;
+  --yellow-ink: #8a6d1f;
+  --pink: #ffd3dd;
+  --pink-ink: #a04d63;
+  --shadow: 0 4px 14px rgba(219, 164, 124, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-header {
+  text-align: center;
+  padding: 2.2rem 1rem 1.2rem;
+  background: linear-gradient(180deg, var(--cream), var(--bg));
+}
+
+.site-header h1 {
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1rem 2.5rem;
+}
+
+.controls {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 0.6rem 0 0.8rem;
+  z-index: 5;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  font-size: 1rem;
+  border: 2px solid var(--peach);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.search-input:focus {
+  border-color: var(--peach-deep);
+}
+
+.search-input::placeholder {
+  color: var(--ink-soft);
+}
+
+.stage-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: 0.45rem 1rem;
+  font-size: 0.92rem;
+  border: 1.5px solid var(--peach);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip.active {
+  background: var(--peach-deep);
+  border-color: var(--peach-deep);
+  color: #fff;
+  font-weight: 600;
+}
+
+.result-count {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin: 0.3rem 0 0.8rem;
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 560px) {
+  .recipe-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.recipe-card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.recipe-card:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .recipe-card:hover {
+    border-color: var(--peach);
+  }
+}
+
+.badge-row {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+}
+
+.badge-stage-전기 { background: var(--green); color: var(--green-ink); }
+.badge-stage-중기 { background: var(--yellow); color: var(--yellow-ink); }
+.badge-stage-후기 { background: var(--pink); color: var(--pink-ink); }
+.badge-example { background: var(--cream); color: var(--peach-deep); border: 1px dashed var(--peach-deep); }
+
+.recipe-card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.3rem;
+}
+
+.card-months {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+
+.card-ingredients {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty-message {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 2.5rem 0;
+}
+
+/* 상세 모달 */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+@media (min-width: 560px) {
+  .modal {
+    align-items: center;
+  }
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(91, 74, 66, 0.45);
+}
+
+.modal-card {
+  position: relative;
+  background: var(--card);
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 22px 22px 0 0;
+  animation: slide-up 0.2s ease;
+}
+
+@media (min-width: 560px) {
+  .modal-card {
+    border-radius: 22px;
+  }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.modal-photo img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-body {
+  padding: 1.3rem 1.4rem 1.8rem;
+}
+
+.modal-body h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.2rem;
+}
+
+.modal-months {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.modal-body h3 {
+  font-size: 1rem;
+  margin: 1.1rem 0 0.45rem;
+  color: var(--peach-deep);
+}
+
+.ingredient-list,
+.step-list {
+  padding-left: 1.3rem;
+}
+
+.ingredient-list li,
+.step-list li {
+  margin-bottom: 0.3rem;
+  font-size: 0.95rem;
+}
+
+.memo-box {
+  margin-top: 1.1rem;
+  background: var(--cream);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+}
+
+.memo-box h3 {
+  margin-top: 0;
+}
+
+.memo-box p {
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem 2.5rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.site-footer code {
+  background: var(--cream);
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+}
