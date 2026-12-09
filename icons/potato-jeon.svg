@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FDF3DC"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="150" rx="64" ry="18" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 뒤 감자채전 -->
+  <circle cx="134" cy="128" r="27" fill="#E3B95F"/>
+  <circle cx="133" cy="126" r="26" fill="#F0C973"/>
+  <path d="M122 120 l20 4 M126 132 l16 -6" stroke="#D9A94F" stroke-width="3" stroke-linecap="round"/>
+  <!-- 앞 감자채전 (얼굴) -->
+  <circle cx="82" cy="126" r="30" fill="#D9A94F"/>
+  <circle cx="81" cy="124" r="29" fill="#F0C973"/>
+  <!-- 감자채 결 -->
+  <path d="M64 116 l30 5 M66 130 l28 -7 M72 138 l22 -4" stroke="#E0B45C" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 당근 애호박 조각 -->
+  <rect x="70" y="110" width="7" height="5" rx="2" fill="#F0915F"/>
+  <rect x="94" y="132" width="7" height="5" rx="2" fill="#8CC97F"/>
+  <!-- 윤기 -->
+  <ellipse cx="70" cy="112" rx="7" ry="3.5" fill="#F7DD9C" opacity="0.9"/>
+  <!-- 얼굴 -->
+  <circle cx="73" cy="123" r="3.4" fill="#6B4E45"/>
+  <circle cx="89" cy="123" r="3.4" fill="#6B4E45"/>
+  <path d="M76 131 Q81 135 86 131" fill="none" stroke="#6B4E45" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="65" cy="129" r="3.2" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="97" cy="129" r="3.2" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 김 -->
+  <path d="M60 58 Q66 66 60 74" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 58 Q146 66 140 74" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 감자 소품 -->
+  <ellipse cx="160" cy="112" rx="13" ry="10" fill="#E8C88F"/>
+  <ellipse cx="160" cy="111" rx="12" ry="9" fill="#F2D9A8"/>
+  <circle cx="156" cy="110" r="1.6" fill="#D9B87C"/>
+  <circle cx="164" cy="113" r="1.6" fill="#D9B87C"/>
+</svg>
