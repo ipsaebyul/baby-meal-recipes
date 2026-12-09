@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FDF3E0"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="150" rx="64" ry="18" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 완자 3개 -->
+  <ellipse cx="66" cy="136" rx="20" ry="14" fill="#E0A75E"/>
+  <ellipse cx="64" cy="132" rx="18" ry="12" fill="#F2C078"/>
+  <ellipse cx="134" cy="136" rx="20" ry="14" fill="#E0A75E"/>
+  <ellipse cx="132" cy="132" rx="18" ry="12" fill="#F2C078"/>
+  <!-- 가운데 완자 (얼굴) -->
+  <ellipse cx="100" cy="128" rx="24" ry="17" fill="#E0A75E"/>
+  <ellipse cx="98" cy="123" rx="22" ry="15" fill="#F7CD8B"/>
+  <!-- 당근 애호박 조각 -->
+  <path d="M84 118 L94 116" stroke="#F2824F" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M104 130 L114 128" stroke="#8CC97F" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M110 118 L118 121" stroke="#F2824F" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 얼굴 -->
+  <circle cx="88" cy="124" r="3.8" fill="#6B4E45"/>
+  <circle cx="110" cy="124" r="3.8" fill="#6B4E45"/>
+  <path d="M94 132 Q99 137 105 131" fill="none" stroke="#6B4E45" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="79" cy="130" r="3.6" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="119" cy="132" r="3.6" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 윤기 -->
+  <ellipse cx="86" cy="114" rx="8" ry="3" fill="#FBE3B8" opacity="0.9"/>
+  <!-- 김 -->
+  <path d="M60 62 Q66 70 60 78" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 62 Q146 70 140 78" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 소품 두부 -->
+  <rect x="146" y="112" width="26" height="20" rx="4" fill="#FFF9F1" stroke="#E8D4BC" stroke-width="2.5"/>
+  <path d="M152 120 L166 120" stroke="#F0E6D4" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
