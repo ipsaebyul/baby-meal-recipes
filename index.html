@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아기밥 레시피 저장소</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>🥣 아기밥 레시피 저장소</h1>
+    <p class="subtitle">직접 만들어 준 이유식, 잊지 않게 저장해 두는 곳</p>
+  </header>
+
+  <main>
+    <div class="controls">
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="이름이나 재료로 찾기 (예: 단호박)"
+        autocomplete="off"
+      >
+      <div class="stage-filters" id="stage-filters">
+        <button class="chip active" data-stage="all">전체</button>
+        <button class="chip" data-stage="전기">전기</button>
+        <button class="chip" data-stage="중기">중기</button>
+        <button class="chip" data-stage="후기">후기</button>
+      </div>
+    </div>
+
+    <p class="result-count" id="result-count"></p>
+
+    <section class="recipe-grid" id="recipe-grid" aria-live="polite"></section>
+
+    <p class="empty-message" id="empty-message" hidden>
+      찾는 레시피가 없어요. 다른 단어로 검색해 보세요.
+    </p>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="닫기">✕</button>
+      <div class="modal-photo" id="modal-photo" hidden></div>
+      <div class="modal-body">
+        <div class="badge-row" id="modal-badges"></div>
+        <h2 id="modal-title"></h2>
+        <p class="modal-months" id="modal-months"></p>
+        <h3>재료</h3>
+        <ul class="ingredient-list" id="modal-ingredients"></ul>
+        <h3>만드는 법</h3>
+        <ol class="step-list" id="modal-steps"></ol>
+        <div class="memo-box" id="modal-memo-wrap" hidden>
+          <h3>메모</h3>
+          <p id="modal-memo"></p>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <p>레시피는 <code>recipes.json</code>에 저장돼요. 새 레시피는 인스팅트에게 보내면 등록해 줘요.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
