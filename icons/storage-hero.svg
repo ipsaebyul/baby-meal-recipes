@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+  <!-- 배경 -->
+  <rect x="0" y="0" width="400" height="220" rx="20" fill="#D5F0E5"/>
+  <!-- 냉장고 -->
+  <rect x="120" y="26" width="150" height="172" rx="16" fill="#FFFDF8" stroke="#4FA98D" stroke-width="5"/>
+  <line x1="120" y1="88" x2="270" y2="88" stroke="#4FA98D" stroke-width="5"/>
+  <rect x="132" y="42" width="7" height="26" rx="3.5" fill="#8CD0BB"/>
+  <rect x="132" y="102" width="7" height="32" rx="3.5" fill="#8CD0BB"/>
+  <!-- 냉장실: 브로콜리 + 당근 -->
+  <circle cx="216" cy="58" r="16" fill="#57B393"/>
+  <circle cx="204" cy="66" r="10" fill="#6FC3A5"/>
+  <circle cx="228" cy="66" r="10" fill="#6FC3A5"/>
+  <path d="M160 78 Q158 58 166 52 Q164 62 168 66 Q170 56 176 54 Q172 62 174 68 Q180 60 184 62 Q178 68 178 74 Q176 84 170 88 Q164 90 160 78 Z" fill="#7FC8A9"/>
+  <path d="M164 78 Q178 82 176 96 Q174 110 166 118 Q163 121 161 117 Q152 102 152 90 Q152 78 164 78 Z" fill="#F2994A"/>
+  <circle cx="160" cy="98" r="2.4" fill="#6B4E45"/>
+  <circle cx="170" cy="98" r="2.4" fill="#6B4E45"/>
+  <path d="M162 104 Q165 107 168 104" fill="none" stroke="#6B4E45" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="212" cy="62" r="2.4" fill="#6B4E45"/>
+  <circle cx="222" cy="62" r="2.4" fill="#6B4E45"/>
+  <path d="M214 68 Q217 71 220 68" fill="none" stroke="#6B4E45" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- 냉동실: 큐브 + 눈송이 -->
+  <rect x="146" y="108" width="34" height="34" rx="9" fill="#CDE9F6" stroke="#8FC4DB" stroke-width="4"/>
+  <circle cx="157" cy="123" r="2.6" fill="#6B4E45"/>
+  <circle cx="169" cy="123" r="2.6" fill="#6B4E45"/>
+  <path d="M159 129 Q163 133 167 129" fill="none" stroke="#6B4E45" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="152" cy="129" r="2.6" fill="#F7A8C0" opacity="0.75"/>
+  <circle cx="174" cy="129" r="2.6" fill="#F7A8C0" opacity="0.75"/>
+  <path d="M216 116 L219 124 L227 127 L219 130 L216 138 L213 130 L205 127 L213 124 Z" fill="#BFE0EE"/>
+  <path d="M244 150 L246 156 L252 158 L246 160 L244 166 L242 160 L236 158 L242 156 Z" fill="#BFE0EE"/>
+  <!-- 옆 장식: 시금치 잎 + 토마토 -->
+  <path d="M70 120 Q96 132 92 164 Q89 186 68 188 Q47 186 44 164 Q40 132 70 120 Z" fill="#7FC8A9"/>
+  <circle cx="62" cy="160" r="2.6" fill="#6B4E45"/>
+  <circle cx="76" cy="160" r="2.6" fill="#6B4E45"/>
+  <path d="M64 166 Q69 170 74 166" fill="none" stroke="#6B4E45" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="322" cy="160" r="20" fill="#EF87A8"/>
+  <path d="M314 144 Q322 136 330 144" fill="none" stroke="#57B393" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="316" cy="160" r="2.6" fill="#6B4E45"/>
+  <circle cx="328" cy="160" r="2.6" fill="#6B4E45"/>
+  <path d="M318 166 Q322 170 326 166" fill="none" stroke="#6B4E45" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="310" cy="166" r="2.8" fill="#F7A8C0" opacity="0.8"/>
+  <circle cx="334" cy="166" r="2.8" fill="#F7A8C0" opacity="0.8"/>
+  <!-- 마늘 -->
+  <ellipse cx="330" cy="84" rx="16" ry="18" fill="#FFF9F1" stroke="#E8D4BC" stroke-width="4"/>
+  <path d="M330 66 Q334 60 332 54" stroke="#C9B8A8" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="325" cy="86" r="2.4" fill="#6B4E45"/>
+  <circle cx="335" cy="86" r="2.4" fill="#6B4E45"/>
+  <path d="M327 92 Q330 95 333 92" fill="none" stroke="#6B4E45" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
