@@ -1,372 +1,333 @@
-/* 아기밥 레시피 저장소 — 냉장고 재고, 추천, 카테고리, 검색, 상세 */
-
-const FRIDGE_KEY = "babyMeal.fridge";
-/* 물·육수처럼 항상 있다고 보는 것, "(선택)" 재료는 부족 계산에서 빼요 */
-const PANTRY_KEYS = ["물", "육수"];
+/* 아기밥 레시피 저장소 — 화면 전환(탭) / 검색 / 냉장고 재고 */
 
 const state = {
   recipes: [],
   categories: [],
-  category: "all",
-  query: "",
-  fridge: [],
+  query: '',
+  category: '전체',
+  screen: 'fridge',        // fridge | recipes | detail
+  detailId: null,
 };
 
-const grid = document.getElementById("recipe-grid");
-const emptyMessage = document.getElementById("empty-message");
-const resultCount = document.getElementById("result-count");
-const searchInput = document.getElementById("search-input");
-const categoryFilters = document.getElementById("category-filters");
+/* 카테고리 이름 → 일러스트 파일. 새 카테고리를 추가하면 여기에 아이콘을 연결하세요. */
+const CATEGORY_ICONS = {
+  '밥': 'icons/bap.svg',
+  '반찬': 'icons/banchan.svg',
+  '국': 'icons/guk.svg',
+  '간식': 'icons/gansik.svg',
+};
+const FALLBACK_ICON = 'icons/bap.svg';
 
-const fridgeInput = document.getElementById("fridge-input");
-const fridgeAdd = document.getElementById("fridge-add");
-const fridgeItems = document.getElementById("fridge-items");
+const FRIDGE_KEY = 'baby-meal-fridge-v1';
 
-const modal = document.getElementById("modal");
-const modalBackdrop = document.getElementById("modal-backdrop");
-const modalClose = document.getElementById("modal-close");
-const modalPhoto = document.getElementById("modal-photo");
-const modalBadges = document.getElementById("modal-badges");
-const modalTitle = document.getElementById("modal-title");
-const modalMissing = document.getElementById("modal-missing");
-const modalIngredients = document.getElementById("modal-ingredients");
-const modalSteps = document.getElementById("modal-steps");
-const modalMemoWrap = document.getElementById("modal-memo-wrap");
-const modalMemo = document.getElementById("modal-memo");
-const cookButton = document.getElementById("cook-button");
-
-let currentRecipe = null;
-
-/* ---------- 재료 이름 맞추기 (띄어쓰기·양·표기 차이 허용) ---------- */
-
-function ingredientKey(str) {
-  return (str || "")
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
-    .split("또는")[0]
-    .replace(/[0-9]+([.,][0-9]+)?/g, " ")
-    .replace(/큰술|작은술|스푼|공기|컵|조금|약간|한줌|다짐육|다진것|다진|준비|것|개|장|cc|ml|g|술/g, " ")
-    .replace(/[^가-힣a-z]/g, "");
+/* ---------- 데이터 ---------- */
+async function loadData() {
+  const res = await fetch('recipes.json');
+  const data = await res.json();
+  state.recipes = data.recipes || [];
+  state.categories = data.categories && data.categories.length
+    ? data.categories
+    : [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
 }
 
-function sameIngredient(a, b) {
-  const ka = ingredientKey(a);
-  const kb = ingredientKey(b);
-  if (!ka || !kb) return false;
-  return ka.includes(kb) || kb.includes(ka);
+function iconFor(recipe) {
+  return CATEGORY_ICONS[recipe.category] || FALLBACK_ICON;
 }
 
-function isPantry(ing) {
-  return ing.includes("선택") || PANTRY_KEYS.includes(ingredientKey(ing));
-}
-
-function recipeAvailability(recipe) {
-  const matched = [];
-  const missing = [];
-  for (const ing of recipe.ingredients) {
-    if (isPantry(ing)) continue;
-    const hit = state.fridge.find((item) => sameIngredient(ing, item));
-    if (hit) matched.push({ ing, item: hit });
-    else missing.push(ing);
-  }
-  return { matched, missing };
-}
-
-function missingText(missing) {
-  if (missing.length === 0) return "지금 만들 수 있어요!";
-  if (missing.length === 1) return "이것만 더 있으면 돼요: " + missing[0];
-  return "부족한 재료: " + missing.join(", ");
-}
-
-/* ---------- 냉장고 재고 (이 기기에만 저장) ---------- */
-
+/* ---------- 냉장고 (localStorage, 기기별 저장) ---------- */
 function loadFridge() {
-  try {
-    const raw = localStorage.getItem(FRIDGE_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    state.fridge = Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
-  } catch {
-    state.fridge = [];
-  }
+  try { return JSON.parse(localStorage.getItem(FRIDGE_KEY)) || []; }
+  catch (e) { return []; }
+}
+function saveFridge(items) {
+  localStorage.setItem(FRIDGE_KEY, JSON.stringify(items));
+}
+const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
+
+/* 재고 이름과 재료 이름의 느슨한 매칭 (띄어쓰기·표기 차이 허용) */
+function matches(stockName, ingredientName) {
+  const a = norm(stockName), b = norm(ingredientName);
+  if (!a || !b) return false;
+  return a === b || a.includes(b) || b.includes(a);
 }
 
-function saveFridge() {
-  try {
-    localStorage.setItem(FRIDGE_KEY, JSON.stringify(state.fridge));
-  } catch {
-    /* 저장이 안 되는 환경이면 이번 화면에서만 유지해요 */
-  }
+/* 물/육수나 "(선택)" 재료는 부족 계산에서 제외 */
+function isFreeIngredient(name) {
+  const n = norm(name);
+  return n.includes('물') || n.includes('육수') || n.includes('(선택)') || n.includes('(생략가능)');
 }
 
-function addFridgeItems(text) {
-  const items = text
-    .split(/[,\n]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  for (const item of items) {
-    const dup = state.fridge.some((x) => sameIngredient(x, item));
-    if (!dup) state.fridge.push(item);
-  }
-  saveFridge();
-  renderAll();
+function analyzeRecipe(recipe, fridge) {
+  const needed = recipe.ingredients.filter(i => !isFreeIngredient(i.name));
+  const missing = needed.filter(i => !fridge.some(s => matches(s, i.name)));
+  return { needed, missing, makeable: missing.length === 0 };
 }
 
-function removeFridgeItem(item) {
-  state.fridge = state.fridge.filter((x) => x !== item);
-  saveFridge();
-  renderAll();
+/* ---------- 화면 전환 ---------- */
+function showScreen(name, detailId) {
+  state.screen = name;
+  state.detailId = detailId || null;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + (name === 'detail' ? 'detail' : name)).classList.add('active');
+  document.querySelectorAll('.tabbar .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.screen === (name === 'detail' ? 'recipes' : name));
+  });
+  if (name === 'detail') renderDetail();
+  window.scrollTo(0, 0);
 }
 
+/* ---------- 렌더: 냉장고 ---------- */
 function renderFridge() {
-  fridgeItems.textContent = "";
-  if (!state.fridge.length) {
-    const hint = document.createElement("p");
-    hint.className = "fridge-empty";
-    hint.textContent = "아직 비어 있어요. 재료를 넣으면 맞춤 추천이 시작돼요.";
-    fridgeItems.appendChild(hint);
+  const fridge = loadFridge();
+  const listEl = document.getElementById('fridge-list');
+  if (fridge.length === 0) {
+    listEl.innerHTML = '<p class="empty">아직 비어 있어요. 위에서 재료를 넣어 보세요.</p>';
+  } else {
+    listEl.innerHTML = fridge.map(s =>
+      `<span class="chip chip-stock">${s}<button class="chip-x" data-remove="${s}" aria-label="${s} 빼기">×</button></span>`
+    ).join('');
+  }
+  const makeable = state.recipes.filter(r => analyzeRecipe(r, fridge).makeable).length;
+  const summaryEl = document.getElementById('fridge-summary');
+  if (fridge.length === 0) {
+    summaryEl.innerHTML = '';
+  } else {
+    summaryEl.innerHTML = `지금 재료로 만들 수 있는 레시피가 <strong>${makeable}개</strong> 있어요.`;
+  }
+}
+
+/* ---------- 렌더: 목록 ---------- */
+function renderFilters() {
+  const wrap = document.getElementById('category-filters');
+  wrap.innerHTML = ['전체', ...state.categories].map(c =>
+    `<button class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}">${c}</button>`
+  ).join('');
+}
+
+function renderList() {
+  const fridge = loadFridge();
+  let list = state.recipes.filter(r => {
+    if (state.category !== '전체' && r.category !== state.category) return false;
+    if (state.query) {
+      const q = norm(state.query);
+      const inName = norm(r.name).includes(q);
+      const inIng = r.ingredients.some(i => norm(i.name).includes(q));
+      if (!inName && !inIng) return false;
+    }
+    return true;
+  });
+  if (fridge.length > 0) {
+    list = [...list].sort((a, b) =>
+      analyzeRecipe(a, fridge).missing.length - analyzeRecipe(b, fridge).missing.length);
+  }
+
+  const hint = document.getElementById('fridge-hint');
+  if (fridge.length > 0) {
+    const makeable = list.filter(r => analyzeRecipe(r, fridge).makeable).length;
+    hint.textContent = `냉장고 재료 ${fridge.length}가지 기준으로 정렬했어요. 지금 만들 수 있는 레시피 ${makeable}개!`;
+    hint.classList.add('on');
+  } else {
+    hint.textContent = '냉장고에 재료를 넣으면 지금 만들 수 있는 레시피를 먼저 보여드려요.';
+    hint.classList.remove('on');
+  }
+
+  const wrap = document.getElementById('recipe-list');
+  if (list.length === 0) {
+    wrap.innerHTML = '<p class="empty">맞는 레시피가 없어요.</p>';
     return;
   }
-  for (const item of state.fridge) {
-    const chip = document.createElement("span");
-    chip.className = "fridge-chip";
-    chip.textContent = item;
-    const x = document.createElement("button");
-    x.className = "fridge-chip-remove";
-    x.textContent = "✕";
-    x.setAttribute("aria-label", item + " 빼기");
-    x.addEventListener("click", () => removeFridgeItem(item));
-    chip.appendChild(x);
-    fridgeItems.appendChild(chip);
-  }
-}
-
-fridgeAdd.addEventListener("click", () => {
-  addFridgeItems(fridgeInput.value);
-  fridgeInput.value = "";
-  fridgeInput.focus();
-});
-
-fridgeInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    addFridgeItems(fridgeInput.value);
-    fridgeInput.value = "";
-  }
-});
-
-/* ---------- 카테고리 ---------- */
-
-function renderCategories() {
-  categoryFilters.textContent = "";
-  const all = ["all", ...state.categories];
-  for (const cat of all) {
-    const chip = document.createElement("button");
-    chip.className = "chip" + (state.category === cat ? " active" : "");
-    chip.textContent = cat === "all" ? "전체" : cat;
-    chip.dataset.category = cat;
-    chip.addEventListener("click", () => {
-      state.category = cat;
-      categoryFilters
-        .querySelectorAll(".chip")
-        .forEach((c) => c.classList.toggle("active", c.dataset.category === cat));
-      renderRecipes();
-    });
-    categoryFilters.appendChild(chip);
-  }
-}
-
-/* ---------- 레시피 목록 ---------- */
-
-function matches(recipe) {
-  if (state.category !== "all" && recipe.category !== state.category) return false;
-  if (!state.query) return true;
-  const q = state.query.toLowerCase();
-  const inName = recipe.name.toLowerCase().includes(q);
-  const inIngredients = recipe.ingredients.some((ing) =>
-    ing.toLowerCase().includes(q)
-  );
-  return inName || inIngredients;
-}
-
-function categoryBadge(category) {
-  const span = document.createElement("span");
-  span.className = "badge badge-category";
-  span.textContent = category || "유아식";
-  return span;
-}
-
-function exampleBadge() {
-  const span = document.createElement("span");
-  span.className = "badge badge-example";
-  span.textContent = "예시";
-  return span;
-}
-
-function renderRecipes() {
-  let list = state.recipes.filter(matches);
-  grid.textContent = "";
-
-  const useFridge = state.fridge.length > 0;
-  if (useFridge) {
-    list = list
-      .map((r) => ({ r, avail: recipeAvailability(r) }))
-      .sort(
-        (a, b) =>
-          a.avail.missing.length - b.avail.missing.length ||
-          b.avail.matched.length - a.avail.matched.length
-      )
-      .map((x) => x.r);
-  }
-
-  resultCount.textContent = state.recipes.length ? `레시피 ${list.length}개` : "";
-
-  for (const recipe of list) {
-    const card = document.createElement("article");
-    card.className = "recipe-card";
-    card.tabIndex = 0;
-    card.setAttribute("role", "button");
-    card.setAttribute("aria-label", recipe.name + " 상세 보기");
-
-    const badgeRow = document.createElement("div");
-    badgeRow.className = "badge-row";
-    badgeRow.appendChild(categoryBadge(recipe.category));
-    if (recipe.example) badgeRow.appendChild(exampleBadge());
-
-    const title = document.createElement("h2");
-    title.textContent = recipe.name;
-
-    const ingredients = document.createElement("p");
-    ingredients.className = "card-ingredients";
-    ingredients.textContent = recipe.ingredients.join(", ");
-
-    card.append(badgeRow, title, ingredients);
-
-    if (useFridge) {
-      const { missing } = recipeAvailability(recipe);
-      const note = document.createElement("p");
-      note.className = "card-missing " + (missing.length === 0 ? "ok" : "short");
-      note.textContent = missingText(missing);
-      card.appendChild(note);
-    }
-
-    card.addEventListener("click", () => openModal(recipe));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openModal(recipe);
+  wrap.innerHTML = list.map(r => {
+    const a = analyzeRecipe(r, fridge);
+    let note = '';
+    if (fridge.length > 0) {
+      if (a.makeable) {
+        note = `<p class="note note-ok">지금 만들 수 있어요!</p>`;
+      } else if (a.missing.length === 1) {
+        note = `<p class="note note-almost">이것만 더 있으면 돼요: ${a.missing[0].name}</p>`;
+      } else {
+        note = `<p class="note note-miss">부족한 재료: ${a.missing.map(i => i.name).join(', ')}</p>`;
       }
-    });
-    grid.appendChild(card);
-  }
-
-  emptyMessage.hidden = list.length !== 0;
+    }
+    return `
+      <article class="card" data-open="${r.id}">
+        <div class="card-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>
+        <div class="card-body">
+          <h3>${r.name}</h3>
+          <div class="badges">
+            <span class="badge badge-cat">${r.category}</span>
+            ${r.example ? '<span class="badge badge-ex">예시</span>' : ''}
+          </div>
+          ${note}
+        </div>
+      </article>`;
+  }).join('');
 }
 
-function renderAll() {
+/* ---------- 렌더: 상세 ---------- */
+function renderDetail() {
+  const r = state.recipes.find(x => x.id === state.detailId);
+  if (!r) { showScreen('recipes'); return; }
+  const fridge = loadFridge();
+  const a = analyzeRecipe(r, fridge);
+
+  const ingredientsHtml = r.ingredients.map(i => {
+    const missing = !isFreeIngredient(i.name) && !fridge.some(s => matches(s, i.name));
+    const cls = missing ? 'ing ing-miss' : 'ing ing-have';
+    const tag = missing ? ' <em>(없음)</em>' : '';
+    return `<li class="${cls}">${i.name} ${i.amount}${tag}</li>`;
+  }).join('');
+
+  const stepsHtml = r.steps.map(s => `<li>${s}</li>`).join('');
+
+  let cookBox = '';
+  if (fridge.length > 0) {
+    if (a.makeable) {
+      cookBox = `
+        <div class="cookbox cookbox-ok">
+          <p>냉장고에 재료가 다 있어요. 만들어 볼까요?</p>
+          <button class="btn btn-primary" data-cook="${r.id}">만들었어요 (재료 빼기)</button>
+        </div>`;
+    } else {
+      cookBox = `
+        <div class="cookbox">
+          <p>부족한 재료: ${a.missing.map(i => i.name).join(', ')}</p>
+          <button class="btn btn-ghost" data-fill="${r.id}">장 봤어요 (부족 재료 채우기)</button>
+        </div>`;
+    }
+  }
+
+  const art = r.photo
+    ? `<div class="detail-art"><img src="${r.photo}" alt="${r.name} 사진"></div>`
+    : `<div class="detail-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>`;
+
+  document.getElementById('detail-body').innerHTML = `
+    ${art}
+    <h2 class="detail-title">${r.name}</h2>
+    <div class="badges">
+      <span class="badge badge-cat">${r.category}</span>
+      ${r.example ? '<span class="badge badge-ex">예시</span>' : ''}
+    </div>
+    <h3>재료</h3>
+    <ul class="ing-list">${ingredientsHtml}</ul>
+    ${fridge.length > 0 ? '<p class="legend">표시가 없는 재료는 냉장고에 있어요.</p>' : ''}
+    <h3>만드는 법</h3>
+    <ol class="step-list">${stepsHtml}</ol>
+    ${r.memo ? `<div class="memo"><h3>메모</h3><p>${r.memo}</p></div>` : ''}
+    ${cookBox}
+  `;
+}
+
+/* ---------- 재고 동작 ---------- */
+function addStock(name) {
+  name = (name || '').trim();
+  if (!name) return;
+  const fridge = loadFridge();
+  if (!fridge.some(s => norm(s) === norm(name))) fridge.push(name);
+  saveFridge(fridge);
   renderFridge();
-  renderRecipes();
+  renderList();
+}
+function removeStock(name) {
+  saveFridge(loadFridge().filter(s => s !== name));
+  renderFridge();
+  renderList();
+  if (state.screen === 'detail') renderDetail();
+}
+function cookRecipe(id) {
+  const r = state.recipes.find(x => x.id === id);
+  if (!r) return;
+  let fridge = loadFridge();
+  r.ingredients.forEach(i => {
+    if (isFreeIngredient(i.name)) return;
+    const idx = fridge.findIndex(s => matches(s, i.name));
+    if (idx >= 0) fridge.splice(idx, 1);
+  });
+  saveFridge(fridge);
+  renderFridge(); renderList(); renderDetail();
+  toast('재료를 냉장고에서 뺐어요. 맛있게 드세요!');
+}
+function fillMissing(id) {
+  const r = state.recipes.find(x => x.id === id);
+  if (!r) return;
+  const fridge = loadFridge();
+  const a = analyzeRecipe(r, fridge);
+  a.missing.forEach(i => fridge.push(i.name));
+  saveFridge(fridge);
+  renderFridge(); renderList(); renderDetail();
+  toast('부족한 재료를 냉장고에 채웠어요.');
 }
 
-/* ---------- 상세 보기 ---------- */
-
-function openModal(recipe) {
-  currentRecipe = recipe;
-
-  modalBadges.textContent = "";
-  modalBadges.appendChild(categoryBadge(recipe.category));
-  if (recipe.example) modalBadges.appendChild(exampleBadge());
-
-  modalTitle.textContent = recipe.name;
-
-  if (state.fridge.length > 0) {
-    const { missing } = recipeAvailability(recipe);
-    modalMissing.hidden = false;
-    modalMissing.className = "modal-missing " + (missing.length === 0 ? "ok" : "short");
-    modalMissing.textContent = missingText(missing);
-  } else {
-    modalMissing.hidden = true;
+/* ---------- 토스트 ---------- */
+let toastTimer = null;
+function toast(msg) {
+  let el = document.getElementById('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    document.body.appendChild(el);
   }
-
-  modalIngredients.textContent = "";
-  for (const ing of recipe.ingredients) {
-    const li = document.createElement("li");
-    li.textContent = ing;
-    modalIngredients.appendChild(li);
-  }
-
-  modalSteps.textContent = "";
-  for (const step of recipe.steps) {
-    const li = document.createElement("li");
-    li.textContent = step;
-    modalSteps.appendChild(li);
-  }
-
-  if (recipe.memo) {
-    modalMemoWrap.hidden = false;
-    modalMemo.textContent = recipe.memo;
-  } else {
-    modalMemoWrap.hidden = true;
-  }
-
-  if (recipe.photo) {
-    modalPhoto.hidden = false;
-    modalPhoto.textContent = "";
-    const img = document.createElement("img");
-    img.src = recipe.photo;
-    img.alt = recipe.name + " 사진";
-    modalPhoto.appendChild(img);
-  } else {
-    modalPhoto.hidden = true;
-  }
-
-  /* 냉장고에 이 레시피 재료가 하나라도 있으면 차감 버튼을 보여요 */
-  const { matched } = recipeAvailability(recipe);
-  cookButton.hidden = matched.length === 0;
-
-  modal.hidden = false;
-  document.body.style.overflow = "hidden";
-  modalClose.focus();
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-function closeModal() {
-  modal.hidden = true;
-  document.body.style.overflow = "";
-  currentRecipe = null;
+/* ---------- 이벤트 ---------- */
+function bind() {
+  document.querySelectorAll('.tabbar .tab').forEach(t => {
+    t.addEventListener('click', () => showScreen(t.dataset.screen));
+  });
+
+  document.getElementById('goto-recipes').addEventListener('click', () => showScreen('recipes'));
+
+  const input = document.getElementById('fridge-input');
+  document.getElementById('fridge-add-btn').addEventListener('click', () => {
+    addStock(input.value); input.value = ''; input.focus();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { addStock(input.value); input.value = ''; }
+  });
+
+  document.getElementById('fridge-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-remove]');
+    if (btn) removeStock(btn.dataset.remove);
+  });
+
+  document.getElementById('search').addEventListener('input', e => {
+    state.query = e.target.value; renderList();
+  });
+
+  document.getElementById('category-filters').addEventListener('click', e => {
+    const btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    state.category = btn.dataset.cat;
+    renderFilters(); renderList();
+  });
+
+  document.getElementById('recipe-list').addEventListener('click', e => {
+    const card = e.target.closest('[data-open]');
+    if (card) showScreen('detail', card.dataset.open);
+  });
+
+  document.getElementById('detail-back').addEventListener('click', () => showScreen('recipes'));
+
+  document.getElementById('detail-body').addEventListener('click', e => {
+    const cook = e.target.closest('[data-cook]');
+    if (cook) { cookRecipe(cook.dataset.cook); return; }
+    const fill = e.target.closest('[data-fill]');
+    if (fill) fillMissing(fill.dataset.fill);
+  });
 }
-
-cookButton.addEventListener("click", () => {
-  if (!currentRecipe) return;
-  const { matched } = recipeAvailability(currentRecipe);
-  const used = new Set(matched.map((m) => m.item));
-  state.fridge = state.fridge.filter((item) => !used.has(item));
-  saveFridge();
-  closeModal();
-  renderAll();
-});
-
-modalBackdrop.addEventListener("click", closeModal);
-modalClose.addEventListener("click", closeModal);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !modal.hidden) closeModal();
-});
-
-searchInput.addEventListener("input", (e) => {
-  state.query = e.target.value.trim();
-  renderRecipes();
-});
 
 /* ---------- 시작 ---------- */
-
-loadFridge();
-
-fetch("recipes.json")
-  .then((res) => res.json())
-  .then((data) => {
-    state.recipes = data.recipes || [];
-    state.categories = data.categories || [];
-    renderCategories();
-    renderAll();
-  })
-  .catch(() => {
-    resultCount.textContent = "레시피를 불러오지 못했어요. recipes.json 파일을 확인해 주세요.";
-  });
+loadData().then(() => {
+  bind();
+  renderFridge();
+  renderFilters();
+  renderList();
+  showScreen('fridge');
+}).catch(err => {
+  document.getElementById('recipe-list').innerHTML =
+    '<p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p>';
+  console.error(err);
+});
