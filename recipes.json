@@ -1,17 +1,40 @@
 {
-  "categories": ["밥", "반찬", "국", "간식"],
+  "categories": [
+    "밥",
+    "반찬",
+    "국",
+    "간식"
+  ],
   "recipes": [
     {
       "id": "sogogi-yachae-bokkeumbap",
       "name": "소고기 야채 볶음밥",
       "category": "밥",
       "ingredients": [
-        { "name": "밥", "amount": "1공기" },
-        { "name": "소고기 다짐육", "amount": "40g" },
-        { "name": "당근", "amount": "20g" },
-        { "name": "애호박", "amount": "20g" },
-        { "name": "양파", "amount": "15g" },
-        { "name": "참기름", "amount": "약간" }
+        {
+          "name": "밥",
+          "amount": "1공기"
+        },
+        {
+          "name": "소고기 다짐육",
+          "amount": "40g"
+        },
+        {
+          "name": "당근",
+          "amount": "20g"
+        },
+        {
+          "name": "애호박",
+          "amount": "20g"
+        },
+        {
+          "name": "양파",
+          "amount": "15g"
+        },
+        {
+          "name": "참기름",
+          "amount": "약간"
+        }
       ],
       "steps": [
         "야채는 아기가 먹기 좋은 크기로 잘게 다져요.",
@@ -28,10 +51,22 @@
       "name": "치즈 계란찜",
       "category": "반찬",
       "ingredients": [
-        { "name": "계란", "amount": "2개" },
-        { "name": "물 또는 육수", "amount": "100ml" },
-        { "name": "아기 치즈", "amount": "1장" },
-        { "name": "당근", "amount": "다진 것 조금 (선택)" }
+        {
+          "name": "계란",
+          "amount": "2개"
+        },
+        {
+          "name": "물 또는 육수",
+          "amount": "100ml"
+        },
+        {
+          "name": "아기 치즈",
+          "amount": "1장"
+        },
+        {
+          "name": "당근",
+          "amount": "다진 것 조금 (선택)"
+        }
       ],
       "steps": [
         "계란을 풀어 물과 섞고 체에 내려요.",
@@ -48,11 +83,26 @@
       "name": "소고기 무국",
       "category": "국",
       "ingredients": [
-        { "name": "소고기", "amount": "국거리 50g" },
-        { "name": "무", "amount": "80g" },
-        { "name": "대파", "amount": "조금" },
-        { "name": "물 또는 육수", "amount": "500ml" },
-        { "name": "참기름", "amount": "약간" }
+        {
+          "name": "소고기",
+          "amount": "국거리 50g"
+        },
+        {
+          "name": "무",
+          "amount": "80g"
+        },
+        {
+          "name": "대파",
+          "amount": "조금"
+        },
+        {
+          "name": "물 또는 육수",
+          "amount": "500ml"
+        },
+        {
+          "name": "참기름",
+          "amount": "약간"
+        }
       ],
       "steps": [
         "무는 얇고 작게 썰어요.",
@@ -69,9 +119,18 @@
       "name": "고구마 치즈볼",
       "category": "간식",
       "ingredients": [
-        { "name": "고구마", "amount": "1개" },
-        { "name": "아기 치즈", "amount": "1장" },
-        { "name": "우유", "amount": "1큰술" }
+        {
+          "name": "고구마",
+          "amount": "1개"
+        },
+        {
+          "name": "아기 치즈",
+          "amount": "1장"
+        },
+        {
+          "name": "우유",
+          "amount": "1큰술"
+        }
       ],
       "steps": [
         "고구마를 찌거나 전자레인지에 익혀요.",
@@ -82,6 +141,40 @@
       "memo": "식으면 치즈가 굳으니 따뜻할 때 주세요.",
       "photo": "",
       "example": true
+    },
+    {
+      "id": "yogurt-pancake",
+      "name": "아기 요거트 팬케이크",
+      "category": "간식",
+      "ingredients": [
+        {
+          "name": "아기 요거트",
+          "amount": "60g"
+        },
+        {
+          "name": "달걀",
+          "amount": "1개"
+        },
+        {
+          "name": "밀가루",
+          "amount": "35g"
+        },
+        {
+          "name": "베이킹파우더 (선택)",
+          "amount": "3꼬집"
+        }
+      ],
+      "steps": [
+        "볼에 요거트, 달걀, 밀가루를 넣고 멍울 없이 골고루 섞어요. 베이킹파우더를 쓰면 여기서 같이 넣어요.",
+        "팬에 식용유를 조금 두르고 키친타월로 얇게 닦아내요.",
+        "약불로 팬을 달군 뒤 반죽을 한 스푼씩 떠서 동그랗게 올려요.",
+        "윗면에 기포가 송송 올라오면 뒤집어서 반대쪽도 노릇하게 익혀요."
+      ],
+      "memo": "밀가루 대신 쌀가루, 현미가루, 찹쌀가루를 써도 돼요. 베이킹파우더는 없어도 만들 수 있어요. 기름을 얇게 닦아내고 구우면 색이 고르고 기름기 부담도 적어요. 충분히 식힌 뒤 한입 크기로 뜯어 주세요.",
+      "photo": "",
+      "example": false,
+      "source": "https://m.blog.naver.com/coavl07/224446871477",
+      "source_label": "네이버 블로그"
     }
   ]
 }
