@@ -1,5 +1,5 @@
 /* 아기밥 레시피 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v2';
+const CACHE = 'baby-meal-v3';
 const SHELL = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ const SHELL = [
   './app.js?v=10',
   './config.js?v=1',
   './manifest.webmanifest',
-  './recipes.json',
   './icons/kitchen.svg',
   './icons/fridge.svg',
   './icons/bap.svg',
@@ -32,8 +31,13 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // 화면 이동과 레시피 데이터는 새 것을 먼저 보여주고, 안 되면 저장본 사용
-  if (e.request.mode === 'navigate' || url.pathname.endsWith('/recipes.json')) {
+  // 레시피 데이터는 로그인한 사람만 보는 내용이라 저장하지 않음 (프라이버시)
+  if (url.pathname.endsWith('/recipes.json')) {
+    e.respondWith(fetch(e.request));
+    return;
+  }
+  // 화면 이동은 새 것을 먼저 보여주고, 안 되면 저장해 둔 화면 틀 사용
+  if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request)
         .then((res) => {
