@@ -51,14 +51,14 @@ function matches(stockName, ingredientName) {
   return a === b || a.includes(b) || b.includes(a);
 }
 
-/* 물/육수나 "(선택)" 재료는 부족 계산에서 제외 */
-function isFreeIngredient(name) {
-  const n = norm(name);
+/* 물/육수나 "(선택)" 재료는 부족 계산에서 제외 (이름·분량 어디에 적혀도 인식) */
+function isFreeIngredient(ing) {
+  const n = norm((ing.name || '') + ' ' + (ing.amount || ''));
   return n.includes('물') || n.includes('육수') || n.includes('(선택)') || n.includes('(생략가능)');
 }
 
 function analyzeRecipe(recipe, fridge) {
-  const needed = recipe.ingredients.filter(i => !isFreeIngredient(i.name));
+  const needed = recipe.ingredients.filter(i => !isFreeIngredient(i));
   const missing = needed.filter(i => !fridge.some(s => matches(s, i.name)));
   return { needed, missing, makeable: missing.length === 0 };
 }
@@ -171,7 +171,7 @@ function renderDetail() {
   const a = analyzeRecipe(r, fridge);
 
   const ingredientsHtml = r.ingredients.map(i => {
-    const missing = !isFreeIngredient(i.name) && !fridge.some(s => matches(s, i.name));
+    const missing = !isFreeIngredient(i) && !fridge.some(s => matches(s, i.name));
     const cls = missing ? 'ing ing-miss' : 'ing ing-have';
     const tag = missing ? ' <em>(없음)</em>' : '';
     return `<li class="${cls}">${i.name} ${i.amount}${tag}</li>`;
@@ -238,7 +238,7 @@ function cookRecipe(id) {
   if (!r) return;
   let fridge = loadFridge();
   r.ingredients.forEach(i => {
-    if (isFreeIngredient(i.name)) return;
+    if (isFreeIngredient(i)) return;
     const idx = fridge.findIndex(s => matches(s, i.name));
     if (idx >= 0) fridge.splice(idx, 1);
   });
