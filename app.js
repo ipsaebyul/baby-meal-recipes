@@ -288,6 +288,33 @@ async function loadFridgeFromDB() {
   }));
 }
 
+/* ---------- 뒤로가기: 먼저 홈으로, 홈에서 두 번 누르면 종료 ---------- */
+const HOME_SCREEN = 'fridge';
+let navFromPop = false;
+let exitArmUntil = 0;
+
+window.addEventListener('popstate', (e) => {
+  const st = e.state;
+  if (st && st.s) {
+    if (st.s === HOME_SCREEN && !st.trap) {
+      const now = Date.now();
+      if (now < exitArmUntil) { history.back(); return; }
+      exitArmUntil = now + 2000;
+      navFromPop = true;
+      showScreen(HOME_SCREEN);
+      toast('한 번 더 누르면 종료돼요.');
+      try { history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, ''); } catch (err) {}
+      return;
+    }
+    navFromPop = true;
+    showScreen(st.s, st.d);
+    return;
+  }
+  try { history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, ''); } catch (err) {}
+  navFromPop = true;
+  showScreen(HOME_SCREEN);
+});
+
 /* ---------- 화면 전환 ---------- */
 function showScreen(name, detailId) {
   if (!state.user && (name === 'recipes' || name === 'detail')) {
@@ -296,6 +323,10 @@ function showScreen(name, detailId) {
   }
   state.screen = name;
   state.detailId = detailId || null;
+  if (!navFromPop) {
+    try { history.pushState({ s: name, d: state.detailId }, ''); } catch (e) {}
+  }
+  navFromPop = false;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + name).classList.add('active');
   const tabFor = name === 'detail' ? 'recipes' : name;
@@ -696,7 +727,12 @@ Promise.all([loadData(), loadStorage()]).then(() => {
   renderFilters();
   renderList();
   renderStorage();
+  navFromPop = true;
   showScreen('fridge');
+  try {
+    history.replaceState({ s: 'fridge', d: null }, '');
+    history.pushState({ s: 'fridge', d: null, trap: 1 }, '');
+  } catch (e) {}
   return initAuth();
 }).catch(err => {
   document.getElementById('recipe-list').innerHTML =
