@@ -212,6 +212,9 @@ body {
 .memo h3 { margin-top: 0 !important; }
 .memo p { font-size: 0.9rem; }
 
+.source { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.8rem; }
+.source a { color: var(--accent-deep); }
+
 .cookbox {
   margin-top: 1.1rem;
   border: 1.5px solid var(--accent);
