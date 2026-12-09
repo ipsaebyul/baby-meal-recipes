@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FAEEF1"/>
+  <!-- 갓 -->
+  <path d="M100 42 Q152 44 154 92 Q154 102 144 102 L56 102 Q46 102 46 92 Q48 44 100 42 Z" fill="#E8A2B0"/>
+  <circle cx="76" cy="72" r="7" fill="#FFFDF8" opacity="0.9"/>
+  <circle cx="118" cy="64" r="5" fill="#FFFDF8" opacity="0.9"/>
+  <circle cx="132" cy="86" r="5" fill="#FFFDF8" opacity="0.9"/>
+  <!-- 기둥 -->
+  <path d="M84 102 L80 152 Q80 166 100 166 Q120 166 120 152 L116 102 Z" fill="#FFF3E2" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 얼굴 -->
+  <circle cx="92" cy="126" r="4.5" fill="#6B4E45"/>
+  <circle cx="110" cy="126" r="4.5" fill="#6B4E45"/>
+  <path d="M95 135 Q101 141 107 135" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="84" cy="135" r="3.6" fill="#F7A8C0" opacity="0.75"/>
+  <circle cx="118" cy="135" r="3.6" fill="#F7A8C0" opacity="0.75"/>
+</svg>
