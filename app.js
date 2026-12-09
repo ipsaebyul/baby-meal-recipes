@@ -129,14 +129,24 @@ function analyzeRecipe(recipe, fridge) {
 }
 
 /* ---------- 인증 ---------- */
+/* 닉네임을 내부 로그인용 이메일로 바꿔요 (화면에는 닉네임만 보여요) */
+function nickToEmail(nick) {
+  const bytes = new TextEncoder().encode(nick.trim().toLowerCase());
+  let hex = '';
+  bytes.forEach(b => { hex += b.toString(16).padStart(2, '0'); });
+  return hex + '@baby-meal.local';
+}
+function validNick(nick) {
+  return /^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_]{2,10}$/.test(nick.trim());
+}
+
 function renderAuth() {
   const area = document.getElementById('auth-area');
   if (state.user) {
-    const email = state.user.email || '';
     const nick = (state.user.user_metadata && state.user.user_metadata.nickname) || '';
-    const short = nick || email.split('@')[0] || '내 계정';
+    const short = nick || '내 계정';
     area.innerHTML = `
-      <span class="acct" title="${email}">${short} 님</span>
+      <span class="acct">${short} 님</span>
       <button id="logout-btn" class="acct-logout">로그아웃</button>`;
     document.getElementById('logout-btn').addEventListener('click', async () => {
       await sb.auth.signOut();
@@ -152,7 +162,7 @@ function openAuth(mode) {
   state.authMode = mode || 'login';
   renderAuthModal();
   document.getElementById('auth-modal').hidden = false;
-  document.getElementById('auth-email').focus();
+  document.getElementById('auth-id').focus();
 }
 function closeAuth() {
   document.getElementById('auth-modal').hidden = true;
@@ -163,42 +173,38 @@ function renderAuthModal() {
   const login = state.authMode === 'login';
   document.getElementById('auth-title').textContent = login ? '로그인' : '회원가입';
   document.getElementById('auth-desc').textContent = login
-    ? '계정으로 로그인하면 냉장고가 저장돼요.'
-    : '이메일과 비밀번호만으로 바로 가입돼요.';
+    ? '닉네임과 비밀번호로 로그인해요.'
+    : '닉네임과 비밀번호만으로 바로 가입돼요.';
   document.getElementById('auth-submit').textContent = login ? '로그인' : '가입하고 시작하기';
   document.getElementById('auth-toggle').textContent = login
     ? '아직 계정이 없어요 · 회원가입'
     : '이미 계정이 있어요 · 로그인';
   document.getElementById('auth-password2').hidden = login;
   document.getElementById('auth-password2').value = '';
-  document.getElementById('auth-nickname').hidden = login;
-  document.getElementById('auth-nickname').value = '';
   document.getElementById('auth-error').textContent = '';
 }
 
 function authErrorMessage(err) {
   const m = (err && err.message) || '';
-  if (/Invalid login credentials/i.test(m)) return '이메일이나 비밀번호가 달라요.';
-  if (/already registered|already been registered/i.test(m)) return '이미 가입된 이메일이에요. 로그인해 보세요.';
+  if (/Invalid login credentials/i.test(m)) return '닉네임이나 비밀번호가 달라요.';
+  if (/already registered|already been registered/i.test(m)) return '이미 사용 중인 닉네임이에요. 로그인해 보세요.';
   if (/at least 6/i.test(m) || /weak/i.test(m)) return '비밀번호는 6자 이상으로 해 주세요.';
-  if (/valid email/i.test(m)) return '이메일 주소를 한 번 더 확인해 주세요.';
   return '문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
 }
 
 async function submitAuth() {
   if (state.authBusy) return;
-  const email = document.getElementById('auth-email').value.trim();
+  const nickname = document.getElementById('auth-id').value.trim();
   const password = document.getElementById('auth-password').value;
   const errEl = document.getElementById('auth-error');
-  if (!email || !password) { errEl.textContent = '이메일과 비밀번호를 모두 적어 주세요.'; return; }
+  if (!nickname || !password) { errEl.textContent = '닉네임과 비밀번호를 모두 적어 주세요.'; return; }
+  if (!validNick(nickname)) { errEl.textContent = '닉네임은 한글·영문·숫자 2~10자로 해 주세요.'; return; }
   if (state.authMode === 'signup') {
     const password2 = document.getElementById('auth-password2').value;
     if (password.length < 6) { errEl.textContent = '비밀번호는 6자 이상으로 해 주세요.'; return; }
     if (password !== password2) { errEl.textContent = '비밀번호가 서로 달라요. 한 번 더 확인해 주세요.'; return; }
   }
-  const nickname = state.authMode === 'signup'
-    ? document.getElementById('auth-nickname').value.trim()
-    : '';
+  const email = nickToEmail(nickname);
   state.authBusy = true;
   errEl.textContent = '';
   try {
@@ -208,11 +214,11 @@ async function submitAuth() {
     } else {
       const { data, error } = await sb.auth.signUp({
         email, password,
-        options: nickname ? { data: { nickname } } : undefined,
+        options: { data: { nickname } },
       });
       if (error) { errEl.textContent = authErrorMessage(error); return; }
       if (data && data.user && data.user.identities && data.user.identities.length === 0) {
-        errEl.textContent = '이미 가입된 이메일이에요. 로그인해 보세요.';
+        errEl.textContent = '이미 사용 중인 닉네임이에요. 로그인해 보세요.';
         return;
       }
     }
@@ -238,7 +244,7 @@ async function initAuth() {
       state.user = null;
       state.fridge = [];
       renderAuth(); renderFridge(); renderList();
-      if (state.screen === 'detail') renderDetail();
+      if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
     }
   });
 }
@@ -250,7 +256,7 @@ async function onSignedIn(user) {
   await migrateLocalFridge(user.id);
   await loadFridgeFromDB();
   renderFridge(); renderList();
-  if (state.screen === 'detail') renderDetail();
+  if (state.screen === 'recipes') renderRecipeGate();
 }
 
 /* 이 기기 localStorage에 남은 재료를 첫 로그인 때 계정으로 이사 */
@@ -284,6 +290,10 @@ async function loadFridgeFromDB() {
 
 /* ---------- 화면 전환 ---------- */
 function showScreen(name, detailId) {
+  if (!state.user && (name === 'recipes' || name === 'detail')) {
+    name = 'recipes';
+    detailId = null;
+  }
   state.screen = name;
   state.detailId = detailId || null;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -293,7 +303,18 @@ function showScreen(name, detailId) {
     t.classList.toggle('active', t.dataset.screen === tabFor);
   });
   if (name === 'detail') renderDetail();
+  if (name === 'recipes') renderRecipeGate();
   window.scrollTo(0, 0);
+}
+
+/* 레시피 목록/상세는 로그인한 사람만 */
+function renderRecipeGate() {
+  const authed = !!state.user;
+  const gate = document.getElementById('recipes-gate');
+  const content = document.getElementById('recipes-content');
+  if (!gate || !content) return;
+  gate.hidden = authed;
+  content.hidden = !authed;
 }
 
 /* ---------- 렌더: 냉장고 ---------- */
@@ -613,6 +634,7 @@ function bind() {
   });
 
   document.getElementById('goto-recipes').addEventListener('click', () => showScreen('recipes'));
+  document.getElementById('recipes-gate-login').addEventListener('click', () => openAuth('login'));
   document.getElementById('gate-login-btn').addEventListener('click', () => openAuth('login'));
 
   const input = document.getElementById('fridge-input');
