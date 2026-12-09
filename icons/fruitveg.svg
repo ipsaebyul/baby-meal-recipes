@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF1CC"/>
+  <!-- 꼭지 -->
+  <rect x="94" y="34" width="12" height="22" rx="6" fill="#57B393"/>
+  <!-- 단호박 -->
+  <ellipse cx="100" cy="112" rx="62" ry="56" fill="#F2B25C"/>
+  <path d="M78 62 Q70 112 78 162" stroke="#E09A3E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M100 58 Q100 112 100 166" stroke="#E09A3E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M122 62 Q130 112 122 162" stroke="#E09A3E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- 얼굴 -->
+  <circle cx="84" cy="110" r="4.5" fill="#6B4E45"/>
+  <circle cx="116" cy="110" r="4.5" fill="#6B4E45"/>
+  <path d="M91 120 Q100 127 109 120" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="72" cy="120" r="4.5" fill="#F7A8C0" opacity="0.75"/>
+  <circle cx="128" cy="120" r="4.5" fill="#F7A8C0" opacity="0.75"/>
+</svg>
