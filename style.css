@@ -82,33 +82,6 @@ main {
   color: var(--ink-soft);
 }
 
-.stage-filters {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.7rem;
-  overflow-x: auto;
-  padding-bottom: 0.2rem;
-}
-
-.chip {
-  flex: 0 0 auto;
-  padding: 0.45rem 1rem;
-  font-size: 0.92rem;
-  border: 1.5px solid var(--peach);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--ink);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.chip.active {
-  background: var(--peach-deep);
-  border-color: var(--peach-deep);
-  color: #fff;
-  font-weight: 600;
-}
-
 .result-count {
   font-size: 0.85rem;
   color: var(--ink-soft);
@@ -161,20 +134,12 @@ main {
   border-radius: 999px;
 }
 
-.badge-stage-전기 { background: var(--green); color: var(--green-ink); }
-.badge-stage-중기 { background: var(--yellow); color: var(--yellow-ink); }
-.badge-stage-후기 { background: var(--pink); color: var(--pink-ink); }
+.badge-category { background: var(--pink); color: var(--pink-ink); }
 .badge-example { background: var(--cream); color: var(--peach-deep); border: 1px dashed var(--peach-deep); }
 
 .recipe-card h2 {
   font-size: 1.15rem;
   margin-bottom: 0.3rem;
-}
-
-.card-months {
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-  margin-bottom: 0.5rem;
 }
 
 .card-ingredients {
@@ -269,12 +234,6 @@ main {
 .modal-body h2 {
   font-size: 1.35rem;
   margin-bottom: 0.2rem;
-}
-
-.modal-months {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-  margin-bottom: 1rem;
 }
 
 .modal-body h3 {
