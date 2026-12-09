@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF1CC"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="146" rx="66" ry="20" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 프리타타 몸통 -->
+  <ellipse cx="100" cy="128" rx="50" ry="24" fill="#F2C94C"/>
+  <ellipse cx="100" cy="122" rx="50" ry="24" fill="#FFD977"/>
+  <!-- 위에 올린 방울토마토 토핑 -->
+  <circle cx="100" cy="96" r="11" fill="#F27D6B"/>
+  <path d="M94 89 Q100 83 106 89" fill="none" stroke="#57B393" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="97" cy="94" r="2.5" fill="#FFB3A6"/>
+  <!-- 시금치 조각 -->
+  <path d="M66 122 Q72 114 78 121 Q74 128 66 122 Z" fill="#57B393"/>
+  <path d="M124 130 Q131 123 137 130 Q131 137 124 130 Z" fill="#57B393"/>
+  <path d="M110 108 Q116 102 121 108 Q116 114 110 108 Z" fill="#4FA98D"/>
+  <!-- 양송이버섯 조각 -->
+  <path d="M82 138 Q90 130 98 137 Q92 144 82 138 Z" fill="#F4EDE2" stroke="#E8D4BC" stroke-width="2"/>
+  <!-- 얼굴 -->
+  <circle cx="86" cy="124" r="4" fill="#6B4E45"/>
+  <circle cx="114" cy="124" r="4" fill="#6B4E45"/>
+  <path d="M92 133 Q100 140 108 133" fill="none" stroke="#6B4E45" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="76" cy="132" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="124" cy="140" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 김 -->
+  <path d="M62 62 Q68 70 62 78" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M138 62 Q144 70 138 78" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 소품 시금치 잎 -->
+  <path d="M160 138 Q172 132 168 148 Q158 152 160 138 Z" fill="#57B393"/>
+  <path d="M163 141 Q166 144 166 147" fill="none" stroke="#3F9277" stroke-width="2" stroke-linecap="round"/>
+</svg>
