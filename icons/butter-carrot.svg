@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF3E0"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="150" rx="64" ry="18" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 당근 조각들 -->
+  <ellipse cx="66" cy="136" rx="18" ry="12" transform="rotate(-16 66 136)" fill="#F2824F"/>
+  <ellipse cx="64" cy="133" rx="16" ry="10" transform="rotate(-16 64 133)" fill="#F79463"/>
+  <ellipse cx="134" cy="134" rx="18" ry="12" transform="rotate(14 134 134)" fill="#F2824F"/>
+  <ellipse cx="136" cy="131" rx="16" ry="10" transform="rotate(14 136 131)" fill="#F79463"/>
+  <!-- 가운데 당근 (얼굴) -->
+  <ellipse cx="100" cy="130" rx="22" ry="14" fill="#F2824F"/>
+  <ellipse cx="98" cy="126" rx="20" ry="12" fill="#F79463"/>
+  <path d="M84 122 L92 120" stroke="#E06B3A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 132 L112 130" stroke="#E06B3A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="92" cy="126" r="3.6" fill="#6B4E45"/>
+  <circle cx="108" cy="126" r="3.6" fill="#6B4E45"/>
+  <path d="M95 133 Q100 138 105 133" fill="none" stroke="#6B4E45" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="84" cy="131" r="3.4" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="116" cy="131" r="3.4" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 버터 조각 -->
+  <rect x="90" y="100" width="22" height="13" rx="4" fill="#FFF3B8" stroke="#E8D4BC" stroke-width="2.5"/>
+  <!-- 김 -->
+  <path d="M60 60 Q66 68 60 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 60 Q146 68 140 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 당근 소품 -->
+  <path d="M152 112 Q162 106 170 114 Q168 130 158 138 Q148 130 152 112 Z" fill="#F2824F"/>
+  <path d="M158 106 Q158 100 154 96" fill="none" stroke="#57B393" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M161 108 Q167 102 172 108" fill="none" stroke="#57B393" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
