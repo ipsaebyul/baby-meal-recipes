@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFE3EC"/>
+  <!-- 김 -->
+  <path d="M78 42 Q84 52 78 62 Q72 72 78 82" fill="none" stroke="#C9B8A8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 34 Q106 44 100 54 Q94 64 100 74" fill="none" stroke="#C9B8A8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M122 42 Q128 52 122 62 Q116 72 122 82" fill="none" stroke="#C9B8A8" stroke-width="5" stroke-linecap="round"/>
+  <!-- 손잡이 -->
+  <rect x="34" y="98" width="20" height="14" rx="7" fill="#4FA98D"/>
+  <rect x="146" y="98" width="20" height="14" rx="7" fill="#4FA98D"/>
+  <!-- 냄비 -->
+  <path d="M48 96 L152 96 Q152 152 100 152 Q48 152 48 96 Z" fill="#8CD0BB"/>
+  <path d="M48 96 L152 96 L152 106 L48 106 Z" fill="#4FA98D"/>
+  <!-- 국물 -->
+  <ellipse cx="100" cy="96" rx="46" ry="8" fill="#FFE9A8"/>
+  <circle cx="86" cy="95" r="3" fill="#F2C94C"/>
+  <circle cx="110" cy="97" r="3" fill="#F2C94C"/>
+  <!-- 얼굴 -->
+  <circle cx="84" cy="126" r="4.5" fill="#6B4E45"/>
+  <circle cx="116" cy="126" r="4.5" fill="#6B4E45"/>
+  <path d="M92 135 Q100 142 108 135" fill="none" stroke="#6B4E45" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="74" cy="134" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="126" cy="134" r="4" fill="#F7A8C0" opacity="0.7"/>
+</svg>
