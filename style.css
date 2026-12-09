@@ -360,3 +360,31 @@ body {
   font-size: 0.75rem; color: var(--ink-soft);
   text-align: center; margin: 0.4rem 0 0.6rem;
 }
+
+/* ---------- 냉장고 유통기한 ---------- */
+.chip-date { font-size: 0.72rem; margin-left: 0.3rem; opacity: 0.9; }
+.chip-stock.exp-ok .chip-date { color: var(--ok-ink); }
+.chip-stock.exp-soon { border-color: #E5B27A; background: #FBF3E4; }
+.chip-stock.exp-soon .chip-date { color: #C08A3E; font-weight: 700; }
+.chip-stock.exp-today { border-color: var(--accent-deep); background: var(--almost-bg); }
+.chip-stock.exp-today .chip-date { color: var(--almost-ink); font-weight: 700; }
+.chip-stock.exp-over { border-color: #C98B91; background: #F8E8EA; opacity: 0.85; }
+.chip-stock.exp-over .chip-date { color: #B06A72; font-weight: 700; }
+
+.fridge-alert {
+  background: #FBF3E4; border: 1.5px solid #E5B27A;
+  border-radius: 14px; padding: 0.6rem 0.9rem;
+  margin-bottom: 0.7rem;
+}
+.fa-line { font-size: 0.85rem; margin: 0.15rem 0; }
+.fa-over { color: #B06A72; }
+.fa-soon { color: #A9782F; }
+.fridge-legend { font-size: 0.72rem; color: var(--ink-soft); margin-top: 0.4rem; font-weight: 400; }
+
+/* 냉장고 탭 임박 점 */
+.tab { position: relative; }
+.tab.has-urgent::after {
+  content: ""; position: absolute; top: 6px; right: calc(50% - 26px);
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #D07A84; border: 1.5px solid #FFF9F1;
+}
