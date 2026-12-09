@@ -245,3 +245,118 @@ body {
   .app-header h1 { font-size: 1.8rem; }
   .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: 560px; border: 1.5px solid var(--border); border-bottom: none; border-radius: 20px 20px 0 0; }
 }
+
+/* ---------- 로그인/계정 ---------- */
+.auth-area {
+  display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem;
+  min-height: 2rem; margin-bottom: 0.4rem;
+}
+.btn-login { padding: 0.35rem 0.95rem; font-size: 0.85rem; }
+.acct {
+  font-size: 0.85rem; color: var(--chip-ink);
+  background: var(--chip-bg); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.3rem 0.8rem;
+}
+.acct-logout {
+  font-size: 0.8rem; color: var(--ink-soft);
+  background: none; border: none; cursor: pointer;
+  text-decoration: underline; padding: 0.2rem;
+}
+
+/* 로그인 전 냉장고 안내 */
+.gate {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 1.6rem 1.2rem;
+  text-align: center;
+}
+.gate-art { width: 96px; margin-bottom: 0.7rem; }
+.gate-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.3rem; }
+.gate-desc { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 1rem; }
+
+/* 모달 */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(107, 88, 76, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.2rem;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  position: relative;
+  background: var(--card); border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius); padding: 1.6rem 1.3rem 1.3rem;
+  width: 100%; max-width: 340px; text-align: center;
+}
+.modal-art { width: 72px; margin-bottom: 0.5rem; }
+.modal-title { font-size: 1.2rem; }
+.modal-desc { font-size: 0.85rem; color: var(--ink-soft); margin: 0.25rem 0 1rem; }
+.modal-x {
+  position: absolute; top: 0.5rem; right: 0.7rem;
+  background: none; border: none; font-size: 1.4rem;
+  color: var(--ink-soft); cursor: pointer; line-height: 1;
+}
+.modal-input {
+  width: 100%; margin-bottom: 0.6rem;
+  padding: 0.65rem 0.85rem; font-size: 0.95rem;
+  border: 1.5px solid var(--border-strong); border-radius: 12px;
+  background: #FFFFFF; color: var(--ink);
+}
+.modal-input:focus { outline: none; border-color: var(--accent-deep); }
+.auth-error { color: var(--almost-ink); font-size: 0.82rem; min-height: 1.2rem; margin-bottom: 0.4rem; }
+.btn-block { width: 100%; margin-top: 0.35rem; }
+
+/* ---------- 야채 보관기간 ---------- */
+.storage-hero { margin-bottom: 1rem; }
+.storage-hero img {
+  width: 100%; display: block;
+  border-radius: var(--radius); border: 1.5px solid var(--border);
+}
+.st-block {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.05rem;
+  margin-bottom: 0.9rem;
+}
+.st-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.6rem; }
+.st-icon { width: 46px; height: 46px; flex-shrink: 0; }
+.st-title { font-size: 1rem; }
+.st-note { font-size: 0.78rem; color: var(--ink-soft); }
+.st-lines { list-style: none; }
+.st-lines li {
+  font-size: 0.85rem; padding: 0.32rem 0 0.32rem 1rem;
+  position: relative; color: var(--ink);
+  border-bottom: 1px dashed var(--border);
+}
+.st-lines li:last-child { border-bottom: none; }
+.st-lines li::before {
+  content: "•"; position: absolute; left: 0.15rem; color: var(--accent-deep);
+}
+.st-items { list-style: none; }
+.st-item {
+  display: flex; gap: 0.6rem; align-items: baseline;
+  padding: 0.45rem 0; border-bottom: 1px dashed var(--border);
+}
+.st-item:last-child { border-bottom: none; }
+.st-name {
+  flex-shrink: 0; font-size: 0.85rem; font-weight: 700;
+  background: var(--chip-bg); color: var(--chip-ink);
+  border-radius: 999px; padding: 0.15rem 0.6rem;
+}
+.st-text { font-size: 0.83rem; color: var(--ink); }
+.st-order { list-style: none; }
+.st-step {
+  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.45rem 0; border-bottom: 1px dashed var(--border);
+}
+.st-step:last-child { border-bottom: none; }
+.st-num {
+  flex-shrink: 0; width: 1.5rem; height: 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #FFFFFF; font-size: 0.85rem; font-weight: 700;
+  border-radius: 50%;
+}
+.st-when { flex-shrink: 0; font-size: 0.82rem; font-weight: 700; color: var(--accent-deep); min-width: 5.2rem; }
+.st-what { font-size: 0.85rem; }
+.storage-source {
+  font-size: 0.75rem; color: var(--ink-soft);
+  text-align: center; margin: 0.4rem 0 0.6rem;
+}
