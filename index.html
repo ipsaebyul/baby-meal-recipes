@@ -27,7 +27,7 @@
       <div id="fridge-gate" class="gate" hidden>
         <img src="icons/fridge.svg" alt="냉장고 일러스트" class="gate-art">
         <p class="gate-title">로그인하고 내 냉장고를 저장해요</p>
-        <p class="gate-desc">로그인하면 재료가 계정에 저장돼요.<br>레시피 보기는 로그인 없이 그대로 볼 수 있어요.</p>
+        <p class="gate-desc">로그인하면 재료가 계정에 저장되고<br>레시피도 볼 수 있어요.</p>
         <button id="gate-login-btn" class="btn btn-primary">로그인 / 회원가입</button>
       </div>
 
@@ -47,10 +47,20 @@
     <!-- 화면 2: 레시피 목록 -->
     <section id="screen-recipes" class="screen">
       <h2 class="screen-title">레시피</h2>
-      <input type="text" id="search" class="search" placeholder="이름이나 재료로 찾기 (예: 당근)">
-      <div id="category-filters" class="filters"></div>
-      <p id="fridge-hint" class="fridge-hint"></p>
-      <div id="recipe-list" class="recipe-list"></div>
+      <!-- 로그인 전 안내 -->
+      <div id="recipes-gate" class="gate" hidden>
+        <img src="icons/bap.svg" alt="밥그릇 일러스트" class="gate-art">
+        <p class="gate-title">로그인하면 레시피를 볼 수 있어요</p>
+        <p class="gate-desc">닉네임과 비밀번호로 간단히 가입하고<br>우리 아이 유아식 레시피를 만나 보세요.</p>
+        <button id="recipes-gate-login" class="btn btn-primary">로그인 / 회원가입</button>
+      </div>
+      <!-- 로그인 후 레시피 -->
+      <div id="recipes-content">
+        <input type="text" id="search" class="search" placeholder="이름이나 재료로 찾기 (예: 당근)">
+        <div id="category-filters" class="filters"></div>
+        <p id="fridge-hint" class="fridge-hint"></p>
+        <div id="recipe-list" class="recipe-list"></div>
+      </div>
     </section>
 
     <!-- 화면 3: 레시피 상세 -->
@@ -77,8 +87,7 @@
       <img src="icons/fridge.svg" alt="" class="modal-art">
       <h2 id="auth-title" class="modal-title">로그인</h2>
       <p id="auth-desc" class="modal-desc">계정으로 로그인하면 냉장고가 저장돼요.</p>
-      <input type="email" id="auth-email" class="modal-input" placeholder="이메일 (아이디)" autocomplete="email">
-      <input type="text" id="auth-nickname" class="modal-input" placeholder="닉네임 (화면에 보여요)" maxlength="20" autocomplete="nickname" hidden>
+      <input type="text" id="auth-id" class="modal-input" placeholder="닉네임 (2~10자)" maxlength="10" autocomplete="username">
       <input type="password" id="auth-password" class="modal-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
       <input type="password" id="auth-password2" class="modal-input" placeholder="비밀번호 한 번 더" autocomplete="new-password" hidden>
       <p id="auth-error" class="auth-error"></p>
@@ -97,6 +106,6 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
