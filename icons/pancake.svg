@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF1CC"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="152" rx="66" ry="18" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 팬케이크 스택 -->
+  <ellipse cx="100" cy="140" rx="52" ry="14" fill="#F2C94C"/>
+  <ellipse cx="100" cy="136" rx="52" ry="14" fill="#FFD977"/>
+  <ellipse cx="100" cy="124" rx="50" ry="13" fill="#F2C94C"/>
+  <ellipse cx="100" cy="120" rx="50" ry="13" fill="#FFD977"/>
+  <ellipse cx="100" cy="108" rx="48" ry="13" fill="#F2C94C"/>
+  <ellipse cx="100" cy="104" rx="48" ry="13" fill="#FFD977"/>
+  <!-- 메이플 시럽 -->
+  <path d="M100 92 Q118 92 124 100 Q128 108 118 110 Q114 122 106 116 Q100 126 92 116 Q82 122 80 110 Q70 106 76 98 Q82 92 100 92 Z" fill="#D98E4A"/>
+  <!-- 버터 -->
+  <rect x="88" y="76" width="24" height="14" rx="4" fill="#FFF3B8" stroke="#E8D4BC" stroke-width="3"/>
+  <!-- 얼굴 -->
+  <circle cx="88" cy="130" r="4" fill="#6B4E45"/>
+  <circle cx="112" cy="130" r="4" fill="#6B4E45"/>
+  <path d="M94 138 Q100 144 106 138" fill="none" stroke="#6B4E45" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="78" cy="138" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="122" cy="138" r="4" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 김 -->
+  <path d="M64 60 Q70 68 64 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M136 60 Q142 68 136 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 딸기 장식 -->
+  <circle cx="152" cy="146" r="10" fill="#EF87A8"/>
+  <path d="M146 140 Q152 132 158 140" fill="none" stroke="#57B393" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="149" cy="146" r="1.4" fill="#FFF9F1"/>
+  <circle cx="155" cy="149" r="1.4" fill="#FFF9F1"/>
+</svg>
