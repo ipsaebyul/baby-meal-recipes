@@ -11,6 +11,7 @@ const state = {
   category: '전체',
   screen: 'fridge',        // fridge | recipes | detail | storage
   detailId: null,
+  storage: null,           // 보관기간 데이터 (storage.json)
   user: null,              // 로그인한 계정 (없으면 null)
   fridge: [],              // 로그인한 계정의 냉장고 재료 이름
   authMode: 'login',       // login | signup
@@ -41,6 +42,68 @@ async function loadData() {
 
 function iconFor(recipe) {
   return recipe.icon || CATEGORY_ICONS[recipe.category] || FALLBACK_ICON;
+}
+
+/* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
+async function loadStorage() {
+  const res = await fetch('storage.json?v=2');
+  state.storage = await res.json();
+}
+
+/* 재료 이름으로 보관기간 찾기 (긴 이름부터 맞춰서 "새송이버섯"이 "버섯"보다 먼저 걸리게) */
+function lifetimeFor(name) {
+  const lt = state.storage && state.storage.lifetimes;
+  if (!lt) return null;
+  const keys = Object.keys(lt).sort((a, b) => b.length - a.length);
+  for (const k of keys) {
+    if (matches(name, k)) return lt[k];
+  }
+  return null;
+}
+
+function todayLocal() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+function toISODate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* 넣은 날(또는 DB의 created_at) 기준으로 먹는 기한 날짜 계산 */
+function expiryFor(name, fromISO) {
+  const lt = lifetimeFor(name);
+  if (!lt) return null;
+  const base = fromISO ? new Date(fromISO) : todayLocal();
+  if (isNaN(base)) return null;
+  base.setHours(0, 0, 0, 0);
+  base.setDate(base.getDate() + lt.days);
+  return toISODate(base);
+}
+/* 오늘부터 기한까지 남은 일수 (0=오늘까지, 음수=지남) */
+function daysLeft(iso) {
+  if (!iso) return null;
+  const e = new Date(iso + 'T00:00:00');
+  if (isNaN(e)) return null;
+  return Math.round((e - todayLocal()) / 86400000);
+}
+function expiryLabel(iso) {
+  const n = daysLeft(iso);
+  if (n === null) return '';
+  if (n < 0) return '기한 지남';
+  if (n === 0) return '오늘까지';
+  if (n === 1) return '내일까지';
+  return n + '일 남음';
+}
+function expiryClass(iso) {
+  const n = daysLeft(iso);
+  if (n === null) return '';
+  if (n < 0) return 'exp-over';
+  if (n === 0) return 'exp-today';
+  if (n <= 3) return 'exp-soon';
+  return 'exp-ok';
+}
+function fridgeNames() {
+  return state.fridge.map(f => f.name);
 }
 
 /* ---------- 재료 매칭 ---------- */
@@ -105,6 +168,8 @@ function renderAuthModal() {
   document.getElementById('auth-toggle').textContent = login
     ? '아직 계정이 없어요 · 회원가입'
     : '이미 계정이 있어요 · 로그인';
+  document.getElementById('auth-password2').hidden = login;
+  document.getElementById('auth-password2').value = '';
   document.getElementById('auth-error').textContent = '';
 }
 
@@ -123,6 +188,11 @@ async function submitAuth() {
   const password = document.getElementById('auth-password').value;
   const errEl = document.getElementById('auth-error');
   if (!email || !password) { errEl.textContent = '이메일과 비밀번호를 모두 적어 주세요.'; return; }
+  if (state.authMode === 'signup') {
+    const password2 = document.getElementById('auth-password2').value;
+    if (password.length < 6) { errEl.textContent = '비밀번호는 6자 이상으로 해 주세요.'; return; }
+    if (password !== password2) { errEl.textContent = '비밀번호가 서로 달라요. 한 번 더 확인해 주세요.'; return; }
+  }
   state.authBusy = true;
   errEl.textContent = '';
   try {
@@ -194,9 +264,13 @@ async function migrateLocalFridge(uid) {
 async function loadFridgeFromDB() {
   if (!state.user) { state.fridge = []; return; }
   const { data, error } = await sb.from('fridge_items')
-    .select('name').eq('user_id', state.user.id).order('created_at');
+    .select('name, expires_on, created_at').eq('user_id', state.user.id).order('created_at');
   if (error) { toast('냉장고를 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-  state.fridge = (data || []).map(r => r.name);
+  /* 기한이 저장 안 된 옛 재료는 넣은 날짜로 계산해서 보여줘요 */
+  state.fridge = (data || []).map(r => ({
+    name: r.name,
+    expires_on: r.expires_on || expiryFor(r.name, (r.created_at || '').slice(0, 10)),
+  }));
 }
 
 /* ---------- 화면 전환 ---------- */
@@ -220,25 +294,68 @@ function renderFridge() {
   if (!state.user) {
     gate.hidden = false;
     inner.hidden = true;
+    updateTabBadge();
     return;
   }
   gate.hidden = true;
   inner.hidden = false;
 
-  const fridge = state.fridge;
+  /* 기한 가까운 순으로 정렬 (기한 없는 건 뒤로) */
+  const fridge = [...state.fridge].sort((a, b) => {
+    const da = daysLeft(a.expires_on), db = daysLeft(b.expires_on);
+    if (da === null && db === null) return 0;
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da - db;
+  });
+
   const listEl = document.getElementById('fridge-list');
   if (fridge.length === 0) {
     listEl.innerHTML = '<p class="empty">아직 비어 있어요. 위에서 재료를 넣어 보세요.</p>';
   } else {
-    listEl.innerHTML = fridge.map(s =>
-      `<span class="chip chip-stock">${s}<button class="chip-x" data-remove="${s}" aria-label="${s} 빼기">×</button></span>`
-    ).join('');
+    listEl.innerHTML = fridge.map(f => {
+      const cls = expiryClass(f.expires_on);
+      const label = expiryLabel(f.expires_on);
+      const dateHtml = f.expires_on
+        ? `<span class="chip-date ${cls}">${label}</span>`
+        : '';
+      return `<span class="chip chip-stock ${cls}">${f.name}${dateHtml}<button class="chip-x" data-remove="${f.name}" aria-label="${f.name} 빼기">×</button></span>`;
+    }).join('');
   }
-  const makeable = state.recipes.filter(r => analyzeRecipe(r, fridge).makeable).length;
+
+  /* 기한 임박/지남 알림 카드 */
+  const soon = fridge.filter(f => { const d = daysLeft(f.expires_on); return d !== null && d >= 0 && d <= 3; });
+  const over = fridge.filter(f => { const d = daysLeft(f.expires_on); return d !== null && d < 0; });
+  const alertEl = document.getElementById('fridge-alert');
+  let alertHtml = '';
+  if (over.length) {
+    alertHtml += `<p class="fa-line fa-over">😢 기한이 지났어요: ${over.map(f => f.name).join(', ')} — 상태를 확인해 보세요.</p>`;
+  }
+  if (soon.length) {
+    alertHtml += `<p class="fa-line fa-soon">⏰ 빨리 써야 해요: ${soon.map(f => `${f.name} ${expiryLabel(f.expires_on)}`).join(', ')}</p>`;
+  }
+  alertEl.innerHTML = alertHtml;
+  alertEl.hidden = !alertHtml;
+
+  const names = fridgeNames();
+  const makeable = state.recipes.filter(r => analyzeRecipe(r, names).makeable).length;
   const summaryEl = document.getElementById('fridge-summary');
   summaryEl.innerHTML = fridge.length === 0
     ? ''
-    : `지금 재료로 만들 수 있는 레시피가 <strong>${makeable}개</strong> 있어요.`;
+    : `지금 재료로 만들 수 있는 레시피가 <strong>${makeable}개</strong> 있어요.` +
+      '<p class="fridge-legend">날짜는 보관기간 탭 기준으로 자동 계산해요. 기간이 범위면 짧은 쪽(안전한 쪽)으로 잡았어요.</p>';
+  updateTabBadge();
+}
+
+/* 냉장고 탭에 임박 표시 점 */
+function updateTabBadge() {
+  const tab = document.querySelector('.tabbar .tab[data-screen="fridge"]');
+  if (!tab) return;
+  const urgent = state.user && state.fridge.some(f => {
+    const d = daysLeft(f.expires_on);
+    return d !== null && d <= 1;
+  });
+  tab.classList.toggle('has-urgent', !!urgent);
 }
 
 /* ---------- 렌더: 목록 ---------- */
@@ -250,7 +367,7 @@ function renderFilters() {
 }
 
 function renderList() {
-  const fridge = state.user ? state.fridge : [];
+  const fridge = state.user ? fridgeNames() : [];
   let list = state.recipes.filter(r => {
     if (state.category !== '전체' && r.category !== state.category) return false;
     if (state.query) {
@@ -314,7 +431,7 @@ function renderList() {
 function renderDetail() {
   const r = state.recipes.find(x => x.id === state.detailId);
   if (!r) { showScreen('recipes'); return; }
-  const fridge = state.user ? state.fridge : [];
+  const fridge = state.user ? fridgeNames() : [];
   const a = analyzeRecipe(r, fridge);
 
   const ingredientsHtml = r.ingredients.map(i => {
@@ -368,8 +485,8 @@ function renderDetail() {
 async function renderStorage() {
   const wrap = document.getElementById('storage-body');
   try {
-    const res = await fetch('storage.json');
-    const data = await res.json();
+    if (!state.storage) await loadStorage();
+    const data = state.storage;
     wrap.innerHTML = (data.blocks || []).map(block => {
       const head = `
         <div class="st-head">
@@ -411,11 +528,13 @@ async function renderStorage() {
 async function addStock(name) {
   name = (name || '').trim();
   if (!name || !state.user) return;
-  if (state.fridge.some(s => norm(s) === norm(name))) return;
+  if (state.fridge.some(f => norm(f.name) === norm(name))) return;
+  const exp = expiryFor(name);
+  const row = { user_id: state.user.id, name, expires_on: exp };
   const { error } = await sb.from('fridge_items')
-    .insert({ user_id: state.user.id, name });
+    .insert(row);
   if (error) { toast('저장에 실패했어요. 잠시 후 다시 시도해 주세요.'); return; }
-  state.fridge.push(name);
+  state.fridge.push({ name, expires_on: exp });
   renderFridge();
   renderList();
 }
@@ -425,7 +544,7 @@ async function removeStock(name) {
   const { error } = await sb.from('fridge_items')
     .delete().eq('user_id', state.user.id).eq('name', name);
   if (error) { toast('삭제에 실패했어요. 잠시 후 다시 시도해 주세요.'); return; }
-  state.fridge = state.fridge.filter(s => s !== name);
+  state.fridge = state.fridge.filter(f => f.name !== name);
   renderFridge();
   renderList();
   if (state.screen === 'detail') renderDetail();
@@ -437,14 +556,14 @@ async function cookRecipe(id) {
   const used = [];
   r.ingredients.forEach(i => {
     if (isFreeIngredient(i)) return;
-    const f = state.fridge.find(s => matches(s, i.name) && !used.includes(s));
-    if (f) used.push(f);
+    const f = state.fridge.find(s => matches(s.name, i.name) && !used.includes(s.name));
+    if (f) used.push(f.name);
   });
   if (used.length === 0) { toast('냉장고에서 뺄 재료가 없어요.'); return; }
   const { error } = await sb.from('fridge_items')
     .delete().eq('user_id', state.user.id).in('name', used);
   if (error) { toast('재료를 빼지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
-  state.fridge = state.fridge.filter(s => !used.includes(s));
+  state.fridge = state.fridge.filter(f => !used.includes(f.name));
   renderFridge(); renderList(); renderDetail();
   toast('재료를 냉장고에서 뺐어요. 맛있게 드세요!');
 }
@@ -454,11 +573,11 @@ async function fillMissing(id) {
   if (!r || !state.user) return;
   const a = analyzeRecipe(r, state.fridge);
   if (a.missing.length === 0) return;
-  const rows = a.missing.map(i => ({ user_id: state.user.id, name: i.name }));
+  const rows = a.missing.map(i => ({ user_id: state.user.id, name: i.name, expires_on: expiryFor(i.name) }));
   const { error } = await sb.from('fridge_items')
     .upsert(rows, { onConflict: 'user_id,name', ignoreDuplicates: true });
   if (error) { toast('재료를 채우지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
-  a.missing.forEach(i => state.fridge.push(i.name));
+  a.missing.forEach(i => state.fridge.push({ name: i.name, expires_on: expiryFor(i.name) }));
   renderFridge(); renderList(); renderDetail();
   toast('부족한 재료를 냉장고에 채웠어요.');
 }
@@ -541,7 +660,7 @@ function bind() {
 }
 
 /* ---------- 시작 ---------- */
-loadData().then(() => {
+Promise.all([loadData(), loadStorage()]).then(() => {
   bind();
   renderFilters();
   renderList();
