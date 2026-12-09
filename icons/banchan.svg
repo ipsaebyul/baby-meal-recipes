@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#D5F0E5"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="118" rx="72" ry="42" fill="#FFFFFF"/>
+  <ellipse cx="100" cy="118" rx="72" ry="42" fill="none" stroke="#8CD0BB" stroke-width="5"/>
+  <ellipse cx="100" cy="118" rx="52" ry="28" fill="#F4FAF7"/>
+  <!-- 계란프라이 -->
+  <path d="M62 110 Q58 96 74 92 Q86 82 102 90 Q120 84 130 96 Q142 102 134 114 Q138 128 120 132 Q104 142 88 134 Q68 136 64 122 Q58 116 62 110 Z" fill="#FFFFFF" stroke="#EDE0C8" stroke-width="3"/>
+  <circle cx="99" cy="112" r="16" fill="#FFC93C"/>
+  <circle cx="94" cy="107" r="5" fill="#FFE9A8"/>
+  <!-- 얼굴 -->
+  <circle cx="93" cy="114" r="2.6" fill="#6B4E45"/>
+  <circle cx="105" cy="114" r="2.6" fill="#6B4E45"/>
+  <path d="M95 119 Q99 122 103 119" fill="none" stroke="#6B4E45" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 브로콜리 -->
+  <circle cx="146" cy="96" r="10" fill="#57B393"/>
+  <circle cx="156" cy="102" r="9" fill="#4FA98D"/>
+  <circle cx="148" cy="106" r="8" fill="#8CD0BB"/>
+  <rect x="146" y="110" width="7" height="12" rx="3" fill="#C9E7B7"/>
+  <!-- 김말이 느낌 소품 -->
+  <rect x="38" y="86" width="20" height="14" rx="7" fill="#EF87A8"/>
+</svg>
