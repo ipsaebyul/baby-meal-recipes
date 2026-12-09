@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FDF0E4"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="150" rx="64" ry="18" fill="#FFFFFF" stroke="#E8D4BC" stroke-width="4"/>
+  <!-- 불고기 고기 -->
+  <ellipse cx="98" cy="134" rx="50" ry="18" fill="#C98D5C"/>
+  <ellipse cx="98" cy="130" rx="50" ry="17" fill="#E0A870"/>
+  <!-- 고기 조각들 -->
+  <path d="M64 126 Q72 118 84 124 Q82 134 70 134 Q62 132 64 126 Z" fill="#A87550"/>
+  <path d="M118 122 Q130 116 138 124 Q136 134 124 132 Q116 130 118 122 Z" fill="#A87550"/>
+  <!-- 가운데 고기 (얼굴) -->
+  <path d="M84 122 Q100 112 114 122 Q116 136 100 138 Q84 136 84 122 Z" fill="#96613E"/>
+  <circle cx="93" cy="124" r="3.6" fill="#3E2A1E"/>
+  <circle cx="107" cy="124" r="3.6" fill="#3E2A1E"/>
+  <path d="M95 131 Q100 136 105 131" fill="none" stroke="#3E2A1E" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="85" cy="130" r="3.4" fill="#F7A8C0" opacity="0.7"/>
+  <circle cx="115" cy="130" r="3.4" fill="#F7A8C0" opacity="0.7"/>
+  <!-- 윤기 -->
+  <path d="M88 118 Q94 114 100 116" fill="none" stroke="#D9A67E" stroke-width="3" stroke-linecap="round"/>
+  <!-- 당근 양파 -->
+  <path d="M72 138 L86 136" stroke="#F2824F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M112 140 L126 138" stroke="#F2824F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M94 142 L106 140" stroke="#FFF3E0" stroke-width="4" stroke-linecap="round"/>
+  <!-- 김 -->
+  <path d="M60 60 Q66 68 60 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 60 Q146 68 140 76" fill="none" stroke="#C9B8A8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 옆 배 소품 -->
+  <circle cx="156" cy="122" r="13" fill="#FBE3B8" stroke="#E8CFA0" stroke-width="2.5"/>
+  <path d="M156 109 Q156 103 152 100" fill="none" stroke="#8A5A44" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M157 107 Q165 101 168 109 Q161 113 157 107 Z" fill="#57B393"/>
+  <circle cx="151" cy="119" r="2.5" fill="#FFF6E6"/>
+</svg>
