@@ -13,6 +13,22 @@
   </header>
 
   <main>
+    <section class="fridge" id="fridge-section">
+      <h2>우리집 냉장고</h2>
+      <p class="fridge-hint">집에 있는 재료를 넣어 두면 지금 만들 수 있는 레시피 순으로 보여줘요. 장 본 건 넣고, 다 쓴 건 빼주세요.</p>
+      <div class="fridge-input-row">
+        <input
+          type="text"
+          id="fridge-input"
+          class="fridge-input"
+          placeholder="재료 넣기 (예: 당근, 감자)"
+          autocomplete="off"
+        >
+        <button class="fridge-add" id="fridge-add">넣기</button>
+      </div>
+      <div class="fridge-items" id="fridge-items"></div>
+    </section>
+
     <div class="controls">
       <input
         type="search"
@@ -21,6 +37,7 @@
         placeholder="이름이나 재료로 찾기 (예: 단호박)"
         autocomplete="off"
       >
+      <div class="category-filters" id="category-filters"></div>
     </div>
 
     <p class="result-count" id="result-count"></p>
@@ -40,6 +57,7 @@
       <div class="modal-body">
         <div class="badge-row" id="modal-badges"></div>
         <h2 id="modal-title"></h2>
+        <p class="modal-missing" id="modal-missing" hidden></p>
         <h3>재료</h3>
         <ul class="ingredient-list" id="modal-ingredients"></ul>
         <h3>만드는 법</h3>
@@ -48,12 +66,13 @@
           <h3>메모</h3>
           <p id="modal-memo"></p>
         </div>
+        <button class="cook-button" id="cook-button" hidden>이 레시피로 요리했어요 (냉장고에서 재료 빼기)</button>
       </div>
     </article>
   </div>
 
   <footer class="site-footer">
-    <p>레시피는 <code>recipes.json</code>에 저장돼요. 새 레시피는 인스팅트에게 보내면 등록해 줘요.</p>
+    <p>레시피는 <code>recipes.json</code>에, 냉장고 재료는 이 기기에만 저장돼요. 새 레시피는 인스팅트에게 보내면 등록해 줘요.</p>
   </footer>
 
   <script src="app.js"></script>
