@@ -133,7 +133,8 @@ function renderAuth() {
   const area = document.getElementById('auth-area');
   if (state.user) {
     const email = state.user.email || '';
-    const short = email.split('@')[0] || '내 계정';
+    const nick = (state.user.user_metadata && state.user.user_metadata.nickname) || '';
+    const short = nick || email.split('@')[0] || '내 계정';
     area.innerHTML = `
       <span class="acct" title="${email}">${short} 님</span>
       <button id="logout-btn" class="acct-logout">로그아웃</button>`;
@@ -170,6 +171,8 @@ function renderAuthModal() {
     : '이미 계정이 있어요 · 로그인';
   document.getElementById('auth-password2').hidden = login;
   document.getElementById('auth-password2').value = '';
+  document.getElementById('auth-nickname').hidden = login;
+  document.getElementById('auth-nickname').value = '';
   document.getElementById('auth-error').textContent = '';
 }
 
@@ -193,6 +196,9 @@ async function submitAuth() {
     if (password.length < 6) { errEl.textContent = '비밀번호는 6자 이상으로 해 주세요.'; return; }
     if (password !== password2) { errEl.textContent = '비밀번호가 서로 달라요. 한 번 더 확인해 주세요.'; return; }
   }
+  const nickname = state.authMode === 'signup'
+    ? document.getElementById('auth-nickname').value.trim()
+    : '';
   state.authBusy = true;
   errEl.textContent = '';
   try {
@@ -200,7 +206,10 @@ async function submitAuth() {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) { errEl.textContent = authErrorMessage(error); return; }
     } else {
-      const { data, error } = await sb.auth.signUp({ email, password });
+      const { data, error } = await sb.auth.signUp({
+        email, password,
+        options: nickname ? { data: { nickname } } : undefined,
+      });
       if (error) { errEl.textContent = authErrorMessage(error); return; }
       if (data && data.user && data.user.identities && data.user.identities.length === 0) {
         errEl.textContent = '이미 가입된 이메일이에요. 로그인해 보세요.';
