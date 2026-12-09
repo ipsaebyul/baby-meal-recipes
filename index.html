@@ -1,80 +1,59 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>아기밥 레시피 저장소</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥣 아기밥 레시피 저장소</title>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-  <header class="site-header">
-    <h1>🥣 아기밥 레시피 저장소</h1>
-    <p class="subtitle">직접 만들어 준 아기밥, 잊지 않게 저장해 두는 곳</p>
+<div id="app">
+
+  <header class="app-header">
+    <div class="header-art"><img src="icons/kitchen.svg" alt="파스텔 부엌 일러스트"></div>
+    <h1>🥣 아기밥 레시피</h1>
+    <p class="tagline">우리 아이 유아식 레시피 저장소</p>
   </header>
 
-  <main>
-    <section class="fridge" id="fridge-section">
-      <h2>우리집 냉장고</h2>
-      <p class="fridge-hint">집에 있는 재료를 넣어 두면 지금 만들 수 있는 레시피 순으로 보여줘요. 장 본 건 넣고, 다 쓴 건 빼주세요.</p>
-      <div class="fridge-input-row">
-        <input
-          type="text"
-          id="fridge-input"
-          class="fridge-input"
-          placeholder="재료 넣기 (예: 당근, 감자)"
-          autocomplete="off"
-        >
-        <button class="fridge-add" id="fridge-add">넣기</button>
+  <main id="screens">
+
+    <!-- 화면 1: 냉장고 -->
+    <section id="screen-fridge" class="screen">
+      <h2 class="screen-title">우리집 냉장고</h2>
+      <p class="screen-desc">냉장고에 있는 재료를 넣어두면, 지금 만들 수 있는 레시피를 알려드려요. 이 내용은 이 기기에만 저장돼요.</p>
+      <div class="fridge-add">
+        <input type="text" id="fridge-input" placeholder="재료 이름 (예: 당근)">
+        <button id="fridge-add-btn" class="btn btn-primary">넣기</button>
       </div>
-      <div class="fridge-items" id="fridge-items"></div>
+      <div id="fridge-list" class="fridge-list"></div>
+      <div id="fridge-summary" class="fridge-summary"></div>
+      <button id="goto-recipes" class="btn btn-ghost">레시피 보러 가기 →</button>
     </section>
 
-    <div class="controls">
-      <input
-        type="search"
-        id="search-input"
-        class="search-input"
-        placeholder="이름이나 재료로 찾기 (예: 단호박)"
-        autocomplete="off"
-      >
-      <div class="category-filters" id="category-filters"></div>
-    </div>
+    <!-- 화면 2: 레시피 목록 -->
+    <section id="screen-recipes" class="screen">
+      <h2 class="screen-title">레시피</h2>
+      <input type="text" id="search" class="search" placeholder="이름이나 재료로 찾기 (예: 당근)">
+      <div id="category-filters" class="filters"></div>
+      <p id="fridge-hint" class="fridge-hint"></p>
+      <div id="recipe-list" class="recipe-list"></div>
+    </section>
 
-    <p class="result-count" id="result-count"></p>
+    <!-- 화면 3: 레시피 상세 -->
+    <section id="screen-detail" class="screen">
+      <button id="detail-back" class="btn btn-ghost btn-back">← 목록으로</button>
+      <article id="detail-body"></article>
+    </section>
 
-    <section class="recipe-grid" id="recipe-grid" aria-live="polite"></section>
-
-    <p class="empty-message" id="empty-message" hidden>
-      찾는 레시피가 없어요. 다른 단어로 검색해 보세요.
-    </p>
   </main>
 
-  <div class="modal" id="modal" hidden>
-    <div class="modal-backdrop" id="modal-backdrop"></div>
-    <article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal-close" id="modal-close" aria-label="닫기">✕</button>
-      <div class="modal-photo" id="modal-photo" hidden></div>
-      <div class="modal-body">
-        <div class="badge-row" id="modal-badges"></div>
-        <h2 id="modal-title"></h2>
-        <p class="modal-missing" id="modal-missing" hidden></p>
-        <h3>재료</h3>
-        <ul class="ingredient-list" id="modal-ingredients"></ul>
-        <h3>만드는 법</h3>
-        <ol class="step-list" id="modal-steps"></ol>
-        <div class="memo-box" id="modal-memo-wrap" hidden>
-          <h3>메모</h3>
-          <p id="modal-memo"></p>
-        </div>
-        <button class="cook-button" id="cook-button" hidden>이 레시피로 요리했어요 (냉장고에서 재료 빼기)</button>
-      </div>
-    </article>
-  </div>
+  <!-- 하단 탭 내비게이션 -->
+  <nav class="tabbar">
+    <button class="tab" data-screen="fridge"><img class="tab-icon" src="icons/fridge.svg" alt="">냉장고</button>
+    <button class="tab" data-screen="recipes"><img class="tab-icon" src="icons/bap.svg" alt="">레시피</button>
+  </nav>
 
-  <footer class="site-footer">
-    <p>레시피는 <code>recipes.json</code>에, 냉장고 재료는 이 기기에만 저장돼요. 새 레시피는 인스팅트에게 보내면 등록해 줘요.</p>
-  </footer>
-
-  <script src="app.js"></script>
+</div>
+<script src="app.js?v=2"></script>
 </body>
 </html>
