@@ -1,10 +1,10 @@
 /* 아기밥 레시피 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v3';
+const CACHE = 'baby-meal-v4';
 const SHELL = [
   './',
   './index.html',
   './style.css?v=5',
-  './app.js?v=10',
+  './app.js?v=11',
   './config.js?v=1',
   './manifest.webmanifest',
   './icons/kitchen.svg',

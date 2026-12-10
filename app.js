@@ -26,18 +26,22 @@ const CATEGORY_ICONS = {
   '간식': 'icons/gansik.svg',
 };
 const FALLBACK_ICON = 'icons/bap.svg';
+const CATEGORY_ORDER = ['밥', '반찬', '국', '간식'];  // 필터 칩 순서 (새 카테고리는 뒤에 붙어요)
 
 const FRIDGE_KEY = 'baby-meal-fridge-v1';        // 로그인 전 기기 저장분 (계정 이사용)
 const MIGRATED_PREFIX = 'baby-meal-migrated-v1:';
 
 /* ---------- 데이터 ---------- */
+/* 레시피는 로그인한 사람만 Supabase에서 받아와요. 로그인 전에는 데이터를 내려받지 않아요. */
 async function loadData() {
-  const res = await fetch('recipes.json');
-  const data = await res.json();
-  state.recipes = data.recipes || [];
-  state.categories = data.categories && data.categories.length
-    ? data.categories
-    : [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
+  if (!sb || !state.user) { state.recipes = []; state.categories = []; return; }
+  const { data, error } = await sb.from('recipes')
+    .select('id,name,category,ingredients,steps,memo,photo,icon,source,source_label')
+    .order('sort');
+  if (error) { toast('레시피를 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+  state.recipes = data || [];
+  const found = [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
+  state.categories = [...CATEGORY_ORDER, ...found.filter(c => !CATEGORY_ORDER.includes(c))];
 }
 
 function iconFor(recipe) {
@@ -243,7 +247,9 @@ async function initAuth() {
     } else if (state.user) {
       state.user = null;
       state.fridge = [];
-      renderAuth(); renderFridge(); renderList();
+      state.recipes = [];
+      state.categories = [];
+      renderAuth(); renderFridge(); renderFilters(); renderList();
       if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
     }
   });
@@ -254,8 +260,8 @@ async function onSignedIn(user) {
   renderAuth();
   renderFridge();   // 게이트 → 냉장고로 전환 (재료는 불러오는 중 표시)
   await migrateLocalFridge(user.id);
-  await loadFridgeFromDB();
-  renderFridge(); renderList();
+  await Promise.all([loadFridgeFromDB(), loadData()]);
+  renderFridge(); renderFilters(); renderList();
   if (state.screen === 'recipes') renderRecipeGate();
 }
 
@@ -722,7 +728,7 @@ function bind() {
 }
 
 /* ---------- 시작 ---------- */
-Promise.all([loadData(), loadStorage()]).then(() => {
+Promise.all([loadStorage()]).then(() => {
   bind();
   renderFilters();
   renderList();

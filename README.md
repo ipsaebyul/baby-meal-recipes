@@ -3,8 +3,8 @@
 우리 아이 유아식 레시피를 저장하고, 냉장고 재료로 지금 만들 수 있는 레시피를 찾아주는 작은 웹사이트예요.
 
 - 사이트: https://ipsaebyul.github.io/baby-meal-recipes/
-- 레시피는 로그인 없이 누구나 볼 수 있어요.
-- **로그인(이메일+비밀번호)** 하면 냉장고 재료가 계정에 저장돼서 폰·컴퓨터 어디서든 똑같이 보여요. (Supabase Auth + RLS로 본인 데이터만 보여요.) 회원가입은 비밀번호를 두 번 입력해서 오타를 막아요(두 칸이 다르면 가입 불가, 입력 확인용으로만 사용). 가입 때 적은 닉네임은 계정 메타데이터에 저장돼서 로그인 후 화면 상단에 "○○ 님"으로 보여요(닉네임이 없는 기존 계정은 이메일 앞부분).
+- **레시피는 로그인한 사람만** 볼 수 있어요. 데이터는 Supabase `recipes` 테이블에 있고, RLS로 로그인 전에는 한 줄도 내려오지 않아요.
+- **로그인(닉네임+비밀번호)** 하면 냉장고 재료가 계정에 저장돼서 폰·컴퓨터 어디서든 똑같이 보여요. (Supabase Auth + RLS로 본인 데이터만 보여요.) 회원가입은 비밀번호를 두 번 입력해서 오타를 막아요(두 칸이 다르면 가입 불가, 입력 확인용으로만 사용). 가입 때 적은 닉네임은 계정 메타데이터에 저장돼서 로그인 후 화면 상단에 "○○ 님"으로 보여요(닉네임이 없는 기존 계정은 이메일 앞부분).
 
 ## 화면 구성
 
@@ -46,16 +46,15 @@ index.html      화면 뼈대 (냉장고/레시피/상세/보관기간 4개 화�
 style.css       디자인 (테마 D: 차분한 크림)
 app.js          동작 (화면 전환, 검색/필터, 로그인, 냉장고 계정 저장, 보관기간 렌더)
 config.js       Supabase 연결 설정 (공개 가능한 publishable key만)
-recipes.json    레시피 데이터
-storage.json    야채 보관기간 데이터
+storage.json    야채 보관기간 데이터 (공개 정보, 로그인 없이 열람 가능)
 icons/          파스텔 SVG 일러스트
 ```
 
 ## Supabase (로그인·냉장고 저장)
 
 - 프로젝트: `baby-meal-recipes` (org `baby-meal`, 서울 리전) — 연못문파 프로젝트와 별개예요.
-- 테이블: `fridge_items` (user_id, name, created_at; user별 name 유니크)
-- RLS 정책: 본인 행만 select/insert/delete. anon key가 공개돼도 남의 냉장고는 못 봐요.
+- 테이블: `fridge_items` (user_id, name, created_at; user별 name 유니크), `recipes` (레시피 전체)
+- RLS 정책: `fridge_items`는 본인 행만 select/insert/delete, `recipes`는 로그인한 사람만 select. anon key가 공개돼도 남의 냉장고는 못 보고, 로그인 전에는 레시피도 한 줄도 안 내려와요.
 - 이메일 로그인: 이메일 확인(confirm email) 꺼져 있어서 가입 즉시 로그인돼요.
 - **시크릿 키·DB 비밀번호는 절대 커밋하지 마세요.** DB 비밀번호는 인스팅트 금고에 있어요.
 
