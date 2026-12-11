@@ -1,4 +1,4 @@
-/* 아기밥 레시피 저장소 — 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
+/* 아기 숟가락: 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
 
 const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined')
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -10,7 +10,10 @@ const state = {
   query: '',
   category: '전체',
   overlapOnly: false,      // 겹치는 레시피만 보기
-  screen: 'fridge',        // fridge | recipes | detail | storage
+  screen: 'home',          // home | fridge | recipes | detail | storage | games
+  recipeStatus: 'loading',
+  rankingReady: false,
+  detailOrigin: 'recipes',
   detailId: null,
   storage: null,           // 보관기간 데이터 (storage.json)
   user: null,              // 로그인한 계정 (없으면 null)
@@ -35,12 +38,18 @@ const MIGRATED_PREFIX = 'baby-meal-migrated-v1:';
 /* ---------- 데이터 ---------- */
 /* 레시피는 로그인한 사람만 Supabase에서 받아와요. 로그인 전에는 데이터를 내려받지 않아요. */
 async function loadData() {
-  if (!sb || !state.user) { state.recipes = []; state.categories = []; return; }
-  const { data, error } = await sb.from('recipes')
-    .select('id,name,category,ingredients,steps,memo,photo,icon,source,source_label')
-    .order('sort');
-  if (error) { toast('레시피를 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-  state.recipes = data || [];
+  if (!sb || !state.user) return;
+  const userId = state.user.id;
+  const fields = 'id,name,category,ingredients,steps,memo,photo,icon,source,source_label,sort';
+  let result = await sb.from('recipes').select(fields + ',created_at,view_count').order('sort');
+  const rankingReady = !result.error;
+  // Keep the existing recipe list usable if ranking columns have not propagated yet.
+  if (result.error) result = await sb.from('recipes').select(fields).order('sort');
+  if (state.user?.id !== userId) return;
+  state.rankingReady = rankingReady;
+  state.recipeStatus = result.error ? 'error' : 'ready';
+  if (result.error) { toast('레시피를 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+  state.recipes = result.data || [];
   const found = [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
   state.categories = [...CATEGORY_ORDER, ...found.filter(c => !CATEGORY_ORDER.includes(c))];
 }
@@ -243,20 +252,22 @@ async function submitAuth() {
 async function initAuth() {
   renderAuth();
   renderFridge();
-  if (!sb) return;
-  const { data } = await sb.auth.getSession();
+  if (!sb) { state.recipeStatus = 'error'; renderHome(); return; }
+  const { data, error } = await sb.auth.getSession();
   if (data && data.session && data.session.user) {
     await onSignedIn(data.session.user);
-  }
+  } else { state.recipeStatus = error ? 'error' : 'ready'; renderHome(); }
   sb.auth.onAuthStateChange(async (event, session) => {
     if (session && session.user) {
-      if (!state.user || state.user.id !== session.user.id) await onSignedIn(session.user);
+      if (!state.user || state.user.id !== session.user.id) setTimeout(() => onSignedIn(session.user), 0);
     } else if (state.user) {
       state.user = null;
       state.fridge = [];
       state.recipes = [];
       state.categories = [];
-      renderAuth(); renderFridge(); renderFilters(); renderList();
+      state.recipeStatus = 'ready';
+      state.rankingReady = false;
+      renderAuth(); renderFridge(); renderFilters(); renderList(); renderHome();
       if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
     }
   });
@@ -264,11 +275,17 @@ async function initAuth() {
 
 async function onSignedIn(user) {
   state.user = user;
+  state.recipes = [];
+  state.rankingReady = false;
+  state.recipeStatus = 'loading';
+  renderHome();
   renderAuth();
   renderFridge();   // 게이트 → 냉장고로 전환 (재료는 불러오는 중 표시)
   await migrateLocalFridge(user.id);
+  if (state.user?.id !== user.id) return;
   await Promise.all([loadFridgeFromDB(), loadData()]);
-  renderFridge(); renderFilters(); renderList();
+  if (state.user?.id !== user.id) return;
+  renderFridge(); renderFilters(); renderList(); renderHome();
   if (state.screen === 'recipes') renderRecipeGate();
 }
 
@@ -302,7 +319,7 @@ async function loadFridgeFromDB() {
 }
 
 /* ---------- 뒤로가기: 먼저 홈으로, 홈에서 두 번 누르면 종료 ---------- */
-const HOME_SCREEN = 'fridge';
+const HOME_SCREEN = 'home';
 let navFromPop = false;
 let exitArmUntil = 0;
 
@@ -334,8 +351,10 @@ function showScreen(name, detailId) {
     name = 'recipes';
     detailId = null;
   }
+  if (name === 'detail' && !navFromPop) state.detailOrigin = state.screen === HOME_SCREEN ? HOME_SCREEN : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
+  document.getElementById('app-header').hidden = name === HOME_SCREEN;
   if (!navFromPop) {
     try { history.pushState({ s: name, d: state.detailId }, ''); } catch (e) {}
   }
@@ -346,10 +365,72 @@ function showScreen(name, detailId) {
   document.querySelectorAll('.tabbar .tab').forEach(t => {
     t.classList.toggle('active', t.dataset.screen === tabFor);
   });
-  if (name === 'detail') renderDetail();
+  if (name === 'detail') {
+    document.getElementById('detail-back').textContent = state.detailOrigin === HOME_SCREEN ? '← 메인으로' : '← 레시피 목록';
+    renderDetail();
+  }
+  if (name === HOME_SCREEN) renderHome();
   if (name === 'recipes') renderRecipeGate();
   syncTopMenu(name);
   window.scrollTo(0, 0);
+}
+
+/* 첫 화면에는 로그인한 계정의 레시피만 표시합니다. */
+const registrationDate = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit',
+});
+function renderHome() {
+  const visible = !!state.user && state.recipeStatus === 'ready' && state.rankingReady;
+  document.getElementById('home-login').hidden = !!state.user || state.recipeStatus === 'loading';
+  const byOrder = (a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.id.localeCompare(b.id);
+  const registered = r => r.created_at ? Date.parse(r.created_at) : -Infinity;
+  const common = state.recipeStatus === 'loading' ? '불러오는 중이에요.'
+    : !state.user ? '로그인 후 볼 수 있어요.'
+    : !visible ? '목록을 불러오지 못했어요.' : '아직 레시피가 없어요.';
+  const popular = visible ? [...state.recipes].filter(r => r.view_count > 0).sort((a, b) => b.view_count - a.view_count || byOrder(a, b)) : [];
+  const recent = visible ? [...state.recipes].filter(r => r.created_at).sort((a, b) => registered(b) - registered(a) || byOrder(a, b)) : [];
+  const groups = [
+    ['home-popular', popular, visible && state.recipes.length ? '조회수가 쌓이면 표시돼요.' : common, (r) => `조회 ${Number(r.view_count).toLocaleString('ko-KR')}`],
+    ['home-new', recent, visible && state.recipes.length ? '등록일이 기록된 레시피가 여기에 표시돼요.' : common, r => registrationDate.format(new Date(r.created_at))],
+  ];
+  groups.forEach(([id, recipes, empty, subtitle]) => {
+    const list = document.getElementById(id);
+    const status = document.getElementById(id + '-empty');
+    status.textContent = empty;
+    status.hidden = recipes.length > 0;
+    list.replaceChildren(...recipes.slice(0, 5).map((r, i) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.className = 'home-row';
+      button.type = 'button';
+      button.dataset.homeOpen = r.id;
+      const tag = document.createElement('span');
+      tag.className = 'home-tag';
+      tag.textContent = id === 'home-popular' ? i + 1 : '✿';
+      tag.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span');
+      name.className = 'home-name';
+      name.textContent = r.name;
+      const meta = document.createElement('small');
+      meta.textContent = subtitle(r);
+      button.append(tag, name, meta);
+      item.append(button);
+      return item;
+    }));
+  });
+}
+
+function openRecipe(id) {
+  const recipe = state.user && state.recipes.find(r => r.id === id);
+  if (!recipe) return;
+  showScreen('detail', id);
+  if (!sb || !state.rankingReady) return;
+  sb.rpc('record_recipe_view', { recipe_id: id }).then(({ data, error }) => {
+    if (!error && data !== null) {
+      recipe.view_count = Math.max(Number(recipe.view_count) || 0, Number(data));
+      if (state.screen === HOME_SCREEN) renderHome();
+    }
+  });
 }
 
 /* 레시피 목록/상세는 로그인한 사람만 */
@@ -702,10 +783,14 @@ var GAME_SCREENS = { games: true };
 function syncTopMenu(name) {
   var inGames = !!GAME_SCREENS[name];
   document.querySelectorAll('.topmenu__item').forEach(function (b) {
-    b.classList.toggle('is-active', (b.dataset.area === 'games') === inGames);
+    const active = name !== HOME_SCREEN && ((b.dataset.area === 'games') === inGames);
+    b.classList.toggle('is-active', active);
+    if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   var tabbar = document.querySelector('.tabbar');
-  if (tabbar) { tabbar.hidden = inGames; }
+  if (tabbar) { tabbar.hidden = inGames || name === HOME_SCREEN; }
+  const brand = document.getElementById('home-brand');
+  if (name === HOME_SCREEN) brand.setAttribute('aria-current', 'page'); else brand.removeAttribute('aria-current');
 }
 function openSsukssuk() {
   if (!window.YM_GYEONGDAN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
@@ -719,7 +804,15 @@ function bind() {
   });
 
   document.querySelectorAll('.topmenu__item').forEach(b => {
-    b.addEventListener('click', () => showScreen(b.dataset.area === 'games' ? 'games' : HOME_SCREEN));
+    b.addEventListener('click', () => showScreen(b.dataset.area === 'games' ? 'games' : 'fridge'));
+  });
+  document.getElementById('home-brand').addEventListener('click', () => {
+    if (state.screen !== HOME_SCREEN) showScreen(HOME_SCREEN);
+  });
+  document.getElementById('home-login-btn').addEventListener('click', () => openAuth('login'));
+  document.querySelector('.home-grid').addEventListener('click', e => {
+    const row = e.target.closest('[data-home-open]');
+    if (row) openRecipe(row.dataset.homeOpen);
   });
   const ssukCard = document.querySelector('[data-game="ssukssuk"]');
   if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
@@ -760,10 +853,10 @@ function bind() {
 
   document.getElementById('recipe-list').addEventListener('click', e => {
     const card = e.target.closest('[data-open]');
-    if (card) showScreen('detail', card.dataset.open);
+    if (card) openRecipe(card.dataset.open);
   });
 
-  document.getElementById('detail-back').addEventListener('click', () => showScreen('recipes'));
+  document.getElementById('detail-back').addEventListener('click', () => showScreen(state.detailOrigin));
 
   document.getElementById('detail-body').addEventListener('click', e => {
     const cook = e.target.closest('[data-cook]');
@@ -788,16 +881,18 @@ function bind() {
 }
 
 /* ---------- 시작 ---------- */
-Promise.all([loadStorage()]).then(() => {
+Promise.resolve().then(() => {
   bind();
   renderFilters();
   renderList();
-  renderStorage();
+  loadStorage().then(renderStorage).catch(() => {
+    document.getElementById('screen-storage').append('보관기간을 불러오지 못했어요.');
+  });
   navFromPop = true;
-  showScreen('fridge');
+  showScreen(HOME_SCREEN);
   try {
-    history.replaceState({ s: 'fridge', d: null }, '');
-    history.pushState({ s: 'fridge', d: null, trap: 1 }, '');
+    history.replaceState({ s: HOME_SCREEN, d: null }, '');
+    history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '');
   } catch (e) {}
   return initAuth();
 }).catch(err => {

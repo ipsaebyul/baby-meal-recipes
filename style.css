@@ -445,3 +445,36 @@ body {
 .game-card__text { display: flex; flex-direction: column; gap: 3px; }
 .game-card__name { font-size: 16px; font-weight: 700; color: var(--ink); }
 .game-card__desc { font-size: 13px; color: var(--ink-soft); }
+
+/* 아기 숟가락 첫 화면 */
+.topmenu__brand { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; background: transparent; border: 0; cursor: pointer; }
+.topmenu__brand svg { flex: none; }
+.topmenu__brand:focus-visible, .home-row:focus-visible { outline: 2px solid #94616B; outline-offset: 3px; }
+.topmenu__items { align-items: center; }
+.topmenu__items:has(.acct) { flex-wrap: wrap; justify-content: flex-end; row-gap: 3px; }
+#screen-home { padding: 14px 14px 0; }
+.spoon-hero { text-align: center; position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; padding: 13px 12px 17px; background: radial-gradient(ellipse at 50% 46%,#FFF8E9 14%,transparent 70%),linear-gradient(126deg,#F9E2E5,#FFEFDB 65%,#F9E6CB); border: 1px solid #F1DED4; }
+.spoon-hero::before, .spoon-hero::after { content: ''; position: absolute; z-index: -1; background: #FFF8EE64; border-radius: 50%; width: 230px; height: 230px; }
+.spoon-hero::before { left: -128px; top: 0; }
+.spoon-hero::after { right: -145px; top: 19px; }
+.spoon-hero svg { width: 204px; max-width: 100%; height: 128px; display: block; margin: 0 auto 3px; }
+.spoon-hero h1 { font-size: clamp(22px, 6.6vw, 26px); letter-spacing: -.07em; font-weight: 820; color: #694942; line-height: 1.25; }
+.spoon-hero p { font-size: 12px; color: #775B51; margin-top: 6px; }
+.home-login { margin: 12px 0; padding: 10px 12px; text-align: center; font-size: 12px; color: #775B51; }
+.home-login .btn { margin-top: 6px; min-height: 44px; }
+.home-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.home-card { min-width: 0; padding: 11px 9px 4px; border: 1px solid #EFDFCC; background: var(--card); border-radius: 16px; }
+.home-card h2 { font-size: 15px; font-weight: 800; white-space: nowrap; line-height: 1.4; }
+.home-card h2 span, .home-tag { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; color: #925763; background: #F8E4E7; font-size: 12px; }
+.home-card h2 span { margin-right: 5px; }
+.home-card-new h2 span, .home-card-new .home-tag { background: #E5F0E5; color: #537258; }
+.home-order, .home-empty { color: #735E51; font-size: 11px; }
+.home-order { margin: 2px 0 5px 25px; }
+.home-empty { padding: 7px 0; word-break: keep-all; }
+.home-card ol { list-style: none; }
+.home-card li { border-top: 1px solid #F3E9DF; }
+.home-row { display: grid; width: 100%; grid-template-columns: 20px minmax(0,1fr); gap: 1px 5px; align-content: center; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: left; font-size: 12px; font-weight: 750; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.home-row:hover .home-name { text-decoration: underline; }
+.home-tag { grid-row: 1 / span 2; align-self: start; font-size: 10px; }
+.home-row small { grid-column: 2; font-size: 11px; color: #765F50; font-weight: 550; }
+@media (max-width: 345px) { #screen-home { padding-inline: 10px; } .topmenu__items { gap: 4px; } .topmenu__item, .btn-login { padding-inline: 7px; } .topmenu__icon { display: none; } .home-card h2 { font-size: 14px; } }

@@ -1,6 +1,6 @@
 {
-  "name": "아기밥 레시피",
-  "short_name": "아기밥",
+  "name": "아기 숟가락",
+  "short_name": "아기 숟가락",
   "description": "우리 아이 유아식 레시피 저장소",
   "start_url": "./index.html",
   "scope": "./",

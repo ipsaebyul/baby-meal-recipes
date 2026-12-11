@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🥣 아기밥 레시피 저장소</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>아기 숟가락</title>
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#D89AA0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="아기밥">
+<meta name="apple-mobile-web-app-title" content="아기 숟가락">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 </head>
 <body>
@@ -18,21 +18,39 @@
 
   <!-- 상단 메뉴 (앞으로 미니게임이 더 늘어나면 옆으로 밀어서 볼 수 있어요) -->
   <nav class="topmenu" aria-label="앱 메뉴">
-    <span class="topmenu__brand">🥣 아기밥 레시피</span>
+    <button id="home-brand" type="button" class="topmenu__brand" aria-current="page"><svg width="19" height="23" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 15v10" stroke="#ad6978" stroke-width="4" stroke-linecap="round"/><ellipse cx="12" cy="9" rx="6" ry="8" fill="#f1c2c9" stroke="#ad6978" stroke-width="1.5"/><path d="M9 9c0-2 1-3 2-4" fill="none" stroke="#fff7f3" stroke-width="1.5" stroke-linecap="round"/></svg>아기 숟가락</button>
     <div class="topmenu__items">
-      <button type="button" class="topmenu__item is-active" data-area="recipes"><span class="topmenu__icon" aria-hidden="true">🍚</span>유아식 레시피</button>
+      <button type="button" class="topmenu__item" data-area="recipes"><span class="topmenu__icon" aria-hidden="true">🍚</span>유아식 레시피</button>
       <button type="button" class="topmenu__item" data-area="games"><span class="topmenu__icon" aria-hidden="true">🍓</span>미니게임</button>
       <div id="auth-area" class="auth-area"></div>
     </div>
   </nav>
 
-  <header class="app-header">
+  <header class="app-header" id="app-header" hidden>
     <div class="header-art"><img src="icons/kitchen.svg" alt="파스텔 부엌 일러스트"></div>
-    <h1>🥣 아기밥 레시피</h1>
+    <h1>아기 숟가락</h1>
     <p class="tagline">우리 아이 유아식 레시피 저장소</p>
   </header>
 
   <main id="screens">
+    <section id="screen-home" class="screen active" aria-label="메인">
+      <div class="spoon-hero"><svg viewBox="0 0 250 160" role="img" aria-label="분홍 아기 밥그릇에 담긴 밥과 작은 숟가락"><defs><linearGradient id="bowl" x2="15%" y2="100%"><stop stop-color="#f7cbd0"/><stop offset="1" stop-color="#eca5ae"/></linearGradient><linearGradient id="rice" x2="0%" y2="100%"><stop stop-color="#fffcf2"/><stop offset="1" stop-color="#f6ebd3"/></linearGradient></defs><ellipse cx="124" cy="139" rx="92" ry="10" fill="#dfb5a7" opacity=".32"/><path d="M162 87l32-60" stroke="#a988bc" stroke-width="11" stroke-linecap="round"/><ellipse cx="198" cy="25" rx="13" ry="9" transform="rotate(-58 198 25)" fill="#cdb6db" stroke="#a988bc" stroke-width="2"/><ellipse cx="122" cy="80" rx="70" ry="22" fill="#e19ba7" stroke="#b87b84" stroke-width="2"/><path d="M59 79c-2-9 6-17 16-17 1-12 14-20 24-16 5-16 23-19 32-9 11-4 22 1 26 11 12-1 21 6 23 16 8 0 12 7 9 15-11 14-116 20-130 0z" fill="url(#rice)" stroke="#e9d7bd" stroke-width="2"/><g stroke="#e8d9bf" opacity=".85" stroke-linecap="round" stroke-width="2" fill="none"><path d="M79 72q3-4 7-4M100 54q3-3 7-3m5 16q4-4 8-3m15-14q4-3 8-1m4 23q3-3 8-2m10-10q4 0 7 3m-73 15q4-2 7-1"/></g><path d="M51 81c15 23 126 23 142 0-6 35-30 58-71 58S57 116 51 81Z" fill="url(#bowl)" stroke="#b87b84" stroke-width="2.5" stroke-linejoin="round"/><path d="M59 91c13 28 41 40 62 40" stroke="#fff3ef" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/><g fill="#875a62"><circle cx="109" cy="112" r="2.3"/><circle cx="136" cy="112" r="2.3"/></g><path d="M119 114q4 5 8 0" stroke="#875a62" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="117" rx="5" ry="2.8" fill="#df8493" opacity=".68"/><ellipse cx="145" cy="117" rx="5" ry="2.8" fill="#df8493" opacity=".68"/><path d="M34 50q6-2 7-8 0 6 6 8-6 2-6 8-1-6-7-8zm167 37q7-2 9-10 1 8 8 10-7 2-8 10-2-8-9-10z" fill="#d4a469"/><path d="M57 33c-9-4-3-10 1-5 5-5 11 1-1 9z" fill="#df9daa"/><circle cx="27" cy="90" r="3" fill="#b7c5a2"/><circle cx="217" cy="57" r="3" fill="#b7c5a2"/></svg><h1>엄마밥도 잊지말아요</h1><p>아이 한 숟가락, 엄마도 한 숟가락.</p></div>
+      <div id="home-login" class="home-login" hidden>
+        <p>로그인하면 인기 레시피와 신규 레시피를 볼 수 있어요.</p>
+        <button type="button" class="btn btn-ghost" id="home-login-btn">로그인 / 회원가입</button>
+      </div>
+      <div class="home-grid" aria-live="polite">
+        <section class="home-card" aria-labelledby="home-popular-title">
+          <h2 id="home-popular-title"><span aria-hidden="true">♥</span>인기 레시피</h2><p class="home-order">조회수 높은 순</p>
+          <p class="home-empty" id="home-popular-empty"></p><ol id="home-popular"></ol>
+        </section>
+        <section class="home-card home-card-new" aria-labelledby="home-new-title">
+          <h2 id="home-new-title"><span aria-hidden="true">✿</span>신규 레시피</h2><p class="home-order">최근 등록순</p>
+          <p class="home-empty" id="home-new-empty"></p><ol id="home-new"></ol>
+        </section>
+      </div>
+    </section>
+
 
     <!-- 화면 1: 냉장고 -->
     <section id="screen-fridge" class="screen">
@@ -160,7 +178,7 @@
   </div>
 
   <!-- 하단 탭 내비게이션 -->
-  <nav class="tabbar">
+  <nav class="tabbar" hidden>
     <button class="tab" data-screen="fridge"><img class="tab-icon" src="icons/fridge.svg" alt="">냉장고</button>
     <button class="tab" data-screen="recipes"><img class="tab-icon" src="icons/bap.svg" alt="">레시피</button>
     <button class="tab" data-screen="storage"><img class="tab-icon" src="icons/carrot.svg" alt="">보관기간</button>
@@ -170,7 +188,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=2"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
