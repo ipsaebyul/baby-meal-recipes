@@ -1,4 +1,4 @@
-/* 아기밥 레시피 저장소 — 테마 D: 차분한 크림 (그림자 없이 얇은 테두리, 로즈 포인트) */
+/* 아기 숟가락: 테마 D: 차분한 크림 (그림자 없이 얇은 테두리, 로즈 포인트) */
 
 :root {
   --bg: #FFF9F1;
@@ -477,4 +477,4 @@ body {
 .home-row:hover .home-name { text-decoration: underline; }
 .home-tag { grid-row: 1 / span 2; align-self: start; font-size: 10px; }
 .home-row small { grid-column: 2; font-size: 11px; color: #765F50; font-weight: 550; }
-@media (max-width: 345px) { #screen-home { padding-inline: 10px; } .topmenu__items { gap: 4px; } .topmenu__item, .btn-login { padding-inline: 7px; } .topmenu__icon { display: none; } .home-card h2 { font-size: 14px; } }
+@media (max-width: 345px) { #screen-home { padding-inline: 10px; } .topmenu__items { gap: 4px; } .topmenu__item { padding-inline: 6px; } .topmenu .btn-login { padding-inline: 7px; } .topmenu { gap: 7px; padding-inline: 9px; } .topmenu__brand { font-size: 12px; } .topmenu__icon { display: none; } .home-card h2 { font-size: 14px; } }
