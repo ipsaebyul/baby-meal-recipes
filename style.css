@@ -27,7 +27,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 button, input { font-family: inherit; }
 
-html, body { overflow-x: hidden; }
+html, body { overflow-x: clip; }
 body {
   font-family: "Pretendard", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   background: var(--bg);
