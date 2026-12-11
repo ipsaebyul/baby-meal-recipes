@@ -172,10 +172,18 @@ function renderAuth() {
       await sb.auth.signOut();
       toast('로그아웃했어요.');
     });
+    setAuthNote('냉장고와 레시피가 내 계정에 저장되고 있어요');
   } else {
     area.innerHTML = `<button id="login-btn" class="btn btn-primary btn-login">로그인</button>`;
     document.getElementById('login-btn').addEventListener('click', () => openAuth('login'));
+    setAuthNote('로그인하면 냉장고가 계정에 저장돼요');
   }
+}
+
+/* 상단 아랫줄 안내문을 로그인 상태에 맞춰 바꿉니다. */
+function setAuthNote(text) {
+  const note = document.getElementById('auth-note');
+  if (note) note.textContent = text;
 }
 
 function openAuth(mode) {
@@ -761,6 +769,337 @@ async function fillMissing(id) {
   toast('부족한 재료를 냉장고에 채웠어요.');
 }
 
+/* ---------- 이런것도 있어요! 안내서 ---------- */
+const GUIDE_DATA = {
+  seasonal: {
+    title: '계절별 제철 음식 재료 추천',
+    art: 'assets/guide_seasonal.png',
+    desc: '봄·여름·가을·겨울, 그 달에 나는 재료와 활용 팁',
+    tabs: [
+      {
+        label: '봄',
+        lead: '딸기와 봄동이 달아지는 때예요. 향이 은은한 재료부터 천천히 시작해 보세요.',
+        items: [
+          ['딸기', '씨를 털어내고 잘게 으깨거나 네 조각으로 나눠서. 알레르기 반응이 없는지 첫날은 조금만.'],
+          ['봄동', '부드러운 잎만 데쳐 물기를 짜고 잘게 다져 죽이나 볶음밥에 섞어요.'],
+          ['시금치', '데친 뒤 물기를 꼭 짜고 곱게 다져야 질기지 않아요.'],
+          ['완두콩', '껍질을 벗겨 푹 삶은 뒤 으깨면 달콤한 간식이 돼요.'],
+          ['감자', '삶아 으깨면 초기 이유식 첫 재료로 무난해요.'],
+          ['달래·쪽파', '향이 강해서 12개월 이후에 아주 조금씩 넣어 주세요.'],
+        ],
+        tip: '봄 잎채소는 데쳐서 물기를 꼭 짜야 아이가 삼키기 편해요. 데친 물은 버리고 새 물에 헹궈 주세요.',
+      },
+      {
+        label: '여름',
+        lead: '수분 가득한 채소와 과일이 넘치는 계절. 더위에 입맛이 떨어질 때 든든한 편이에요.',
+        items: [
+          ['애호박', '껍질째 잘게 다져 볶음밥·죽에 넣으면 단맛이 올라와요.'],
+          ['오이', '씨를 빼고 살짝 데쳐 주세요. 생오이는 아이 속에 부담이 될 수 있어요.'],
+          ['토마토', '데쳐서 껍질을 벗겨야 소화가 편해요. 방울토마토는 네 조각 내어 주세요.'],
+          ['가지', '기름 없이 쪄서 으깨면 부드러운 반찬이 돼요.'],
+          ['복숭아', '잘 익은 것만 껍질을 벗겨 잘게 썰어요. 털은 물에 씻어 없애 주세요.'],
+          ['수박', '씨를 다 빼고 한입 크기로. 식사 전에 많이 먹으면 밥을 못 먹어요.'],
+          ['옥수수', '알갱이를 반으로 갈라 푹 삶아 주면 씹기 좋아요.'],
+        ],
+        tip: '여름엔 상하기 쉬워요. 만든 이유식은 2시간 안에 냉장하고, 아이가 먹던 그릇은 다시 데우지 마세요.',
+      },
+      {
+        label: '가을',
+        lead: '단호박과 배가 달아지는 계절. 자연스러운 단맛으로 간을 대신할 수 있어요.',
+        items: [
+          ['단호박', '쪄서 으깨면 19개월에도 인기 반찬이에요. 씨를 빼고 껍질째 쪄도 좋아요.'],
+          ['브로콜리', '송이 부분만 잘게 다져 데치면 부드러워요. 줄기는 섬유가 질겨요.'],
+          ['배', '강판에 갈아 소고기 밑간에 쓰면 양념 없이도 달콤해요.'],
+          ['사과', '익혀서 주면 소화가 편해요. 생사과는 잘게 썰어 한입 크기로.'],
+          ['밤', '곱게 갈거나 으깨서 소량만. 통밤은 질식 위험이 있어 주지 않아요.'],
+          ['무', '푹 삶아 부드럽게 익히면 국이나 조림에 좋아요.'],
+          ['새송이버섯', '잘게 다져 볶음밥에 넣으면 식감이 좋아져요.'],
+        ],
+        tip: '가을 재료는 단맛이 강해서 간장·소금 없이도 충분해요. 배 갈은 즙은 고기 밑간에 딱이에요.',
+      },
+      {
+        label: '겨울',
+        lead: '따뜻한 죽과 국이 생각나는 계절. 뿌리채소로 든든하게 채워 주세요.',
+        items: [
+          ['당근', '기름에 살짝 볶으면 비타민 흡수가 좋아져요. 잘게 다져 볶음밥에.'],
+          ['시금치', '겨울 시금치가 특히 달아요. 데쳐서 참기름 한 방울이면 충분해요.'],
+          ['연근', '푹 삶아 잘게 다져 조림에 넣으면 쫀득한 식감을 연습할 수 있어요.'],
+          ['대파', '향을 내고 건져내도 좋아요. 잘게 다져 넣으면 아이도 잘 먹어요.'],
+          ['귤', '속껍질을 벗겨 알맹이만 한입 크기로. 하루 두세 쪽이면 충분해요.'],
+          ['김', '잘게 부셔 밥에 섞어 주세요. 짠 김은 아이용으로 나트륨을 확인해요.'],
+          ['두부', '데쳐서 으깨면 단백질을 채워 줘요. 매일 조금씩 좋아요.'],
+        ],
+        tip: '겨울엔 비타민D가 부족하기 쉬워요. 맑은 날 20분 산책이 아이 뼈에 좋은 선물이에요.',
+      },
+    ],
+  },
+  first_meal: {
+    title: '처음 시작하는 이유식',
+    art: 'assets/guide_first_meal.png',
+    desc: '초기·중기·후기·완료기, 묽기와 입자·첫 재료 체크',
+    tabs: [
+      {
+        label: '초기',
+        lead: '만 5~6개월, 첫 숟가락은 맛을 알아가는 시간이에요. 많이 먹이는 것보다 즐겁게 앉아 있는 게 목표예요.',
+        items: [
+          ['묽기', '10배죽. 요구르트처럼 흘러내리는 정도로 묽게 시작해요.'],
+          ['양', '하루 1회, 1~2숟가락부터. 입에 넣었다 빼는 연습이 먼저예요.'],
+          ['새 재료', '한 번에 하나씩, 3~5일 간격으로. 같은 재료를 며칠 먹여 보고 다음으로 넘어가요.'],
+          ['첫 재료', '쌀미음 다음에 애호박·단호박·감자·브로콜리처럼 부드러운 채소.'],
+          ['간', '소금·간장은 넣지 않아요. 꿀은 12개월 전까지 절대 금지예요.'],
+        ],
+        tip: '숟가락을 입에 넣었다 빼는 연습부터. 흘려도 괜찮아요, 턱받이를 넉넉히 준비해 주세요.',
+      },
+      {
+        label: '중기',
+        lead: '만 7~8개월, 하루 두 끼로 늘어나는 시기. 단백질이 처음 들어와요.',
+        items: [
+          ['묽기', '7~5배죽. 숟가락에 올렸을 때 살짝 뭉치는 정도예요.'],
+          ['입자', '잇몸으로 으깨지는 무른 입자. 곱게 갈기보다 잘게 다져 주세요.'],
+          ['횟수', '하루 2회로 늘리고, 사이에 모유·분유를 챙겨요.'],
+          ['단백질', '소고기·닭고기·두부·달걀 노른자를 하나씩 시작해요.'],
+          ['새 재료', '여전히 하나씩, 3일은 지켜봐요. 두 가지를 같이 시작하면 원인을 알 수 없어요.'],
+        ],
+        tip: '이 시기엔 철분이 중요해요. 소고기는 핏물을 빼고 푹 익혀 곱게 다져 주세요.',
+      },
+      {
+        label: '후기',
+        lead: '만 9~11개월, 씹는 힘이 붙는 시기. 하루 세 끼와 손가락 음식이 시작돼요.',
+        items: [
+          ['묽기·입자', '3배죽, 3~4mm 입자. 밥알이 보일 정도로 남겨 주세요.'],
+          ['횟수', '하루 3회 + 간식 1~2회. 간식은 과일이나 유제품으로 가볍게.'],
+          ['손가락 음식', '무른 단호박·바나나·빵 조각·삶은 브로콜리 송이를 스스로 집어 먹어요.'],
+          ['국', '국물은 조금만, 건더기 위주로. 국에 밥을 말아 주는 건 아직 일러요.'],
+          ['간', '아기용 간장도 조금만. 어른 음식은 아직 나눠 먹이지 않아요.'],
+        ],
+        tip: '숟가락을 스스로 쥐어 보게 해 주세요. 흘려도 괜찮아요, 먹는 즐거움이 먼저예요.',
+      },
+      {
+        label: '완료기',
+        lead: '만 12~15개월, 유아식으로 넘어가는 시기. 이제 가족 밥상과 거의 같아져요.',
+        items: [
+          ['식사', '하루 3끼 + 간식 2회. 간식은 다음 끼를 방해하지 않을 만큼만.'],
+          ['입자', '진밥과 잘게 썬 반찬. 한입 크기는 아이 새끼손가락 마디 정도예요.'],
+          ['우유', '하루 500ml 이하. 우유를 많이 마시면 밥을 못 먹고 철분이 부족해져요.'],
+          ['간', '어른 음식의 1/3 간으로 맞춰요. 국물은 싱겁게, 김치는 아직 조금만.'],
+          ['스스로', '숟가락·포크 연습. 흘리는 건 당연한 과정이에요.'],
+        ],
+        tip: '돌이 지나면 성장 속도가 느려져 입이 짧아 보여요. 양보다 식탁에 앉아 있는 시간을 봐 주세요.',
+      },
+    ],
+    foot: '새 재료 알레르기 체크 — 계란·우유·밀·콩·견과·생선·갑각류는 특히 하나씩. 오전에 소량 먹이고 15분은 곁에서 지켜봐요. 입 주변이 붉어지거나 토하거나 숨이 가빠지면 바로 중단하고 소아과에 문의하세요.',
+  },
+  mama_care: {
+    title: '엄마, 걱정말아요',
+    art: 'assets/guide_mama_care.png',
+    desc: '밥을 안 먹을 때, 편식이 시작됐을 때, 지칠 때',
+    tabs: [
+      {
+        label: '밥을 안 먹을 때',
+        lead: '19개월쯤이면 성장 속도가 느려지면서 입이 짧아 보이는 때예요. 한 끼 적게 먹는다고 아이가 굶는 건 아니에요.',
+        items: [
+          ['하루가 아니라 일주일로', '그 주에 잘 먹은 날이 있으면 괜찮아요. 아이는 며칠 단위로 먹어요.'],
+          ['20~30분이면 정리', '안 먹으면 내려놓아도 돼요. 길게 앉혀 두면 식탁이 힘든 곳이 돼요.'],
+          ['간식·우유로 채우지 않기', '다음 끼가 배고파야 밥을 먹어요. 간식은 두 끼 사이 한 번이면 충분해요.'],
+          ['같이 앉아 먹기', '같은 음식을 엄마도 맛있게 먹는 모습이 제일 좋은 자극이에요.'],
+          ['한 입만 권하기', '강요 대신 “이거 맛있다” 한마디. 먹으면 칭찬, 안 먹으면 넘어가요.'],
+        ],
+        tip: '“한 끼는 그냥 지나가도 괜찮아요.” 오늘 밥상이 전부가 아니에요. 내일 또 차리면 돼요.',
+      },
+      {
+        label: '편식이 시작됐을 때',
+        lead: '편식은 자라면서 자연스럽게 찾아와요. 억지로 먹이는 것보다 여러 번 만나게 해 주는 게 빨라요.',
+        items: [
+          ['8~15번의 만남', '낯선 음식은 여러 번 봐야 익숙해져요. 한 번 거절은 실패가 아니에요.'],
+          ['한 접시에 하나', '좋아하는 것 + 새 음식 한 가지. 새 음식만 한 접시에 두면 부담이 커져요.'],
+          ['만져보기만 해도 성공', '먹지 않아도 냄새 맡고 만지는 경험이 쌓여요.'],
+          ['모양 바꾸기', '싫어하면 채 썰기·으깨기·구워보기. 같은 재료도 다르게 만나요.'],
+          ['식탁에서 협상하지 않기', '“한 입만”이 반복되면 식사가 싸움이 돼요. 오늘은 여기까지, 내일 다시.'],
+        ],
+        tip: '싫어하는 음식도 2~3주 뒤에 다시 내보세요. 입맛은 계속 바뀌어요. 오늘의 “안 먹어요”는 영원하지 않아요.',
+      },
+      {
+        label: '엄마도 지칠 때',
+        lead: '아이 밥 챙기느라 하루가 다 가는 날, 엄마 밥은요? 오늘은 엄마를 먼저 챙겨도 괜찮아요.',
+        items: [
+          ['완벽한 한 끼는 없어요', '인스턴트 한 끼도, 김 한 장에 밥 한 공기도 괜찮아요. 먹이면 된 거예요.'],
+          ['하루 10분은 나를 위해', '차 한 잔, 창밖 보기, 좋아하는 노래 한 곡. 짧아도 회복되는 시간이에요.'],
+          ['도움 요청은 미루지 않기', '남편·가족에게 “오늘 저녁은 부탁해”라고 말해도 괜찮아요.'],
+          ['잘한 일 하나 적기', '오늘 아이와 웃은 순간, 스스로에게 칭찬 한 줄.'],
+          ['비교하지 않기', 'SNS 속 밥상은 사진이에요. 우리 집 식탁이 우리 아이에겐 제일이에요.'],
+        ],
+        tip: '오늘도 엄마는 충분히 잘하고 있어요. 아이에게 제일 필요한 건 완벽한 식탁이 아니라 웃는 엄마예요.',
+      },
+    ],
+  },
+};
+
+const guideState = { view: 'index', key: null, tab: 0, returnFocus: null };
+
+function openGuides(key) {
+  const modal = document.getElementById('guide-modal');
+  if (!modal) return;
+  guideState.returnFocus = document.activeElement;
+  if (key && GUIDE_DATA[key]) {
+    if (guideState.view !== 'detail' || guideState.key !== key) guideState.tab = 0;
+    guideState.view = 'detail';
+    guideState.key = key;
+  } else {
+    guideState.view = 'index';
+    guideState.key = null;
+  }
+  renderGuide();
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  const focusTarget = document.getElementById('guide-close');
+  if (focusTarget) focusTarget.focus({ preventScroll: true });
+}
+
+function closeGuides() {
+  const modal = document.getElementById('guide-modal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.style.overflow = '';
+  const back = guideState.returnFocus;
+  if (back && typeof back.focus === 'function') back.focus({ preventScroll: true });
+}
+
+function renderGuide() {
+  const eyebrow = document.getElementById('guide-eyebrow');
+  const title = document.getElementById('guide-modal-title');
+  const artWrap = document.getElementById('guide-art-wrap');
+  const art = document.getElementById('guide-art');
+  const body = document.getElementById('guide-body');
+  if (!body) return;
+
+  if (guideState.view === 'index' || !GUIDE_DATA[guideState.key]) {
+    eyebrow.textContent = '아기 숟가락 작은 안내서';
+    title.textContent = '이런것도 있어요!';
+    artWrap.hidden = false;
+    art.hidden = true;
+    const chick = document.getElementById('guide-chick');
+    if (chick) chick.removeAttribute('hidden');
+    body.replaceChildren();
+    const list = document.createElement('div');
+    list.className = 'guide-index';
+    Object.keys(GUIDE_DATA).forEach(key => {
+      const g = GUIDE_DATA[key];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'guide-index__item';
+      btn.dataset.guideOpen = key;
+      const artBox = document.createElement('span');
+      artBox.className = 'guide-index__art';
+      const img = document.createElement('img');
+      img.src = g.art; img.alt = ''; img.loading = 'lazy';
+      artBox.append(img);
+      const text = document.createElement('span');
+      text.className = 'guide-index__text';
+      const name = document.createElement('span');
+      name.className = 'guide-index__name'; name.textContent = g.title;
+      const desc = document.createElement('span');
+      desc.className = 'guide-index__desc'; desc.textContent = g.desc;
+      text.append(name, desc);
+      const chev = document.createElement('span');
+      chev.className = 'guide-index__chev'; chev.textContent = '›'; chev.setAttribute('aria-hidden', 'true');
+      btn.append(artBox, text, chev);
+      list.append(btn);
+    });
+    body.append(list);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'guide-close-btn';
+    close.dataset.guideClose = '';
+    close.textContent = '닫기';
+    body.append(close);
+    return;
+  }
+
+  const guide = GUIDE_DATA[guideState.key];
+  const tab = guide.tabs[Math.min(guideState.tab, guide.tabs.length - 1)];
+  eyebrow.textContent = '이런것도 있어요!';
+  title.textContent = guide.title;
+  artWrap.hidden = false;
+  art.hidden = false;
+  const chick2 = document.getElementById('guide-chick');
+  if (chick2) chick2.setAttribute('hidden', '');
+  art.src = guide.art;
+  art.alt = '';
+
+  body.replaceChildren();
+  const tabs = document.createElement('div');
+  tabs.className = 'guide-tabs';
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', guide.title + ' 단계');
+  guide.tabs.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'guide-tab';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === guideState.tab ? 'true' : 'false');
+    b.dataset.guideTab = String(i);
+    b.textContent = t.label;
+    tabs.append(b);
+  });
+  body.append(tabs);
+
+  const lead = document.createElement('p');
+  lead.className = 'guide-lead';
+  lead.textContent = tab.lead;
+  body.append(lead);
+
+  const list = document.createElement('ul');
+  list.className = 'guide-list';
+  tab.items.forEach(([name, descText]) => {
+    const li = document.createElement('li');
+    const wrap = document.createElement('div');
+    const b = document.createElement('b');
+    b.textContent = name;
+    const span = document.createElement('span');
+    span.textContent = descText;
+    wrap.append(b, span);
+    li.append(wrap);
+    list.append(li);
+  });
+  body.append(list);
+
+  const tip = document.createElement('p');
+  tip.className = 'guide-tip';
+  const mark = document.createElement('span');
+  mark.className = 'guide-tip__mark';
+  mark.setAttribute('aria-hidden', 'true');
+  if (guideState.key === 'mama_care') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'guide-tip__heart');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#bms-heart');
+    svg.append(use);
+    mark.append(svg);
+  } else {
+    mark.textContent = '🌱';
+  }
+  const tipText = document.createElement('span');
+  tipText.textContent = tab.tip;
+  tip.append(mark, tipText);
+  body.append(tip);
+
+  if (guide.foot) {
+    const foot = document.createElement('p');
+    foot.className = 'guide-foot';
+    foot.textContent = guide.foot;
+    body.append(foot);
+  }
+
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'guide-close-btn';
+  close.dataset.guideClose = '';
+  close.textContent = '닫기';
+  body.append(close);
+  body.scrollTop = 0;
+}
+
 /* ---------- 토스트 ---------- */
 let toastTimer = null;
 function toast(msg) {
@@ -810,12 +1149,43 @@ function bind() {
     if (state.screen !== HOME_SCREEN) showScreen(HOME_SCREEN);
   });
   document.getElementById('home-login-btn').addEventListener('click', () => openAuth('login'));
+  const shortcuts = document.querySelector('.home-shortcuts');
+  if (shortcuts) shortcuts.addEventListener('click', e => {
+    const btn = e.target.closest('[data-home-go]');
+    if (btn) showScreen(btn.dataset.homeGo);
+  });
   document.querySelector('.home-grid').addEventListener('click', e => {
     const row = e.target.closest('[data-home-open]');
     if (row) openRecipe(row.dataset.homeOpen);
   });
   const ssukCard = document.querySelector('[data-game="ssukssuk"]');
   if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
+
+  /* 이런것도 있어요! */
+  const guidesHead = document.getElementById('guides-head');
+  if (guidesHead) guidesHead.addEventListener('click', () => openGuides(null));
+  const guideRow = document.querySelector('.home-guides .guide-row');
+  if (guideRow) guideRow.addEventListener('click', e => {
+    const card = e.target.closest('[data-guide]');
+    if (card) openGuides(card.dataset.guide);
+  });
+  const guideClose = document.getElementById('guide-close');
+  if (guideClose) guideClose.addEventListener('click', closeGuides);
+  const guideModal = document.getElementById('guide-modal');
+  if (guideModal) {
+    guideModal.addEventListener('click', e => { if (e.target.id === 'guide-modal') closeGuides(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !guideModal.hidden) closeGuides();
+    });
+  }
+  const guideBody = document.getElementById('guide-body');
+  if (guideBody) guideBody.addEventListener('click', e => {
+    const tab = e.target.closest('[data-guide-tab]');
+    if (tab) { guideState.tab = Number(tab.dataset.guideTab) || 0; renderGuide(); return; }
+    const open = e.target.closest('[data-guide-open]');
+    if (open) { openGuides(open.dataset.guideOpen); return; }
+    if (e.target.closest('[data-guide-close]')) closeGuides();
+  });
 
   document.getElementById('goto-recipes').addEventListener('click', () => showScreen('recipes'));
   document.getElementById('recipes-gate-login').addEventListener('click', () => openAuth('login'));
