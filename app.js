@@ -9,6 +9,7 @@ const state = {
   categories: [],
   query: '',
   category: '전체',
+  overlapOnly: false,      // 겹치는 레시피만 보기
   screen: 'fridge',        // fridge | recipes | detail | storage
   detailId: null,
   storage: null,           // 보관기간 데이터 (storage.json)
@@ -129,7 +130,13 @@ function isFreeIngredient(ing) {
 function analyzeRecipe(recipe, fridge) {
   const needed = recipe.ingredients.filter(i => !isFreeIngredient(i));
   const missing = needed.filter(i => !fridge.some(s => matches(s, i.name)));
-  return { needed, missing, makeable: missing.length === 0 };
+  return { needed, missing, makeable: missing.length === 0, matched: needed.length - missing.length };
+}
+
+/* 보관 장소 (냉장/실온) — storage.json의 lifetimes 기준 */
+function whereFor(name) {
+  const lt = lifetimeFor(name);
+  return lt && lt.where ? lt.where : null;
 }
 
 /* ---------- 인증 ---------- */
@@ -386,7 +393,11 @@ function renderFridge() {
       const dateHtml = f.expires_on
         ? `<span class="chip-date ${cls}">${label}</span>`
         : '';
-      return `<span class="chip chip-stock ${cls}">${f.name}${dateHtml}<button class="chip-x" data-remove="${f.name}" aria-label="${f.name} 빼기">×</button></span>`;
+      const where = whereFor(f.name);
+      const whereHtml = (where && (where.includes('실온') || where.includes('상온')))
+        ? `<span class="chip-where">${where}</span>`
+        : '';
+      return `<span class="chip chip-stock ${cls}">${f.name}${whereHtml}${dateHtml}<button class="chip-x" data-remove="${f.name}" aria-label="${f.name} 빼기">×</button></span>`;
     }).join('');
   }
 
@@ -406,11 +417,18 @@ function renderFridge() {
 
   const names = fridgeNames();
   const makeable = state.recipes.filter(r => analyzeRecipe(r, names).makeable).length;
+  const partial = state.recipes.filter(r => {
+    const a = analyzeRecipe(r, names);
+    return !a.makeable && a.matched > 0;
+  }).length;
   const summaryEl = document.getElementById('fridge-summary');
   summaryEl.innerHTML = fridge.length === 0
     ? ''
-    : `지금 재료로 만들 수 있는 레시피가 <strong>${makeable}개</strong> 있어요.` +
+    : `냉장고 재료만으로 <strong>바로 만들 수 있는 레시피 ${makeable}개</strong>, ` +
+      `재료가 일부 겹치는 레시피 ${partial}개예요.` +
       '<p class="fridge-legend">날짜는 보관기간 탭 기준으로 자동 계산해요. 기간이 범위면 짧은 쪽(안전한 쪽)으로 잡았어요.</p>';
+  if (fridge.length === 0) state.overlapOnly = false;
+  renderFilters();
   updateTabBadge();
 }
 
@@ -428,9 +446,13 @@ function updateTabBadge() {
 /* ---------- 렌더: 목록 ---------- */
 function renderFilters() {
   const wrap = document.getElementById('category-filters');
-  wrap.innerHTML = ['전체', ...state.categories].map(c =>
+  const chips = ['전체', ...state.categories].map(c =>
     `<button class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}">${c}</button>`
-  ).join('');
+  );
+  if (state.user && state.fridge.length > 0) {
+    chips.push(`<button class="chip chip-filter${state.overlapOnly ? ' active' : ''}" data-overlap="1">겹치는 것만</button>`);
+  }
+  wrap.innerHTML = chips.join('');
 }
 
 function renderList() {
@@ -443,17 +465,25 @@ function renderList() {
       const inIng = r.ingredients.some(i => norm(i.name).includes(q));
       if (!inName && !inIng) return false;
     }
+    if (state.overlapOnly && fridge.length > 0 && analyzeRecipe(r, fridge).matched === 0) return false;
     return true;
   });
   if (fridge.length > 0) {
-    list = [...list].sort((a, b) =>
-      analyzeRecipe(a, fridge).missing.length - analyzeRecipe(b, fridge).missing.length);
+    list = [...list].sort((a, b) => {
+      const aa = analyzeRecipe(a, fridge), bb = analyzeRecipe(b, fridge);
+      return aa.missing.length - bb.missing.length || bb.matched - aa.matched;
+    });
   }
 
   const hint = document.getElementById('fridge-hint');
   if (fridge.length > 0) {
     const makeable = list.filter(r => analyzeRecipe(r, fridge).makeable).length;
-    hint.textContent = `냉장고 재료 ${fridge.length}가지 기준으로 정렬했어요. 지금 만들 수 있는 레시피 ${makeable}개!`;
+    const partial = list.filter(r => {
+      const a = analyzeRecipe(r, fridge);
+      return !a.makeable && a.matched > 0;
+    }).length;
+    hint.textContent = `냉장고 재료 ${fridge.length}가지 기준으로 정렬했어요. ` +
+      `재료가 다 있는 레시피 ${makeable}개, 일부 겹치는 레시피 ${partial}개!`;
     hint.classList.add('on');
   } else if (state.user) {
     hint.textContent = '냉장고에 재료를 넣으면 지금 만들 수 있는 레시피를 먼저 보여드려요.';
@@ -692,6 +722,12 @@ function bind() {
   });
 
   document.getElementById('category-filters').addEventListener('click', e => {
+    const ov = e.target.closest('[data-overlap]');
+    if (ov) {
+      state.overlapOnly = !state.overlapOnly;
+      renderFilters(); renderList();
+      return;
+    }
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.category = btn.dataset.cat;

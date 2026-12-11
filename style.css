@@ -363,6 +363,11 @@ body {
 
 /* ---------- 냉장고 유통기한 ---------- */
 .chip-date { font-size: 0.72rem; margin-left: 0.3rem; opacity: 0.9; }
+.chip-where {
+  display: inline-block; margin-left: 0.35rem; padding: 0 0.4rem;
+  border-radius: 999px; background: #F3E2C4; color: #9A6A24;
+  font-size: 0.68rem; font-weight: 700; border: 1px solid #E5CFA3;
+}
 .chip-stock.exp-ok .chip-date { color: var(--ok-ink); }
 .chip-stock.exp-soon { border-color: #E5B27A; background: #FBF3E4; }
 .chip-stock.exp-soon .chip-date { color: #C08A3E; font-weight: 700; }
