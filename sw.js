@@ -1,12 +1,25 @@
 /* 아기밥 레시피 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v5';
+const CACHE = 'baby-meal-v6';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=6',
-  './app.js?v=12',
+  './style.css?v=7',
+  './app.js?v=13',
+  './gyeongdan.js?v=1',
+  './gyeongdan.css?v=1',
   './config.js?v=1',
   './manifest.webmanifest',
+  './assets/gyeongdan/tier-1.png',
+  './assets/gyeongdan/tier-2.png',
+  './assets/gyeongdan/tier-3.png',
+  './assets/gyeongdan/tier-4.png',
+  './assets/gyeongdan/tier-5.png',
+  './assets/gyeongdan/tier-6.png',
+  './assets/gyeongdan/tier-7.png',
+  './assets/gyeongdan/tier-8.png',
+  './assets/gyeongdan/tier-9.png',
+  './assets/gyeongdan/tier-10.png',
+  './assets/gyeongdan/tier-11.png',
   './icons/kitchen.svg',
   './icons/fridge.svg',
   './icons/bap.svg',
@@ -61,3 +74,4 @@ self.addEventListener('fetch', (e) => {
     })
   );
 });
+

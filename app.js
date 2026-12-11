@@ -348,6 +348,7 @@ function showScreen(name, detailId) {
   });
   if (name === 'detail') renderDetail();
   if (name === 'recipes') renderRecipeGate();
+  syncTopMenu(name);
   window.scrollTo(0, 0);
 }
 
@@ -694,11 +695,34 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
+
+/* ---------- 상단 메뉴 (유아식 레시피 / 미니게임) ---------- */
+window.YM_GAME_KEY_PREFIX = 'bm.';
+var GAME_SCREENS = { games: true };
+function syncTopMenu(name) {
+  var inGames = !!GAME_SCREENS[name];
+  document.querySelectorAll('.topmenu__item').forEach(function (b) {
+    b.classList.toggle('is-active', (b.dataset.area === 'games') === inGames);
+  });
+  var tabbar = document.querySelector('.tabbar');
+  if (tabbar) { tabbar.hidden = inGames; }
+}
+function openSsukssuk() {
+  if (!window.YM_GYEONGDAN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+  window.YM_GYEONGDAN.open({ live: false, onToast: toast });
+}
+
 /* ---------- 이벤트 ---------- */
 function bind() {
   document.querySelectorAll('.tabbar .tab').forEach(t => {
     t.addEventListener('click', () => showScreen(t.dataset.screen));
   });
+
+  document.querySelectorAll('.topmenu__item').forEach(b => {
+    b.addEventListener('click', () => showScreen(b.dataset.area === 'games' ? 'games' : HOME_SCREEN));
+  });
+  const ssukCard = document.querySelector('[data-game="ssukssuk"]');
+  if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
 
   document.getElementById('goto-recipes').addEventListener('click', () => showScreen('recipes'));
   document.getElementById('recipes-gate-login').addEventListener('click', () => openAuth('login'));
@@ -781,3 +805,4 @@ Promise.all([loadStorage()]).then(() => {
     '<p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p>';
   console.error(err);
 });
+
