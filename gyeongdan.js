@@ -1838,19 +1838,19 @@
 
     /* 위는 남청 밤하늘, 아래는 따뜻한 한지빛 */
     var sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#232741');
-    sky.addColorStop(0.11, '#2c2b3d');
-    sky.addColorStop(0.24, '#5c4231');
-    sky.addColorStop(0.46, '#8e5f3a');
-    sky.addColorStop(0.72, '#b57e46');
-    sky.addColorStop(1, '#d5a56d');
+    sky.addColorStop(0, '#FFF6EA');
+    sky.addColorStop(0.11, '#FFEFDC');
+    sky.addColorStop(0.24, '#FFE7D2');
+    sky.addColorStop(0.46, '#FFDEC6');
+    sky.addColorStop(0.72, '#FFD8BC');
+    sky.addColorStop(1, '#FFD2B4');
     g.fillStyle = sky;
     g.fillRect(0, 0, w, h);
 
     /* 밤하늘의 작은 별 */
     var stars = [[0.08, 0.030], [0.18, 0.055], [0.31, 0.026], [0.44, 0.050],
       [0.57, 0.020], [0.70, 0.048], [0.82, 0.028], [0.93, 0.062], [0.25, 0.092], [0.66, 0.086]];
-    g.fillStyle = '#fff4d6';
+    g.fillStyle = '#F0B9A8';
     stars.forEach(function (s, i) {
       g.globalAlpha = i % 3 === 0 ? 0.72 : 0.4;
       g.beginPath();
@@ -1860,15 +1860,15 @@
     g.globalAlpha = 1;
 
     /* 겹겹 수묵 산수 */
-    inkRidge(g, w, h, 0.27, 0.06, 'rgba(64, 66, 100, .36)');
-    inkRidge(g, w, h, 0.37, 0.085, 'rgba(96, 72, 74, .33)');
-    inkRidge(g, w, h, 0.49, 0.1, 'rgba(126, 82, 50, .36)');
+    inkRidge(g, w, h, 0.27, 0.06, 'rgba(232, 190, 170, .5)');
+    inkRidge(g, w, h, 0.37, 0.085, 'rgba(228, 184, 188, .45)');
+    inkRidge(g, w, h, 0.49, 0.1, 'rgba(240, 205, 175, .55)');
 
     /* 물안개 */
     var mist = g.createLinearGradient(0, h * 0.54, 0, h * 0.80);
-    mist.addColorStop(0, 'rgba(255, 226, 178, 0)');
-    mist.addColorStop(0.5, 'rgba(255, 226, 178, .17)');
-    mist.addColorStop(1, 'rgba(255, 226, 178, 0)');
+    mist.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    mist.addColorStop(0.5, 'rgba(255, 255, 255, .3)');
+    mist.addColorStop(1, 'rgba(255, 255, 255, 0)');
     g.fillStyle = mist;
     g.fillRect(0, h * 0.54, w, h * 0.26);
 
@@ -1878,14 +1878,14 @@
     bokeh.forEach(function (b) {
       var cx = b[0] * w, cy = b[1] * h, rr = b[2] * w * 1.7;
       var gr = g.createRadialGradient(cx, cy, 0, cx, cy, rr);
-      gr.addColorStop(0, 'rgba(255, 214, 140, .48)');
+      gr.addColorStop(0, 'rgba(255, 200, 130, .4)');
       gr.addColorStop(0.42, 'rgba(255, 196, 116, .16)');
       gr.addColorStop(1, 'rgba(255, 190, 110, 0)');
       g.fillStyle = gr;
       g.beginPath();
       g.arc(cx, cy, rr, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = 'rgba(255, 238, 190, .6)';
+      g.fillStyle = 'rgba(255, 220, 170, .55)';
       g.beginPath();
       g.arc(cx, cy, Math.max(1, rr * 0.055), 0, Math.PI * 2);
       g.fill();
@@ -1893,8 +1893,8 @@
 
     /* 바닥의 한지 그라데이션 */
     var warm = g.createLinearGradient(0, h * 0.68, 0, h);
-    warm.addColorStop(0, 'rgba(214, 154, 92, 0)');
-    warm.addColorStop(1, 'rgba(232, 182, 118, .45)');
+    warm.addColorStop(0, 'rgba(244, 190, 148, 0)');
+    warm.addColorStop(1, 'rgba(244, 190, 148, .4)');
     g.fillStyle = warm;
     g.fillRect(0, h * 0.68, w, h * 0.32);
 
@@ -1964,16 +1964,16 @@
   function drawBoard() {
     /* 그릇 안쪽 — 은은한 황토빛 한지 */
     var inner = ctx.createLinearGradient(0, 0, 0, H);
-    inner.addColorStop(0, 'rgba(44, 32, 40, .26)');
-    inner.addColorStop(0.42, 'rgba(132, 88, 54, .16)');
-    inner.addColorStop(1, 'rgba(232, 178, 112, .26)');
+    inner.addColorStop(0, 'rgba(255, 255, 255, .5)');
+    inner.addColorStop(0.42, 'rgba(255, 236, 214, .25)');
+    inner.addColorStop(1, 'rgba(248, 205, 170, .3)');
     ctx.fillStyle = inner;
     ctx.fillRect(0, 0, W, H);
 
     /* 안쪽 금선 — 판 가장자리에 은은하게 */
     var corner = Math.min(16, W * 0.045);
     ctx.save();
-    ctx.strokeStyle = 'rgba(242, 216, 164, .18)';
+    ctx.strokeStyle = 'rgba(201, 139, 145, .28)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(6, corner + 6);
@@ -1996,8 +1996,8 @@
     ctx.setLineDash([4, 6]);
     ctx.lineWidth = hot ? 1 + heat * 1.2 : 1;
     ctx.strokeStyle = hot
-      ? 'rgba(255, 150, 128, ' + (0.6 + 0.35 * heat).toFixed(2) + ')'
-      : 'rgba(255, 217, 143, .85)';
+      ? 'rgba(240, 110, 105, ' + (0.6 + 0.35 * heat).toFixed(2) + ')'
+      : 'rgba(201, 139, 145, .6)';
     ctx.beginPath();
     ctx.moveTo(W * 0.08, bandY);
     ctx.lineTo(W * 0.92, bandY);
@@ -2010,7 +2010,7 @@
       var ax = clamp(S.aimX, aimR + 5, W - aimR - 5);
       ctx.save();
       ctx.setLineDash([4, 5]);
-      ctx.strokeStyle = 'rgba(243, 206, 136, .42)';
+      ctx.strokeStyle = 'rgba(201, 139, 145, .42)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(ax, bandY + 8);

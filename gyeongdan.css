@@ -481,3 +481,97 @@
 
 /* 도감 이름 두 줄 꺾임 방지 (방울토마토 등 5글자) */
 .gyeongdan .gd-chart__name { width: 58px; white-space: nowrap; }
+
+/* =========================================================
+   ☀️ 밝은 크림 테마 (아기밥 앱 파스텔에 맞춤 — 화사하고 밝고 귀엽게)
+   ========================================================= */
+.gyeongdan {
+  --lotus-soft: #C98B91;
+  --gold-soft: #C08A3E;
+  --ink: #6B584C;
+  --ink-dim: #A3937F;
+  background:
+    radial-gradient(120% 62% at 50% 0%, rgba(228, 184, 188, .35), transparent 62%),
+    radial-gradient(90% 55% at 50% 100%, rgba(255, 214, 170, .45), transparent 72%),
+    rgba(255, 249, 241, .88);
+}
+.gyeongdan__panel {
+  border-color: #E8D4BC;
+  background:
+    radial-gradient(120% 42% at 50% 102%, rgba(255, 214, 170, .5), transparent 72%),
+    linear-gradient(180deg, #FFFDF8 0%, #FFF4E6 55%, #FFEADA 100%);
+  box-shadow: 0 24px 60px rgba(160, 110, 90, .35), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+.gyeongdan__panel::after { border-color: rgba(216, 154, 160, .18); }
+.gyeongdan__title { color: #6B584C; }
+.gyeongdan__title em { color: #C98B91; border-color: rgba(216, 154, 160, .4); }
+.gyeongdan__close { border-color: #E8D4BC; background: #FFFDF8; color: #C98B91; }
+.gyeongdan__close:hover { color: #6B584C; }
+.gd-stat {
+  border-color: #F0DEC9;
+  background: #FFFDF8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.gd-stat__label { color: #A3937F; }
+.gd-stat__value { color: #6B584C; text-shadow: none; }
+.gd-stat--best .gd-stat__value { color: #C08A3E; }
+.gd-stat--persec .gd-stat__value { color: #6FA98F; }
+.gyeongdan__stage {
+  border-color: #E8D4BC;
+  background: #FFF1DE;
+  box-shadow: inset 0 0 30px rgba(230, 180, 140, .35), 0 0 0 1px rgba(255, 255, 255, .6);
+}
+.gd-tools__label { color: #A3937F; }
+.gd-tools__label em { color: #C98B91; }
+.gd-tool { border-color: #F0DEC9; background: #FFFDF8; color: #8A6A5C; }
+.gd-tool__tag { color: #C98B91; background: rgba(216, 154, 160, .14); }
+.gd-tool:hover { background: #F5E6DA; color: #6B584C; }
+.gd-tool.is-active {
+  border-color: #D89AA0;
+  background: rgba(216, 154, 160, .16);
+  color: #C98B91;
+  box-shadow: 0 0 0 1px rgba(216, 154, 160, .25), 0 6px 18px rgba(190, 130, 110, .25);
+}
+.gd-tool--cancel { border-color: rgba(216, 154, 160, .5); color: #C98B91; background: rgba(216, 154, 160, .12); }
+.gd-btn { border-color: #F0DEC9; background: #FFFDF8; color: #8A6A5C; }
+.gd-btn:hover { background: #F5E6DA; color: #6B584C; }
+.gd-btn--accent { border-color: #C98B91; color: #FFFFFF; background: #D89AA0; }
+.gd-btn--accent.is-armed { border-color: #C98B91; color: #C98B91; background: rgba(216, 154, 160, .16); }
+.gyeongdan__hint { color: #A3937F; }
+.gyeongdan__credit, .gd-sheet__credit { color: rgba(163, 147, 127, .75); }
+.gyeongdan__over { background: rgba(255, 249, 241, .78); }
+.gd-over__card {
+  border-color: #E8D4BC;
+  background: linear-gradient(170deg, #FFFDF8, #FFF1E0);
+  box-shadow: 0 18px 40px rgba(160, 110, 90, .35), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.gd-over__kicker { color: #A3937F; }
+.gd-over__title { color: #6B584C; }
+.gd-over__score span { color: #A3937F; }
+.gd-over__meta { color: #8A6A5C; }
+.gd-over__result { color: #6FA98F; }
+.gd-over__row .btn--primary {
+  background: #D89AA0;
+  color: #FFFFFF;
+  border-color: #C98B91;
+  box-shadow: 0 6px 16px rgba(190, 130, 110, .35);
+}
+.gyeongdan__sheet { background: linear-gradient(180deg, #FFFDF8, #FFF1E0); }
+.gd-sheet__head h3 { color: #6B584C; }
+.gd-sheet__close { border-color: #E8D4BC; background: #FFFDF8; color: #C98B91; }
+.gd-sheet__note { color: #A3937F; }
+.gd-sheet__note b { color: #C08A3E; }
+.gd-sheet__note--bonus { color: #C98B91; }
+.gd-chart__row { background: #FFFDF8; border-color: #F0DEC9; }
+.gd-chart__name { color: #6B584C; }
+.gd-chart__op { color: #A3937F; }
+.gd-chart__score { background: #F5E6DA; border-color: #E8D4BC; color: #4E9B5F; }
+.gd-rank__row { background: #FFFDF8; border-color: #F0DEC9; }
+.gd-rank__row.is-mine { border-color: #D89AA0; background: rgba(216, 154, 160, .1); }
+.gd-rank__avatar { background-color: #F5E6DA; border-color: #E8D4BC; }
+.gd-rank__avatar--initial { color: #8A6A5C; }
+.gd-rank__who b { color: #6B584C; }
+.gd-rank__role { color: #A3937F; }
+.gd-rank__wl, .gd-rank__sep { color: #A3937F; }
+.gd-rank__poop { color: #C08A3E; }
+.gd-rank__empty { border-color: #E8D4BC; background: #FFFDF8; color: #8A6A5C; }

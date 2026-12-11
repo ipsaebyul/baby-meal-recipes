@@ -1,12 +1,12 @@
 /* 아기밥 레시피 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v8';
+const CACHE = 'baby-meal-v9';
 const SHELL = [
   './',
   './index.html',
   './style.css?v=7',
   './app.js?v=13',
-  './gyeongdan.js?v=1',
-  './gyeongdan.css?v=2',
+  './gyeongdan.js?v=2',
+  './gyeongdan.css?v=3',
   './config.js?v=1',
   './manifest.webmanifest',
   './assets/gyeongdan/tier-1.png',
