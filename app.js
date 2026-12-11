@@ -398,7 +398,7 @@ function renderHome() {
     const status = document.getElementById(id + '-empty');
     status.textContent = empty;
     status.hidden = recipes.length > 0;
-    list.replaceChildren(...recipes.slice(0, 5).map((r, i) => {
+    list.replaceChildren(...recipes.slice(0, 3).map((r, i) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.className = 'home-row';
