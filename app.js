@@ -1160,6 +1160,11 @@ function bind() {
   });
   const ssukCard = document.querySelector('[data-game="ssukssuk"]');
   if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
+  const pangCard = document.querySelector('[data-game="ssukssukpang"]');
+  if (pangCard) pangCard.addEventListener('click', () => {
+    if (!window.YM_SINSUPANG) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+    window.YM_SINSUPANG.open({ live: false, onToast: toast });
+  });
 
   /* 이런것도 있어요! */
   const guidesHead = document.getElementById('guides-head');

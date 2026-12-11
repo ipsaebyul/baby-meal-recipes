@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css?v=21">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
+<link rel="stylesheet" href="ssukssukpang.css?v=1">
 </head>
 <body>
 <!-- 파스텔 소품 SVG 모음 (당근·브로콜리·별·숟가락) -->
@@ -217,10 +218,54 @@
             <span class="game-card__desc">같은 채소·과일 두 개를 합쳐서 수박까지 키워 보세요</span>
           </span>
         </button>
+        <button type="button" class="game-card" data-game="ssukssukpang">
+          <span class="game-card__emoji" aria-hidden="true">🫐</span>
+          <span class="game-card__text">
+            <span class="game-card__name">쑥쑥팡</span>
+            <span class="game-card__desc">같은 채소·과일 세 개를 맞추는 60초 퍼즐</span>
+          </span>
+        </button>
       </div>
     </section>
 
   </main>
+
+  <section class="sinsupang" id="sinsupang" hidden aria-label="쑥쑥팡">
+  <div class="sinsupang__panel" role="dialog" aria-modal="true" aria-labelledby="sinsupang-title">
+    <header class="sinsupang__head">
+      <p class="sinsupang__title" id="sinsupang-title"><span class="sinsupang__mark" aria-hidden="true">🫐</span>쑥쑥팡<em>아기 숟가락 미니게임</em></p>
+      <button type="button" class="sinsupang__close" id="sinsupang-close" aria-label="쑥쑥팡 닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="sinsupang__hud" id="sinsupang-hud">
+      <div class="gd-stat"><span class="gd-stat__label">점수</span><strong class="gd-stat__value" id="sp-score">0</strong></div>
+      <div class="gd-stat gd-stat--combo"><span class="gd-stat__label">콤보</span><strong class="gd-stat__value" id="sp-combo">0</strong></div>
+      <div class="gd-stat gd-stat--best"><span class="gd-stat__label">최고</span><strong class="gd-stat__value" id="sp-best">0</strong></div>
+    </div>
+
+    <div class="sinsupang__timer" id="sp-timer-wrap" role="timer" aria-label="남은 시간">
+      <span class="sp-timer__fill" id="sp-timer-fill"></span>
+      <span class="sp-timer__text" id="sp-timer-text">60초</span>
+    </div>
+
+    <div class="sinsupang__stage" id="sinsupang-stage">
+      <canvas class="sinsupang__canvas" id="sinsupang-canvas" aria-label="쑥쑥팡 놀이판"></canvas>
+      <div class="sinsupang__over" id="sinsupang-over" hidden></div>
+    </div>
+
+    <div class="sinsupang__actions">
+      <button type="button" class="gd-btn" id="sp-rank-btn">🏆 내 기록</button>
+      <button type="button" class="gd-btn gd-btn--accent" id="sp-restart-btn">다시하기</button>
+    </div>
+
+    <p class="sinsupang__hint" id="sp-hint"></p>
+
+
+    <div class="sinsupang__sheet" id="sp-sheet" hidden></div>
+  </div>
+</section>
 
 
   <!-- 미니게임: 쑥쑥 모아 (연못 문파 '경단만들기' 이식 · 랭킹/도구 없는 로컬 버전) -->
@@ -295,7 +340,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=2"></script>
-<script src="app.js?v=18"></script>
+<script src="ssukssukpang.js?v=1"></script>
+<script src="app.js?v=19"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
