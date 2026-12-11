@@ -396,14 +396,16 @@ body {
 
 /* ---------- 상단 메뉴 (유아식 레시피 / 미니게임) ---------- */
 .topmenu {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--bg);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 16px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--border-strong);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px -10px rgba(107, 88, 76, 0.18);
 }
 .topmenu__brand {
   flex: 0 0 auto;
-  font-size: 14px; font-weight: 800; color: var(--ink);
+  font-size: 12.5px; font-weight: 800; color: var(--ink);
   letter-spacing: -0.01em; white-space: nowrap;
 }
 .topmenu__items { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
@@ -414,12 +416,12 @@ body {
   background: var(--card);
   color: var(--chip-ink);
   border-radius: 999px;
-  padding: 7px 13px;
-  font-size: 12.5px; font-weight: 650; font-family: inherit;
+  padding: 5px 11px;
+  font-size: 11.5px; font-weight: 650; font-family: inherit;
   display: inline-flex; align-items: center;
   cursor: pointer;
 }
-.topmenu__icon { font-size: 13px; margin-right: 4px; line-height: 1; }
+.topmenu__icon { font-size: 11.5px; margin-right: 3px; line-height: 1; }
 .topmenu__item.is-active { background: var(--chip-active-bg); border-color: var(--chip-active-bg); color: var(--chip-active-ink); }
 .tabbar[hidden] { display: none; }
 
