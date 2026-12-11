@@ -399,13 +399,17 @@ body {
 .topmenu {
   position: sticky; top: 0; z-index: 40;
   background: var(--card);
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 14px;
+  display: grid; gap: 3px;
+  padding: 4px 14px 6px;
   margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
   padding-left: calc(50vw - 50% + 14px); padding-right: calc(50vw - 50% + 14px);
   border-bottom: 1px solid var(--border-strong);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px -10px rgba(107, 88, 76, 0.18);
 }
+.topmenu__main { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.topmenu .auth-area { min-height: 32px; border-top: 1px solid var(--border); padding-top: 3px; }
+.topmenu .acct { overflow-wrap: anywhere; }
+.topmenu .acct-logout { flex: 0 0 auto; }
 .topmenu__brand {
   flex: 0 0 auto;
   font-size: 12.5px; font-weight: 800; color: var(--ink);
@@ -451,7 +455,6 @@ body {
 .topmenu__brand svg { flex: none; }
 .topmenu__brand:focus-visible, .home-row:focus-visible { outline: 2px solid #94616B; outline-offset: 3px; }
 .topmenu__items { align-items: center; }
-.topmenu__items:has(.acct) { flex-wrap: wrap; justify-content: flex-end; row-gap: 3px; }
 #screen-home { padding: 14px 14px 0; }
 .spoon-hero { text-align: center; position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; padding: 13px 12px 17px; background: radial-gradient(ellipse at 50% 46%,#FFF8E9 14%,transparent 70%),linear-gradient(126deg,#F9E2E5,#FFEFDB 65%,#F9E6CB); border: 1px solid #F1DED4; }
 .spoon-hero::before, .spoon-hero::after { content: ''; position: absolute; z-index: -1; background: #FFF8EE64; border-radius: 50%; width: 230px; height: 230px; }
@@ -477,4 +480,4 @@ body {
 .home-row:hover .home-name { text-decoration: underline; }
 .home-tag { grid-row: 1 / span 2; align-self: start; font-size: 10px; }
 .home-row small { grid-column: 2; font-size: 11px; color: #765F50; font-weight: 550; }
-@media (max-width: 345px) { #screen-home { padding-inline: 10px; } .topmenu__items { gap: 4px; } .topmenu__item { padding-inline: 6px; } .topmenu .btn-login { padding-inline: 7px; } .topmenu { gap: 7px; padding-inline: 9px; } .topmenu__brand { font-size: 12px; } .topmenu__icon { display: none; } .home-card h2 { font-size: 14px; } }
+@media (max-width: 345px) { #screen-home { padding-inline: 10px; } .topmenu__items { gap: 4px; } .topmenu__item { padding-inline: 6px; } .topmenu .btn-login { padding-inline: 7px; } .topmenu { padding-inline: 9px; } .topmenu__main { gap: 5px; } .topmenu__brand { font-size: 12px; } .topmenu__icon { display: none; } .home-card h2 { font-size: 14px; } }
