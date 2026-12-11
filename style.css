@@ -397,9 +397,11 @@ body {
 /* ---------- 상단 메뉴 (유아식 레시피 / 미니게임) ---------- */
 .topmenu {
   position: sticky; top: 0; z-index: 40;
-  background: var(--bg);
+  background: var(--card);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 6px 14px;
+  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+  padding-left: calc(50vw - 50% + 14px); padding-right: calc(50vw - 50% + 14px);
   border-bottom: 1px solid var(--border-strong);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 14px -10px rgba(107, 88, 76, 0.18);
 }
