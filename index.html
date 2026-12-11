@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아기밥">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 </head>
 <body>
@@ -18,8 +18,11 @@
 
   <!-- 상단 메뉴 (앞으로 미니게임이 더 늘어나면 옆으로 밀어서 볼 수 있어요) -->
   <nav class="topmenu" aria-label="앱 메뉴">
-    <button type="button" class="topmenu__item is-active" data-area="recipes"><span class="topmenu__icon" aria-hidden="true">🥣</span>유아식 레시피</button>
-    <button type="button" class="topmenu__item" data-area="games"><span class="topmenu__icon" aria-hidden="true">🍓</span>미니게임</button>
+    <span class="topmenu__brand">🥣 아기밥 레시피</span>
+    <div class="topmenu__items">
+      <button type="button" class="topmenu__item is-active" data-area="recipes"><span class="topmenu__icon" aria-hidden="true">🍚</span>유아식 레시피</button>
+      <button type="button" class="topmenu__item" data-area="games"><span class="topmenu__icon" aria-hidden="true">🍓</span>미니게임</button>
+    </div>
   </nav>
 
   <header class="app-header">
