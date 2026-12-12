@@ -1,11 +1,11 @@
 /* 아기 숟가락 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v24';
+const CACHE = 'baby-meal-v25';
 const SHELL = [
   './',
   './index.html',
   './style.css?v=21',
   './app.js?v=19',
-  './ssukssukpang.js?v=1',
+  './ssukssukpang.js?v=2',
   './ssukssukpang.css?v=1',
   './gyeongdan.js?v=2',
   './gyeongdan.css?v=3',
@@ -25,6 +25,18 @@ const SHELL = [
   './assets/gyeongdan/tier-9.png',
   './assets/gyeongdan/tier-10.png',
   './assets/gyeongdan/tier-11.png',
+  './assets/gyeongdan/tier-2-face1.png',
+  './assets/gyeongdan/tier-2-face2.png',
+  './assets/gyeongdan/tier-3-face1.png',
+  './assets/gyeongdan/tier-3-face2.png',
+  './assets/gyeongdan/tier-6-face1.png',
+  './assets/gyeongdan/tier-6-face2.png',
+  './assets/gyeongdan/tier-7-face1.png',
+  './assets/gyeongdan/tier-7-face2.png',
+  './assets/gyeongdan/tier-9-face1.png',
+  './assets/gyeongdan/tier-9-face2.png',
+  './assets/gyeongdan/tier-11-face1.png',
+  './assets/gyeongdan/tier-11-face2.png',
   './icons/kitchen.svg',
   './icons/fridge.svg',
   './icons/storage-hero.svg',

@@ -27,18 +27,19 @@
   var ROLE_LABEL = { admin: '문주', officer: '운영진', member: '문파원' };
   var SPECIAL_LABEL = { row: '가로 줄', col: '세로 줄', bomb: '대폭발', rainbow: '무지개' };
 
-  var sprites = {};        // sprites[tier] = Image
+  var sprites = {};        // sprites[tier] = [Image, Image, Image]
   var spritesAsked = false;
 
   function loadSprites() {
     if (spritesAsked) { return; }
     spritesAsked = true;
     TYPES.forEach(function (type) {
-      var img = new Image();
-      img.decoding = 'async';
-      img.onload = function () { if (S && S.running) { draw(); } };
-      img.src = SPRITE_PATH + type.tier + '.png';
-      sprites[type.tier] = img;
+      sprites[type.tier] = ['', '-face1', '-face2'].map(function (suffix) {
+        var img = new Image();
+        img.decoding = 'async';
+        img.src = SPRITE_PATH + type.tier + suffix + '.png';
+        return img;
+      });
     });
   }
 
@@ -130,8 +131,11 @@
   function parseKey(k) { var p = k.split(','); return { r: Number(p[0]), c: Number(p[1]) }; }
   function randType() { return (Math.random() * TYPE_COUNT) | 0; }
 
+  // A separate visual seed keeps expression choices out of the game's random sequence.
+  var faceSeed = Date.now() >>> 0;
   function makeCell(t, sp) {
-    return { t: t, sp: sp || '', x: 0, y: 0, sc: 1, fresh: false };
+    faceSeed = (Math.imul(faceSeed, 1664525) + 1013904223) >>> 0;
+    return { face: (faceSeed >>> 16) % 3, t: t, sp: sp || '', x: 0, y: 0, sc: 1, fresh: false };
   }
 
   function newState() {
@@ -865,8 +869,9 @@
     };
   }
 
-  function drawSprite(t, cx, cy, size, alpha) {
-    var img = sprites[TYPES[t].tier];
+  function drawSprite(t, cx, cy, size, face, alpha) {
+    var set = sprites[TYPES[t].tier];
+    var img = set && (set[face] && set[face].naturalWidth ? set[face] : set[0]);
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     if (img && img.naturalWidth) {
       ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
@@ -1174,7 +1179,7 @@
         ctx.fill();
         ctx.globalAlpha = 1;
 
-        drawSprite(cl.t, p.x, p.y, size);
+        drawSprite(cl.t, p.x, p.y, size, cl.face);
         if (cl.sp) { drawSpecialMark(cl, p.x, p.y, size); }
       }
     }
