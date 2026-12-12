@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF6DC"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="134" rx="64" ry="26" fill="#FDF8EE"/>
+  <ellipse cx="100" cy="134" rx="64" ry="26" fill="none" stroke="#E8D9BC" stroke-width="4"/>
+  <!-- 계란말이 롤 -->
+  <rect x="44" y="96" width="112" height="34" rx="17" fill="#F9D774"/>
+  <rect x="44" y="96" width="112" height="34" rx="17" fill="none" stroke="#EDBE54" stroke-width="4"/>
+  <!-- 단면 소용돌이 -->
+  <circle cx="61" cy="113" r="14" fill="#FBE9A8" stroke="#EDBE54" stroke-width="3"/>
+  <path d="M61 106 Q69 108 67 115 Q65 121 59 119 Q55 116 58 112" fill="none" stroke="#E8A35E" stroke-width="4" stroke-linecap="round"/>
+  <!-- 속 재료 점 -->
+  <circle cx="92" cy="110" r="4" fill="#E8A35E"/>
+  <circle cx="112" cy="118" r="4" fill="#A8C686"/>
+  <circle cx="126" cy="108" r="4" fill="#E8A35E"/>
+  <circle cx="102" cy="106" r="3.5" fill="#A8C686"/>
+  <!-- 치즈 -->
+  <path d="M84 124 Q88 130 94 126" stroke="#F6C1C7" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- 고구마 장식 -->
+  <ellipse cx="152" cy="56" rx="18" ry="12" fill="#C99BC8" transform="rotate(-18 152 56)"/>
+  <ellipse cx="152" cy="56" rx="11" ry="6.5" fill="#F2C97D" transform="rotate(-18 152 56)"/>
+  <!-- 김 -->
+  <path d="M86 50 Q86 44 92 44 M98 40 Q98 46 104 46" stroke="#D9AE7E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+</svg>
