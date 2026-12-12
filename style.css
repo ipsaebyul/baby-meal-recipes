@@ -55,6 +55,15 @@ body {
 .app-header h1 { font-size: 1.55rem; letter-spacing: -0.02em; }
 .tagline { margin-top: 0.2rem; color: var(--ink-soft); font-size: 0.9rem; }
 
+/* 미니게임 화면 전용 배너 (주방 배너와 한 쌍) */
+.games-hero { text-align: center; padding-top: 1.2rem; margin-bottom: 1.2rem; }
+.games-hero img {
+  width: 100%; display: block;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+}
+.games-hero h2 { font-size: 1.55rem; letter-spacing: -0.02em; margin-top: 0.8rem; }
+
 /* 화면(스크린) */
 .screen { display: none; padding: 0 1rem; }
 .screen.active { display: block; }

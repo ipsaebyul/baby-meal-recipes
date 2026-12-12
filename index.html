@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아기 숟가락">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 <link rel="stylesheet" href="ssukssukmoa.css?v=1">
@@ -62,7 +62,7 @@
   </nav>
 
   <header class="app-header" id="app-header" hidden>
-    <div class="header-art"><img src="icons/kitchen.svg" alt="파스텔 부엌 일러스트"></div>
+    <div class="header-art"><img src="assets/hero_kitchen.webp" alt="깔끔한 펜선으로 그린 햇살 드는 부엌 일러스트"></div>
     <h1>아기 숟가락</h1>
     <p class="tagline">우리 아이 유아식 레시피 저장소</p>
   </header>
@@ -253,8 +253,11 @@
 
     <!-- 화면 5: 미니게임 -->
     <section id="screen-games" class="screen">
-      <h2 class="screen-title">미니게임</h2>
-      <p class="screen-desc">유아식 재료로 노는 작은 게임이에요.</p>
+      <div class="games-hero">
+        <img src="assets/hero_bedroom.webp" alt="깔끔한 펜선으로 그린 아늑한 창가 코너 데이베드 눅 일러스트">
+        <h2>미니게임</h2>
+        <p class="tagline">잠시 쉬어볼까요?</p>
+      </div>
       <div class="game-list">
         <button type="button" class="game-card" data-game="ssukssuk">
           <span class="game-card__emoji" aria-hidden="true">🍓</span>
@@ -475,7 +478,7 @@
 <script src="ssukssukpang.js?v=5"></script>
 <script src="ssukssukmoa.js?v=1"></script>
 <script src="ssukssukbobble.js?v=1"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

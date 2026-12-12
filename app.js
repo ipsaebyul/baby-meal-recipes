@@ -387,6 +387,7 @@ async function loadFridgeFromDB() {
 
 /* ---------- 뒤로가기: 먼저 홈으로, 홈에서 두 번 누르면 종료 ---------- */
 const HOME_SCREEN = 'home';
+const GAMES_SCREEN = 'games';
 let navFromPop = false;
 let exitArmUntil = 0;
 
@@ -421,7 +422,7 @@ function showScreen(name, detailId) {
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
-  document.getElementById('app-header').hidden = name === HOME_SCREEN;
+  document.getElementById('app-header').hidden = name === HOME_SCREEN || name === GAMES_SCREEN;
   if (!navFromPop) {
     try { history.pushState({ s: name, d: state.detailId }, ''); } catch (e) {}
   }
