@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#F3E8FA"/>
+  <!-- 그릇 -->
+  <path d="M52 96 L148 96 L142 152 Q140 164 128 164 L72 164 Q60 164 58 152 Z" fill="#F7E3CE"/>
+  <path d="M52 96 L148 96 L142 152 Q140 164 128 164 L72 164 Q60 164 58 152 Z" fill="none" stroke="#E4C6A4" stroke-width="4" stroke-linejoin="round"/>
+  <!-- 라자냐 층 -->
+  <rect x="60" y="120" width="80" height="12" rx="5" fill="#C9A2DC"/>
+  <rect x="60" y="106" width="80" height="10" rx="5" fill="#F0927C"/>
+  <rect x="60" y="92" width="80" height="10" rx="5" fill="#C9A2DC"/>
+  <!-- 치즈 -->
+  <path d="M60 92 Q64 78 78 80 Q86 70 100 74 Q112 68 122 76 Q136 74 140 84 Q144 92 138 94 L64 94 Q58 96 60 92 Z" fill="#FBD98D"/>
+  <path d="M76 94 Q74 104 78 106 Q82 104 80 94 Z" fill="#FBD98D"/>
+  <path d="M116 94 Q114 106 119 108 Q123 106 121 94 Z" fill="#FBD98D"/>
+  <!-- 가지 장식 -->
+  <ellipse cx="152" cy="56" rx="16" ry="22" fill="#9B7AC0" transform="rotate(24 152 56)"/>
+  <ellipse cx="152" cy="56" rx="10" ry="15" fill="#CBB0E4" transform="rotate(24 152 56)"/>
+  <path d="M142 36 Q144 28 152 28 Q158 28 160 34 Q152 34 146 40 Z" fill="#8FBC72"/>
+  <!-- 소스 방울 -->
+  <circle cx="46" cy="60" r="7" fill="#F0927C"/>
+  <circle cx="58" cy="44" r="4.5" fill="#F5B39D"/>
+</svg>

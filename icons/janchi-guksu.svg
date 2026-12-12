@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF3DE"/>
+  <!-- 국그릇 -->
+  <path d="M44 92 Q44 150 100 152 Q156 150 156 92 Z" fill="#F6C9A8"/>
+  <path d="M44 92 Q44 150 100 152 Q156 150 156 92 Z" fill="none" stroke="#E8A87C" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="90" rx="56" ry="14" fill="#FDF3E0" stroke="#E8A87C" stroke-width="4"/>
+  <!-- 국수 면발 -->
+  <path d="M62 88 Q70 78 82 86 Q90 76 100 84 Q110 76 118 86 Q130 78 138 88" fill="none" stroke="#F7DC8F" stroke-width="6" stroke-linecap="round"/>
+  <path d="M66 92 Q76 84 88 90 Q98 82 110 90 Q122 84 134 92" fill="none" stroke="#EFC96E" stroke-width="5" stroke-linecap="round"/>
+  <!-- 계란 지단 -->
+  <path d="M78 74 L96 70 M82 78 L100 74 M88 82 L106 77" stroke="#F9B84E" stroke-width="5" stroke-linecap="round"/>
+  <!-- 채소 -->
+  <circle cx="122" cy="76" r="6" fill="#A8C686"/>
+  <circle cx="70" cy="78" r="5" fill="#F29B6C"/>
+  <!-- 젓가락 -->
+  <path d="M138 34 L118 74" stroke="#D9A066" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 40 L128 78" stroke="#C98D54" stroke-width="6" stroke-linecap="round"/>
+  <!-- 김 -->
+  <path d="M84 40 Q84 34 90 34 M96 30 Q96 36 102 36 M108 34 Q108 28 114 28" stroke="#E8B98D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+</svg>
