@@ -16,10 +16,10 @@
   var TYPES = [
     { tier: 11, name: '수박', color: '#83b39a', glow: 'rgba(139,188,159,.55)' },
     { tier: 9,  name: '양배추', color: '#a3b670', glow: 'rgba(194,214,141,.55)' },
-    { tier: 7,  name: '사과', color: '#db8993', glow: 'rgba(237,167,180,.55)' },
+    { tier: 7,  name: '포도', color: '#a58cc8', glow: 'rgba(190,160,216,.55)' },
     { tier: 6,  name: '양파', color: '#c39767', glow: 'rgba(237,196,146,.55)' },
     { tier: 3,  name: '딸기', color: '#bb89ba', glow: 'rgba(217,178,220,.55)' },
-    { tier: 2,  name: '방울토마토', color: '#dc8d70', glow: 'rgba(242,174,149,.55)' }
+    { tier: 2,  name: '레몬', color: '#d9bd5a', glow: 'rgba(240,214,120,.55)' }
   ];
   var TYPE_COUNT = TYPES.length;
 
@@ -37,7 +37,7 @@
       sprites[type.tier] = ['', '-face1', '-face2'].map(function (suffix) {
         var img = new Image();
         img.decoding = 'async';
-        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=25';
+        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=26';
         return img;
       });
     });
