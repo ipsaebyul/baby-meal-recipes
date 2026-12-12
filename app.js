@@ -487,6 +487,31 @@ const TODAY_RECIPE_FALLBACK = {
   likeText: '245',
 };
 
+/* 오늘의 레시피 카드 그림: 레시피 사진 → 그 메뉴 일러스트 → 대표 사진 순서로 대신해요.
+   사진이 없는 레시피는 메뉴별 일러스트(icon)가 뜨고, 그 일러스트도 못 불러오면 대표 사진으로 넘어가요. */
+let todayPhotoQueue = [];
+
+function applyTodayPhoto() {
+  const photo = document.getElementById('today-recipe-photo');
+  if (!photo || !todayPhotoQueue.length) return;
+  const src = todayPhotoQueue.shift();
+  const isIcon = src.startsWith('icons/') || /\.svg(\?|$)/i.test(src);
+  photo.classList.toggle('is-icon', isIcon);
+  if (photo.getAttribute('src') !== src) photo.src = src;  // 이미 같은 그림이면 그대로 둠
+}
+
+function setTodayPhotoArt(recipe) {
+  const photo = document.getElementById('today-recipe-photo');
+  if (!photo) return;
+  const chain = [];
+  if (recipe && recipe.photo) chain.push(recipe.photo);
+  if (recipe) chain.push(iconFor(recipe));
+  chain.push(TODAY_RECIPE_FALLBACK.photo);
+  todayPhotoQueue = chain;
+  photo.alt = recipe ? recipe.name : TODAY_RECIPE_FALLBACK.title;
+  applyTodayPhoto();
+}
+
 /* 냉장고와 가장 잘 맞는 레시피 한 개 고르기
    ① 겹치는 재료가 많은 순 → ② 부족한 재료가 적은 순 → ③ 유통기한 임박 재료를 쓰는 순 */
 function pickTodayRecipe() {
@@ -537,8 +562,7 @@ function renderTodayRecipeCard() {
     delete card.dataset.homeRecipe;
     card.dataset.homeGo = 'recipes';
     card.removeAttribute('aria-label');
-    photo.src = TODAY_RECIPE_FALLBACK.photo;
-    photo.alt = TODAY_RECIPE_FALLBACK.title;
+    setTodayPhotoArt(null);
     badgeTxt.textContent = TODAY_RECIPE_FALLBACK.badge;
     badge.classList.remove('is-wide');
     titleEl.textContent = TODAY_RECIPE_FALLBACK.title;
@@ -557,8 +581,7 @@ function renderTodayRecipeCard() {
   card.dataset.homeRecipe = r.id;
   delete card.dataset.homeGo;
   card.setAttribute('aria-label', `오늘의 이유식 레시피: ${r.name} — 레시피 보기`);
-  photo.src = r.photo || TODAY_RECIPE_FALLBACK.photo;
-  photo.alt = r.name;
+  setTodayPhotoArt(r);
   badgeTxt.textContent = '냉장고 맞춤';
   badge.classList.add('is-wide');
   titleEl.textContent = r.name;
@@ -1363,9 +1386,10 @@ function bind() {
   });
   const todayPhoto = document.getElementById('today-recipe-photo');
   if (todayPhoto) todayPhoto.addEventListener('error', () => {
-    /* 레시피 사진을 못 불러오면 대표 카드 사진으로 대신해요 (같은 사진이 또 실패하면 그대로 둠) */
-    const fallback = new URL(TODAY_RECIPE_FALLBACK.photo, location.href).href;
-    if (todayPhoto.src !== fallback) todayPhoto.src = TODAY_RECIPE_FALLBACK.photo;
+    /* 그림을 못 불러오면 다음 후보(메뉴 일러스트 → 대표 사진)로 대신해요 */
+    const failed = todayPhoto.getAttribute('src');
+    while (todayPhotoQueue.length && todayPhotoQueue[0] === failed) todayPhotoQueue.shift();
+    if (todayPhotoQueue.length) applyTodayPhoto();
   });
   document.querySelector('.home-grid').addEventListener('click', e => {
     const row = e.target.closest('[data-home-open]');
