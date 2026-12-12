@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#F0EDE4"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="128" rx="62" ry="30" fill="#FDF8EE"/>
+  <ellipse cx="100" cy="128" rx="62" ry="30" fill="none" stroke="#E3D5BC" stroke-width="4"/>
+  <ellipse cx="100" cy="124" rx="48" ry="20" fill="#F7EFDD"/>
+  <!-- 느타리버섯 큰 것 -->
+  <path d="M76 118 Q66 88 88 78 Q104 72 110 88 Q116 102 102 112 Q88 122 76 118 Z" fill="#D9C6B0"/>
+  <path d="M84 112 Q80 96 92 88 M92 114 Q92 98 100 90" stroke="#BBA88E" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 느타리버섯 작은 것 -->
+  <path d="M112 116 Q108 100 122 94 Q134 90 138 102 Q140 112 128 118 Q118 122 112 116 Z" fill="#CBB69C"/>
+  <!-- 당근·양파 -->
+  <circle cx="68" cy="126" r="5" fill="#F2A35E"/>
+  <circle cx="88" cy="132" r="4.5" fill="#F2A35E"/>
+  <circle cx="118" cy="130" r="5" fill="#F6E4B8"/>
+  <circle cx="134" cy="124" r="4" fill="#F6E4B8"/>
+  <!-- 참기름 광택 -->
+  <circle cx="100" cy="120" r="2.5" fill="#E8C98F"/>
+  <!-- 김 -->
+  <path d="M88 52 Q88 46 94 46 M100 42 Q100 48 106 48" stroke="#C9AE8E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 버섯 장식 -->
+  <path d="M146 58 Q146 44 158 44 Q170 44 170 56 Q170 62 162 62 L154 62 Q146 64 146 58 Z" fill="#D9C6B0"/>
+  <rect x="154" y="62" width="8" height="12" rx="4" fill="#CBB69C"/>
+</svg>
