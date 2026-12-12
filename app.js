@@ -1371,9 +1371,27 @@ function syncTopMenu(name) {
   const brand = document.getElementById('home-brand');
   if (name === HOME_SCREEN) brand.setAttribute('aria-current', 'page'); else brand.removeAttribute('aria-current');
 }
+function spoonGameOptions(game) {
+  const player = state.user?.id;
+  if (!player || !sb) return { live: false, onToast: toast };
+  const rpc = async (operation, args) => {
+    if (state.user?.id !== player) throw new Error('로그인 상태를 다시 확인해 주세요.');
+    const { data, error } = await sb.rpc(operation, args);
+    if (error || state.user?.id !== player) throw new Error('기록을 불러오거나 저장하지 못했어요.');
+    return data;
+  };
+  return {
+    live: true, onToast: toast,
+    submitScore: (score, metric) => rpc('spoon_save_game_score', {
+      p_game: game, p_score: Math.floor(score), p_metric: game === 'bobble' ? 0 : Math.floor(metric || 0)
+    }),
+    listRanking: () => rpc('spoon_game_ranking', { p_game: game })
+  };
+}
+
 function openSsukssuk() {
   if (!window.YM_GYEONGDAN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-  window.YM_GYEONGDAN.open({ live: false, onToast: toast });
+  window.YM_GYEONGDAN.open(spoonGameOptions('merge'));
 }
 
 /* ---------- 이벤트 ---------- */
@@ -1415,17 +1433,17 @@ function bind() {
   const pangCard = document.querySelector('[data-game="ssukssukpang"]');
   if (pangCard) pangCard.addEventListener('click', () => {
     if (!window.YM_SINSUPANG) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_SINSUPANG.open({ live: false, onToast: toast });
+    window.YM_SINSUPANG.open(spoonGameOptions('pang'));
   });
   const moaCard = document.querySelector('[data-game="ssukssukmoa"]');
   if (moaCard) moaCard.addEventListener('click', () => {
     if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_SINSUMOA.open({ live: false, onToast: toast });
+    window.YM_SINSUMOA.open(spoonGameOptions('bangbang'));
   });
   const bobbleCard = document.querySelector('[data-game="ssukssukbobble"]');
   if (bobbleCard) bobbleCard.addEventListener('click', () => {
     if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_BOBBLE.open({ live: false, onToast: toast });
+    window.YM_BOBBLE.open(spoonGameOptions('bobble'));
   });
 
   /* 이런것도 있어요! */

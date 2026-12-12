@@ -103,9 +103,9 @@
   var S = null;            // 현재 판
   var opts = {};           // { live, nickname, best, submitScore, listRanking, onToast, avatarHtml, guestMode, submitGuestScore, listGuestRanking }
 
-  /* 🔗 체험 링크(?guest=TOKEN)로 연 판 — 문파 랭킹 대신 '체험 랭킹'(게스트 전용)을 씁니다. */
+  /* 🔗 체험 링크(?guest=TOKEN)로 연 판 — 게임 랭킹 대신 '체험 랭킹'(게스트 전용)을 씁니다. */
   function guestRank() { return !!opts.guestMode && typeof opts.submitGuestScore === 'function'; }
-  function rankWord() { return !opts.live && !guestRank() ? '내 기록' : guestRank() ? '체험 랭킹' : '문파 랭킹'; }
+  function rankWord() { return opts.live ? '랭킹' : '내 기록'; }
   var ranking = { status: 'idle', rows: [], message: '' };
   var opened = false;
   var running = false;
@@ -1665,7 +1665,7 @@
     renderScore();
     showOver();
     if ((opts.live && typeof opts.submitScore === 'function') || guestRank()) {
-      if (S.score > 0) { submitScore(); }
+      submitScore();
     }
   }
 
@@ -1754,61 +1754,30 @@
   }
 
   /* ===================================================================
-     14. 문파 랭킹
+     14. 게임 랭킹
      =================================================================== */
 
   function rankingMarkup() {
-    var html = '<div class="gd-sheet__head"><h3>🏆 ' + ('쑥쑥팡 ' + rankWord()) + '</h3>' +
+    var label = opts.live ? '랭킹' : '내 기록';
+    var html = '<div class="gd-sheet__head"><h3>🏆 쑥쑥팡 ' + label + '</h3>' +
       '<button type="button" class="gd-sheet__close" data-sheet-close="1" aria-label="닫기">×</button></div>';
-
-    if (guestRank()) { return html + guestRankingBody(); }
-    if (opts.live) {
-      html += '<p class="gd-sheet__note gd-sheet__note--reset"><span class="gd-sheet__line">🔄 <b>매주 월요일 0시</b>에 초기화돼요</span><span class="gd-sheet__line">지난 순위는 <b>명예의 전당</b>에서 볼 수 있어요</span></p>';
-    }
-
-    if (!opts.live) {
-      html += '<div class="gd-rank__empty">체험 모드예요.<br>이 기기의 최고 점수 <b>' + fmtNum(localBest()) +
-        '점</b>이에요.</div>';
-      return html;
-    }
+    html += '<p class="gd-sheet__note">이 기기 최고 <b>' + fmtNum(localBest()) + '점</b></p>';
+    if (!opts.live) { return html + '<div class="gd-rank__empty">로그인하면 게임 랭킹에 참여할 수 있어요.</div>'; }
     if (ranking.status === 'loading' || ranking.status === 'idle') {
-      html += '<div class="gd-rank__empty">문파 기록을 불러오는 중이에요…</div>';
-      return html;
+      return html + '<div class="gd-rank__empty">랭킹을 불러오는 중이에요…</div>';
     }
-    if (ranking.status === 'pending') {
-      html += '<div class="gd-rank__empty">서버에 쑥쑥팡 랭킹이 아직 준비되지 않았어요.<br>' +
-        '운영진이 <b>supabase/migration-sinsupang.sql</b> 을 실행하면 문파원 모두의 기록이 모여요.<br>' +
-        '그때까지는 이 기기의 최고 점수 <b>' + fmtNum(localBest()) + '점</b>으로 게임을 즐길 수 있어요.</div>';
-      return html;
-    }
-    if (ranking.status === 'error') {
-      html += '<div class="gd-rank__empty">랭킹을 불러오지 못했어요.<br>' + escapeHtml(ranking.message || '') +
-        '<br>이 기기의 최고 점수는 <b>' + fmtNum(localBest()) + '점</b>이에요.</div>';
-      return html;
-    }
-    if (!ranking.rows.length) {
-      html += '<div class="gd-rank__empty">아직 기록이 없어요 · 첫 기록을 남겨 보세요!</div>';
-      return html;
-    }
-
-    html += '<ol class="gd-rank">';
+    if (ranking.status !== 'ready') { return html + '<div class="gd-rank__empty">랭킹을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>'; }
+    if (!ranking.rows.length) { return html + '<div class="gd-rank__empty">아직 올라온 기록이 없어요. 첫 기록을 남겨 보세요!</div>'; }
+    html += '<p class="gd-sheet__note">이번 주 최고 점수 · 상위 25명<br>매주 월요일 0시 새로 시작해요</p><ol class="gd-rank">';
     ranking.rows.forEach(function (row) {
-      var mine = opts.nickname && row.nickname === opts.nickname;
-      var combo = Number(row.best_combo) || 0;
-      html += '<li class="gd-rank__row' + (mine ? ' is-mine' : '') + '">' +
-        '<span class="gd-rank__no">' + (row.rank || '-') + '</span>' +
-        rankAvatarMarkup(row.nickname, row.avatar) +
-        '<span class="gd-rank__who"><b>' + escapeHtml(row.nickname || '') + '</b>' +
-        '<span class="gd-rank__role">' + escapeHtml(ROLE_LABEL[row.role] || '문파원') +
-          (combo > 0 ? ' · 최대 ' + combo + ' 콤보' : '') + '</span></span>' +
-        '<span class="gd-rank__score">' + fmtNum(row.best_score) + '</span>' +
-        '</li>';
+      var nick = String(row.nickname || '');
+      html += '<li class="gd-rank__row' + (row.is_me === true ? ' is-mine' : '') + '">' +
+        '<span class="gd-rank__no">' + (Number(row.rank) || '–') + '</span>' +
+        '<span aria-hidden="true" class="gd-rank__avatar gd-rank__avatar--initial">' + escapeHtml(nick.slice(0, 1)) + '</span>' +
+        '<span class="gd-rank__who"><b>' + escapeHtml(nick) + (row.is_me === true ? ' (나)' : '') + '</b></span>' +
+        '<span class="gd-rank__score">' + fmtNum(row.best_score) + '점</span></li>';
     });
-    html += '</ol>';
-    if (opts.nickname && !ranking.rows.some(function (r) { return r.nickname === opts.nickname; })) {
-      html += '<p class="gd-sheet__note">내 기록이 아직 없어요 · 한 판 마치면 랭킹에 올라요</p>';
-    }
-    return html;
+    return html + '</ol>';
   }
 
   /* 랭킹의 프로필 그림 한 칸 — 경단만들기와 같은 방식.
@@ -1855,9 +1824,9 @@
     loadRanking();
     pause();
   }
-  /* 🔗 게스트 전용 랭킹 — 이 체험 링크로 놀러 온 사람들만. 문파 랭킹과 별개입니다. */
+  /* 🔗 게스트 전용 랭킹 — 이 체험 링크로 놀러 온 사람들만. 게임 랭킹과 별개입니다. */
   function guestRankingBody() {
-    var html = '<p class="gd-sheet__note gd-sheet__note--guest">체험 링크로 놀러 온 분들만의 랭킹이에요 · <b>연못 문파 랭킹과는 따로</b> 쌓여요</p>';
+    var html = '<p class="gd-sheet__note gd-sheet__note--guest">체험 링크로 놀러 온 분들만의 랭킹이에요 · <b>연못 게임 랭킹과는 따로</b> 쌓여요</p>';
     if (ranking.status === 'loading' || ranking.status === 'idle') {
       return html + '<div class="gd-rank__empty">체험 랭킹을 불러오는 중이에요…</div>';
     }
@@ -1913,13 +1882,15 @@
       el.sheet.innerHTML = rankingMarkup();
       bindSheetClose();
     }
+    var rankedOptions = opts;
     ranking.promise = source().then(function (rows) {
+      if (opts !== rankedOptions) { return []; }
       ranking.status = 'ready';
       ranking.rows = Array.isArray(rows) ? rows : [];
       ranking.message = '';
       var mine = null;
       ranking.rows.forEach(function (r) {
-        if (opts.nickname && String(r.nickname).toLowerCase() === String(opts.nickname).toLowerCase()) { mine = r; }
+        if (r.is_me === true) { mine = r; }
       });
       var mineScore = mine ? Number(mine.best_score || mine.score || 0) : 0;
       if (mine && mineScore > (S ? S.best : 0)) {
@@ -1931,6 +1902,7 @@
       }
       return ranking.rows;
     }, function (err) {
+      if (opts !== rankedOptions) { return []; }
       var code = String((err && err.code) || '');
       var msg = String((err && err.message) || '');
       if (code === 'PGRST202' || msg.indexOf('Could not find the function') !== -1
