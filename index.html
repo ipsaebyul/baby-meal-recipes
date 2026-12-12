@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="style.css?v=25">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
+<link rel="stylesheet" href="ssukssukmoa.css?v=1">
 </head>
 <body>
 <!-- 파스텔 소품 SVG 모음 (당근·브로콜리·별·숟가락) -->
@@ -270,10 +271,54 @@
             <span class="game-card__desc">같은 채소·과일 세 개를 맞추는 60초 퍼즐</span>
           </span>
         </button>
+        <button type="button" class="game-card" data-game="ssukssukmoa">
+          <span class="game-card__emoji" aria-hidden="true">🫧</span>
+          <span class="game-card__text">
+            <span class="game-card__name">쑥쑥빵빵</span>
+            <span class="game-card__desc">가로세로로 이어진 네 개 이상을 모아 터뜨리는 60초 퍼즐</span>
+          </span>
+        </button>
       </div>
     </section>
 
   </main>
+
+  <section class="sinsumoa" id="sinsumoa" hidden aria-label="쑥쑥빵빵">
+  <div class="sinsumoa__panel" role="dialog" aria-modal="true" aria-labelledby="sinsumoa-title">
+    <header class="sinsumoa__head">
+      <p class="sinsumoa__title" id="sinsumoa-title"><span class="sinsumoa__mark" aria-hidden="true">🫧</span>쑥쑥빵빵<em>아기 숟가락 미니게임</em></p>
+      <button type="button" class="sinsumoa__close" id="sinsumoa-close" aria-label="쑥쑥빵빵 닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="sinsumoa__hud" id="sinsumoa-hud">
+      <div class="gd-stat"><span class="gd-stat__label">점수</span><strong class="gd-stat__value" id="sm-score">0</strong></div>
+      <div class="gd-stat gd-stat--combo"><span class="gd-stat__label">연쇄</span><strong class="gd-stat__value" id="sm-combo">0</strong></div>
+      <div class="gd-stat gd-stat--best"><span class="gd-stat__label">최고</span><strong class="gd-stat__value" id="sm-best">0</strong></div>
+    </div>
+
+    <div class="sinsumoa__timer" id="sm-timer-wrap" role="timer" aria-label="남은 시간">
+      <span class="sm-timer__fill" id="sm-timer-fill"></span>
+      <span class="sm-timer__text" id="sm-timer-text">60초</span>
+    </div>
+
+    <div class="sinsumoa__stage" id="sinsumoa-stage">
+      <canvas class="sinsumoa__canvas" id="sinsumoa-canvas" aria-label="쑥쑥빵빵 놀이판"></canvas>
+      <div class="sinsumoa__over" id="sinsumoa-over" hidden></div>
+    </div>
+
+    <div class="sinsumoa__actions">
+      <button type="button" class="gd-btn" id="sm-rank-btn">🏆 내 기록</button>
+      <button type="button" class="gd-btn gd-btn--accent" id="sm-restart-btn">다시하기</button>
+    </div>
+
+    <p class="sinsumoa__hint" id="sm-hint"></p>
+
+
+    <div class="sinsumoa__sheet" id="sm-sheet" hidden></div>
+  </div>
+</section>
 
   <section class="sinsupang" id="sinsupang" hidden aria-label="쑥쑥팡">
   <div class="sinsupang__panel" role="dialog" aria-modal="true" aria-labelledby="sinsupang-title">
@@ -386,7 +431,8 @@
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=4"></script>
 <script src="ssukssukpang.js?v=5"></script>
-<script src="app.js?v=23"></script>
+<script src="ssukssukmoa.js?v=1"></script>
+<script src="app.js?v=24"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
