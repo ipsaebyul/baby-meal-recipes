@@ -122,7 +122,7 @@
           }
         };
         img.onerror = function () { spriteReady[tier] = false; };
-        img.src = SPRITE_PATH + tier + '.png';
+        img.src = SPRITE_PATH + tier + '.png?v=25';
         sprites[tier] = img;
       }(t));
     }

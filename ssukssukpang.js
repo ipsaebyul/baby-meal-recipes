@@ -37,7 +37,7 @@
       sprites[type.tier] = ['', '-face1', '-face2'].map(function (suffix) {
         var img = new Image();
         img.decoding = 'async';
-        img.src = SPRITE_PATH + type.tier + suffix + '.png';
+        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=25';
         return img;
       });
     });
