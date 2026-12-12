@@ -188,6 +188,22 @@ body {
 .fridge-recipes .card-art { flex-basis: 64px; }
 .fridge-recipes .card-art img { width: 64px; height: 64px; }
 
+/* 페이지 이동 */
+.pager { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin: 0.9rem 0 0.4rem; }
+.pager:empty { display: none; }
+.pager-btn {
+  min-width: 2rem; height: 2rem;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.88rem; font-weight: 700;
+  cursor: pointer;
+}
+.pager-btn.cur { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pager-btn:disabled { opacity: 0.35; cursor: default; }
+.pager-dots { color: var(--ink-soft); padding: 0 0.15rem; }
+
 .empty { color: var(--ink-soft); font-size: 0.9rem; padding: 1rem 0; }
 
 /* 상세 */

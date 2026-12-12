@@ -10,6 +10,7 @@ const state = {
   query: '',
   category: '전체',
   overlapOnly: false,      // 겹치는 레시피만 보기
+  page: 1,                 // 레시피 목록 페이지 (5개씩)
   screen: 'home',          // home | fridge | recipes | detail | storage | games
   recipeStatus: 'loading',
   rankingReady: false,
@@ -30,6 +31,7 @@ const CATEGORY_ICONS = {
   '간식': 'icons/gansik.svg',
 };
 const FALLBACK_ICON = 'icons/bap.svg';
+const PAGE_SIZE = 5;       // 레시피 목록 페이지당 개수
 const CATEGORY_ORDER = ['밥', '반찬', '국', '간식'];  // 필터 칩 순서 (새 카테고리는 뒤에 붙어요)
 
 const FRIDGE_KEY = 'baby-meal-fridge-v1';        // 로그인 전 기기 저장분 (계정 이사용)
@@ -673,12 +675,46 @@ function renderList() {
     hint.classList.remove('on');
   }
 
+  /* 페이지 나누기 (5개씩) */
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if (state.page > totalPages) state.page = totalPages;
+  if (state.page < 1) state.page = 1;
+  const pageItems = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+
   const wrap = document.getElementById('recipe-list');
   if (list.length === 0) {
     wrap.innerHTML = '<p class="empty">맞는 레시피가 없어요.</p>';
+    renderPager(0);
     return;
   }
-  wrap.innerHTML = list.map(r => recipeCardHtml(r, fridge)).join('');
+  wrap.innerHTML = pageItems.map(r => recipeCardHtml(r, fridge)).join('');
+  renderPager(totalPages);
+}
+
+/* ---------- 렌더: 페이지 이동 ---------- */
+function renderPager(totalPages) {
+  const pager = document.getElementById('recipe-pager');
+  if (!pager) return;
+  if (totalPages <= 1) { pager.innerHTML = ''; return; }
+  const cur = state.page;
+  let nums = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) nums.push(i);
+  } else {
+    nums = [1];
+    const lo = Math.max(2, cur - 1), hi = Math.min(totalPages - 1, cur + 1);
+    if (lo > 2) nums.push('…');
+    for (let i = lo; i <= hi; i++) nums.push(i);
+    if (hi < totalPages - 1) nums.push('…');
+    nums.push(totalPages);
+  }
+  pager.innerHTML =
+    `<button class="pager-btn" data-page="prev"${cur === 1 ? ' disabled' : ''} aria-label="이전 페이지">‹</button>` +
+    nums.map(n => n === '…'
+      ? '<span class="pager-dots">…</span>'
+      : `<button class="pager-btn pager-num${n === cur ? ' cur' : ''}" data-page="${n}">${n}</button>`
+    ).join('') +
+    `<button class="pager-btn" data-page="next"${cur === totalPages ? ' disabled' : ''} aria-label="다음 페이지">›</button>`;
 }
 
 /* ---------- 렌더: 상세 ---------- */
@@ -1277,20 +1313,33 @@ function bind() {
   });
 
   document.getElementById('search').addEventListener('input', e => {
-    state.query = e.target.value; renderList();
+    state.query = e.target.value; state.page = 1; renderList();
   });
 
   document.getElementById('category-filters').addEventListener('click', e => {
     const ov = e.target.closest('[data-overlap]');
     if (ov) {
       state.overlapOnly = !state.overlapOnly;
+      state.page = 1;
       renderFilters(); renderList();
       return;
     }
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.category = btn.dataset.cat;
+    state.page = 1;
     renderFilters(); renderList();
+  });
+
+  document.getElementById('recipe-pager').addEventListener('click', e => {
+    const btn = e.target.closest('[data-page]');
+    if (!btn || btn.disabled) return;
+    const p = btn.dataset.page;
+    if (p === 'prev') state.page = Math.max(1, state.page - 1);
+    else if (p === 'next') state.page = state.page + 1;
+    else state.page = Number(p) || 1;
+    renderList();
+    document.getElementById('recipe-list').scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
 
   document.getElementById('recipe-list').addEventListener('click', e => {

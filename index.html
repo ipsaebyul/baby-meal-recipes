@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아기 숟가락">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 </head>
@@ -188,6 +188,7 @@
         <div id="category-filters" class="filters"></div>
         <p id="fridge-hint" class="fridge-hint"></p>
         <div id="recipe-list" class="recipe-list"></div>
+        <nav id="recipe-pager" class="pager" aria-label="레시피 페이지"></nav>
       </div>
     </section>
 
@@ -342,7 +343,7 @@
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=4"></script>
 <script src="ssukssukpang.js?v=5"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
