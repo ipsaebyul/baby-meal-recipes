@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FDEEE2"/>
+  <!-- 팬 -->
+  <path d="M46 96 Q46 148 100 150 Q154 148 154 96 Z" fill="#B9C4CE"/>
+  <path d="M46 96 Q46 148 100 150 Q154 148 154 96 Z" fill="none" stroke="#97A6B2" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="150" y="86" width="34" height="12" rx="6" fill="#97A6B2"/>
+  <ellipse cx="100" cy="94" rx="54" ry="13" fill="#FDF3E4"/>
+  <!-- 숙주 -->
+  <path d="M64 92 Q72 82 80 90 M74 94 Q82 84 90 92 M108 92 Q116 82 124 90 M120 94 Q128 86 136 92" stroke="#F3EFD8" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="78" cy="86" r="4.5" fill="#B7CE7E"/>
+  <circle cx="126" cy="86" r="4.5" fill="#B7CE7E"/>
+  <!-- 다짐육 -->
+  <circle cx="92" cy="90" r="7" fill="#E8A08C"/>
+  <circle cx="104" cy="86" r="6" fill="#E8A08C"/>
+  <circle cx="112" cy="92" r="5.5" fill="#D98F7B"/>
+  <!-- 계란 -->
+  <path d="M64 78 Q70 70 80 74 Q90 70 94 78 Q96 84 88 86 L70 86 Q62 84 64 78 Z" fill="#F9D774"/>
+  <!-- 김 -->
+  <path d="M86 40 Q86 34 92 34 M98 30 Q98 36 104 36" stroke="#D9A98C" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 숙주 장식 -->
+  <path d="M154 44 Q158 34 166 36 Q170 44 162 50 Q154 52 154 44 Z" fill="#F3EFD8" stroke="#D8D2AE" stroke-width="2.5"/>
+  <circle cx="163" cy="38" r="5" fill="#B7CE7E"/>
+</svg>
