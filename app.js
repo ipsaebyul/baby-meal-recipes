@@ -175,16 +175,30 @@ function urgentNote(recipe, fridgeItems) {
   return '⏰ ' + hits.map(h => `${h.name} ${label(h.d)}`).join(', ');
 }
 
-/* 임박 재료 먼저, 그다음 보유 재료가 많이 겹치는 순 */
-function compareByFridge(a, b, names, items) {
-  const aa = analyzeRecipe(a, names), bb = analyzeRecipe(b, names);
-  const ua = recipeUrgency(a, items), ub = recipeUrgency(b, items);
-  if (ua !== null || ub !== null) {
-    if (ua === null) return 1;
-    if (ub === null) return -1;
-    if (ua !== ub) return ua - ub;
-  }
-  return bb.matched - aa.matched || aa.missing.length - bb.missing.length;
+/* 정렬 규칙 (12/12 확정):
+   ① 맨 위 한 자리만 — 기한이 가장 임박한 재료가 든 레시피(보유 재료와 겹치는 레시피 중에서)
+   ② 나머지는 보유 재료가 많이 겹치는 순
+   ③ 같으면 부족한 재료가 적은 순
+   (페이지네이션으로 자르기 전에 이 순서를 적용) */
+function sortByFridge(list, names, items) {
+  let top = null;
+  list.forEach(r => {
+    const a = analyzeRecipe(r, names);
+    if (!a.matched) return;   // 보유 재료와 하나도 안 겹치면 ① 대상 아님
+    const u = recipeUrgency(r, items);
+    if (u === null) return;
+    if (!top || u < top.u ||
+        (u === top.u && (a.matched > top.a.matched ||
+         (a.matched === top.a.matched && a.missing.length < top.a.missing.length)))) {
+      top = { r, u, a };
+    }
+  });
+  const rest = list.filter(r => !top || r !== top.r);
+  rest.sort((a, b) => {
+    const aa = analyzeRecipe(a, names), bb = analyzeRecipe(b, names);
+    return bb.matched - aa.matched || aa.missing.length - bb.missing.length;
+  });
+  return top ? [top.r, ...rest] : rest;
 }
 
 /* 보관 장소 (냉장/실온) — storage.json의 lifetimes 기준 */
@@ -702,14 +716,14 @@ function renderFridgeRecipes(names) {
     return;
   }
   const ready = state.recipes
-    .filter(r => analyzeRecipe(r, names).makeable)
-    .sort((a, b) => compareByFridge(a, b, names, state.fridge));
+    .filter(r => analyzeRecipe(r, names).makeable);
+  const readySorted = sortByFridge(ready, names, state.fridge);
   if (!ready.length) {
     wrap.innerHTML = '<p class="empty">아직 재료가 다 갖춰진 레시피가 없어요. 재료를 더 넣어 보세요.</p>';
     return;
   }
   wrap.innerHTML = '<h3 class="fridge-sub">지금 만들 수 있어요</h3>' +
-    ready.map(r => recipeCardHtml(r, names)).join('');
+    readySorted.map(r => recipeCardHtml(r, names)).join('');
 }
 
 /* 냉장고 탭에 임박 표시 점 */
@@ -776,7 +790,7 @@ function renderList() {
     return true;
   });
   if (fridge.length > 0) {
-    list = [...list].sort((a, b) => compareByFridge(a, b, fridge, state.fridge));
+    list = sortByFridge(list, fridge, state.fridge);
   }
 
   const hint = document.getElementById('fridge-hint');
@@ -786,7 +800,7 @@ function renderList() {
       const a = analyzeRecipe(r, fridge);
       return !a.makeable && a.matched > 0;
     }).length;
-    hint.textContent = `기한 임박 재료가 든 레시피부터 보여드려요. ` +
+    hint.textContent = `가장 급한 재료가 든 레시피를 맨 위에 보여드려요. ` +
       `재료가 다 있는 레시피 ${makeable}개, 일부 겹치는 레시피 ${partial}개!`;
     hint.classList.add('on');
   } else if (state.user) {
