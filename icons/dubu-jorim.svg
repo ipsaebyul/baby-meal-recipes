@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF1CC"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="126" rx="72" ry="30" fill="#FFFFFF"/>
+  <ellipse cx="100" cy="124" rx="72" ry="30" fill="none" stroke="#EAD9BE" stroke-width="4"/>
+  <!-- 조림 소스 -->
+  <ellipse cx="100" cy="122" rx="56" ry="20" fill="#C98A4B"/>
+  <!-- 두부 큐브 -->
+  <rect x="60" y="96" width="34" height="26" rx="5" fill="#FDF6E8" stroke="#E3D2B0" stroke-width="3"/>
+  <rect x="100" y="92" width="36" height="28" rx="5" fill="#FDF6E8" stroke="#E3D2B0" stroke-width="3"/>
+  <rect x="82" y="112" width="32" height="24" rx="5" fill="#FBEFD6" stroke="#E3D2B0" stroke-width="3"/>
+  <!-- 간장 윤기 -->
+  <path d="M66 102 Q74 98 86 102" stroke="#B4733A" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M108 100 Q118 96 130 101" stroke="#B4733A" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- 파 송송 -->
+  <circle cx="72" cy="112" r="3.5" fill="#8FBC72"/>
+  <circle cx="122" cy="112" r="3.5" fill="#8FBC72"/>
+  <circle cx="100" cy="124" r="3.5" fill="#8FBC72"/>
+  <!-- 김 -->
+  <path d="M70 62 Q74 54 70 46 M100 58 Q104 50 100 42 M130 62 Q134 54 130 46" stroke="#D9C6A8" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
