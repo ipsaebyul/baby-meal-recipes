@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#EAF3E4"/>
+  <!-- 그릇 -->
+  <path d="M36 100 Q36 152 100 152 Q164 152 164 100 Z" fill="#FFFFFF"/>
+  <path d="M36 100 Q36 152 100 152 Q164 152 164 100 Z" fill="none" stroke="#D8C9AE" stroke-width="4"/>
+  <ellipse cx="100" cy="100" rx="64" ry="18" fill="#E8D3A8"/>
+  <ellipse cx="100" cy="100" rx="64" ry="18" fill="none" stroke="#D8C9AE" stroke-width="4"/>
+  <!-- 국물 -->
+  <ellipse cx="100" cy="100" rx="54" ry="13" fill="#DCC084"/>
+  <!-- 배추 -->
+  <path d="M62 98 Q74 90 88 96 Q76 104 62 98 Z" fill="#A8C686"/>
+  <path d="M112 102 Q126 94 140 100 Q128 108 112 102 Z" fill="#9BBF7B"/>
+  <!-- 두부 -->
+  <rect x="88" y="94" width="14" height="10" rx="2" fill="#FDF6E8" stroke="#E3D2B0" stroke-width="2"/>
+  <rect x="104" y="100" width="12" height="9" rx="2" fill="#FDF6E8" stroke="#E3D2B0" stroke-width="2"/>
+  <!-- 김 -->
+  <path d="M74 66 Q78 58 74 50 M100 62 Q104 54 100 46 M126 66 Q130 58 126 50" stroke="#C9D9B4" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

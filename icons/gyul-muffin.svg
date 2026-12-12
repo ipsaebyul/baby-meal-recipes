@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF1CC"/>
+  <!-- 머핀 윗면 -->
+  <path d="M100 46 Q134 46 142 76 Q152 84 148 96 Q146 106 134 106 L66 106 Q54 106 52 96 Q48 84 58 76 Q66 46 100 46 Z" fill="#F9B572"/>
+  <path d="M100 46 Q134 46 142 76 Q152 84 148 96 Q146 106 134 106 L66 106 Q54 106 52 96 Q48 84 58 76 Q66 46 100 46 Z" fill="none" stroke="#E8935A" stroke-width="4" stroke-linejoin="round"/>
+  <!-- 귤 과육 점 -->
+  <circle cx="82" cy="78" r="6" fill="#F6863F"/>
+  <circle cx="112" cy="88" r="6" fill="#F6863F"/>
+  <circle cx="100" cy="62" r="5" fill="#FDD9A8"/>
+  <!-- 귤 조각 장식 -->
+  <circle cx="138" cy="52" r="14" fill="#F9A44A"/>
+  <path d="M138 40 L138 64 M127 46 L149 58 M127 58 L149 46" stroke="#FDD9A8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M136 34 Q140 28 146 30 Q144 36 138 38 Z" fill="#8FBC72"/>
+  <!-- 컵 -->
+  <path d="M64 106 L136 106 L128 156 Q126 164 118 164 L82 164 Q74 164 72 156 Z" fill="#F7A8C0"/>
+  <path d="M78 108 L82 162" stroke="#EF87A8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M100 108 L100 164" stroke="#EF87A8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M122 108 L118 162" stroke="#EF87A8" stroke-width="5" stroke-linecap="round"/>
+</svg>

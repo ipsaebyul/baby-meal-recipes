@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#E9F5DC"/>
+  <!-- 팬케이크 3장 -->
+  <ellipse cx="100" cy="138" rx="58" ry="16" fill="#A8D08D"/>
+  <ellipse cx="100" cy="132" rx="58" ry="16" fill="#B9DC9E"/>
+  <ellipse cx="100" cy="114" rx="54" ry="15" fill="#A8D08D"/>
+  <ellipse cx="100" cy="108" rx="54" ry="15" fill="#B9DC9E"/>
+  <ellipse cx="100" cy="90" rx="50" ry="14" fill="#A8D08D"/>
+  <ellipse cx="100" cy="84" rx="50" ry="14" fill="#C6E5AC"/>
+  <!-- 시금치 점 -->
+  <circle cx="84" cy="82" r="4" fill="#6FA85C"/>
+  <circle cx="110" cy="88" r="4" fill="#6FA85C"/>
+  <circle cx="98" cy="78" r="3" fill="#6FA85C"/>
+  <!-- 딸기 장식 -->
+  <path d="M100 44 Q114 44 114 58 Q114 70 100 76 Q86 70 86 58 Q86 44 100 44 Z" fill="#F28BA8"/>
+  <path d="M92 44 Q100 36 108 44 Q100 48 92 44 Z" fill="#8FBC72"/>
+  <circle cx="96" cy="56" r="1.6" fill="#FFFFFF"/>
+  <circle cx="104" cy="60" r="1.6" fill="#FFFFFF"/>
+  <circle cx="99" cy="66" r="1.6" fill="#FFFFFF"/>
+</svg>

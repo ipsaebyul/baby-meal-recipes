@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="96" fill="#FFF1CC"/>
+  <!-- 접시 -->
+  <ellipse cx="100" cy="128" rx="72" ry="30" fill="#FFFFFF"/>
+  <ellipse cx="100" cy="126" rx="72" ry="30" fill="none" stroke="#EAD9BE" stroke-width="4"/>
+  <!-- 만두 3개 (반달) -->
+  <path d="M46 118 Q46 88 76 88 Q106 88 106 118 Q76 132 46 118 Z" fill="#FBE3B9" stroke="#E8C98A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58 96 Q62 90 68 94 M72 92 Q78 88 84 93" stroke="#E8C98A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M94 118 Q94 84 128 84 Q162 84 162 118 Q128 134 94 118 Z" fill="#FDEBC9" stroke="#E8C98A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M108 94 Q114 88 120 93 M126 90 Q132 86 138 92" stroke="#E8C98A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- 당면·야채 색점 -->
+  <circle cx="70" cy="112" r="3.5" fill="#F49B7A"/>
+  <circle cx="86" cy="116" r="3.5" fill="#8FBC72"/>
+  <circle cx="118" cy="110" r="3.5" fill="#F49B7A"/>
+  <circle cx="140" cy="114" r="3.5" fill="#8FBC72"/>
+  <!-- 김 -->
+  <path d="M64 62 Q66 54 62 48 M100 58 Q102 50 98 44 M136 62 Q138 54 134 48" stroke="#D9C6A8" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
