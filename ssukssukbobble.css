@@ -1,0 +1,202 @@
+/* 쑥쑥보글: original game layout, Baby Spoon palette. */
+.survival { --safe-b: env(safe-area-inset-bottom, 0px); --serif: inherit; --sans: inherit; --gold-soft: #976930; --ink-dim: #785e51; }
+body:has(.survival:not([hidden])) { overflow-y: hidden; }
+.survival {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(120% 62% at 50% 0%, rgba(246, 213, 221, .5), transparent 62%),
+    radial-gradient(90% 55% at 50% 100%, rgba(237, 208, 167, .4), transparent 72%),
+    rgba(255, 248, 238, .78);
+  backdrop-filter: blur(6px);
+  padding: max(8px, env(safe-area-inset-top, 0px)) 8px max(8px, var(--safe-b));
+}
+.survival__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  max-height: 100%;
+  padding: 10px 12px calc(10px + var(--safe-b));
+  border-radius: 22px;
+  border: 1px solid #e8d4bc;
+  background:
+    radial-gradient(120% 42% at 50% 102%, rgba(226, 172, 174, .26), transparent 72%),
+    linear-gradient(180deg, #fffdf8 0%, #fff6ed 56%, #f8e4d7 100%);
+  box-shadow: 0 24px 60px rgba(115, 79, 62, .22), inset 0 1px 0 rgba(255, 253, 248, .5);
+  overflow: hidden;
+  animation: gdIn .28s ease both;
+}
+.survival__panel::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 18px;
+  border: 1px solid #f0dfd0;
+  pointer-events: none;
+}
+.survival__head {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 6px;
+}
+.survival__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: .04em;
+  color: #6b584c;
+}
+.survival__title { white-space: nowrap; }   /* v116 — 390px에서 「연못 생존/기」 두 줄 접힘 방지 (오둥이 12/1 지적) */
+.survival__title em {
+  font-style: normal;
+  white-space: nowrap;   /* 「도깨비의 세/계」 접힘 방지 */
+  font-family: var(--sans);
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  color: #986673;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid #eed4d8;
+}
+.survival__mark { font-size: 18px; line-height: 1; }
+.survival__close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #eed4d8;
+  background: #fffdf8;
+  color: #a96878;
+}
+.survival__close:hover { color: #754d58; }
+
+.survival__hud {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.survival__hud .gd-stat { padding: 6px 10px; }
+.survival__hud .gd-stat__value { font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* ---- 놀이판 (정사각) ---- */
+.survival__stage {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 6px auto 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e7cbbf;
+  background: #fffdf8;
+  box-shadow: inset 0 0 26px rgba(137, 80, 69, .13), 0 0 0 1px rgba(226, 172, 174, .26);
+  touch-action: none;
+}
+
+/* 연못보글만 판을 세로 두 줄 분량 더 길게 (12/7 준형) — 구슬 크기·가로는 그대로 */
+.bobble .survival__stage { aspect-ratio: 540 / 625; }
+.bobble__chips {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  pointer-events: none;
+}
+.bobble__chip {
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 253, 248, .85); color: #76554c;
+  font-size: 12px; font-weight: 700; line-height: 1.35; white-space: nowrap;
+}
+.bobble__chip--warn { background: rgba(237, 156, 180, .9); color: #7a3a48; }
+.survival__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.survival__canvas:active { cursor: grabbing; }
+.survival__over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(255, 243, 233, .69);
+  backdrop-filter: blur(3px);
+  animation: gdFade .22s ease both;
+}
+.survival__actions {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 6px;
+  padding: 8px 2px 0;
+}
+.survival__hint {
+  flex: none;
+  min-height: 15px;
+  margin: 5px 2px 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #785e51;
+  text-align: center;
+}
+
+.survival__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px calc(14px + var(--safe-b));
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf8, #f9e5e3);
+  overflow-y: auto;
+  scrollbar-width: none;
+  animation: gdFade .2s ease both;
+}
+.survival__sheet::-webkit-scrollbar { display: none; }
+.survival__title { font-weight: 760; }
+.survival__title em { white-space: nowrap; }
+.survival .gd-over__row .btn { font-size: 12px; padding: 7px 10px; }
+.survival .gd-over__row .btn--ghost { color: #785e51; background: #fffdf8; border: 1px solid #e8d4bc; }
+@media (max-height: 620px) {
+  .survival__panel { padding: 8px 10px calc(8px + var(--safe-b)); }
+  .survival__head { padding: 0 2px 4px; }
+  .survival__title { font-size: 15px; gap: 6px; }
+  .survival__mark { font-size: 16px; }
+  .survival__close { width: 28px; height: 28px; }
+  .survival__hud { margin-bottom: 5px; }
+  .survival .gd-stat { padding: 4px 10px; }
+  .survival .gd-stat__label { font-size: 9px; }
+  .survival .gd-stat__value { font-size: 16px; }
+  .survival__stage { border-radius: 14px; }
+  .survival__hint { margin-top: 3px; }
+}

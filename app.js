@@ -1407,6 +1407,11 @@ function bind() {
     if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_SINSUMOA.open({ live: false, onToast: toast });
   });
+  const bobbleCard = document.querySelector('[data-game="ssukssukbobble"]');
+  if (bobbleCard) bobbleCard.addEventListener('click', () => {
+    if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+    window.YM_BOBBLE.open({ live: false, onToast: toast });
+  });
 
   /* 이런것도 있어요! */
   const guidesHead = document.getElementById('guides-head');

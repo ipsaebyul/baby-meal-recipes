@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 <link rel="stylesheet" href="ssukssukmoa.css?v=1">
+<link rel="stylesheet" href="ssukssukbobble.css?v=1">
 </head>
 <body>
 <!-- 파스텔 소품 SVG 모음 (당근·브로콜리·별·숟가락) -->
@@ -278,10 +279,53 @@
             <span class="game-card__desc">가로세로로 이어진 네 개 이상을 모아 터뜨리는 60초 퍼즐</span>
           </span>
         </button>
+        <button type="button" class="game-card" data-game="ssukssukbobble">
+          <span class="game-card__emoji" aria-hidden="true">🥄</span>
+          <span class="game-card__text">
+            <span class="game-card__name">쑥쑥보글</span>
+            <span class="game-card__desc">같은 얼굴 세 개 이상 붙이면 터지는 구슬 쏘기</span>
+          </span>
+        </button>
       </div>
     </section>
 
   </main>
+
+  <section class="survival bobble" id="bobble" hidden aria-label="쑥쑥보글">
+  <div class="survival__panel" role="dialog" aria-modal="true" aria-labelledby="bobble-title">
+    <header class="survival__head">
+      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true">🥄</span>쑥쑥보글<em>아기 숟가락 미니게임</em></p>
+      <button type="button" class="survival__close" id="bobble-close" aria-label="쑥쑥보글 닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="survival__hud" id="bobble-hud">
+      <div class="gd-stat"><span class="gd-stat__label">점수</span><strong class="gd-stat__value" id="bb-score">0</strong></div>
+      <div class="gd-stat gd-stat--best"><span class="gd-stat__label">최고</span><strong class="gd-stat__value" id="bb-best">0</strong></div>
+      <div class="gd-stat"><span class="gd-stat__label">콤보 (이번/최고)</span><strong class="gd-stat__value" id="bb-combo">0/0</strong></div>
+    </div>
+
+    <div class="survival__stage bobble__stage" id="bobble-stage">
+      <canvas class="survival__canvas" id="bobble-canvas" aria-label="쑥쑥보글 놀이판"></canvas>
+      <div class="bobble__chips" id="bb-chips" hidden>
+        <span class="bobble__chip" id="bb-chip-turn">0턴째</span>
+        <span class="bobble__chip bobble__chip--warn" id="bb-chip-warn" hidden>⚠ 다음 턴 공격 0개</span>
+      </div>
+      <div class="survival__over" id="bb-over" hidden></div>
+    </div>
+
+    <div class="survival__actions">
+      <button type="button" class="gd-btn" id="bb-rank-btn">🏆 내 기록</button>
+      <button type="button" class="gd-btn gd-btn--accent" id="bb-restart-btn">다시하기</button>
+    </div>
+
+    <p class="survival__hint" id="bb-hint"></p>
+
+
+    <div class="survival__sheet" id="bb-sheet" hidden></div>
+  </div>
+</section>
 
   <section class="sinsumoa" id="sinsumoa" hidden aria-label="쑥쑥빵빵">
   <div class="sinsumoa__panel" role="dialog" aria-modal="true" aria-labelledby="sinsumoa-title">
@@ -432,7 +476,8 @@
 <script src="gyeongdan.js?v=4"></script>
 <script src="ssukssukpang.js?v=5"></script>
 <script src="ssukssukmoa.js?v=1"></script>
-<script src="app.js?v=24"></script>
+<script src="ssukssukbobble.js?v=1"></script>
+<script src="app.js?v=25"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
