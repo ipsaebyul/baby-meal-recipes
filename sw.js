@@ -1,9 +1,9 @@
 /* 아기 숟가락 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v35';
+const CACHE = 'baby-meal-v36';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=26',
+  './style.css?v=27',
   './assets/mascot_baby_spoon.png',
   './app.js?v=26',
   './ssukssukbobble.js?v=1',
@@ -19,7 +19,7 @@ const SHELL = [
   './assets/guide_seasonal.png',
   './assets/guide_first_meal.png',
   './assets/guide_mama_care.png',
-  './assets/minigame_bg.png',
+  './assets/minigame_room_b.webp',
   './assets/today_recipe.png',
   './assets/gyeongdan/tier-1.png?v=26',
   './assets/gyeongdan/tier-2.png?v=26',

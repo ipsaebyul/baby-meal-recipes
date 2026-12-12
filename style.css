@@ -546,10 +546,11 @@ body {
   padding: 9px 12px; background: #DCF2E2;
 }
 .shortcut-card--recipe .shortcut-card__head { background: #FBE0E6; }
-.shortcut-card--game .shortcut-card__head { padding-right: 58px; }
+.shortcut-card--game .shortcut-card__head { padding-right: 58px; background: #FBEBDA; }
 .shortcut-card__headicon { font-size: 15px; line-height: 1; }
 .shortcut-card__headtext { font-size: 12.5px; font-weight: 820; letter-spacing: -.02em; color: #4C6A55; }
 .shortcut-card--recipe .shortcut-card__headtext { color: #8A5560; }
+.shortcut-card--game .shortcut-card__headtext { color: #7A4A38; }
 .shortcut-card__chev { font-weight: 700; opacity: .5; }
 
 /* 핑크 구름 배지 (NEW · BEST) */
@@ -569,7 +570,7 @@ body {
   position: relative; flex: 1 1 auto;
   display: flex; flex-direction: column; align-items: center;
   min-height: 186px; padding: 12px 12px 11px;
-  background: #E9F6FA url("assets/minigame_bg.png") center bottom / cover no-repeat;
+  background: #FDF6EA url("assets/minigame_room_b.webp") center center / cover no-repeat;
 }
 .game-panel__title { font-size: 25px; font-weight: 900; letter-spacing: -.05em; line-height: 1.2; }
 .game-panel__title span {
