@@ -1647,7 +1647,7 @@
     resize();
     S.lastInput = 0;
     S.paused = false;
-    setHint(first ? '신수 둘을 바꿔 세 개를 맞춰 보세요 · 60초!' : '새 판이에요 · 60초 동안 최대한 많이!');
+    setHint(first ? '빛나는 두 조각을 바꾸면 세 개가 맞아요 · 60초!' : '새 판이에요 · 60초 동안 최대한 많이!');
     startLoop();
   }
 
