@@ -227,6 +227,7 @@
     S.dirty = false;
     storeSet(SAVE_KEY, {
       v: 1,
+      rankingPlayer: S.rankingPlayer,
       score: Math.floor(S.score),
       maxTier: S.maxTier,
       nextTier: S.nextTier,
@@ -305,6 +306,7 @@
       overReason: '',
       running: false,
       startedAt: Date.now(),
+      rankingPlayer: opts.rankingPlayer || null,
       savedAt: 0,
       dirty: false,
       aimX: W / 2,
@@ -324,6 +326,7 @@
     if (!saved) { return null; }
     var st = newState();
     st.score = Math.max(0, Number(saved.score) || 0);
+    st.rankingPlayer = saved.rankingPlayer || null;
     st.maxTier = Math.min(LAST_TIER, Math.max(1, Number(saved.maxTier) || 1));
     st.nextTier = Math.min(5, Math.max(1, Number(saved.nextTier) || pickSpawn()));
     var bodies = [];
@@ -2181,7 +2184,7 @@
   function submitScore() {
     if (!S) { return; }
     if (guestRank()) { submitGuestScore(); return; }
-    if (!opts.live || typeof opts.submitScore !== 'function') { return; }
+    if (!opts.live || S.rankingPlayer !== opts.rankingPlayer || typeof opts.submitScore !== 'function') { return; }
     submitState.pending = true;
     var payload = { score: Math.floor(S.score), tier: S.maxTier };
     opts.submitScore(payload.score, payload.tier).then(function (res) {
@@ -2427,7 +2430,7 @@
       '<p class="gd-over__score"><strong>' + fmtNum(S.score) + '</strong><span>점</span></p>' +
       '<p class="gd-over__meta">최고 ' + fmtNum(S.best) + '점 · 가장 높은 단계 <b>' + TIERS[S.maxTier].name + '</b></p>' +
       '<p class="gd-over__result" id="gd-over-result">' + (guestRank() ? '체험 랭킹에 기록하는 중…'
-        : opts.live ? '게임 랭킹에 기록하는 중…' : '이 기기에 최고 점수를 남겼어요') + '</p>' +
+        : opts.live && S.rankingPlayer === opts.rankingPlayer ? '게임 랭킹에 기록하는 중…' : '이 기기에 최고 점수를 남겼어요') + '</p>' +
       '<div class="gd-over__row">' +
       '<button type="button" class="btn btn--primary btn--small" id="gd-over-retry">다시하기</button>' +
             '<button type="button" class="btn btn--ghost btn--small" id="gd-over-close">닫기</button>' +

@@ -1381,7 +1381,7 @@ function spoonGameOptions(game) {
     return data;
   };
   return {
-    live: true, onToast: toast,
+    live: true, rankingPlayer: player, onToast: toast,
     submitScore: (score, metric) => rpc('spoon_save_game_score', {
       p_game: game, p_score: Math.floor(score), p_metric: game === 'bobble' ? 0 : Math.floor(metric || 0)
     }),

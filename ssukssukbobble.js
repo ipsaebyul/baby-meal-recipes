@@ -116,7 +116,7 @@
   function saveGame() {
     if (!S || !S.running || S.over || !S.rows || S.hold) { return; }
     var payload = {
-      d: todayKey(), grid: S.grid, rows: S.rows, par: S.par,
+      d: todayKey(), rankingPlayer: S.rankingPlayer, grid: S.grid, rows: S.rows, par: S.par,
       playMs: Math.round(S.playMs || 0), score: S.score, chain: S.chain, maxChain: S.maxChain || 0, pendingRow: !!S.pendingRow, shots: S.shots, cur: S.cur, next: S.next
     };
     if (S.battle) {   // 배틀 판은 저장 누적·발별 로그·투입 목록·대상 정보도 함께 저장 (12/8 준형 님 — 이어하기 유지)
@@ -428,6 +428,7 @@
     }
     var w = S ? S.w : 0, h = S ? S.h : 0, k = S ? S.k : 1, ox = S ? S.ox : 0, dw = S ? S.dw : 0, dh = S ? S.dh : 540;
     S = freshState();
+    S.rankingPlayer = opts.rankingPlayer || null;
     S.playsToday = keepPlays; S.serverOff = keepOff;
     S.w = w; S.h = h; S.k = k; S.ox = ox; S.dw = dw; S.dh = dh;   /* 다시하기 때 디자인 세로(dh)가 540으로 되돌아가 그림이 판 아래 85%에서 끊기던 문제(12/7 폰) */
     /* 연못배틀보글 — opts.battle = { mode:'solo'|'challenge', runId, targetTurns, targetInjections:[{turn,count}] } */
@@ -450,6 +451,7 @@
     }
     if (sv) {
       /* 저장된 판 이어하기 — 판·점수·콤보·남은 발수 그대로 */
+      S.rankingPlayer = sv.rankingPlayer || null;
       S.grid = sv.grid; S.rows = sv.rows; S.par = sv.par || 0;
       S.score = Math.max(0, sv.score || 0); S.chain = Math.max(0, sv.chain || 0); S.maxChain = Math.max(0, sv.maxChain || 0); S.pendingRow = !!sv.pendingRow;
       S.playMs = Math.max(0, Number(sv.playMs) || 0);
@@ -1137,7 +1139,7 @@
     else if (rk) { rk.addEventListener('click', function () { openSheet('rank'); }); }
 
     /* 게임 랭킹(12/7 준형 님) — 점수가 있으면 서버에 올립니다 */
-    if (opts.live && typeof opts.submitScore === 'function' && !S.battle) { submitScore(); }   // 배틀 점수는 일반 기록에 올리지 않음
+    if (opts.live && typeof opts.submitScore === 'function' && S.rankingPlayer === opts.rankingPlayer && !S.battle) { submitScore(); }   // 배틀 점수는 일반 기록에 올리지 않음
     if (window.YM_TIERS && !S.battle) { window.YM_TIERS.update('bobble', S.score); }
     if (S.battle && S.battle.runId && opts.battleApi && typeof opts.battleApi.end === 'function') { submitBattle(); }
     S.submitted = true;
