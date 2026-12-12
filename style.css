@@ -923,3 +923,17 @@ body {
 
 /* 미니게임 카드 설명도 어절 단위로 줄바꿈 */
 .game-card__desc { word-break: keep-all; }
+
+/* ── 상단 타이틀: 마스코트 + 깃발 배너 (아기 숟가락) ── */
+@font-face{font-family:KyoboHand;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/KyoboHand.woff") format("woff");font-display:swap;font-weight:400}
+.topmenu__brand.brandwrap{padding:0}
+.mtwo{display:inline-flex;align-items:center;min-height:40px}
+.mtwo__im{position:relative;z-index:2;display:block;flex:none;width:auto;height:38px;margin:-2px 0 0 -1px;
+  filter:drop-shadow(0 0 .7px rgba(255,255,255,.95)) drop-shadow(0 1.4px 1.4px rgba(140,105,90,.22))}
+.mflag{position:relative;z-index:1;display:inline-flex;align-items:center;flex:none}
+.mflag__bg{position:absolute;inset:0;display:block;width:100%;height:100%;
+  filter:drop-shadow(0 1px 1px rgba(150,110,95,.16))}
+.mflag__tx{position:relative;font-family:KyoboHand,Pretendard,sans-serif;font-weight:400;font-size:18px;
+  line-height:1;letter-spacing:-.01em;color:#694942;white-space:nowrap}
+/* 3번 · 손에 든 미니 깃발 (코코아 깃대 + 크림 천) */
+.mflag{height:40px;margin-left:4px;padding:0 13px 0 12px}
