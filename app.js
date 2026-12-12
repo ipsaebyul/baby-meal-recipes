@@ -473,6 +473,104 @@ function renderHome() {
       return item;
     }));
   });
+  renderTodayRecipeCard();
+}
+
+/* ---------- 메인 카드: 오늘의 이유식 레시피 (냉장고 재료 자동 추천) ---------- */
+const TODAY_RECIPE_FALLBACK = {
+  title: '단호박 닭고기 유아식',
+  desc: '달콤한 단호박과 부드러운 닭고기의 조화!',
+  photo: 'assets/today_recipe.png',
+  badge: 'BEST',
+  tags: ['#유아식', '#영양만점', '#간단레시피'],
+  likeIcon: '#bms-heart',
+  likeText: '245',
+};
+
+/* 냉장고와 가장 잘 맞는 레시피 한 개 고르기
+   ① 겹치는 재료가 많은 순 → ② 부족한 재료가 적은 순 → ③ 유통기한 임박 재료를 쓰는 순 */
+function pickTodayRecipe() {
+  if (!state.user || !state.fridge.length || !state.recipes.length) return null;
+  const names = fridgeNames();
+  const soonNames = state.fridge
+    .filter(f => { const d = daysLeft(f.expires_on); return d !== null && d >= 0 && d <= 3; })
+    .map(f => f.name);
+  const scored = [];
+  state.recipes.forEach(r => {
+    const analysis = analyzeRecipe(r, names);
+    if (!analysis.matched) return;
+    const usesSoon = soonNames.some(s => r.ingredients.some(i => !isFreeIngredient(i) && matches(s, i.name)));
+    scored.push({ recipe: r, analysis, usesSoon });
+  });
+  if (!scored.length) return null;
+  scored.sort((x, y) =>
+    (y.analysis.matched - x.analysis.matched) ||
+    (x.analysis.missing.length - y.analysis.missing.length) ||
+    ((y.usesSoon ? 1 : 0) - (x.usesSoon ? 1 : 0))
+  );
+  return scored[0];
+}
+
+function renderTodayRecipeCard() {
+  const card = document.getElementById('today-recipe-card');
+  if (!card) return;
+  const photo = document.getElementById('today-recipe-photo');
+  const badge = document.getElementById('today-recipe-badge');
+  const badgeTxt = document.getElementById('today-recipe-badge-txt');
+  const titleEl = document.getElementById('today-recipe-title');
+  const descEl = document.getElementById('today-recipe-desc');
+  const tagsEl = document.getElementById('today-recipe-tags');
+  const likeIco = document.querySelector('#today-recipe-like .recipe-like__ico use');
+  const likeNum = document.getElementById('today-recipe-like-num');
+  if (!photo || !titleEl || !descEl || !tagsEl) return;
+
+  const renderTags = tags => tagsEl.replaceChildren(...tags.map(text => {
+    const chip = document.createElement('span');
+    chip.className = 'r-tag';
+    chip.textContent = text;
+    return chip;
+  }));
+  const pick = pickTodayRecipe();
+
+  if (!pick) {
+    /* 로그인 전 · 냉장고 비었 · 겹치는 레시피 없음 → 대표 카드 */
+    delete card.dataset.homeRecipe;
+    card.dataset.homeGo = 'recipes';
+    card.removeAttribute('aria-label');
+    photo.src = TODAY_RECIPE_FALLBACK.photo;
+    photo.alt = TODAY_RECIPE_FALLBACK.title;
+    badgeTxt.textContent = TODAY_RECIPE_FALLBACK.badge;
+    badge.classList.remove('is-wide');
+    titleEl.textContent = TODAY_RECIPE_FALLBACK.title;
+    descEl.textContent = TODAY_RECIPE_FALLBACK.desc;
+    renderTags(TODAY_RECIPE_FALLBACK.tags);
+    if (likeIco) likeIco.setAttribute('href', TODAY_RECIPE_FALLBACK.likeIcon);
+    if (likeNum) likeNum.textContent = TODAY_RECIPE_FALLBACK.likeText;
+    return;
+  }
+
+  const { recipe: r, analysis: a } = pick;
+  const missing = a.missing.map(i => i.name);
+  const missingText = missing.length === 0 ? ''
+    : missing.slice(0, 2).join(', ') + (missing.length > 2 ? ` 외 ${missing.length - 2}개` : '') + '만 더 있으면 완성!';
+
+  card.dataset.homeRecipe = r.id;
+  delete card.dataset.homeGo;
+  card.setAttribute('aria-label', `오늘의 이유식 레시피: ${r.name} — 레시피 보기`);
+  photo.src = r.photo || TODAY_RECIPE_FALLBACK.photo;
+  photo.alt = r.name;
+  badgeTxt.textContent = '냉장고 맞춤';
+  badge.classList.add('is-wide');
+  titleEl.textContent = r.name;
+  descEl.textContent = a.makeable
+    ? `냉장고 재료 ${a.matched}가지로 바로 만들 수 있어요!`
+    : missingText;
+  const tags = [`#재료${a.matched}개보유`];
+  if (r.category) tags.push(`#${r.category}`);
+  tags.push(a.makeable ? '#지금바로' : `#${missing[0]}필요`);
+  renderTags(tags);
+  if (likeIco) likeIco.setAttribute('href', '#bms-star');
+  if (likeNum) likeNum.textContent = `재료 ${a.matched}개`;
 }
 
 function openRecipe(id) {
@@ -500,6 +598,7 @@ function renderRecipeGate() {
 
 /* ---------- 렌더: 냉장고 ---------- */
 function renderFridge() {
+  renderTodayRecipeCard();
   const gate = document.getElementById('fridge-gate');
   const inner = document.getElementById('fridge-inner');
   if (!state.user) {
@@ -1254,8 +1353,19 @@ function bind() {
   document.getElementById('home-login-btn').addEventListener('click', () => openAuth('login'));
   const shortcuts = document.querySelector('.home-shortcuts');
   if (shortcuts) shortcuts.addEventListener('click', e => {
+    const recipeCard = e.target.closest('[data-home-recipe]');
+    if (recipeCard) {
+      const id = recipeCard.dataset.homeRecipe;
+      if (id) { openRecipe(id); return; }
+    }
     const btn = e.target.closest('[data-home-go]');
     if (btn) showScreen(btn.dataset.homeGo);
+  });
+  const todayPhoto = document.getElementById('today-recipe-photo');
+  if (todayPhoto) todayPhoto.addEventListener('error', () => {
+    /* 레시피 사진을 못 불러오면 대표 카드 사진으로 대신해요 (같은 사진이 또 실패하면 그대로 둠) */
+    const fallback = new URL(TODAY_RECIPE_FALLBACK.photo, location.href).href;
+    if (todayPhoto.src !== fallback) todayPhoto.src = TODAY_RECIPE_FALLBACK.photo;
   });
   document.querySelector('.home-grid').addEventListener('click', e => {
     const row = e.target.closest('[data-home-open]');

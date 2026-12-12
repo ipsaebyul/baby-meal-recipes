@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아기 숟가락">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 </head>
@@ -77,17 +77,60 @@
         <svg viewBox="0 0 250 160" role="img" aria-label="분홍 아기 밥그릇에 담긴 밥과 작은 숟가락"><defs><linearGradient id="bowl" x2="15%" y2="100%"><stop stop-color="#f7cbd0"/><stop offset="1" stop-color="#eca5ae"/></linearGradient><linearGradient id="rice" x2="0%" y2="100%"><stop stop-color="#fffcf2"/><stop offset="1" stop-color="#f6ebd3"/></linearGradient></defs><ellipse cx="124" cy="139" rx="92" ry="10" fill="#dfb5a7" opacity=".32"/><path d="M162 87l32-60" stroke="#a988bc" stroke-width="11" stroke-linecap="round"/><ellipse cx="198" cy="25" rx="13" ry="9" transform="rotate(-58 198 25)" fill="#cdb6db" stroke="#a988bc" stroke-width="2"/><ellipse cx="122" cy="80" rx="70" ry="22" fill="#e19ba7" stroke="#b87b84" stroke-width="2"/><path d="M59 79c-2-9 6-17 16-17 1-12 14-20 24-16 5-16 23-19 32-9 11-4 22 1 26 11 12-1 21 6 23 16 8 0 12 7 9 15-11 14-116 20-130 0z" fill="url(#rice)" stroke="#e9d7bd" stroke-width="2"/><g stroke="#e8d9bf" opacity=".85" stroke-linecap="round" stroke-width="2" fill="none"><path d="M79 72q3-4 7-4M100 54q3-3 7-3m5 16q4-4 8-3m15-14q4-3 8-1m4 23q3-3 8-2m10-10q4 0 7 3m-73 15q4-2 7-1"/></g><path d="M51 81c15 23 126 23 142 0-6 35-30 58-71 58S57 116 51 81Z" fill="url(#bowl)" stroke="#b87b84" stroke-width="2.5" stroke-linejoin="round"/><path d="M59 91c13 28 41 40 62 40" stroke="#fff3ef" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/><g fill="#875a62"><circle cx="109" cy="112" r="2.3"/><circle cx="136" cy="112" r="2.3"/></g><path d="M119 114q4 5 8 0" stroke="#875a62" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="117" rx="5" ry="2.8" fill="#df8493" opacity=".68"/><ellipse cx="145" cy="117" rx="5" ry="2.8" fill="#df8493" opacity=".68"/><path d="M34 50q6-2 7-8 0 6 6 8-6 2-6 8-1-6-7-8zm167 37q7-2 9-10 1 8 8 10-7 2-8 10-2-8-9-10z" fill="#d4a469"/><path d="M57 33c-9-4-3-10 1-5 5-5 11 1-1 9z" fill="#df9daa"/><circle cx="27" cy="90" r="3" fill="#b7c5a2"/><circle cx="217" cy="57" r="3" fill="#b7c5a2"/></svg><h1>엄마밥도 잊지말아요</h1><p>아이 한 숟가락, 엄마도 한 숟가락.</p></div>
 
       <div class="home-shortcuts" aria-label="바로가기">
-        <button type="button" class="shortcut shortcut--game" data-home-go="games">
-          <span class="shortcut__emoji" aria-hidden="true">🎮</span>
-          <span class="shortcut__name">미니게임</span>
-          <span class="shortcut__desc">쑥쑥 모아 등 가벼운 미니게임을 즐겨요</span>
-          <span class="shortcut__go">미니게임 열기 <span aria-hidden="true">→</span></span>
+        <!-- 오늘의 이유식 레시피 (냉장고 재료로 자동 추천) -->
+        <button type="button" class="shortcut-card shortcut-card--recipe" id="today-recipe-card" data-home-go="recipes">
+          <span class="shortcut-card__head">
+            <span class="shortcut-card__headicon" aria-hidden="true">👩‍🍳</span>
+            <span class="shortcut-card__headtext">오늘의 이유식 레시피 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
+          </span>
+          <span class="recipe-panel">
+            <span class="recipe-panel__photo">
+              <img id="today-recipe-photo" src="assets/today_recipe.png" alt="오늘의 이유식" loading="lazy">
+              <span class="bubble-badge bubble-badge--best" id="today-recipe-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" preserveAspectRatio="none" focusable="false"><path d="M6.6 20.4a4.9 4.9 0 0 1-.5-9.8 6.4 6.4 0 0 1 11.9-1.6 5 5 0 0 1 1 9.9z" fill="#F495AE" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span class="bubble-badge__txt" id="today-recipe-badge-txt">BEST</span>
+              </span>
+              <span class="recipe-carrot" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
+            </span>
+            <span class="recipe-panel__info">
+              <span class="recipe-panel__title" id="today-recipe-title">단호박 닭고기 유아식</span>
+              <span class="recipe-panel__desc" id="today-recipe-desc">달콤한 단호박과 부드러운 닭고기의 조화!</span>
+              <span class="recipe-panel__tags" id="today-recipe-tags">
+                <span class="r-tag">#유아식</span><span class="r-tag">#영양만점</span><span class="r-tag">#간단레시피</span>
+              </span>
+              <span class="recipe-panel__foot">
+                <span class="recipe-like" id="today-recipe-like"><svg class="recipe-like__ico" aria-hidden="true"><use href="#bms-heart"/></svg><span id="today-recipe-like-num">245</span></span>
+                <span class="recipe-go">레시피 보기 <span aria-hidden="true">›</span></span>
+              </span>
+            </span>
+          </span>
         </button>
-        <button type="button" class="shortcut shortcut--fridge" data-home-go="fridge">
-          <span class="shortcut__emoji" aria-hidden="true">🍱</span>
-          <span class="shortcut__name">우리집 냉장고</span>
-          <span class="shortcut__desc">재료를 넣으면 오늘의 한 끼 후보를 알려드려요</span>
-          <span class="shortcut__go">냉장고 열기 <span aria-hidden="true">→</span></span>
+
+        <!-- 오늘의 미니게임 -->
+        <button type="button" class="shortcut-card shortcut-card--game" data-home-go="games">
+          <span class="shortcut-card__head">
+            <span class="shortcut-card__headicon" aria-hidden="true">🎮</span>
+            <span class="shortcut-card__headtext">오늘의 미니게임 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
+            <span class="bubble-badge bubble-badge--new" aria-hidden="true">
+              <svg viewBox="0 0 24 24" preserveAspectRatio="none" focusable="false"><path d="M6.6 20.4a4.9 4.9 0 0 1-.5-9.8 6.4 6.4 0 0 1 11.9-1.6 5 5 0 0 1 1 9.9z" fill="#F495AE" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span class="bubble-badge__txt">NEW</span>
+            </span>
+          </span>
+          <span class="game-panel">
+            <span class="game-panel__title"><span style="--c:#E8879C">쑥</span><span style="--c:#F0A85C">쑥</span> <span style="--c:#6FB58C">모</span><span style="--c:#7FA8D6">아</span><span style="--c:#EE9DBB">!</span></span>
+            <span class="game-panel__sub">달콤한 과일을 모아<br>점수를 획득해보세요!</span>
+            <span class="game-panel__btn">게임 시작 <span aria-hidden="true">▶</span></span>
+          </span>
+        </button>
+
+        <!-- 우리집 냉장고 -->
+        <button type="button" class="shortcut-bar" data-home-go="fridge">
+          <span class="shortcut-bar__icon" aria-hidden="true"><img src="icons/fridge.svg" alt=""></span>
+          <span class="shortcut-bar__text">
+            <span class="shortcut-bar__name">우리집 냉장고</span>
+            <span class="shortcut-bar__desc">재료를 넣으면 오늘의 한 끼 후보를 알려드려요</span>
+          </span>
+          <span class="shortcut-bar__go">냉장고 열기 <span aria-hidden="true">→</span></span>
         </button>
       </div>
 
@@ -343,7 +386,7 @@
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=4"></script>
 <script src="ssukssukpang.js?v=5"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

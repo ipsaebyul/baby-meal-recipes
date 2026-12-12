@@ -29,7 +29,7 @@ button, input { font-family: inherit; }
 
 html, body { overflow-x: clip; }
 body {
-  font-family: "Pretendard", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
   background-color: #FDF7EE;
   /* 은은한 파스텔 도트 패턴 (분홍 + 세이지) */
   background-image:
@@ -527,32 +527,150 @@ body {
 .spoon-hero h1 { font-size: clamp(22px, 6.6vw, 26px); letter-spacing: -.07em; font-weight: 820; color: #694942; line-height: 1.25; }
 .spoon-hero p { font-size: 12px; color: #775B51; margin-top: 6px; }
 
-/* 메인 바로가기 카드 (미니게임 · 냉장고) */
-.home-shortcuts { margin-top: 11px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.shortcut {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-  padding: 11px 11px 10px; text-align: left; font-family: inherit;
-  border: 1px solid #F2E0CE; border-radius: 16px;
-  background-color: #FFFBF2;
-  background-image: radial-gradient(circle at calc(100% + 14px) -14px, #FCEFE4 0 38px, transparent 38px);
-  color: var(--ink); cursor: pointer;
+/* 메인 바로가기: 일러스트 카드 2종 + 냉장고 배너 */
+.home-shortcuts { margin-top: 11px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+/* 공통 카드 틀 */
+.shortcut-card {
+  position: relative; overflow: hidden; min-width: 0;
+  display: flex; flex-direction: column;
+  padding: 0; text-align: left; font-family: inherit; cursor: pointer;
+  border: 1px solid #F1DFD3; border-radius: 18px; background: #FFFDF9;
+  color: var(--ink);
+  box-shadow: 0 3px 10px rgba(178, 143, 116, .10);
+  transition: transform .12s ease;
 }
-.shortcut--fridge {
-  border-color: #E1EBD8;
+.shortcut-card:active { transform: scale(.988); }
+.shortcut-card__head {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  padding: 9px 12px; background: #DCF2E2;
+}
+.shortcut-card--recipe .shortcut-card__head { background: #FBE0E6; }
+.shortcut-card--game .shortcut-card__head { padding-right: 58px; }
+.shortcut-card__headicon { font-size: 15px; line-height: 1; }
+.shortcut-card__headtext { font-size: 12.5px; font-weight: 820; letter-spacing: -.02em; color: #4C6A55; }
+.shortcut-card--recipe .shortcut-card__headtext { color: #8A5560; }
+.shortcut-card__chev { font-weight: 700; opacity: .5; }
+
+/* 핑크 구름 배지 (NEW · BEST) */
+.bubble-badge { position: relative; display: grid; place-items: center; width: 56px; height: 30px; }
+.bubble-badge > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bubble-badge__txt {
+  position: relative; font-size: 9.5px; font-weight: 900; letter-spacing: .02em; color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(180, 80, 100, .35); transform: rotate(-4deg);
+}
+.bubble-badge--new { position: absolute; right: 9px; bottom: -10px; z-index: 2; transform: rotate(-3deg); }
+.bubble-badge--best { position: absolute; left: -7px; top: -8px; z-index: 2; width: 52px; height: 28px; transform: rotate(-7deg); }
+.bubble-badge--best.is-wide { width: 96px; height: 30px; }
+.bubble-badge--best.is-wide .bubble-badge__txt { font-size: 8.2px; transform: rotate(-6deg); }
+
+/* 카드 2: 오늘의 미니게임 (DOM 순서: 레시피 → 미니게임) */
+.game-panel {
+  position: relative; flex: 1 1 auto;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: 186px; padding: 12px 12px 11px;
+  background: #E9F6FA url("assets/minigame_bg.png") center bottom / cover no-repeat;
+}
+.game-panel__title { font-size: 25px; font-weight: 900; letter-spacing: -.05em; line-height: 1.2; }
+.game-panel__title span {
+  color: var(--c, #E8879C);
+  text-shadow:
+    -2px -2px 0 #FFFFFF, 2px -2px 0 #FFFFFF, -2px 2px 0 #FFFFFF, 2px 2px 0 #FFFFFF,
+    0 -2px 0 #FFFFFF, 0 2px 0 #FFFFFF, -2px 0 0 #FFFFFF, 2px 0 0 #FFFFFF,
+    0 3px 5px rgba(107, 88, 76, .18);
+}
+.game-panel__sub {
+  margin-top: 6px; text-align: center;
+  font-size: 11px; font-weight: 700; line-height: 1.45; color: #5E5148;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .92), 0 0 7px rgba(255, 255, 255, .8);
+  word-break: keep-all;
+}
+.game-panel__btn {
+  margin-top: auto; align-self: flex-end;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 14px; border-radius: 999px; border: 2px solid #FFFDF9;
+  background: linear-gradient(#F8ADBE, #EC8BA5);
+  color: #FFFFFF; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em;
+  box-shadow: 0 2px 6px rgba(176, 116, 130, .25);
+}
+
+/* 카드 1: 오늘의 이유식 레시피 (DOM 순서: 레시피 → 미니게임) */
+.recipe-panel { flex: 1 1 auto; display: flex; gap: 9px; padding: 10px; background: #FFFDF9; }
+.recipe-panel__photo { position: relative; flex: 0 0 42%; min-width: 0; aspect-ratio: 1 / 1; }
+.recipe-panel__photo img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 45%;
+  border-radius: 13px; background: #F6EEE4;
+}
+.recipe-carrot {
+  position: absolute; left: -3px; bottom: 4px; width: 34px; height: 41px;
+  transform: rotate(-8deg); filter: drop-shadow(0 2px 2px rgba(120, 80, 60, .18));
+}
+.recipe-carrot svg { display: block; width: 100%; height: 100%; }
+.recipe-panel__info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding-top: 2px; }
+.recipe-panel__title { font-size: 15px; font-weight: 850; line-height: 1.3; letter-spacing: -.02em; color: #6B4A44; word-break: keep-all; }
+.recipe-panel__desc { margin-top: 3px; font-size: 11px; line-height: 1.45; color: #8C7565; word-break: keep-all; }
+.recipe-panel__tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.r-tag { padding: 2px 7px; border-radius: 999px; background: #F6F1EA; color: #8A7365; font-size: 9.5px; font-weight: 700; white-space: nowrap; }
+.recipe-panel__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px; }
+.recipe-like { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: #D9899B; }
+.recipe-like__ico { width: 12px; height: 12px; display: block; }
+.recipe-go {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 10px; border-radius: 999px; border: 1.4px solid #D9BFA9;
+  background: #FFFDF9; color: #7C5A4A; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+}
+
+/* 냉장고 가로 배너 */
+.shortcut-bar {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; text-align: left; font-family: inherit; cursor: pointer;
+  border: 1px solid #E2EBD8; border-radius: 16px;
   background-color: #FBFDF7;
-  background-image: radial-gradient(circle at calc(100% + 14px) -14px, #EFF6E6 0 38px, transparent 38px);
+  background-image: radial-gradient(circle at calc(100% + 16px) -16px, #EFF6E6 0 42px, transparent 42px);
+  color: var(--ink);
 }
-.shortcut:active { transform: scale(.985); }
-.shortcut__emoji {
-  display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 1px;
-  border-radius: 10px; background: #FBE9EA; font-size: 17px; line-height: 1;
+.shortcut-bar:active { transform: scale(.99); }
+.shortcut-bar__icon { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; overflow: hidden; }
+.shortcut-bar__icon img { display: block; width: 100%; height: 100%; }
+.shortcut-bar__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.shortcut-bar__name { font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+.shortcut-bar__desc { font-size: 11px; line-height: 1.4; color: #7A6355; word-break: keep-all; }
+.shortcut-bar__go { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #5E8A64; white-space: nowrap; }
+
+/* 넓은 화면: 두 카드 나란히 + 한 단계 작은 글씨 */
+@media (min-width: 561px) {
+  .home-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .shortcut-card__head { padding: 7px 10px; }
+  .shortcut-card--game .shortcut-card__head { padding-right: 52px; }
+  .shortcut-card__headicon { font-size: 13px; }
+  .shortcut-card__headtext { font-size: 11px; }
+  .bubble-badge--new { right: 7px; bottom: -9px; width: 50px; height: 27px; }
+  .bubble-badge--best { left: -6px; top: -7px; width: 44px; height: 24px; }
+  .bubble-badge--best.is-wide { width: 88px; height: 27px; }
+  .bubble-badge--best.is-wide .bubble-badge__txt { font-size: 7.2px; }
+  .bubble-badge__txt { font-size: 8px; }
+  .game-panel { min-height: 156px; padding: 9px 9px 8px; }
+  .game-panel__title { font-size: 19px; }
+  .game-panel__sub { margin-top: 4px; font-size: 9px; }
+  .game-panel__btn { padding: 4px 10px; border-width: 1.5px; font-size: 9.5px; }
+  .recipe-panel { gap: 7px; padding: 8px; }
+  .recipe-panel__photo { flex-basis: 44%; }
+  .recipe-panel__title { font-size: 12.5px; }
+  .recipe-panel__desc { margin-top: 2px; font-size: 9.5px; }
+  .recipe-panel__tags { margin-top: 4px; gap: 3px; }
+  .r-tag { padding: 1.5px 5px; font-size: 8.4px; }
+  .recipe-panel__foot { gap: 4px; }
+  .recipe-like { font-size: 9.5px; }
+  .recipe-like__ico { width: 10px; height: 10px; }
+  .recipe-go { padding: 3px 8px; border-width: 1.2px; font-size: 9px; }
+  .recipe-carrot { left: -2px; bottom: 3px; width: 27px; height: 33px; }
+  .shortcut-bar { padding: 8px 10px; gap: 9px; }
+  .shortcut-bar__icon { width: 30px; height: 30px; }
+  .shortcut-bar__name { font-size: 12px; }
+  .shortcut-bar__desc { font-size: 10px; }
+  .shortcut-bar__go { font-size: 10px; }
 }
-.shortcut--fridge .shortcut__emoji { background: #E8F1DD; }
-.shortcut__name { font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; }
-.shortcut__desc { font-size: 11px; line-height: 1.45; color: #7A6355; word-break: keep-all; }
-.shortcut__go { margin-top: 3px; font-size: 11px; font-weight: 750; color: #B97583; }
-.shortcut--fridge .shortcut__go { color: #5E8A64; }
 
 /* 로그인 안내 */
 .home-login {
@@ -776,8 +894,12 @@ body {
   .home-login .btn { width: 100%; margin-top: 4px; }
 }
 @media (max-width: 360px) {
-  .home-shortcuts { gap: 6px; }
-  .shortcut { padding: 10px 9px 9px; }
+  .home-shortcuts { gap: 8px; }
+  .game-panel { min-height: 172px; }
+  .recipe-panel { padding: 8px; gap: 7px; }
+  .recipe-panel__title { font-size: 13.5px; }
+  .recipe-panel__desc { font-size: 10px; }
+  .shortcut-bar__desc { font-size: 10px; }
 }
 
 @media (max-width: 430px) {
