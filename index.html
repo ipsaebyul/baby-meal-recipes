@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아기 숟가락">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 </head>
@@ -167,7 +167,8 @@
         <div id="fridge-alert" class="fridge-alert" hidden></div>
         <div id="fridge-list" class="fridge-list"></div>
         <div id="fridge-summary" class="fridge-summary"></div>
-        <button id="goto-recipes" class="btn btn-ghost">레시피 보러 가기 →</button>
+        <div id="fridge-recipes" class="recipe-list fridge-recipes"></div>
+        <button id="goto-recipes" class="btn btn-ghost">전체 레시피 보러 가기 →</button>
       </div>
     </section>
 
@@ -340,8 +341,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=3"></script>
-<script src="ssukssukpang.js?v=3"></script>
-<script src="app.js?v=19"></script>
+<script src="ssukssukpang.js?v=4"></script>
+<script src="app.js?v=20"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

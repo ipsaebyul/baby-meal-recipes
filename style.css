@@ -182,6 +182,11 @@ body {
 .note-ok { color: var(--ok-ink); }
 .note-almost { color: var(--almost-ink); }
 .note-miss { color: var(--miss-ink); font-weight: 500; }
+.note-soon { color: #b3541e; }
+.fridge-recipes { margin-bottom: 0.8rem; }
+.fridge-recipes .fridge-sub { font-size: 0.98rem; margin: 0.2rem 0 0.1rem; }
+.fridge-recipes .card-art { flex-basis: 64px; }
+.fridge-recipes .card-art img { width: 64px; height: 64px; }
 
 .empty { color: var(--ink-soft); font-size: 0.9rem; padding: 1rem 0; }
 

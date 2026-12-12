@@ -142,6 +142,49 @@ function analyzeRecipe(recipe, fridge) {
   return { needed, missing, makeable: missing.length === 0, matched: needed.length - missing.length };
 }
 
+/* 냉장고 재료 중 기한 임박(0~3일)인 것과 맞닿은 재료가 있으면 가장 가까운 남은 일수, 없으면 null */
+function recipeUrgency(recipe, fridgeItems) {
+  let best = null;
+  recipe.ingredients.forEach(i => {
+    if (isFreeIngredient(i)) return;
+    const f = fridgeItems.find(st => matches(st.name, i.name));
+    if (!f) return;
+    const d = daysLeft(f.expires_on);
+    if (d === null || d < 0 || d > 3) return;
+    if (best === null || d < best) best = d;
+  });
+  return best;
+}
+
+/* 기한 임박 재료 표시 문구 */
+function urgentNote(recipe, fridgeItems) {
+  const hits = [];
+  recipe.ingredients.forEach(i => {
+    if (isFreeIngredient(i)) return;
+    const f = fridgeItems.find(st => matches(st.name, i.name));
+    if (!f) return;
+    const d = daysLeft(f.expires_on);
+    if (d === null || d < 0 || d > 3) return;
+    hits.push({ name: f.name, d });
+  });
+  hits.sort((a, b) => a.d - b.d);
+  if (!hits.length) return '';
+  const label = d => d === 0 ? '오늘까지' : d === 1 ? '내일까지' : d + '일 남음';
+  return '⏰ ' + hits.map(h => `${h.name} ${label(h.d)}`).join(', ');
+}
+
+/* 임박 재료 먼저, 그다음 보유 재료가 많이 겹치는 순 */
+function compareByFridge(a, b, names, items) {
+  const aa = analyzeRecipe(a, names), bb = analyzeRecipe(b, names);
+  const ua = recipeUrgency(a, items), ub = recipeUrgency(b, items);
+  if (ua !== null || ub !== null) {
+    if (ua === null) return 1;
+    if (ub === null) return -1;
+    if (ua !== ub) return ua - ub;
+  }
+  return bb.matched - aa.matched || aa.missing.length - bb.missing.length;
+}
+
 /* 보관 장소 (냉장/실온) — storage.json의 lifetimes 기준 */
 function whereFor(name) {
   const lt = lifetimeFor(name);
@@ -359,7 +402,7 @@ function showScreen(name, detailId) {
     name = 'recipes';
     detailId = null;
   }
-  if (name === 'detail' && !navFromPop) state.detailOrigin = state.screen === HOME_SCREEN ? HOME_SCREEN : 'recipes';
+  if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
   document.getElementById('app-header').hidden = name === HOME_SCREEN;
@@ -374,7 +417,9 @@ function showScreen(name, detailId) {
     t.classList.toggle('active', t.dataset.screen === tabFor);
   });
   if (name === 'detail') {
-    document.getElementById('detail-back').textContent = state.detailOrigin === HOME_SCREEN ? '← 메인으로' : '← 레시피 목록';
+    document.getElementById('detail-back').textContent =
+      state.detailOrigin === HOME_SCREEN ? '← 메인으로' :
+      state.detailOrigin === 'fridge' ? '← 냉장고로' : '← 레시피 목록';
     renderDetail();
   }
   if (name === HOME_SCREEN) renderHome();
@@ -518,8 +563,29 @@ function renderFridge() {
       `재료가 일부 겹치는 레시피 ${partial}개예요.` +
       '<p class="fridge-legend">날짜는 보관기간 탭 기준으로 자동 계산해요. 기간이 범위면 짧은 쪽(안전한 쪽)으로 잡았어요.</p>';
   if (fridge.length === 0) state.overlapOnly = false;
+  renderFridgeRecipes(names);
   renderFilters();
   updateTabBadge();
+}
+
+/* 냉장고 화면에 지금 만들 수 있는 레시피를 바로 표시 */
+function renderFridgeRecipes(names) {
+  const wrap = document.getElementById('fridge-recipes');
+  if (!wrap) return;
+  if (names.length === 0) { wrap.innerHTML = ''; return; }
+  if (state.recipeStatus === 'loading') {
+    wrap.innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
+    return;
+  }
+  const ready = state.recipes
+    .filter(r => analyzeRecipe(r, names).makeable)
+    .sort((a, b) => compareByFridge(a, b, names, state.fridge));
+  if (!ready.length) {
+    wrap.innerHTML = '<p class="empty">아직 재료가 다 갖춰진 레시피가 없어요. 재료를 더 넣어 보세요.</p>';
+    return;
+  }
+  wrap.innerHTML = '<h3 class="fridge-sub">지금 만들 수 있어요</h3>' +
+    ready.map(r => recipeCardHtml(r, names)).join('');
 }
 
 /* 냉장고 탭에 임박 표시 점 */
@@ -545,6 +611,33 @@ function renderFilters() {
   wrap.innerHTML = chips.join('');
 }
 
+function recipeCardHtml(r, fridge) {
+  const a = analyzeRecipe(r, fridge);
+  let note = '';
+  if (fridge.length > 0) {
+    const soon = urgentNote(r, state.fridge);
+    const soonHtml = soon ? `<p class="note note-soon">${soon}</p>` : '';
+    if (a.makeable) {
+      note = soonHtml + `<p class="note note-ok">지금 만들 수 있어요!</p>`;
+    } else if (a.missing.length === 1) {
+      note = soonHtml + `<p class="note note-almost">이것만 더 있으면 돼요: ${a.missing[0].name}</p>`;
+    } else {
+      note = soonHtml + `<p class="note note-miss">부족한 재료: ${a.missing.map(i => i.name).join(', ')}</p>`;
+    }
+  }
+  return `
+    <article class="card" data-open="${r.id}">
+      <div class="card-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>
+      <div class="card-body">
+        <h3>${r.name}</h3>
+        <div class="badges">
+          <span class="badge badge-cat">${r.category}</span>
+        </div>
+        ${note}
+      </div>
+    </article>`;
+}
+
 function renderList() {
   const fridge = state.user ? fridgeNames() : [];
   let list = state.recipes.filter(r => {
@@ -559,10 +652,7 @@ function renderList() {
     return true;
   });
   if (fridge.length > 0) {
-    list = [...list].sort((a, b) => {
-      const aa = analyzeRecipe(a, fridge), bb = analyzeRecipe(b, fridge);
-      return aa.missing.length - bb.missing.length || bb.matched - aa.matched;
-    });
+    list = [...list].sort((a, b) => compareByFridge(a, b, fridge, state.fridge));
   }
 
   const hint = document.getElementById('fridge-hint');
@@ -572,7 +662,7 @@ function renderList() {
       const a = analyzeRecipe(r, fridge);
       return !a.makeable && a.matched > 0;
     }).length;
-    hint.textContent = `냉장고 재료 ${fridge.length}가지 기준으로 정렬했어요. ` +
+    hint.textContent = `기한 임박 재료가 든 레시피부터 보여드려요. ` +
       `재료가 다 있는 레시피 ${makeable}개, 일부 겹치는 레시피 ${partial}개!`;
     hint.classList.add('on');
   } else if (state.user) {
@@ -588,30 +678,7 @@ function renderList() {
     wrap.innerHTML = '<p class="empty">맞는 레시피가 없어요.</p>';
     return;
   }
-  wrap.innerHTML = list.map(r => {
-    const a = analyzeRecipe(r, fridge);
-    let note = '';
-    if (fridge.length > 0) {
-      if (a.makeable) {
-        note = `<p class="note note-ok">지금 만들 수 있어요!</p>`;
-      } else if (a.missing.length === 1) {
-        note = `<p class="note note-almost">이것만 더 있으면 돼요: ${a.missing[0].name}</p>`;
-      } else {
-        note = `<p class="note note-miss">부족한 재료: ${a.missing.map(i => i.name).join(', ')}</p>`;
-      }
-    }
-    return `
-      <article class="card" data-open="${r.id}">
-        <div class="card-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>
-        <div class="card-body">
-          <h3>${r.name}</h3>
-          <div class="badges">
-            <span class="badge badge-cat">${r.category}</span>
-          </div>
-          ${note}
-        </div>
-      </article>`;
-  }).join('');
+  wrap.innerHTML = list.map(r => recipeCardHtml(r, fridge)).join('');
 }
 
 /* ---------- 렌더: 상세 ---------- */
@@ -1227,6 +1294,11 @@ function bind() {
   });
 
   document.getElementById('recipe-list').addEventListener('click', e => {
+    const card = e.target.closest('[data-open]');
+    if (card) openRecipe(card.dataset.open);
+  });
+
+  document.getElementById('fridge-recipes').addEventListener('click', e => {
     const card = e.target.closest('[data-open]');
     if (card) openRecipe(card.dataset.open);
   });
