@@ -1684,6 +1684,13 @@ const MP_LUCK_ANY = [
   '말이 잘 통하는 날이에요. 아이와 눈을 맞추고 한마디 더 나눠 보세요.',
   '몸이 먼저 움직이는 하루예요. 가볍게라도 바람을 쐬고 오면 기분이 달라져요.',
 ];
+/* 띠·별자리 문구 뒤에 날마다 바꿔 붙이는 한 줄 (매일 문구가 달라지도록) */
+const MP_LUCK_TAILS = [
+  '숨을 한 번 크게 쉬고 천천히 시작해 보세요.',
+  '아이와 눈을 맞추고 한마디 더 나눠 보면 좋아요.',
+  '잠깐 창밖을 바라보는 것만으로도 마음이 쉬어 가요.',
+  '오늘 해 둔 작은 일 하나가 내일의 여유가 돼요.',
+];
 
 let mpLuck = mpLoadLuck();
 let mpInstallPrompt = null;
@@ -1717,12 +1724,18 @@ function mpLoadLuck() {
   } catch (e) { /* 저장된 선택이 없거나 읽을 수 없음 */ }
   return { kind: '', key: '' };
 }
+function mpDayIndex() {
+  const [y, m, d] = mpDateKey().split('-').map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
 function mpFortuneText() {
-  const day = mpDateKey();
+  const day = mpDayIndex();
   const group = MP_LUCK_SIGNS[mpLuck.kind];
   const sign = group && group.find(s => s.key === mpLuck.key);
-  if (sign) return sign.lines[mpHash(day + '|' + mpLuck.kind + '|' + sign.key) % sign.lines.length];
-  return MP_LUCK_ANY[mpHash(day + '|any') % MP_LUCK_ANY.length];
+  if (!sign) return MP_LUCK_ANY[((day % MP_LUCK_ANY.length) + MP_LUCK_ANY.length) % MP_LUCK_ANY.length];
+  const line = sign.lines[((day + mpHash(sign.key)) % sign.lines.length + sign.lines.length) % sign.lines.length];
+  const tail = MP_LUCK_TAILS[((day % MP_LUCK_TAILS.length) + MP_LUCK_TAILS.length) % MP_LUCK_TAILS.length];
+  return line + ' ' + tail;
 }
 function mpSetLuck(kind, key) {
   const group = MP_LUCK_SIGNS[kind];
