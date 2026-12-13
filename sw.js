@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v53';
+const CACHE = 'baby-meal-v54';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=38',
+  './style.css?v=38-disclosure',
   './assets/mascot_baby_spoon.png',
-  './app.js?v=36',
+  './app.js?v=36-disclosure',
   './ssukssukbobble.js?v=3',
   './ssukssukbobble.css?v=2',
   './ssukssukmoa.js?v=2',
@@ -60,7 +60,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // Fetch a fresh shell when installing a new version, rather than keeping cached asset responses.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
