@@ -866,6 +866,56 @@ function renderPager(totalPages) {
 }
 
 /* ---------- 렌더: 상세 ---------- */
+/* Only this function decides where ingredient shopping links go. */
+const SHOP_DISCLOSURE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
+const SOY_SAUCE_PARTNER_URL = 'https://link.coupang.com/a/jsrImjPsd2';
+/* Match soy-sauce ingredients, not ingredient names that merely mention a sauce. */
+function ingredientPartnerUrl(name) {
+  const key = name.replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
+  return /^(?:아기|유아)?간장$/.test(key) ? SOY_SAUCE_PARTNER_URL : null;
+}
+function ingredientShoppingUrl(name) {
+  const url = new URL('https://www.coupang.com/np/search');
+  url.searchParams.set('q', name.replace(/\([^)]*\)/g, '').trim() || name);
+  return url.href;
+}
+function shopDisclosure() {
+  const note = document.createElement('p');
+  note.className = 'ingredient-shop-disclosure';
+  note.textContent = SHOP_DISCLOSURE;
+  return note;
+}
+
+function appendIngredientShopping(detail, ingredients) {
+  const names = [...new Set(ingredients.map(i => String(i.name || '').trim()).filter(Boolean))];
+  if (!names.length) return;
+  const section = document.createElement('section');
+  section.className = 'ingredient-shop';
+  section.setAttribute('aria-labelledby', 'ingredient-shop-title');
+  const title = document.createElement('h3');
+  title.id = 'ingredient-shop-title';
+  title.textContent = '재료 사러가기';
+  const hint = document.createElement('p');
+  hint.textContent = '필요한 재료를 골라 쿠팡에서 확인해요.';
+  const links = document.createElement('ul');
+  for (const name of names) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    const affiliate = ingredientPartnerUrl(name);
+    link.href = affiliate || ingredientShoppingUrl(name);
+    link.target = '_blank';
+    link.rel = affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+    link.textContent = name;
+    link.setAttribute('aria-label', `${name}, 쿠팡에서 찾기 (새 탭)`);
+    item.append(link);
+    links.append(item);
+  }
+  section.append(title, hint);
+  if (names.some(ingredientPartnerUrl)) section.append(shopDisclosure());
+  section.append(links);
+  detail.append(section);
+}
+
 function renderDetail() {
   const r = state.recipes.find(x => x.id === state.detailId);
   if (!r) { showScreen('recipes'); return; }
@@ -902,7 +952,8 @@ function renderDetail() {
     ? `<div class="detail-art"><img src="${r.photo}" alt="${r.name} 사진"></div>`
     : `<div class="detail-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>`;
 
-  document.getElementById('detail-body').innerHTML = `
+  const detail = document.getElementById('detail-body');
+  detail.innerHTML = `
     ${art}
     <h2 class="detail-title">${r.name}</h2>
     <div class="badges">
@@ -917,6 +968,8 @@ function renderDetail() {
     ${r.source ? `<p class="source">원문: <a href="${r.source}" target="_blank" rel="noopener">${r.source_label || r.source}</a></p>` : ''}
     ${cookBox}
   `;
+  if (r.ingredients.some(i => ingredientPartnerUrl(String(i.name || '')))) detail.prepend(shopDisclosure());
+  appendIngredientShopping(detail, r.ingredients);
 }
 
 /* ---------- 렌더: 야채 보관기간 ---------- */
