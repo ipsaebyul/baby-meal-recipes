@@ -1733,7 +1733,7 @@ function mpFortuneText() {
   const group = MP_LUCK_SIGNS[mpLuck.kind];
   const sign = group && group.find(s => s.key === mpLuck.key);
   if (!sign) return MP_LUCK_ANY[((day % MP_LUCK_ANY.length) + MP_LUCK_ANY.length) % MP_LUCK_ANY.length];
-  const line = sign.lines[((day + mpHash(sign.key)) % sign.lines.length + sign.lines.length) % sign.lines.length];
+  const line = sign.lines[((Math.floor(day / MP_LUCK_TAILS.length) + mpHash(sign.key)) % sign.lines.length + sign.lines.length) % sign.lines.length];
   const tail = MP_LUCK_TAILS[((day % MP_LUCK_TAILS.length) + MP_LUCK_TAILS.length) % MP_LUCK_TAILS.length];
   return line + ' ' + tail;
 }
