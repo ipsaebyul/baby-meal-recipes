@@ -1,4 +1,4 @@
-/* 아기 숟가락: 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
+/* 냠콩: 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
 
 const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined')
   ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -1224,7 +1224,7 @@ function renderGuide() {
   if (!body) return;
 
   if (guideState.view === 'index' || !GUIDE_DATA[guideState.key]) {
-    eyebrow.textContent = '아기 숟가락 작은 안내서';
+    eyebrow.textContent = '냠콩 작은 안내서';
     title.textContent = '이런것도 있어요!';
     artWrap.hidden = false;
     art.hidden = true;

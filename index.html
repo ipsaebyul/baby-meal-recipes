@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>아기 숟가락</title>
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<title>냠콩</title>
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <meta name="theme-color" content="#D89AA0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="아기 숟가락">
+<meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 <link rel="stylesheet" href="ssukssukmoa.css?v=1">
@@ -45,19 +45,18 @@
 </svg>
 <div id="app">
 
-  <!-- 1안 · 밑줄 탭형 ─ 1줄: 브랜드 + 테두리 없는 로그인/마이페이지 링크 · 2줄: 오른쪽 정렬 밑줄 탭 -->
+  <!-- 1안 · 밑줄 탭형 ─ 1줄: 오른쪽 정렬 밑줄 탭(유아식 레시피·미니게임) · 점선 · 2줄: 냠콩 로고 + 로그인/마이페이지 -->
   <nav class="topmenu topmenu--tab" aria-label="앱 메뉴">
-    <div class="tb-head">
-      <button id="home-brand" type="button" class="topmenu__brand brandwrap" aria-current="page"><span class="mtwo"><img class="mtwo__im" src="assets/mascot_baby_spoon.png" alt=""><span class="mflag"><svg class="mflag__bg" viewBox="0 0 106 40" preserveAspectRatio="none" focusable="false" aria-hidden="true" style="overflow:visible"><defs><linearGradient id="f3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset="1" stop-color="#FBEFDF"/></linearGradient><linearGradient id="f3s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E7C3B0" stop-opacity=".55"/><stop offset="1" stop-color="#E7C3B0" stop-opacity="0"/></linearGradient><clipPath id="f3c"><path d="M 2.8 7.6 C 34 6.6 70 8.4 106 7.2 L 96.2 19.7 L 106 32.2 C 70 31 34 32.8 2.8 31.8 A 2.8 2.8 0 0 1 0 29 V 10.4 A 2.8 2.8 0 0 1 2.8 7.6 Z"/></clipPath></defs><path d="M 1.4 1.6 V 38.4" stroke="#C1937F" stroke-width="2" stroke-linecap="round"/><circle cx="1.4" cy="2.6" r="2.2" fill="#D2A491" stroke="#B98A77" stroke-width=".55"/><path d="M 2.8 7.6 C 34 6.6 70 8.4 106 7.2 L 96.2 19.7 L 106 32.2 C 70 31 34 32.8 2.8 31.8 A 2.8 2.8 0 0 1 0 29 V 10.4 A 2.8 2.8 0 0 1 2.8 7.6 Z" fill="url(#f3g)" stroke="#DDBCA9" stroke-width="1.15" stroke-linejoin="round"/><rect x="2.8" y="7" width="6" height="26" fill="url(#f3s)" clip-path="url(#f3c)"/></svg><b class="mflag__tx">아기 숟가락</b></span></span></button>
+    <div class="tb-top">
+      <button type="button" class="topmenu__item tb-tab" data-area="recipes"><span class="tb-ico" aria-hidden="true">🍚</span>유아식 레시피</button>
+      <button type="button" class="topmenu__item tb-tab" data-area="games"><span class="tb-ico" aria-hidden="true">🍓</span>미니게임</button>
+    </div>
+    <div class="tb-bottom">
+      <button id="home-brand" type="button" class="topmenu__brand brandwrap" aria-current="page"><picture><source srcset="assets/nyamkong_logo.webp" type="image/webp"><img class="mtwo__em" src="assets/nyamkong_logo.png" alt="냠콩" width="343" height="168"></picture></button>
       <button type="button" class="tb-me" id="mypage-btn" aria-label="로그인 · 마이페이지">
         <span class="tb-me__ava" id="mypage-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
         <span class="tb-me__label" id="mypage-label">로그인 · 마이페이지</span>
       </button>
-    </div>
-
-    <div class="tb-row">
-      <button type="button" class="topmenu__item tb-tab" data-area="recipes"><span class="tb-ico" aria-hidden="true">🍚</span>유아식 레시피</button>
-      <button type="button" class="topmenu__item tb-tab" data-area="games"><span class="tb-ico" aria-hidden="true">🍓</span>미니게임</button>
     </div>
 
     <div id="auth-area" class="auth-sink" aria-label="계정"></div>
@@ -66,12 +65,13 @@
 
   <header class="app-header" id="app-header" hidden>
     <div class="header-art"><img src="assets/hero_kitchen.webp" alt="깔끔한 펜선으로 그린 햇살 드는 부엌 일러스트"></div>
-    <h1>아기 숟가락</h1>
-    <p class="tagline">우리 아이 유아식 레시피 저장소</p>
+    <h1>냠콩</h1>
+    <p class="tagline">냠냠 맛있게 먹고 재밌게 콩콩 뛰어놀아요</p>
   </header>
 
   <main id="screens">
     <section id="screen-home" class="screen active" aria-label="메인">
+      <p class="home-tagline">냠냠 맛있게 먹고 재밌게 콩콩 뛰어놀아요</p>
       <span class="page-deco page-deco--l" aria-hidden="true"><svg><use href="#bms-broccoli"/></svg></span>
       <span class="page-deco page-deco--r" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
       <div class="spoon-hero">
@@ -401,7 +401,7 @@
     <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title">
       <span class="sheet__grip" aria-hidden="true"></span>
       <header class="sheet__head">
-        <img class="sheet__icon" src="icons/app/icon-192.png" alt="아기 숟가락 앱 아이콘">
+        <img class="sheet__icon" src="icons/app/icon-192.png" alt="냠콩 앱 아이콘">
         <div class="sheet__titles">
           <h2 id="install-sheet-title">홈 화면에 추가</h2>
           <p class="sheet__sub" id="install-sheet-sub">iPhone · Safari 기준 3단계</p>
@@ -432,7 +432,7 @@
   <section class="survival bobble" id="bobble" hidden aria-label="쑥쑥보글">
   <div class="survival__panel" role="dialog" aria-modal="true" aria-labelledby="bobble-title">
     <header class="survival__head">
-      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true">🥄</span>쑥쑥보글<em>아기 숟가락 미니게임</em></p>
+      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true">🥄</span>쑥쑥보글<em>냠콩 미니게임</em></p>
       <button type="button" class="survival__close" id="bobble-close" aria-label="쑥쑥보글 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -468,7 +468,7 @@
   <section class="sinsumoa" id="sinsumoa" hidden aria-label="쑥쑥빵빵">
   <div class="sinsumoa__panel" role="dialog" aria-modal="true" aria-labelledby="sinsumoa-title">
     <header class="sinsumoa__head">
-      <p class="sinsumoa__title" id="sinsumoa-title"><span class="sinsumoa__mark" aria-hidden="true">🫧</span>쑥쑥빵빵<em>아기 숟가락 미니게임</em></p>
+      <p class="sinsumoa__title" id="sinsumoa-title"><span class="sinsumoa__mark" aria-hidden="true">🫧</span>쑥쑥빵빵<em>냠콩 미니게임</em></p>
       <button type="button" class="sinsumoa__close" id="sinsumoa-close" aria-label="쑥쑥빵빵 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -505,7 +505,7 @@
   <section class="sinsupang" id="sinsupang" hidden aria-label="쑥쑥팡">
   <div class="sinsupang__panel" role="dialog" aria-modal="true" aria-labelledby="sinsupang-title">
     <header class="sinsupang__head">
-      <p class="sinsupang__title" id="sinsupang-title"><span class="sinsupang__mark" aria-hidden="true">🫐</span>쑥쑥팡<em>아기 숟가락 미니게임</em></p>
+      <p class="sinsupang__title" id="sinsupang-title"><span class="sinsupang__mark" aria-hidden="true">🫐</span>쑥쑥팡<em>냠콩 미니게임</em></p>
       <button type="button" class="sinsupang__close" id="sinsupang-close" aria-label="쑥쑥팡 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -544,7 +544,7 @@
   <section class="gyeongdan" id="gyeongdan" hidden aria-label="쑥쑥 모아">
     <div class="gyeongdan__panel" role="dialog" aria-modal="true" aria-labelledby="gyeongdan-title">
       <header class="gyeongdan__head">
-        <p class="gyeongdan__title" id="gyeongdan-title"><span class="gyeongdan__mark" aria-hidden="true">🍓</span>쑥쑥 모아<em>아기 숟가락 미니게임</em></p>
+        <p class="gyeongdan__title" id="gyeongdan-title"><span class="gyeongdan__mark" aria-hidden="true">🍓</span>쑥쑥 모아<em>냠콩 미니게임</em></p>
         <button type="button" class="gyeongdan__close" id="gyeongdan-close" aria-label="쑥쑥 모아 닫기">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
@@ -616,7 +616,7 @@
 <script src="ssukssukpang.js?v=6"></script>
 <script src="ssukssukmoa.js?v=2"></script>
 <script src="ssukssukbobble.js?v=3"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
