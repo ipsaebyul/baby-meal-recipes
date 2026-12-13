@@ -1260,7 +1260,7 @@ body {
 /* --- 1줄 --- */
 .topmenu--tab .tb-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  min-height: 48px; padding: 5px 0 3px;
+  min-height: 48px; padding: 5px 0 7px;
 }
 .topmenu--tab .tb-me {
   flex: 0 0 auto; max-width: 62%;
@@ -1288,10 +1288,12 @@ body {
 .topmenu--tab .tb-me:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 
 /* --- 2줄: 오른쪽 정렬 밑줄 탭 (자연 너비 + 넉넉한 여백) --- */
+/* 1줄과 2줄 사이 점선 구분선: 크림·코코아 톤에 맞춘 연한 로즈베이지 1px 점선 */
 .topmenu--tab .tb-row {
   display: flex; width: 100%; gap: 6px;
   justify-content: flex-end; align-items: stretch;
-  padding: 0 0 2px;
+  padding: 6px 0 2px;
+  border-top: 1px dashed #E3CDBE;
 }
 .topmenu--tab .tb-tab {
   position: relative; flex: 0 0 auto; min-width: 0;
