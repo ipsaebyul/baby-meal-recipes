@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="아기 숟가락">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 <link rel="stylesheet" href="gyeongdan.css?v=3">
 <link rel="stylesheet" href="ssukssukpang.css?v=1">
 <link rel="stylesheet" href="ssukssukmoa.css?v=1">
@@ -45,23 +45,23 @@
 </svg>
 <div id="app">
 
-  <!-- 상단 메뉴: 1줄 브랜드·마이페이지 / 2줄 메뉴 -->
-  <nav class="topmenu" aria-label="앱 메뉴">
-    <div class="topmenu__row topmenu__row--head">
+  <!-- 1안 · 밑줄 탭형 ─ 1줄: 브랜드 + 테두리 없는 로그인/마이페이지 링크 · 2줄: 오른쪽 정렬 밑줄 탭 -->
+  <nav class="topmenu topmenu--tab" aria-label="앱 메뉴">
+    <div class="tb-head">
       <button id="home-brand" type="button" class="topmenu__brand brandwrap" aria-current="page"><span class="mtwo"><img class="mtwo__im" src="assets/mascot_baby_spoon.png" alt=""><span class="mflag"><svg class="mflag__bg" viewBox="0 0 106 40" preserveAspectRatio="none" focusable="false" aria-hidden="true" style="overflow:visible"><defs><linearGradient id="f3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset="1" stop-color="#FBEFDF"/></linearGradient><linearGradient id="f3s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E7C3B0" stop-opacity=".55"/><stop offset="1" stop-color="#E7C3B0" stop-opacity="0"/></linearGradient><clipPath id="f3c"><path d="M 2.8 7.6 C 34 6.6 70 8.4 106 7.2 L 96.2 19.7 L 106 32.2 C 70 31 34 32.8 2.8 31.8 A 2.8 2.8 0 0 1 0 29 V 10.4 A 2.8 2.8 0 0 1 2.8 7.6 Z"/></clipPath></defs><path d="M 1.4 1.6 V 38.4" stroke="#C1937F" stroke-width="2" stroke-linecap="round"/><circle cx="1.4" cy="2.6" r="2.2" fill="#D2A491" stroke="#B98A77" stroke-width=".55"/><path d="M 2.8 7.6 C 34 6.6 70 8.4 106 7.2 L 96.2 19.7 L 106 32.2 C 70 31 34 32.8 2.8 31.8 A 2.8 2.8 0 0 1 0 29 V 10.4 A 2.8 2.8 0 0 1 2.8 7.6 Z" fill="url(#f3g)" stroke="#DDBCA9" stroke-width="1.15" stroke-linejoin="round"/><rect x="2.8" y="7" width="6" height="26" fill="url(#f3s)" clip-path="url(#f3c)"/></svg><b class="mflag__tx">아기 숟가락</b></span></span></button>
-      <button type="button" class="mepill" id="mypage-btn" aria-label="로그인 · 마이페이지">
-        <span class="mepill__ava" id="mypage-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-        <span class="mepill__label" id="mypage-label">로그인 · 마이페이지</span>
+      <button type="button" class="tb-me" id="mypage-btn" aria-label="로그인 · 마이페이지">
+        <span class="tb-me__ava" id="mypage-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span class="tb-me__label" id="mypage-label">로그인 · 마이페이지</span>
       </button>
-      <div id="auth-area" class="auth-sink" aria-label="계정"></div>
-      <p class="topmenu__note sr-only" id="auth-note">로그인하면 냉장고가 계정에 저장돼요</p>
     </div>
-    <div class="topmenu__row topmenu__row--menu">
-      <div class="topmenu__items">
-        <button type="button" class="topmenu__item" data-area="recipes"><span class="topmenu__icon" aria-hidden="true">🍚</span>유아식 레시피</button>
-        <button type="button" class="topmenu__item" data-area="games"><span class="topmenu__icon" aria-hidden="true">🍓</span>미니게임</button>
-      </div>
+
+    <div class="tb-row">
+      <button type="button" class="topmenu__item tb-tab" data-area="recipes"><span class="tb-ico" aria-hidden="true">🍚</span>유아식 레시피</button>
+      <button type="button" class="topmenu__item tb-tab" data-area="games"><span class="tb-ico" aria-hidden="true">🍓</span>미니게임</button>
     </div>
+
+    <div id="auth-area" class="auth-sink" aria-label="계정"></div>
+    <p class="topmenu__note sr-only" id="auth-note">로그인하면 냉장고가 계정에 저장돼요</p>
   </nav>
 
   <header class="app-header" id="app-header" hidden>

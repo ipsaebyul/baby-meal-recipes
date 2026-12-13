@@ -1250,3 +1250,71 @@ body {
 .mp-point + .mp-hint { margin-top: 9px; }
 .mp-point__value--soon { font-size: 18px; }
 .mp-point__value--soon strong { font-size: 18px; font-weight: 800; }
+
+
+/* ══════════ 상단바 1안 · 밑줄 탭형 (2026-12-13 적용) ══════════
+   1줄: 브랜드 + 테두리 없는 '로그인 · 마이페이지' 링크
+   2줄: 오른쪽 정렬 밑줄 탭 — 각 탭은 글자 너비에 맞춘 자연 너비 + 넉넉한 여백,
+        선택된 탭 아래 3px 코랄 밑줄 + 진한 글씨 (가시성 유지) */
+
+/* --- 1줄 --- */
+.topmenu--tab .tb-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 48px; padding: 5px 0 3px;
+}
+.topmenu--tab .tb-me {
+  flex: 0 0 auto; max-width: 62%;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 2px 5px 4px;
+  font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #8A6A5C; background: none; border: 0; border-radius: 8px;
+  cursor: pointer;
+}
+.topmenu--tab .tb-me__ava {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #F6E7DA; color: #A57F6C;
+  font-size: 12px; font-weight: 800; letter-spacing: 0; line-height: 1;
+}
+.topmenu--tab .tb-me__ava svg { display: block; width: 14px; height: 14px; }
+.topmenu--tab .tb-me__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topmenu--tab .tb-me.is-authed { color: #6B584C; }
+.topmenu--tab .tb-me.is-authed .tb-me__ava {
+  background: linear-gradient(135deg, #E7A4AB, #D0838F); color: #FFFFFF;
+  box-shadow: 0 1px 3px -1px rgba(190, 110, 120, .45);
+}
+.topmenu--tab .tb-me.is-active { color: #6B584C; font-weight: 800; }
+.topmenu--tab .tb-me:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+
+/* --- 2줄: 오른쪽 정렬 밑줄 탭 (자연 너비 + 넉넉한 여백) --- */
+.topmenu--tab .tb-row {
+  display: flex; width: 100%; gap: 6px;
+  justify-content: flex-end; align-items: stretch;
+  padding: 0 0 2px;
+}
+.topmenu--tab .tb-tab {
+  position: relative; flex: 0 0 auto; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 18px 11px;
+  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.02em;
+  color: #A8967F;
+  background: none; border: 0; border-radius: 0;
+  cursor: pointer;
+  transition: color .15s ease;
+}
+.topmenu--tab .tb-ico { font-size: 16px; line-height: 1; margin: 0; }
+.topmenu--tab .tb-tab.is-active { color: #5E4A3E; font-weight: 800; }
+.topmenu--tab .tb-tab.is-active::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #F0A6B0, #D4869A);
+}
+.topmenu--tab .tb-tab:focus-visible { outline: 2px solid #94616B; outline-offset: -4px; }
+
+@media (max-width: 345px) {
+  .topmenu--tab .tb-tab { font-size: 14px; padding: 8px 13px 10px; }
+  .topmenu--tab .tb-ico { font-size: 15px; }
+  .topmenu--tab .tb-me { font-size: 12px; }
+  .topmenu--tab .tb-tab.is-active::after { left: 10px; right: 10px; }
+}
