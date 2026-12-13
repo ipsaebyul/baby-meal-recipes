@@ -236,7 +236,7 @@ function renderAuth() {
     }
     setAuthNote('냉장고와 레시피가 내 계정에 저장되고 있어요');
   } else {
-    if (label) label.textContent = '로그인 · 마이페이지';
+    if (label) label.textContent = '마이페이지';
     if (ava) ava.innerHTML = MP_PERSON_ICON;
     if (btn) {
       btn.classList.remove('is-authed');
@@ -432,7 +432,6 @@ function showScreen(name, detailId) {
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
-  document.getElementById('app-header').hidden = name === HOME_SCREEN || name === GAMES_SCREEN || name === 'mypage';
   if (!navFromPop) {
     try { history.pushState({ s: name, d: state.detailId }, ''); } catch (e) {}
   }
@@ -1428,7 +1427,7 @@ window.YM_GAME_KEY_PREFIX = 'bm.';
 var GAME_SCREENS = { games: true };
 function syncTopMenu(name) {
   var inGames = !!GAME_SCREENS[name];
-  var inRecipes = ['recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
+  var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
   document.querySelectorAll('.topmenu__item').forEach(function (b) {
     const active = b.dataset.area === 'games' ? inGames : inRecipes;
     b.classList.toggle('is-active', active);
@@ -1438,7 +1437,14 @@ function syncTopMenu(name) {
   var mepill = document.getElementById('mypage-btn');
   if (mepill) {
     mepill.classList.toggle('is-active', onMypage);
+    mepill.classList.toggle('is-on', onMypage);
     if (onMypage) mepill.setAttribute('aria-current', 'page'); else mepill.removeAttribute('aria-current');
+  }
+  var fridgeCell = document.getElementById('fridge-shortcut');
+  if (fridgeCell) {
+    var onFridge = name === 'fridge';
+    fridgeCell.classList.toggle('is-on', onFridge);
+    if (onFridge) fridgeCell.setAttribute('aria-current', 'page'); else fridgeCell.removeAttribute('aria-current');
   }
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
@@ -1482,6 +1488,9 @@ function bind() {
   });
   document.getElementById('home-brand').addEventListener('click', () => {
     if (state.screen !== HOME_SCREEN) showScreen(HOME_SCREEN);
+  });
+  document.getElementById('fridge-shortcut').addEventListener('click', () => {
+    if (state.screen !== 'fridge') showScreen('fridge');
   });
   document.getElementById('home-login-btn').addEventListener('click', () => openAuth('login'));
   const shortcuts = document.querySelector('.home-shortcuts');

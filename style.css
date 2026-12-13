@@ -38,16 +38,7 @@ body {
 
 #app { max-width: 560px; margin: 0 auto; padding: 0 0 5.5rem; }
 
-/* 헤더 */
-.app-header { text-align: center; padding: 1.2rem 1rem 0.9rem; }
-.header-art { margin-bottom: 0.8rem; }
-.header-art img {
-  width: 100%; display: block;
-  border-radius: var(--radius);
-  border: 1.5px solid var(--border);
-}
-.app-header h1 { font-size: 1.55rem; letter-spacing: -0.02em; }
-.tagline { margin-top: 0.2rem; color: var(--ink-soft); font-size: 0.9rem; }
+/* 헤더 (앱 머리글은 v57에서 상단 로고 줄로 옮겼습니다) */
 
 /* 미니게임 화면 전용 배너 (주방 배너와 한 쌍) */
 .games-hero { text-align: center; padding-top: 1.2rem; margin-bottom: 1.2rem; }
@@ -64,25 +55,7 @@ body {
 .screen-title { font-size: 1.15rem; margin: 0.4rem 0 0.15rem; }
 .screen-desc { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 0.9rem; }
 
-/* 하단 탭 */
-.tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  display: flex; justify-content: center; gap: 0.4rem;
-  background: var(--card);
-  border-top: 1px solid var(--border);
-  padding: 0.45rem 0.6rem calc(0.45rem + env(safe-area-inset-bottom));
-}
-.tab {
-  flex: 1; max-width: 180px;
-  display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.8rem; font-weight: 600;
-  color: var(--ink-soft);
-  background: none; border: 1.5px solid transparent; border-radius: 999px;
-  cursor: pointer;
-}
-.tab.active { color: var(--accent-deep); border-color: var(--accent); background: #FDF3F4; }
-.tab-icon { width: 22px; height: 22px; border-radius: 50%; display: block; }
+/* 하단 탭 (v57에서 상단 1줄 칩으로 옮겼습니다 — 아래 v57 구역 참고) */
 
 /* 버튼 */
 .btn {
@@ -274,8 +247,7 @@ body {
 
 /* 넓은 화면 */
 @media (min-width: 640px) {
-  .app-header h1 { font-size: 1.8rem; }
-  .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: 560px; border: 1.5px solid var(--border); border-bottom: none; border-radius: 20px 20px 0 0; }
+  .tb-bar, .topmenu--tab { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 }
 
 /* ---------- 로그인/계정 ---------- */
@@ -510,12 +482,7 @@ body {
 .topmenu__brand svg { flex: none; }
 .topmenu__brand:focus-visible, .home-row:focus-visible { outline: 2px solid #94616B; outline-offset: 3px; }
 .topmenu__items { align-items: center; }
-#screen-home { padding: 10px 14px 0; }
-/* 앱 서브제목 (로고 아래 한 줄) */
-.home-tagline {
-  text-align: center; font-size: 11px; font-weight: 600; line-height: 1.4;
-  color: #A6938A; letter-spacing: 0; margin: 0 0 9px; word-break: keep-all;
-}
+#screen-home { padding: 8px 14px 0; }
 /* 히어로 배너: 단색 크림 + 파스텔 도트, 소품은 모서리에 */
 .spoon-hero {
   text-align: center; position: relative; overflow: hidden; isolation: isolate;
@@ -1242,49 +1209,104 @@ body {
 .mp-point__value--soon { font-size: 18px; }
 .mp-point__value--soon strong { font-size: 18px; font-weight: 800; }
 
-/* ══════════ 상단 1줄 슬림 메뉴 + 하단 고정 바 (2026-12-14 적용) ══════════
-   · 상단(화면 맨 위, sticky): 유아식 레시피 · 미니게임 탭만 1줄 — 높이 46px
-   · 하단(화면 맨 아래, fixed): 냠콩 로고(홈) + 로그인 · 마이페이지 — 56px + safe-area
+/* ══════════ v57 상단 머리(가운데 로고 → 서브제목) + 고정 줄(밑줄 탭 → 1줄 칩) + 하단 2등분 슬림 바 (2026-12-14) ══════════
+   · 머리: 가운데 냠콩 로고(클릭 시 홈) + 서브제목 — 스크롤과 함께 올라갑니다(좁은 화면에서 본문 자리 확보)
+   · 고정: 밑줄 탭 줄(유아식 레시피 | 미니게임) + 서브 화면의 1줄 칩(냉장고 | 레시피 | 보관기간)
+   · 하단: 나의 냉장고 | 마이페이지 — 52px + safe-area
    본문은 하단 바에 가리지 않도록 #app padding-bottom 으로 자리를 비워 둡니다. */
 
-/* --- 상단: 1줄 메뉴 탭 --- */
-.topmenu--tab { gap: 0; }
-.topmenu--tab .tb-top {
-  display: flex; width: 100%; gap: 2px;
-  justify-content: center; align-items: stretch;
-  padding: 0;
+/* --- 머리: 가운데 로고 + 서브제목 (스크롤과 함께 올라감) --- */
+.topmenu--tab {
+  position: static;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  padding: 13px 0 0;
+  background: #FFFFFF;
+  border-bottom: 0; box-shadow: none;
+  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+  padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);
 }
-.topmenu--tab .tb-tab {
-  position: relative; flex: 0 0 auto; min-width: 0;
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  height: 46px; padding: 0 14px;
-  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: #A8967F;
-  background: none; border: 0; border-radius: 0;
+.topmenu--tab::after { display: none; }
+.topmenu--tab .tb-brand { display: flex; justify-content: center; align-items: center; }
+.topmenu--tab .topmenu__brand { min-height: 0; padding: 0; gap: 0; }
+.topmenu--tab .topmenu__brand picture { display: block; line-height: 0; }
+.topmenu--tab .mtwo__em {
+  display: block; width: auto; height: 44px;
+  filter: drop-shadow(0 1px 1.2px rgba(140, 105, 90, .18));
+}
+.topmenu--tab .tb-sub {
+  margin: 6px 0 10px; padding: 0 16px;
+  font-size: 11px; font-weight: 600; line-height: 15px; letter-spacing: -.005em;
+  color: #A6938A; text-align: center; word-break: keep-all;
+}
+
+/* --- 화면 위에 남는 줄: 밑줄 탭 + 1줄 칩 --- */
+.tb-bar {
+  position: sticky; top: 0; z-index: 40;
+  background: #FFFFFF;
+  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+  padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);
+}
+.tb-bar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, #F1C6CB, #F8E3C8 48%, #D9E7D1);
+  opacity: .9; pointer-events: none;
+}
+
+/* 균등 2분할 밑줄 탭 */
+.tb-tabrow { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #EFE3D6; }
+.tb-bar .tb-tab {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 6px;
+  font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -.01em;
+  color: #B09C8A; background: none; border: 0; border-radius: 0;
   cursor: pointer;
   transition: color .15s ease;
 }
-.topmenu--tab .tb-ico { font-size: 13px; line-height: 1; margin: 0; }
-.topmenu--tab .tb-tab.is-active { color: #5E4A3E; font-weight: 800; }
-.topmenu--tab .tb-tab.is-active::after {
-  content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2.5px;
-  border-radius: 3px 3px 0 0;
+.tb-bar .tb-tab.is-active { background: none; color: #8E5161; font-weight: 800; }
+.tb-bar .tb-tab.is-active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
+  border-radius: 2px 2px 0 0; z-index: 2;
   background: linear-gradient(90deg, #F0A6B0, #D4869A);
 }
-.topmenu--tab .tb-tab:focus-visible { outline: 2px solid #94616B; outline-offset: -4px; }
+.tb-bar .tb-tab:focus-visible { outline: 2px solid #94616B; outline-offset: -4px; }
 
-/* --- 하단 고정 바: 냠콩 로고 + 로그인 · 마이페이지 --- */
+/* 서브 화면 1줄 칩: 냉장고 | 레시피 | 보관기간 */
+.tb-bar .tabbar {
+  position: static; left: auto; right: auto; bottom: auto; transform: none;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  width: auto; margin: 0;
+  padding: 7px 10px 8px;
+  background: #FFFFFF; border: 0; border-radius: 0;
+  border-bottom: 1px solid #F3E7DA;
+}
+.tb-bar .tab {
+  position: relative; flex: none; max-width: none; justify-self: center;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
+  height: 26px; padding: 0 12px;
+  border-radius: 999px; background: transparent; border: 0;
+  font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
+  color: #A8967F; cursor: pointer;
+}
+.tb-bar .tab.active { background: #FBEDF1; border-color: transparent; color: #8E5161; }
+.tb-bar .tab-icon { width: 14px; height: 14px; border-radius: 0; display: block; opacity: .72; }
+.tb-bar .tab.active .tab-icon { opacity: 1; }
+.tb-bar .tab.has-urgent::after {
+  content: ''; position: absolute; top: -1px; right: 4px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #D07A84; border: 1.5px solid #FFF9F1;
+}
+
+/* --- 하단 고정 2등분 슬림 바: 나의 냉장고 | 마이페이지 --- */
 .bottombar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
   border-top: 1px solid #F3E3D6;
   box-shadow: 0 -8px 18px -16px rgba(107, 88, 76, 0.6);
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* 상단의 은은한 파스텔 구분선 */
 .bottombar::before {
   content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px;
   background: linear-gradient(90deg, #F1C6CB, #F8E3C8 48%, #D9E7D1);
@@ -1292,55 +1314,43 @@ body {
 }
 .bottombar__inner {
   max-width: 560px; margin: 0 auto;
-  height: 56px; padding: 0 14px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  height: 52px; padding: 0 6px;
+  display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center;
 }
-.bottombar .topmenu__brand { display: inline-flex; align-items: center; min-height: 0; padding: 0; background: none; border: 0; cursor: pointer; }
-.bottombar .topmenu__brand picture { display: block; line-height: 0; }
-.bottombar .mtwo__em {
-  display: block; width: auto; height: 40px;
-  filter: drop-shadow(0 1px 1.2px rgba(140, 105, 90, .2));
-}
-.bottombar .tb-me {
-  flex: 0 1 auto; min-width: 0; max-width: 62%;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 2px 4px 4px;
+.bb-div { width: 1px; height: 20px; background: #EFE1D2; justify-self: center; }
+.bb-cell {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 38px; margin: 0 4px; padding: 0 6px;
+  border-radius: 11px; background: none; border: 0;
   font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: #8A6A5C; background: none; border: 0; border-radius: 8px;
-  cursor: pointer;
+  letter-spacing: -.01em;
+  color: #8A6A5C; cursor: pointer;
 }
-.bottombar .tb-me__ava {
-  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+.bb-cell svg { flex: 0 0 16px; width: 16px; height: 16px; display: block; }
+.bb-cell.is-on { background: #FDF2F5; color: #8E5161; }
+.bb-cell:focus-visible { outline: 2px solid #94616B; outline-offset: -2px; }
+.bb-cell__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-cell__ava {
+  flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
   display: grid; place-items: center;
   background: #F6E7DA; color: #A57F6C;
-  font-size: 12px; font-weight: 800; letter-spacing: 0; line-height: 1;
+  font-size: 11px; font-weight: 800; letter-spacing: 0; line-height: 1;
 }
-.bottombar .tb-me__ava svg { display: block; width: 14px; height: 14px; }
-.bottombar .tb-me__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bottombar .tb-me.is-authed { color: #6B584C; }
-.bottombar .tb-me.is-authed .tb-me__ava {
+.bb-cell__ava svg { width: 13px; height: 13px; }
+.bb-cell--me.is-authed { color: #6B584C; }
+.bb-cell--me.is-authed .bb-cell__ava {
   background: linear-gradient(135deg, #E7A4AB, #D0838F); color: #FFFFFF;
   box-shadow: 0 1px 3px -1px rgba(190, 110, 120, .45);
 }
-.bottombar .tb-me.is-active { color: #6B584C; font-weight: 800; }
-.bottombar .tb-me:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 
 /* 하단 바가 본문·버튼·토스트를 가리지 않도록 자리 비우기 */
-#app { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-body.has-tabbar #app { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
-#toast { bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 70; }
-body.has-tabbar #toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
-
-/* 하단 탭 내비게이션은 고정 바 바로 위로 올립니다 */
-.tabbar { bottom: calc(56px + env(safe-area-inset-bottom)); padding-bottom: 0.45rem; }
+#app { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+#toast { bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 70; }
 
 @media (max-width: 345px) {
-  .topmenu--tab .tb-tab { font-size: 11px; padding: 0 9px; gap: 4px; }
-  .topmenu--tab .tb-ico { font-size: 12px; }
-  .topmenu--tab .tb-tab.is-active::after { left: 8px; right: 8px; height: 2px; }
-  .bottombar .mtwo__em { height: 36px; }
-  .bottombar .tb-me { font-size: 11.5px; }
+  .topmenu--tab .mtwo__em { height: 38px; }
+  .tb-bar .tb-tab { font-size: 12px; }
+  .bb-cell { font-size: 11.5px; gap: 5px; }
 }
 
 /* 레시피 상세 맨 아래: 재료 검색 링크 */

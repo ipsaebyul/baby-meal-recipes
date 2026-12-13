@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=39-gray-notice">
+<link rel="stylesheet" href="style.css?v=40-topcenter">
 <link rel="stylesheet" href="gyeongdan.css?v=4">
 <link rel="stylesheet" href="ssukssukpang.css?v=2">
 <link rel="stylesheet" href="ssukssukmoa.css?v=2">
@@ -45,26 +45,34 @@
 </svg>
 <div id="app">
 
-  <!-- 상단 1줄 슬림 메뉴 — 유아식 레시피 · 미니게임 (로고·로그인은 하단 고정 바에 있음) -->
+  <!-- 상단 머리 — 가운데 냠콩 로고(클릭 시 홈) + 서브제목. 스크롤과 함께 올라갑니다 -->
   <nav class="topmenu topmenu--tab" aria-label="앱 메뉴">
-    <div class="tb-top">
-      <button type="button" class="topmenu__item tb-tab" data-area="recipes"><span class="tb-ico" aria-hidden="true">🍚</span>유아식 레시피</button>
-      <button type="button" class="topmenu__item tb-tab" data-area="games"><span class="tb-ico" aria-hidden="true">🍓</span>미니게임</button>
+    <div class="tb-brand">
+      <button type="button" class="topmenu__brand brandwrap" id="home-brand" aria-label="냠콩 홈"><picture><source srcset="assets/nyamkong_logo.webp" type="image/webp"><img class="mtwo__em" src="assets/nyamkong_logo.png" alt="냠콩" width="271" height="160"></picture></button>
     </div>
+    <p class="tb-sub">냠냠 맛있게 먹고 재밌게 콩콩 뛰어놀아요</p>
 
     <div id="auth-area" class="auth-sink" aria-label="계정"></div>
     <p class="topmenu__note sr-only" id="auth-note">로그인하면 냉장고가 계정에 저장돼요</p>
   </nav>
 
-  <header class="app-header" id="app-header" hidden>
-    <div class="header-art"><img src="assets/hero_kitchen.webp" alt="깔끔한 펜선으로 그린 햇살 드는 부엌 일러스트"></div>
-    <h1>냠콩</h1>
-    <p class="tagline">냠냠 맛있게 먹고 재밌게 콩콩 뛰어놀아요</p>
-  </header>
+  <!-- 상단에 남는 줄 — 균등 2분할 밑줄 탭 + (서브 화면에서) 냉장고·레시피·보관기간 1줄 칩 -->
+  <div class="tb-bar">
+    <div class="tb-tabrow">
+      <button type="button" class="topmenu__item tb-tab" data-area="recipes">유아식 레시피</button>
+      <button type="button" class="topmenu__item tb-tab" data-area="games">미니게임</button>
+    </div>
+
+    <!-- 냉장고 · 레시피 · 보관기간 (하단 고정 탭바를 여기로 옮겼습니다) -->
+    <nav class="tabbar" aria-label="레시피 메뉴" hidden>
+      <button class="tab" data-screen="fridge"><img class="tab-icon" src="icons/fridge.svg" alt="">냉장고</button>
+      <button class="tab" data-screen="recipes"><img class="tab-icon" src="icons/bap.svg" alt="">레시피</button>
+      <button class="tab" data-screen="storage"><img class="tab-icon" src="icons/carrot.svg" alt="">보관기간</button>
+    </nav>
+  </div>
 
   <main id="screens">
     <section id="screen-home" class="screen active" aria-label="메인">
-      <p class="home-tagline">냠냠 맛있게 먹고 재밌게 콩콩 뛰어놀아요</p>
       <span class="page-deco page-deco--l" aria-hidden="true"><svg><use href="#bms-broccoli"/></svg></span>
       <span class="page-deco page-deco--r" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
       <div class="spoon-hero">
@@ -595,20 +603,17 @@
     </div>
   </div>
 
-  <!-- 하단 탭 내비게이션 -->
-  <nav class="tabbar" hidden>
-    <button class="tab" data-screen="fridge"><img class="tab-icon" src="icons/fridge.svg" alt="">냉장고</button>
-    <button class="tab" data-screen="recipes"><img class="tab-icon" src="icons/bap.svg" alt="">레시피</button>
-    <button class="tab" data-screen="storage"><img class="tab-icon" src="icons/carrot.svg" alt="">보관기간</button>
-  </nav>
-
-  <!-- 하단 고정 바 — 왼쪽: 냠콩 로고(홈) · 오른쪽: 로그인 · 마이페이지 -->
-  <nav class="bottombar" id="bottombar" aria-label="브랜드와 계정">
+  <!-- 하단 고정 2등분 슬림 바 — 왼쪽: 나의 냉장고 · 오른쪽: 마이페이지 -->
+  <nav class="bottombar" id="bottombar" aria-label="바로가기">
     <div class="bottombar__inner">
-      <button id="home-brand" type="button" class="topmenu__brand brandwrap" aria-current="page"><picture><source srcset="assets/nyamkong_logo.webp" type="image/webp"><img class="mtwo__em" src="assets/nyamkong_logo.png" alt="냠콩" width="271" height="160"></picture></button>
-      <button type="button" class="tb-me" id="mypage-btn" aria-label="로그인 · 마이페이지">
-        <span class="tb-me__ava" id="mypage-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-        <span class="tb-me__label" id="mypage-label">로그인 · 마이페이지</span>
+      <button type="button" class="bb-cell bb-cell--fridge" id="fridge-shortcut">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.2" y="2.8" width="13.6" height="18.4" rx="3.2"/><path d="M5.2 10.2h13.6"/><path d="M8.6 5.8v2.1M8.6 12.6v2.2"/></svg>
+        <span class="bb-cell__label">나의 냉장고</span>
+      </button>
+      <span class="bb-div" aria-hidden="true"></span>
+      <button type="button" class="bb-cell bb-cell--me" id="mypage-btn" aria-label="로그인 · 마이페이지">
+        <span class="bb-cell__ava" id="mypage-ava" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span class="bb-cell__label" id="mypage-label">마이페이지</span>
       </button>
     </div>
   </nav>
@@ -620,7 +625,7 @@
 <script src="ssukssukpang.js?v=6"></script>
 <script src="ssukssukmoa.js?v=2"></script>
 <script src="ssukssukbobble.js?v=3"></script>
-<script src="app.js?v=36-disclosure"></script>
+<script src="app.js?v=37-topcenter"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
