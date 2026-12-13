@@ -219,24 +219,32 @@ function validNick(nick) {
   return /^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_]{2,10}$/.test(nick.trim());
 }
 
+const MP_PERSON_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+/* 상단 1줄 마이페이지 버튼과 마이페이지 화면을 로그인 상태에 맞춰 그립니다. */
 function renderAuth() {
-  const area = document.getElementById('auth-area');
+  const label = document.getElementById('mypage-label');
+  const ava = document.getElementById('mypage-ava');
+  const btn = document.getElementById('mypage-btn');
   if (state.user) {
-    const nick = (state.user.user_metadata && state.user.user_metadata.nickname) || '';
-    const short = nick || '내 계정';
-    area.innerHTML = `
-      <span class="acct">${short} 님</span>
-      <button id="logout-btn" class="acct-logout">로그아웃</button>`;
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      toast('로그아웃했어요.');
-    });
+    const name = displayNameOf() || '내 계정';
+    if (label) label.textContent = name + ' 님';
+    if (ava) ava.textContent = (name || '내').slice(0, 1);
+    if (btn) {
+      btn.classList.add('is-authed');
+      btn.setAttribute('aria-label', name + ' · 마이페이지');
+    }
     setAuthNote('냉장고와 레시피가 내 계정에 저장되고 있어요');
   } else {
-    area.innerHTML = `<button id="login-btn" class="btn btn-primary btn-login">로그인</button>`;
-    document.getElementById('login-btn').addEventListener('click', () => openAuth('login'));
+    if (label) label.textContent = '로그인 · 마이페이지';
+    if (ava) ava.innerHTML = MP_PERSON_ICON;
+    if (btn) {
+      btn.classList.remove('is-authed');
+      btn.setAttribute('aria-label', '로그인 · 마이페이지');
+    }
     setAuthNote('로그인하면 냉장고가 계정에 저장돼요');
   }
+  renderMypage();
 }
 
 /* 상단 아랫줄 안내문을 로그인 상태에 맞춰 바꿉니다. */
@@ -353,6 +361,8 @@ async function onSignedIn(user) {
   await Promise.all([loadFridgeFromDB(), loadData()]);
   if (state.user?.id !== user.id) return;
   renderFridge(); renderFilters(); renderList(); renderHome();
+  mpCarryGuestMemo();
+  renderMypage();
   if (state.screen === 'recipes') renderRecipeGate();
 }
 
@@ -422,7 +432,7 @@ function showScreen(name, detailId) {
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
-  document.getElementById('app-header').hidden = name === HOME_SCREEN || name === GAMES_SCREEN;
+  document.getElementById('app-header').hidden = name === HOME_SCREEN || name === GAMES_SCREEN || name === 'mypage';
   if (!navFromPop) {
     try { history.pushState({ s: name, d: state.detailId }, ''); } catch (e) {}
   }
@@ -441,6 +451,7 @@ function showScreen(name, detailId) {
   }
   if (name === HOME_SCREEN) renderHome();
   if (name === 'recipes') renderRecipeGate();
+  if (name === 'mypage') renderMypage();
   syncTopMenu(name);
   window.scrollTo(0, 0);
 }
@@ -1361,13 +1372,20 @@ window.YM_GAME_KEY_PREFIX = 'bm.';
 var GAME_SCREENS = { games: true };
 function syncTopMenu(name) {
   var inGames = !!GAME_SCREENS[name];
+  var inRecipes = ['recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
   document.querySelectorAll('.topmenu__item').forEach(function (b) {
-    const active = name !== HOME_SCREEN && ((b.dataset.area === 'games') === inGames);
+    const active = b.dataset.area === 'games' ? inGames : inRecipes;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  var onMypage = name === 'mypage';
+  var mepill = document.getElementById('mypage-btn');
+  if (mepill) {
+    mepill.classList.toggle('is-active', onMypage);
+    if (onMypage) mepill.setAttribute('aria-current', 'page'); else mepill.removeAttribute('aria-current');
+  }
   var tabbar = document.querySelector('.tabbar');
-  if (tabbar) { tabbar.hidden = inGames || name === HOME_SCREEN; }
+  if (tabbar) { tabbar.hidden = inGames || name === HOME_SCREEN || onMypage; }
   const brand = document.getElementById('home-brand');
   if (name === HOME_SCREEN) brand.setAttribute('aria-current', 'page'); else brand.removeAttribute('aria-current');
 }
@@ -1553,9 +1571,498 @@ function bind() {
   });
 }
 
+/* ---------- 마이페이지 ---------- */
+const MP_LUCK_STORE = 'baby-meal-mypage-luck-v1';
+const MP_MEMO_PREFIX = 'baby-meal-baby-memo-v1';
+
+/* 날짜 + 띠/별자리로 매일 다른 문구를 골라요. 같은 날에는 같은 문구가 나옵니다. */
+const MP_LUCK_SIGNS = {
+  zodiac: [
+    { key: 'rat', label: '쥐띠', mark: '🐭', lines: [
+      '부지런한 쥐띠답게 오늘도 손이 먼저 가는 하루예요. 작은 살림 하나를 끝내면 뿌듯함이 오래 남아요.',
+      '눈썰미가 좋은 날이에요. 아이가 어제와 달라진 점을 오늘 한 번 찾아보세요.',
+    ] },
+    { key: 'ox', label: '소띠', mark: '🐮', lines: [
+      '목묵히 해내는 소띠의 힘이 오늘 빛나요. 하나씩 천천히, 그 속도가 제일 좋아요.',
+      '조금 느려도 괜찮아요. 오늘 해 둔 일 하나가 내일의 여유가 돼요.',
+    ] },
+    { key: 'tiger', label: '호랑이띠', mark: '🐯', lines: [
+      '씩씩한 기운이 함께하는 날이에요. 아이와 크게 웃어 볼 일을 하나 만들어 보세요.',
+      '기운이 넘치는 날일수록 나를 먼저 챙겨 주세요. 따뜻한 차 한 잔이면 충분해요.',
+    ] },
+    { key: 'rabbit', label: '토끼띠', mark: '🐰', lines: [
+      '토끼처럼 보드라운 말투가 복을 불러요. 오늘은 아이에게 한 번 더 다정하게 말해 주세요.',
+      '귀 기울이면 좋은 소식이 들려오는 날이에요. 마음 편한 사람에게 안부를 물어 보세요.',
+    ] },
+    { key: 'dragon', label: '용띠', mark: '🐲', lines: [
+      '큰 그림이 잘 그려지는 날이에요. 미뤄 둔 집안일 하나를 오늘 정리해 보세요.',
+      '추진력이 필요한 하루예요. 마음먹은 일은 오전에 시작하면 술술 풀려요.',
+    ] },
+    { key: 'snake', label: '뱀띠', mark: '🐍', lines: [
+      '조용히 살피는 힘이 오늘 특히 좋아요. 냉장고 한 칸만 비워도 마음이 가벼워져요.',
+      '지혜로운 하루예요. 서두르지 않아도 답은 이미 가까이에 있어요.',
+    ] },
+    { key: 'horse', label: '말띠', mark: '🐴', lines: [
+      '달리는 기분이 좋은 날이에요. 아이와 바깥바람을 쐬면 마음이 한결 가벼워져요.',
+      '멀리 보지 않아도 괜찮아요. 오늘 한 걸음이면 충분해요.',
+    ] },
+    { key: 'goat', label: '양띠', mark: '🐑', lines: [
+      '포근한 기운이 감도는 날이에요. 아이 낮잠 시간에 나를 위한 10분을 내어 주세요.',
+      '온화한 말 한마디가 집안 공기를 바꿔요. 오늘은 칭찬을 아끼지 마세요.',
+    ] },
+    { key: 'monkey', label: '원숭이띠', mark: '🐵', lines: [
+      '재치가 빛나는 날이에요. 아이와 장난스럽게 놀아 주면 웃음이 오래 남아요.',
+      '머리를 식히면 답이 보여요. 잠깐 창밖을 바라보는 것만으로도 좋아요.',
+    ] },
+    { key: 'rooster', label: '닭띠', mark: '🐔', lines: [
+      '부지런한 하루가 복이 돼요. 아침에 하나 정리해 두면 하루가 가볍게 흘러가요.',
+      '꼼꼼한 눈이 필요한 날이에요. 아이 반찬 하나를 정성껏 준비해 보세요.',
+    ] },
+    { key: 'dog', label: '개띠', mark: '🐶', lines: [
+      '의리 있는 마음이 오늘 큰 힘이 돼요. 곁에 있는 사람에게 먼저 인사해 보세요.',
+      '믿음직한 하루예요. 누군가의 부탁을 들어주면 기분 좋은 일이 따라와요.',
+    ] },
+    { key: 'pig', label: '돼지띠', mark: '🐷', lines: [
+      '복이 넉넉히 들어오는 날이에요. 맛있는 한 끼로 나를 다독여 주세요.',
+      '베푸는 만큼 채워지는 날이에요. 작은 나눔이 마음을 따뜻하게 해요.',
+    ] },
+  ],
+  star: [
+    { key: 'aries', label: '양자리', mark: '♈', lines: [
+      '용기 있는 한 걸음이 운을 열어요. 오늘 마음먹은 일은 바로 시작해 보세요.',
+      '불꽃 같은 기운이 필요한 날이에요. 아이와 몸으로 놀아 주면 기분이 확 풀려요.',
+    ] },
+    { key: 'taurus', label: '황소자리', mark: '♉', lines: [
+      '차분한 손길이 잘 맞는 날이에요. 집안 한 곳을 정돈하면 마음도 정돈돼요.',
+      '맛있는 것 한 입이 행복을 데려와요. 오늘은 좋아하는 간식을 챙겨 보세요.',
+    ] },
+    { key: 'gemini', label: '쌍둥이자리', mark: '♊', lines: [
+      '짧은 대화가 기분을 바꿔 줘요. 마음 편한 사람에게 먼저 안부를 물어 보세요.',
+      '아이의 말에 귀 기울이면 뜻밖의 웃음이 찾아와요.',
+    ] },
+    { key: 'cancer', label: '게자리', mark: '♋', lines: [
+      '마음이 여린 날이에요. 나를 먼저 다정하게 안아 주세요.',
+      '집이 가장 포근한 곳이 되는 하루예요. 좋아하는 그릇에 밥을 담아 보세요.',
+    ] },
+    { key: 'leo', label: '사자자리', mark: '♌', lines: [
+      '당당한 기운이 흐르는 날이에요. 오늘은 나를 칭찬해 주는 것부터 시작해요.',
+      '아이의 웃음이 오늘의 복이에요. 한 장 사진으로 남겨 두세요.',
+    ] },
+    { key: 'virgo', label: '처녀자리', mark: '♍', lines: [
+      '꼼꼼함이 빛나는 날이에요. 냉장고 정리 하나로 마음이 가벼워져요.',
+      '완벽하지 않아도 괜찮아요. 오늘은 “충분히 잘했어”라고 말해 주세요.',
+    ] },
+    { key: 'libra', label: '천칭자리', mark: '♎', lines: [
+      '균형이 잡히는 하루예요. 하고 싶은 일과 쉬는 일을 반반 나눠 보세요.',
+      '예쁜 것에 마음이 가는 날이에요. 작은 꽃 한 송이면 충분해요.',
+    ] },
+    { key: 'scorpio', label: '전갈자리', mark: '♏', lines: [
+      '깊이 보는 눈이 좋은 날이에요. 아이의 작은 신호를 알아차릴 수 있어요.',
+      '마음속 이야기를 하나 꺼내 보세요. 가벼워지는 시간이 와요.',
+    ] },
+    { key: 'sagittarius', label: '사수자리', mark: '♐', lines: [
+      '발길이 가벼운 날이에요. 아이와 짧은 산책이 좋은 기억이 돼요.',
+      '먼 미래보다 오늘 해 본 일이 쌓여요. 한 가지면 충분해요.',
+    ] },
+    { key: 'capricorn', label: '염소자리', mark: '♑', lines: [
+      '한결같은 마음이 빛나는 날이에요. 오늘 해 둔 일이 나중에 크게 도와줘요.',
+      '잠깐 쉬어 가도 앞으로 가는 길이에요. 오늘은 일찍 눕는 날로 정해 보세요.',
+    ] },
+    { key: 'aquarius', label: '물병자리', mark: '♒', lines: [
+      '새로운 생각이 떠오르는 날이에요. 메모 하나가 나중에 큰 씨앗이 돼요.',
+      '조금 남다른 선택이 기분을 좋게 해요. 아이와 새로운 놀이를 해 보세요.',
+    ] },
+    { key: 'pisces', label: '물고기자리', mark: '♓', lines: [
+      '마음이 예민한 날이에요. 나를 먼저 다정하게 안아 주세요. 오후에 작은 기쁨이 찾아와요.',
+      '상상력이 풍부해지는 날이에요. 아이와 그림 한 장을 같이 그려 보세요.',
+    ] },
+  ],
+};
+const MP_LUCK_ANY = [
+  '오늘은 딱 이만큼만 해도 충분한 날이에요. 아이가 잠든 뒤 쉬는 시간을 꼭 챙겨 주세요.',
+  '작은 일 하나를 끝내면 하루 전체가 가벼워져요. 냉장고부터 천천히 살펴볼까요?',
+  '말이 잘 통하는 날이에요. 아이와 눈을 맞추고 한마디 더 나눠 보세요.',
+  '몸이 먼저 움직이는 하루예요. 가볍게라도 바람을 쐬고 오면 기분이 달라져요.',
+];
+
+let mpLuck = mpLoadLuck();
+let mpInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); mpInstallPrompt = e; });
+
+function mpEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/* 로그인 아이디로 쓰는 닉네임(계정 메타데이터 nickname) */
+function nicknameOf() {
+  return (state.user && state.user.user_metadata && state.user.user_metadata.nickname) || '';
+}
+/* 화면에 보이는 이름 (바꾼 표시 이름이 있으면 그 이름) */
+function displayNameOf() {
+  const m = state.user && state.user.user_metadata;
+  return (m && (m.display_name || m.nickname)) || '';
+}
+
+function mpHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mpDateKey() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function mpLoadLuck() {
+  try {
+    const v = JSON.parse(localStorage.getItem(MP_LUCK_STORE) || 'null');
+    if (v && MP_LUCK_SIGNS[v.kind] && MP_LUCK_SIGNS[v.kind].some(s => s.key === v.key)) return { kind: v.kind, key: v.key };
+  } catch (e) { /* 저장된 선택이 없거나 읽을 수 없음 */ }
+  return { kind: '', key: '' };
+}
+function mpFortuneText() {
+  const day = mpDateKey();
+  const group = MP_LUCK_SIGNS[mpLuck.kind];
+  const sign = group && group.find(s => s.key === mpLuck.key);
+  if (sign) return sign.lines[mpHash(day + '|' + mpLuck.kind + '|' + sign.key) % sign.lines.length];
+  return MP_LUCK_ANY[mpHash(day + '|any') % MP_LUCK_ANY.length];
+}
+function mpSetLuck(kind, key) {
+  const group = MP_LUCK_SIGNS[kind];
+  if (!group || !group.some(s => s.key === key)) return;
+  mpLuck = { kind, key };
+  try { localStorage.setItem(MP_LUCK_STORE, JSON.stringify(mpLuck)); } catch (e) { /* 사생활 보호 모드 */ }
+  renderMypageLuck();
+}
+function mpChipHtml(kind, sign) {
+  const on = mpLuck.kind === kind && mpLuck.key === sign.key;
+  return `<button type="button" class="mp-chip${on ? ' is-on' : ''}" data-luck-kind="${kind}" data-luck="${sign.key}" aria-pressed="${on ? 'true' : 'false'}">${sign.mark} ${sign.label}</button>`;
+}
+
+/* 미니게임 최고점: 게임들이 기기에 남기는 최고 기록 중 가장 높은 값 */
+function mpBestScore() {
+  let best = 0;
+  ['bm.ym.gyeongdan.best', 'bm.ssukssukmoa.best', 'bm.ssukssukpang.best', 'bm.ssukssukbobble.best']
+    .forEach(k => {
+      try {
+        const v = Number(JSON.parse(localStorage.getItem(k) || '0')) || 0;
+        if (v > best) best = v;
+      } catch (e) { /* 기록이 없거나 읽을 수 없음 */ }
+    });
+  return best;
+}
+
+/* 아이 메모는 계정별로 이 기기에만 저장해요. */
+function mpMemoKey() {
+  return MP_MEMO_PREFIX + ':' + (state.user ? state.user.id : 'guest');
+}
+function mpMemoText() {
+  try { return localStorage.getItem(mpMemoKey()) || ''; } catch (e) { return ''; }
+}
+function mpCarryGuestMemo() {
+  if (!state.user) return;
+  try {
+    const guest = localStorage.getItem(MP_MEMO_PREFIX + ':guest');
+    if (guest && !localStorage.getItem(mpMemoKey())) {
+      localStorage.setItem(mpMemoKey(), guest);
+      localStorage.removeItem(MP_MEMO_PREFIX + ':guest');
+    }
+  } catch (e) { /* 사생활 보호 모드 */ }
+}
+
+function mpProfileAuthedHtml() {
+  const name = displayNameOf() || '내 계정';
+  return `
+    <div class="mp-profile-row">
+      <div class="mp-avatar" aria-hidden="true">${mpEsc((name || '내').slice(0, 1))}</div>
+      <div class="mp-profile-main">
+        <div class="mp-nick"><strong>${mpEsc(name)}</strong><span>님</span></div>
+        <p class="mp-sub">냉장고와 레시피가 이 계정에 저장되고 있어요</p>
+      </div>
+    </div>
+    <form class="mp-nickform" id="mp-nick-form" hidden>
+      <input class="mp-input" id="mp-nick-input" maxlength="10" placeholder="화면에 보일 이름 (2~10자)" autocomplete="nickname">
+      <button type="submit" class="mp-mini mp-mini--primary">저장</button>
+      <button type="button" class="mp-mini" id="mp-nick-cancel">취소</button>
+      <p class="mp-formnote">화면에 보이는 이름만 바뀌어요. 로그인할 때 쓰는 아이디와 게임 랭킹 이름은 그대로예요.</p>
+    </form>
+    <div class="mp-actions">
+      <button type="button" class="mp-mini" id="mp-nick-open">✏️ 닉네임 바꾸기</button>
+      <button type="button" class="mp-mini" id="mp-pw-open">🔒 비밀번호 변경</button>
+      <button type="button" class="mp-mini" id="mp-logout">로그아웃</button>
+    </div>`;
+}
+
+function mpProfileGuestHtml() {
+  return `
+    <p class="mp-guest">로그인하면 <b>냉장고·레시피·포인트</b>가 내 계정에 저장돼요. 닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
+    <div class="mp-guest-actions">
+      <button type="button" class="btn btn-primary" id="mp-login">로그인</button>
+      <button type="button" class="btn btn-ghost" id="mp-signup">회원가입</button>
+    </div>`;
+}
+
+function renderMypageLuck() {
+  const dateEl = document.getElementById('mp-luck-date');
+  if (dateEl) {
+    dateEl.textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+  }
+  const fortune = document.getElementById('mp-fortune-text');
+  if (fortune) fortune.textContent = mpFortuneText();
+  [['zodiac', 'mp-chips-zodiac'], ['star', 'mp-chips-star']].forEach(([kind, id]) => {
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = MP_LUCK_SIGNS[kind].map(s => mpChipHtml(kind, s)).join('');
+  });
+}
+
+function mpIsStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+
+function renderMypage() {
+  const box = document.getElementById('mp-profile');
+  if (!box) return;
+  box.innerHTML = state.user ? mpProfileAuthedHtml() : mpProfileGuestHtml();
+  const tag = document.getElementById('mp-profile-tag');
+  if (tag) {
+    tag.textContent = state.user ? '로그인 중' : '로그인 전';
+    tag.classList.toggle('mp-tag--ok', !!state.user);
+  }
+
+  renderMypageLuck();
+
+  const memo = document.getElementById('mp-baby-memo');
+  const memoText = mpMemoText();
+  if (memo) {
+    memo.textContent = memoText || '우리 아이 태명·개월 수를 적어 보세요. 잘 먹는 메뉴나 피하는 재료를 같이 적어 두면 좋아요.';
+    memo.classList.toggle('is-empty', !memoText);
+  }
+  const memoOpen = document.getElementById('mp-memo-open');
+  if (memoOpen) memoOpen.textContent = memoText ? '메모 고치기' : '메모 적기';
+
+  const setStat = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = Number(val || 0).toLocaleString('ko-KR');
+  };
+  setStat('mp-stat-fridge', (state.fridge || []).length);
+  setStat('mp-stat-best', mpBestScore());
+  setStat('mp-stat-recipes', (state.recipes || []).length);
+
+  const installTag = document.getElementById('mp-install-tag');
+  const installDesc = document.getElementById('mp-install-desc');
+  if (mpIsStandalone()) {
+    if (installTag) installTag.textContent = '설치됨';
+    if (installDesc) installDesc.textContent = '지금 홈 화면 앱으로 열고 있어요.';
+  } else {
+    if (installTag) installTag.textContent = '1분';
+    if (installDesc) installDesc.textContent = '홈 화면에 두면 앱처럼 한 번에 열 수 있어요.';
+  }
+}
+
+function openNickForm() {
+  const form = document.getElementById('mp-nick-form');
+  const input = document.getElementById('mp-nick-input');
+  if (!form || !input) return;
+  form.hidden = false;
+  input.value = displayNameOf();
+  input.focus();
+  input.select();
+}
+function closeNickForm() {
+  const form = document.getElementById('mp-nick-form');
+  if (form) form.hidden = true;
+}
+
+async function saveDisplayName() {
+  const input = document.getElementById('mp-nick-input');
+  if (!input || !state.user) return;
+  const name = input.value.trim();
+  if (!validNick(name)) {
+    toast('이름은 한글·영문·숫자 2~10자로 해 주세요.');
+    input.focus();
+    return;
+  }
+  if (name === displayNameOf()) { closeNickForm(); return; }
+  if (!sb) { toast('지금은 이름을 바꿀 수 없어요. 새로고침 해 주세요.'); return; }
+  const { data, error } = await sb.auth.updateUser({ data: { display_name: name } });
+  if (error) { toast('이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+  if (data && data.user) state.user = data.user;
+  else state.user.user_metadata = Object.assign({}, state.user.user_metadata, { display_name: name });
+  closeNickForm();
+  renderAuth();
+  toast('화면에 보이는 이름을 바꿨어요.');
+}
+
+function openPwModal() {
+  const m = document.getElementById('pw-modal');
+  if (!m) return;
+  document.getElementById('pw-cur').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-error').textContent = '';
+  m.hidden = false;
+  document.getElementById('pw-cur').focus();
+}
+function closePwModal() {
+  const m = document.getElementById('pw-modal');
+  if (m) m.hidden = true;
+}
+
+async function savePassword() {
+  const cur = document.getElementById('pw-cur').value;
+  const nw = document.getElementById('pw-new').value;
+  const errEl = document.getElementById('pw-error');
+  if (!cur) { errEl.textContent = '지금 쓰는 비밀번호를 넣어 주세요.'; return; }
+  if (nw.length < 6) { errEl.textContent = '새 비밀번호는 6자 이상으로 해 주세요.'; return; }
+  if (nw === cur) { errEl.textContent = '새 비밀번호가 지금 비밀번호와 같아요.'; return; }
+  if (!state.user || !sb) { errEl.textContent = '로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.'; return; }
+  errEl.textContent = '';
+  const email = nickToEmail(nicknameOf());
+  const check = await sb.auth.signInWithPassword({ email, password: cur });
+  if (check.error) { errEl.textContent = '지금 비밀번호가 달라요.'; return; }
+  const { error } = await sb.auth.updateUser({ password: nw });
+  if (error) { errEl.textContent = authErrorMessage(error); return; }
+  document.getElementById('pw-cur').value = '';
+  document.getElementById('pw-new').value = '';
+  closePwModal();
+  toast('비밀번호를 바꿨어요.');
+}
+
+async function doLogout() {
+  if (sb) await sb.auth.signOut();
+  state.user = null;
+  state.fridge = [];
+  state.recipes = [];
+  state.rankingReady = false;
+  state.recipeStatus = 'ready';
+  renderAuth();
+  renderFridge();
+  renderFilters();
+  renderList();
+  renderHome();
+  toast('로그아웃했어요.');
+}
+
+function openMemo() {
+  const form = document.getElementById('mp-memo-form');
+  const input = document.getElementById('mp-memo-input');
+  const openBtn = document.getElementById('mp-memo-open');
+  if (!form || !input) return;
+  form.hidden = false;
+  input.value = mpMemoText();
+  if (openBtn) openBtn.hidden = true;
+  input.focus();
+}
+function closeMemo() {
+  const form = document.getElementById('mp-memo-form');
+  const openBtn = document.getElementById('mp-memo-open');
+  if (form) form.hidden = true;
+  if (openBtn) openBtn.hidden = false;
+}
+function saveMemo() {
+  const input = document.getElementById('mp-memo-input');
+  if (!input) return;
+  const v = input.value.trim();
+  try {
+    if (v) localStorage.setItem(mpMemoKey(), v);
+    else localStorage.removeItem(mpMemoKey());
+  } catch (e) { /* 사생활 보호 모드 */ }
+  closeMemo();
+  renderMypage();
+  toast(v ? '아이 메모를 저장했어요.' : '아이 메모를 지웠어요.');
+}
+
+/* 홈 화면에 추가 안내 */
+const MP_INSTALL = {
+  ios: {
+    sub: 'iPhone · Safari 기준 3단계',
+    steps: [
+      'Safari로 이 화면을 열고 아래 <b>공유 버튼</b>(□↑)을 누르세요.',
+      '목록을 조금 내려 <b>홈 화면에 추가</b>를 고르세요.',
+      '<b>추가</b>를 누르면 홈 화면에 숟가락 아이콘이 생겨요.',
+    ],
+    tip: '홈 화면에 생기는 분홍 숟가락 아이콘을 누르면 앱처럼 전체 화면으로 열려요.',
+  },
+  android: {
+    sub: 'Android · Chrome 기준 3단계',
+    steps: [
+      'Chrome으로 이 화면을 열고 오른쪽 위 <b>⋮</b> 메뉴를 누르세요.',
+      '<b>홈 화면에 추가</b>를 고르고 <b>설치</b>를 누르세요.',
+      '홈 화면에 생긴 숟가락 아이콘을 누르면 바로 열려요.',
+    ],
+    tip: '한 번 설치하면 인터넷이 느릴 때도 저장된 화면이 먼저 열려요.',
+  },
+};
+
+function openInstallSheet(kind) {
+  const data = MP_INSTALL[kind] || MP_INSTALL.ios;
+  const sheet = document.getElementById('install-sheet');
+  if (!sheet) return;
+  document.getElementById('install-sheet-sub').textContent = data.sub;
+  document.getElementById('install-sheet-steps').innerHTML = data.steps
+    .map((s, i) => `<li><span class="sheet__num" aria-hidden="true">${i + 1}</span><span>${s}</span></li>`)
+    .join('');
+  document.getElementById('install-sheet-tip').textContent = data.tip;
+  sheet.hidden = false;
+  const done = sheet.querySelector('.sheet__done');
+  if (done) done.focus();
+}
+function closeInstallSheet() {
+  const sheet = document.getElementById('install-sheet');
+  if (sheet) sheet.hidden = true;
+}
+
+async function startInstall(kind) {
+  if (kind === 'android' && mpInstallPrompt) {
+    mpInstallPrompt.prompt();
+    try { await mpInstallPrompt.userChoice; } catch (e) { /* 사용자가 닫았어요 */ }
+    mpInstallPrompt = null;
+    return;
+  }
+  openInstallSheet(kind);
+}
+
+function bindMypage() {
+  const meBtn = document.getElementById('mypage-btn');
+  if (meBtn) meBtn.addEventListener('click', () => showScreen('mypage'));
+
+  const screen = document.getElementById('screen-mypage');
+  if (screen) {
+    screen.addEventListener('click', (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.luck) { mpSetLuck(t.dataset.luckKind, t.dataset.luck); return; }
+      if (t.dataset.install) { startInstall(t.dataset.install); return; }
+      switch (t.id) {
+        case 'mp-login': openAuth('login'); break;
+        case 'mp-signup': openAuth('signup'); break;
+        case 'mp-nick-open': openNickForm(); break;
+        case 'mp-nick-cancel': closeNickForm(); break;
+        case 'mp-pw-open': openPwModal(); break;
+        case 'mp-logout': doLogout(); break;
+        case 'mp-memo-open': openMemo(); break;
+        case 'mp-memo-cancel': closeMemo(); break;
+      }
+    });
+    screen.addEventListener('submit', (e) => {
+      if (e.target.id === 'mp-nick-form') { e.preventDefault(); saveDisplayName(); }
+      if (e.target.id === 'mp-memo-form') { e.preventDefault(); saveMemo(); }
+    });
+  }
+
+  document.querySelectorAll('[data-sheet-close]').forEach(el => el.addEventListener('click', closeInstallSheet));
+  const pwClose = document.getElementById('pw-close');
+  if (pwClose) pwClose.addEventListener('click', closePwModal);
+  const pwSave = document.getElementById('pw-save');
+  if (pwSave) pwSave.addEventListener('click', savePassword);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeInstallSheet();
+    const m = document.getElementById('pw-modal');
+    if (m && !m.hidden) closePwModal();
+  });
+}
+
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
+  bindMypage();
   renderFilters();
   renderList();
   loadStorage().then(renderStorage).catch(() => {
