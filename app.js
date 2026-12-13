@@ -879,9 +879,10 @@ function ingredientShoppingUrl(name) {
   url.searchParams.set('q', name.replace(/\([^)]*\)/g, '').trim() || name);
   return url.href;
 }
-function shopDisclosure() {
+function shopDisclosure(placement) {
   const note = document.createElement('p');
   note.className = 'ingredient-shop-disclosure';
+  if (placement === 'title') note.classList.add('ingredient-shop-disclosure-title');
   note.textContent = SHOP_DISCLOSURE;
   return note;
 }
@@ -968,7 +969,9 @@ function renderDetail() {
     ${r.source ? `<p class="source">원문: <a href="${r.source}" target="_blank" rel="noopener">${r.source_label || r.source}</a></p>` : ''}
     ${cookBox}
   `;
-  if (r.ingredients.some(i => ingredientPartnerUrl(String(i.name || '')))) detail.prepend(shopDisclosure());
+  if (r.ingredients.some(i => ingredientPartnerUrl(String(i.name || '')))) {
+    detail.querySelector('.detail-title').after(shopDisclosure('title'));
+  }
   appendIngredientShopping(detail, r.ingredients);
 }
 

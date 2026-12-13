@@ -1365,8 +1365,14 @@ body.has-tabbar #toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .ingredient-shop a:hover { background: #fff0de; text-decoration: underline; }
 .ingredient-shop a:focus-visible { outline: 2px solid #805020; outline-offset: 2px; }
 
-#detail-body .ingredient-shop-disclosure {
+#detail-body .ingredient-shop .ingredient-shop-disclosure {
   margin: 0.65rem 0; padding: 0.6rem 0.7rem; border-radius: 10px;
   border: 1px solid #efd4ad; background: #fff5e9; color: #674629;
   font-size: 0.94rem; font-weight: 700; line-height: 1.45;
+}
+
+#detail-body .ingredient-shop-disclosure-title {
+  margin: 0.15rem 0 0.65rem; color: #795136;
+  font-size: 0.88rem; font-weight: 600; line-height: 1.45;
+  overflow-wrap: anywhere;
 }
