@@ -1385,7 +1385,10 @@ function syncTopMenu(name) {
     if (onMypage) mepill.setAttribute('aria-current', 'page'); else mepill.removeAttribute('aria-current');
   }
   var tabbar = document.querySelector('.tabbar');
-  if (tabbar) { tabbar.hidden = inGames || name === HOME_SCREEN || onMypage; }
+  if (tabbar) {
+    tabbar.hidden = inGames || name === HOME_SCREEN || onMypage;
+    document.body.classList.toggle('has-tabbar', !tabbar.hidden);
+  }
   const brand = document.getElementById('home-brand');
   if (name === HOME_SCREEN) brand.setAttribute('aria-current', 'page'); else brand.removeAttribute('aria-current');
 }

@@ -491,9 +491,9 @@
   --ink: #6B584C;
   --ink-dim: #A3937F;
   background:
-    radial-gradient(120% 62% at 50% 0%, rgba(228, 184, 188, .35), transparent 62%),
-    radial-gradient(90% 55% at 50% 100%, rgba(255, 214, 170, .45), transparent 72%),
-    rgba(255, 249, 241, .88);
+    radial-gradient(120% 62% at 50% 0%, rgba(228, 184, 188, .22), transparent 62%),
+    radial-gradient(90% 55% at 50% 100%, rgba(255, 214, 170, .25), transparent 72%),
+    #FFFFFF;
 }
 .gyeongdan__panel {
   border-color: #E8D4BC;
@@ -539,7 +539,7 @@
 .gd-btn--accent.is-armed { border-color: #C98B91; color: #C98B91; background: rgba(216, 154, 160, .16); }
 .gyeongdan__hint { color: #A3937F; }
 .gyeongdan__credit, .gd-sheet__credit { color: rgba(163, 147, 127, .75); }
-.gyeongdan__over { background: rgba(255, 249, 241, .78); }
+.gyeongdan__over { background: rgba(255, 255, 255, .82); }
 .gd-over__card {
   border-color: #E8D4BC;
   background: linear-gradient(170deg, #FFFDF8, #FFF1E0);

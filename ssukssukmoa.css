@@ -9,9 +9,9 @@ body:has(.sinsumoa:not([hidden])) { overflow-y: hidden; }
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(120% 62% at 50% 0%, rgba(246, 213, 221, .5), transparent 62%),
-    radial-gradient(90% 55% at 50% 100%, rgba(237, 208, 167, .4), transparent 72%),
-    rgba(255, 248, 238, .76);
+    radial-gradient(120% 62% at 50% 0%, rgba(246, 213, 221, .28), transparent 62%),
+    radial-gradient(90% 55% at 50% 100%, rgba(237, 208, 167, .22), transparent 72%),
+    #FFFFFF;
   backdrop-filter: blur(6px);
   padding: max(8px, env(safe-area-inset-top, 0px)) 8px max(8px, var(--safe-b));
 }
