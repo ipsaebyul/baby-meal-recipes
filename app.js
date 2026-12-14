@@ -962,7 +962,9 @@ function ingredientPartnerUrl(name) {
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
   if (key === '시금치') return 'https://link.coupang.com/a/jsVpVv1eTc';
-  if (key === '토마토소스') return 'https://link.coupang.com/a/jsVtcZhUIu';
+  if (key === '토마토퓨레') return 'https://link.coupang.com/a/jsVtcZhUIu';
+  if (key === '참기름') return 'https://link.coupang.com/a/jsVzrdZODI';
+  if (key === '아기치즈또는모짜렐라' || /^(?:모짜렐라|모차렐라)(?:치즈)?$/.test(key)) return 'https://link.coupang.com/a/jsVLeZhG68';
   return /^(?:아기|유아)?간장$/.test(key) ? SOY_SAUCE_PARTNER_URL : null;
 }
 function ingredientShoppingUrl(name) {
@@ -989,7 +991,10 @@ function appendTitleDisclosure(heading) {
 }
 
 function appendIngredientShopping(detail, ingredients) {
-  const names = [...new Set(ingredients.map(i => String(i.name || '').trim()).filter(Boolean))];
+  const names = [...new Set(ingredients.flatMap(i => {
+    const name = String(i.name || '').trim();
+    return name.replace(/\s+/g, '') === '아기치즈또는모짜렐라' ? ['아기 치즈', '모짜렐라'] : [name];
+  }).filter(Boolean))];
   if (!names.length) return;
   const section = document.createElement('section');
   section.className = 'ingredient-shop';
