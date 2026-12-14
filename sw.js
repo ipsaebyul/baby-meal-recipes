@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v62-recipe-top-tab';
+const CACHE = 'baby-meal-v63-ingredient-links';
 const SHELL = [
   './',
   './index.html',
   './style.css?v=61-ghibli-unify',
   './assets/mascot_baby_spoon.png',
-  './app.js?v=62-recipe-tab',
+  './app.js?v=63-ingredient-links',
   './ssukssukbobble.js?v=3',
   './ssukssukbobble.css?v=2',
   './ssukssukmoa.js?v=2',
