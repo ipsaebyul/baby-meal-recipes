@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="gyeongdan.css?v=4">
 <link rel="stylesheet" href="ssukssukpang.css?v=2">
 <link rel="stylesheet" href="ssukssukmoa.css?v=2">
-<link rel="stylesheet" href="ssukssukbobble.css?v=2">
+<link rel="stylesheet" href="ssukssukbobble.css?v=3">
 <link rel="stylesheet" href="mamarun.css?v=2">
 </head>
 <body>
@@ -316,6 +316,11 @@
             <span class="game-card__desc">같은 얼굴 세 개 이상 붙이면 터지는 구슬 쏘기</span>
           </span>
         </button>
+        <button type="button" class="game-card" data-game="ssukssukbattle">
+          <span class="game-card__emoji" aria-hidden="true">⚔️</span>
+          <span class="game-card__text"><span class="game-card__name">쑥쑥배틀보글</span>
+          <span class="game-card__desc">다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span></span>
+        </button>
       </div>
     </section>
 
@@ -458,7 +463,7 @@
   <section class="survival bobble" id="bobble" hidden aria-label="쑥쑥보글">
   <div class="survival__panel" role="dialog" aria-modal="true" aria-labelledby="bobble-title">
     <header class="survival__head">
-      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true">🥄</span>쑥쑥보글<em>냠콩 미니게임</em></p>
+      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true">🥄</span><span id="bb-mode-title">쑥쑥보글</span><em>냠콩 미니게임</em></p>
       <button type="button" class="survival__close" id="bobble-close" aria-label="쑥쑥보글 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -481,6 +486,7 @@
 
     <div class="survival__actions">
       <button type="button" class="gd-btn" id="bb-rank-btn">🏆 내 기록</button>
+      <button type="button" class="gd-btn" id="bb-guide-btn">📖 배틀 도감</button>
       <button type="button" class="gd-btn gd-btn--accent" id="bb-restart-btn">다시하기</button>
     </div>
 
@@ -682,8 +688,8 @@
 <script src="mamarun.js?v=4"></script>
 <script src="ssukssukpang.js?v=6"></script>
 <script src="ssukssukmoa.js?v=2"></script>
-<script src="ssukssukbobble.js?v=3"></script>
-<script src="app.js?v=67-mamarun"></script>
+<script src="ssukssukbobble.js?v=4"></script>
+<script src="app.js?v=71-bobble-battle"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
