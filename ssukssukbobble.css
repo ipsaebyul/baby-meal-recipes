@@ -200,3 +200,24 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
   .survival__stage { border-radius: 14px; }
   .survival__hint { margin-top: 3px; }
 }
+
+
+#bb-guide-btn { display: none; }
+.bobble--battle #bb-guide-btn { display: inline-flex; justify-content: center; align-items: center; }
+.bb-battle-intro { color: #715A4D; font-size: 12px; line-height: 1.5; margin: 7px 0; }
+.bb-lobby-guide { margin-top: 8px; align-self: flex-start; }
+.bobble .bb-guide-sheet { scrollbar-width: thin; overscroll-behavior: contain; }
+.bobble .bb-guide-sheet::-webkit-scrollbar { display: block; width: 6px; }
+.bobble .bb-guide-sheet .gd-sheet__head { flex: none; }
+.bobble .mr-guide-row { display: flex; }
+.bobble .mr-guide-tag { align-self: center; }
+@media (max-width: 360px) {
+  .bobble--battle .survival__title { font-size: 14px; }
+  .bobble .bb-guide-sheet .mr-guide-row { gap: 5px; }
+  .bobble .bb-guide-sheet .mr-guide-row img { width: 31px; height: 31px; flex-basis: 31px; }
+  .bobble .bb-guide-sheet .mr-guide-copy { font-size: 12px; }
+}
+.bb-guide-art { flex: 0 0 42px; width: 42px; height: 39px; position: relative; display: grid; place-items: center; }
+.bobble .bb-guide-art img { width: 27px; height: 27px; }
+.bb-guide-art span { position: absolute; right: 0; bottom: 0; padding: 0 3px; border-radius: 6px; font-size: 11px; font-weight: 800; background: #FFF3D4; color: #79511D; }
+.bb-guide-art--4 span { right: 3px; left: 3px; height: 2px; background: #B55361; font-size: 0; }
