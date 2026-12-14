@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=40-topcenter">
+<link rel="stylesheet" href="style.css?v=58">
 <link rel="stylesheet" href="gyeongdan.css?v=4">
 <link rel="stylesheet" href="ssukssukpang.css?v=2">
 <link rel="stylesheet" href="ssukssukmoa.css?v=2">
@@ -46,12 +46,11 @@
 </svg>
 <div id="app">
 
-  <!-- 상단 머리 — 가운데 냠콩 로고(클릭 시 홈) + 서브제목. 스크롤과 함께 올라갑니다 -->
+  <!-- 상단 머리 — 가운데 냠콩 로고(클릭 시 홈). 스크롤과 함께 올라갑니다 (v58: 서브제목을 빼서 슬림하게) -->
   <nav class="topmenu topmenu--tab" aria-label="앱 메뉴">
     <div class="tb-brand">
       <button type="button" class="topmenu__brand brandwrap" id="home-brand" aria-label="냠콩 홈"><picture><source srcset="assets/nyamkong_logo.webp" type="image/webp"><img class="mtwo__em" src="assets/nyamkong_logo.png" alt="냠콩" width="271" height="160"></picture></button>
     </div>
-    <p class="tb-sub">냠냠 맛있게 먹고 재밌게 콩콩 뛰어놀아요</p>
 
     <div id="auth-area" class="auth-sink" aria-label="계정"></div>
     <p class="topmenu__note sr-only" id="auth-note">로그인하면 냉장고가 계정에 저장돼요</p>
@@ -76,12 +75,14 @@
     <section id="screen-home" class="screen active" aria-label="메인">
       <span class="page-deco page-deco--l" aria-hidden="true"><svg><use href="#bms-broccoli"/></svg></span>
       <span class="page-deco page-deco--r" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
-      <div class="spoon-hero">
-        <span class="hero-deco hero-deco--star" aria-hidden="true"><svg><use href="#bms-star"/></svg></span>
-        <span class="hero-deco hero-deco--spoon" aria-hidden="true"><svg><use href="#bms-spoon"/></svg></span>
-        <span class="hero-deco hero-deco--carrot" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
-        <span class="hero-deco hero-deco--broccoli" aria-hidden="true"><svg><use href="#bms-broccoli"/></svg></span>
-        <svg viewBox="0 0 250 160" role="img" aria-label="분홍 아기 밥그릇에 담긴 밥과 작은 숟가락"><defs><linearGradient id="bowl" x2="15%" y2="100%"><stop stop-color="#f7cbd0"/><stop offset="1" stop-color="#eca5ae"/></linearGradient><linearGradient id="rice" x2="0%" y2="100%"><stop stop-color="#fffcf2"/><stop offset="1" stop-color="#f6ebd3"/></linearGradient></defs><ellipse cx="124" cy="139" rx="92" ry="10" fill="#dfb5a7" opacity=".32"/><path d="M162 87l32-60" stroke="#a988bc" stroke-width="11" stroke-linecap="round"/><ellipse cx="198" cy="25" rx="13" ry="9" transform="rotate(-58 198 25)" fill="#cdb6db" stroke="#a988bc" stroke-width="2"/><ellipse cx="122" cy="80" rx="70" ry="22" fill="#e19ba7" stroke="#b87b84" stroke-width="2"/><path d="M59 79c-2-9 6-17 16-17 1-12 14-20 24-16 5-16 23-19 32-9 11-4 22 1 26 11 12-1 21 6 23 16 8 0 12 7 9 15-11 14-116 20-130 0z" fill="url(#rice)" stroke="#e9d7bd" stroke-width="2"/><g stroke="#e8d9bf" opacity=".85" stroke-linecap="round" stroke-width="2" fill="none"><path d="M79 72q3-4 7-4M100 54q3-3 7-3m5 16q4-4 8-3m15-14q4-3 8-1m4 23q3-3 8-2m10-10q4 0 7 3m-73 15q4-2 7-1"/></g><path d="M51 81c15 23 126 23 142 0-6 35-30 58-71 58S57 116 51 81Z" fill="url(#bowl)" stroke="#b87b84" stroke-width="2.5" stroke-linejoin="round"/><path d="M59 91c13 28 41 40 62 40" stroke="#fff3ef" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/><g fill="#875a62"><circle cx="109" cy="112" r="2.3"/><circle cx="136" cy="112" r="2.3"/></g><path d="M119 114q4 5 8 0" stroke="#875a62" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="117" rx="5" ry="2.8" fill="#df8493" opacity=".68"/><ellipse cx="145" cy="117" rx="5" ry="2.8" fill="#df8493" opacity=".68"/><path d="M34 50q6-2 7-8 0 6 6 8-6 2-6 8-1-6-7-8zm167 37q7-2 9-10 1 8 8 10-7 2-8 10-2-8-9-10z" fill="#d4a469"/><path d="M57 33c-9-4-3-10 1-5 5-5 11 1-1 9z" fill="#df9daa"/><circle cx="27" cy="90" r="3" fill="#b7c5a2"/><circle cx="217" cy="57" r="3" fill="#b7c5a2"/></svg><h1>엄마밥도 잊지말아요</h1><p>아이 한 숟가락, 엄마도 한 숟가락.</p></div>
+      <!-- v58 홈 히어로 — 1번 정원 일러스트(동화 펜선) + 오른쪽 크림 패널 문구 -->
+      <section class="home-hero" aria-labelledby="home-hero-title">
+        <div class="home-hero__panel">
+          <p class="home-hero__eyebrow"><span class="home-hero__dot" aria-hidden="true"></span>오늘도 냠냠, 내일도 콩콩</p>
+          <h1 class="home-hero__title" id="home-hero-title">냠냠 맛있게 먹고<br>재밌게 <em>콩콩</em> 뛰어놀아요</h1>
+          <p class="home-hero__sub">한 숟가락씩, 콩콩 자라는 우리 아이</p>
+        </div>
+      </section>
 
       <div class="home-shortcuts" aria-label="바로가기">
         <!-- 오늘의 이유식 레시피 (냉장고 재료로 자동 추천) -->
@@ -157,6 +158,14 @@
           <p class="home-empty" id="home-new-empty"></p><ol id="home-new"></ol>
         </section>
       </div>
+      <!-- v58 엄마밥도 잊지말아요 — 1/3 높이 슬림 가로 배너(지브리 햇살 부엌)를 '이런것도 있어요!' 바로 위에 -->
+      <section class="home-mom" aria-labelledby="home-mom-title">
+        <div class="home-mom__text">
+          <h2 class="home-mom__title" id="home-mom-title">엄마밥도 잊지말아요</h2>
+          <p class="home-mom__sub">아이 한 숟가락, 엄마도 한 숟가락.</p>
+        </div>
+      </section>
+
       <!-- 이런것도 있어요! 작은 안내서 모음 -->
       <section class="home-guides" aria-label="이런것도 있어요">
         <button type="button" class="guides-head" id="guides-head" aria-haspopup="dialog">
@@ -626,7 +635,7 @@
 <script src="ssukssukpang.js?v=6"></script>
 <script src="ssukssukmoa.js?v=2"></script>
 <script src="ssukssukbobble.js?v=3"></script>
-<script src="app.js?v=37-topcenter"></script>
+<script src="app.js?v=58"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
