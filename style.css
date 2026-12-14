@@ -1359,9 +1359,18 @@ body {
   font-size: 0.94rem; font-weight: 700; line-height: 1.45;
 }
 
+#detail-body .ingredient-shop-title-notice {
+  margin: 0.15rem 0 0.65rem;
+}
 #detail-body .ingredient-shop-disclosure-title {
-  margin: 0.15rem 0 0.65rem; color: #626262;
+  margin: 0; padding: 0.55rem 0.65rem; color: #626262;
+  border: 1px solid #d9d9d9; border-radius: 10px;
   font-size: 0.88rem; font-weight: 600; line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#detail-body .ingredient-shop-disclosure-support {
+  margin: 0.35rem 0 0; color: #999999;
+  font-size: 0.76rem; font-weight: 500; line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
