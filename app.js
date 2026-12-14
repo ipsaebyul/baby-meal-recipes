@@ -1572,7 +1572,8 @@ function bind() {
   });
 
   document.querySelectorAll('.topmenu__item').forEach(b => {
-    b.addEventListener('click', () => showScreen(b.dataset.area === 'games' ? 'games' : 'fridge'));
+    /* v62: 상단 `유아식 레시피`는 냉장고가 아니라 레시피 목록(recipes)으로 바로 이동 */
+    b.addEventListener('click', () => showScreen(b.dataset.area === 'games' ? 'games' : 'recipes'));
   });
   document.getElementById('home-brand').addEventListener('click', () => {
     if (state.screen !== HOME_SCREEN) showScreen(HOME_SCREEN);
