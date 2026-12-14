@@ -43,7 +43,7 @@ body {
 /* 미니게임 화면 전용 배너 (주방 배너와 한 쌍) */
 .games-hero { text-align: center; padding-top: 1.2rem; margin-bottom: 1.2rem; }
 .games-hero img {
-  width: 100%; display: block;
+  width: 100%; height: auto; display: block;
   border-radius: var(--radius);
   border: 1.5px solid var(--border);
 }
@@ -1191,89 +1191,197 @@ body {
 .mp-point__value--soon { font-size: 18px; }
 .mp-point__value--soon strong { font-size: 18px; font-weight: 800; }
 
-/* ══════════ v57 상단 머리(가운데 로고 → 서브제목) + 고정 줄(밑줄 탭 → 1줄 칩) + 하단 2등분 슬림 바 (2026-12-14) ══════════
-   · 머리: 가운데 냠콩 로고(클릭 시 홈) + 서브제목 — 스크롤과 함께 올라갑니다(좁은 화면에서 본문 자리 확보)
-   · 고정: 밑줄 탭 줄(유아식 레시피 | 미니게임) + 서브 화면의 1줄 칩(냉장고 | 레시피 | 보관기간)
+/* ══════════ v59 상단바·서브 칩·드로어 + 하단 2등분 슬림 바 (2026-12-14) ══════════
    · 하단: 나의 냉장고 | 마이페이지 — 52px + safe-area
    본문은 하단 바에 가리지 않도록 #app padding-bottom 으로 자리를 비워 둡니다. */
+/* ══════════ v59 상단바: 하늘·언덕 배너(슬림 1안, 2026-12-14 승인) ══════════
+   · 배너 한 장 위에 ≡ · 냠콩 로고 · 🔍 를 앉히고, 배너 아래쪽에 흰 알약 3탭을 얹습니다.
+   · 서브 화면의 1줄 칩(냉장고 | 레시피 | 보관기간)은 배너 밑 별도 줄, 하단 2등분 바는 그대로. */
+.nx-head {
+  --nx-art-h: 116px;
+  position: relative;
+  height: var(--nx-art-h);
+  margin: 8px calc(50% - 50vw) 10px;
+  z-index: 30;
+}
+.nx-art {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: min(calc(100% - 24px), 1080px);
+  height: 100%;
+  border-radius: 20px; overflow: hidden;
+  border: 1px solid rgba(107, 88, 76, .08);
+  background: #DCEFF8 url("assets/header_sky_hills.webp") center 72% / cover no-repeat;
+}
+.nx-top {
+  position: absolute; top: 8px; left: 12px; right: 12px;
+  display: grid; grid-template-columns: 38px 1fr 38px; align-items: center;
+  z-index: 2;
+}
+.nx-circle {
+  width: 38px; height: 38px;
+  display: grid; place-items: center; padding: 0;
+  border: 1px solid rgba(107, 88, 76, .10); border-radius: 50%;
+  background: #FFFFFF; color: #5E4A3E; cursor: pointer;
+  transition: transform .12s ease, background-color .15s ease;
+}
+.nx-circle:active { transform: scale(.95); }
+.nx-circle:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.nx-circle svg {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.nx-circle--menu { justify-self: start; }
+.nx-circle--search { justify-self: end; }
 
-/* --- 머리: 가운데 로고 + 서브제목 (스크롤과 함께 올라감) --- */
-.topmenu--tab {
-  position: static;
-  display: flex; flex-direction: column; align-items: stretch; gap: 0;
-  padding: 10px 0 7px;
+.nx-logo {
+  justify-self: center; display: block;
+  padding: 0; border: 0; background: none;
+  line-height: 0; cursor: pointer;
+}
+.nx-logo picture { display: block; }
+.nx-logo img {
+  display: block; height: 42px; width: auto;
+  filter: drop-shadow(0 1px 2px rgba(126, 90, 66, .18));
+}
+.nx-logo:focus-visible { outline: 2px solid #94616B; outline-offset: 3px; border-radius: 8px; }
+
+/* 배너 아래쪽에 얹힌 흰 알약 탭 */
+.nx-tabs {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px;
+  width: min(calc(100% - 32px), 480px);
+  display: flex; align-items: center;
+  padding: 4px 8px 3px;
+  border-radius: 16px;
   background: #FFFFFF;
-  border-bottom: 0; box-shadow: none;
-  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
-  padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);
+  border: 1px solid #F0E1D2;
+  box-shadow: 0 2px 6px -4px rgba(94, 74, 62, .22);
+  z-index: 3;
 }
-.topmenu--tab::after { display: none; }
-.topmenu--tab .tb-brand { display: flex; justify-content: center; align-items: center; }
-.topmenu--tab .topmenu__brand { min-height: 0; padding: 0; gap: 0; }
-.topmenu--tab .topmenu__brand picture { display: block; line-height: 0; }
-.topmenu--tab .mtwo__em {
-  display: block; width: auto; height: 44px;
-  filter: drop-shadow(0 1px 1.2px rgba(140, 105, 90, .18));
-}
-/* (v58) 로고 아래 서브제목을 없앴습니다 — 같은 문구는 홈 맨 위 히어로 패널로 옮겼습니다. */
-
-/* --- 화면 위에 남는 줄: 밑줄 탭 + 1줄 칩 --- */
-.tb-bar {
-  position: sticky; top: 0; z-index: 40;
-  background: #FFFFFF;
-  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
-  padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%);
-}
-.tb-bar::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: linear-gradient(90deg, #F1C6CB, #F8E3C8 48%, #D9E7D1);
-  opacity: .9; pointer-events: none;
-}
-
-/* 균등 2분할 밑줄 탭 */
-.tb-tabrow { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #EFE3D6; }
-.tb-bar .tb-tab {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  height: 44px; padding: 0 6px;
-  font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.2;
-  letter-spacing: -.01em;
-  color: #B09C8A; background: none; border: 0; border-radius: 0;
-  cursor: pointer;
+.nx-tab {
+  position: relative; flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 2px 2px 6px;
+  border: 0; background: none;
+  font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.2;
+  color: #8B7466; cursor: pointer;
   transition: color .15s ease;
 }
-.tb-bar .tb-tab.is-active { background: none; color: #8E5161; font-weight: 800; }
-.tb-bar .tb-tab.is-active::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
-  border-radius: 2px 2px 0 0; z-index: 2;
-  background: linear-gradient(90deg, #F0A6B0, #D4869A);
+.nx-tab__ico { width: 19px; height: 19px; display: block; }
+.nx-tab__ico svg {
+  width: 100%; height: 100%; display: block;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
-.tb-bar .tb-tab:focus-visible { outline: 2px solid #94616B; outline-offset: -4px; }
+.nx-tab__label { white-space: nowrap; }
+.nx-tab.is-active { color: #B8566B; }
+.nx-tab.is-active::after {
+  content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 20px; height: 2px; border-radius: 2px; background: #E8617C;
+}
+.nx-tab:focus-visible { outline: 2px solid #94616B; outline-offset: -2px; border-radius: 8px; }
+.nx-sep {
+  align-self: center; flex: 0 0 1px;
+  width: 1px; height: 20px; margin: 0 1px;
+  background: #EFE1D0;
+}
 
 /* 서브 화면 1줄 칩: 냉장고 | 레시피 | 보관기간 */
-.tb-bar .tabbar {
-  position: static; left: auto; right: auto; bottom: auto; transform: none;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  width: auto; margin: 0;
-  padding: 7px 10px 8px;
-  background: #FFFFFF; border: 0; border-radius: 0;
-  border-bottom: 1px solid #F3E7DA;
+.nx-sub {
+  display: flex; justify-content: center; gap: 2px;
+  width: max-content; max-width: calc(100% - 28px);
+  margin: 0 auto 8px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #F3E7DB;
 }
-.tb-bar .tab {
-  position: relative; flex: none; max-width: none; justify-self: center;
-  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
-  height: 26px; padding: 0 12px;
-  border-radius: 999px; background: transparent; border: 0;
-  font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
-  color: #A8967F; cursor: pointer;
+.nx-sub .tab {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 11px;
+  border: 0; border-radius: 999px; background: none;
+  font-family: inherit; font-size: 12px; font-weight: 600;
+  color: #A89684; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
 }
-.tb-bar .tab.active { background: #FBEDF1; border-color: transparent; color: #8E5161; }
-.tb-bar .tab-icon { width: 14px; height: 14px; border-radius: 0; display: block; opacity: .72; }
-.tb-bar .tab.active .tab-icon { opacity: 1; }
-.tb-bar .tab.has-urgent::after {
-  content: ''; position: absolute; top: -1px; right: 4px;
-  width: 7px; height: 7px; border-radius: 50%;
+.nx-sub .tab-icon { width: 14px; height: 14px; border-radius: 0; display: block; opacity: .7; }
+.nx-sub .tab.active { background: #FDEDF0; color: #B8566B; }
+.nx-sub .tab.active .tab-icon { opacity: 1; }
+.nx-sub .tab:focus-visible { outline: 2px solid #94616B; outline-offset: -2px; }
+.nx-sub .tab.has-urgent::after {
+  content: ''; position: absolute; top: 2px; right: 5px;
+  width: 6px; height: 6px; border-radius: 50%;
   background: #D07A84; border: 1.5px solid #FFF9F1;
 }
+
+/* ─────────── ≡ 메뉴 드로어 ─────────── */
+.nx-drawer { position: fixed; inset: 0; z-index: 80; }
+.nx-drawer[hidden] { display: none; }
+body.nx-drawer-on { overflow: hidden; }
+.nx-drawer__scrim { position: absolute; inset: 0; background: rgba(84, 66, 56, .34); }
+.nx-drawer__panel {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: min(78%, 304px);
+  display: flex; flex-direction: column;
+  padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  border-right: 1px solid #F0E1D2;
+  animation: nx-drawer-in .18s ease-out;
+}
+@keyframes nx-drawer-in {
+  from { transform: translateX(-12px); opacity: .5; }
+  to { transform: none; opacity: 1; }
+}
+.nx-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.nx-drawer__title { font-size: 13px; font-weight: 600; color: #A3937F; }
+.nx-drawer__x {
+  width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+  border: 1px solid #F0E1D2; border-radius: 50%;
+  background: #FFFFFF; color: #6B584C; cursor: pointer;
+}
+.nx-drawer__x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.nx-drawer__x:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+
+.nx-drawer__acct { margin-bottom: 14px; }
+.nx-me { display: flex; align-items: center; gap: 10px; }
+.nx-me__ava {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #F6E7DA; color: #A57F6C;
+  font-size: 15px; font-weight: 600;
+}
+.nx-me__txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.nx-me__txt strong { font-size: 14px; font-weight: 600; color: #6B584C; overflow-wrap: anywhere; }
+.nx-me__txt small { font-size: 11.5px; color: #A3937F; }
+.nx-acct__btn {
+  width: 100%; min-height: 40px; margin-top: 10px;
+  border: 1px solid #F1D8DC; border-radius: 12px;
+  background: #FFF9FA; color: #96505F;
+  font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.nx-acct__btn:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.nx-acct__guest { font-size: 12.5px; line-height: 1.5; color: #A3937F; word-break: keep-all; }
+
+.nx-drawer__nav { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.nx-drawer__item {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: 12px; background: none;
+  font-family: inherit; font-size: 14px; font-weight: 600; text-align: left;
+  color: #6B584C; cursor: pointer;
+  transition: background-color .15s ease;
+}
+.nx-drawer__item:hover { background: #FBF6EE; }
+.nx-drawer__item:focus-visible { outline: 2px solid #94616B; outline-offset: -2px; }
+.nx-drawer__ico { flex: 0 0 18px; width: 18px; height: 18px; display: grid; place-items: center; color: #A3937F; }
+.nx-drawer__ico svg {
+  width: 18px; height: 18px; display: block;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.nx-drawer__item.is-current { background: #FDEDF0; color: #B8566B; }
+.nx-drawer__item.is-current .nx-drawer__ico { color: #B8566B; }
+.nx-drawer__foot { margin-top: auto; padding-top: 14px; font-size: 11.5px; color: #B5A392; }
 
 /* --- 하단 고정 2등분 슬림 바: 나의 냉장고 | 마이페이지 --- */
 .bottombar {
@@ -1285,11 +1393,7 @@ body {
   box-shadow: 0 -8px 18px -16px rgba(107, 88, 76, 0.6);
   padding-bottom: env(safe-area-inset-bottom);
 }
-.bottombar::before {
-  content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px;
-  background: linear-gradient(90deg, #F1C6CB, #F8E3C8 48%, #D9E7D1);
-  opacity: 0.8; pointer-events: none;
-}
+.bottombar::before { display: none; }
 .bottombar__inner {
   max-width: 560px; margin: 0 auto;
   height: 52px; padding: 0 6px;
@@ -1326,9 +1430,27 @@ body {
 #toast { bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 70; }
 
 @media (max-width: 345px) {
-  .topmenu--tab .mtwo__em { height: 38px; }
-  .tb-bar .tb-tab { font-size: 12px; }
+  .nx-logo img { height: 38px; }
+  .nx-tab { font-size: 10px; }
+  .nx-tab__ico { width: 18px; height: 18px; }
   .bb-cell { font-size: 11.5px; gap: 5px; }
+}
+
+/* 넓은 화면: 배너와 알약 탭을 같은 비율로만 키웁니다 */
+@media (min-width: 760px) {
+  .nx-head { --nx-art-h: 150px; margin-bottom: 14px; }
+  .nx-art { border-radius: 24px; background-position: center 60%; }
+  .nx-top { top: 12px; left: 20px; right: 20px; grid-template-columns: 44px 1fr 44px; }
+  .nx-circle { width: 44px; height: 44px; }
+  .nx-circle svg { width: 20px; height: 20px; }
+  .nx-logo img { height: 60px; }
+  .nx-tabs { bottom: 10px; width: min(calc(100% - 40px), 520px); padding: 6px 12px 5px; border-radius: 18px; }
+  .nx-tab { font-size: 12.5px; padding: 2px 2px 7px; }
+  .nx-tab__ico { width: 22px; height: 22px; }
+  .nx-tab.is-active::after { width: 24px; }
+  .nx-sep { height: 24px; margin: 0 3px; }
+  .nx-sub { margin-bottom: 12px; padding: 4px 6px; }
+  .nx-sub .tab { height: 32px; padding: 0 14px; font-size: 12.5px; }
 }
 
 /* 레시피 상세 맨 아래: 재료 검색 링크 */
@@ -1482,7 +1604,6 @@ body {
 }
 
 /* 레시피 즐겨찾기 (목록 및 상세) */
-.recipe-favorites-controls { display: flex; justify-content: flex-end; margin: 0 0 0.55rem; }
 .recipe-heart, .recipe-favorites-filter {
   display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.4rem;
   min-width: 44px; min-height: 44px; border: 1px solid #e7cdd0; border-radius: 999px;
@@ -1497,5 +1618,71 @@ body {
 .recipe-favorites-filter, .recipe-heart-detail { padding-inline: 0.8rem; white-space: nowrap; }
 .recipe-favorites-status { color: #864654; margin: 0 0 0.55rem; font-size: 0.85rem; }
 .recipe-favorites-status:empty { display: none; }
+
+/* ══════════ v59 레시피 화면: 레시피+찜 한 줄 → 검색 → 부엌 배너 → 칩 (2026-12-14) ══════════ */
+.rc-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 4px 0 10px;
+}
+.rc-head__title { margin: 0; font-size: 1.25rem; font-weight: 700; color: #5E4A3E; }
+#screen-recipes .recipe-favorites-filter {
+  min-height: 40px; padding: 0 13px;
+  border: 1px solid #F1D8DC; border-radius: 999px;
+  background: #FFF9FA; color: #96505F;
+  font-size: 12.5px;
+}
+#screen-recipes .recipe-favorites-filter svg { width: 15px; height: 15px; }
+#screen-recipes .recipe-favorites-filter[hidden] { display: none; }
+
+.rc-search { position: relative; margin: 0 0 12px; }
+.rc-search__ico {
+  position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+  width: 17px; height: 17px;
+  fill: none; stroke: #C9B29B; stroke-width: 1.9; stroke-linecap: round;
+  pointer-events: none;
+}
+#screen-recipes .rc-search .search {
+  margin: 0; padding: 12px 16px 12px 42px;
+  font-size: 14px; border: 1px solid #F1E2D1; border-radius: 999px;
+  background: #FFFDF8; color: #5E4A3E;
+}
+#screen-recipes .rc-search .search::placeholder { color: #B8A491; }
+#screen-recipes .rc-search .search:focus { border-color: #E4B8BC; outline: 2px solid rgba(148, 97, 107, .35); outline-offset: 1px; }
+
+.rc-hero {
+  margin: 0 0 12px;
+  border: 1px solid #EFDCC2; border-radius: 16px;
+  overflow: hidden; background: #FBEFDD;
+}
+.rc-hero img { display: block; width: 100%; height: auto; }
+
+#screen-recipes .filters--main {
+  flex-wrap: nowrap; gap: 6px; margin: 0 0 8px;
+  overflow-x: auto; scrollbar-width: none;
+}
+#screen-recipes .filters--main::-webkit-scrollbar { display: none; }
+#screen-recipes .filters--main .chip-filter {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  font-size: 13px; font-weight: 600;
+  border: 1px solid #EFE0CE; background: #FFFDF7; color: #8A6A5C;
+}
+#screen-recipes .filters--main .chip-filter.active {
+  background: #C24A63; border-color: #C24A63; color: #FFFFFF;
+}
+
+.rc-extra { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.rc-extra[hidden] { display: none; }
+.rc-extra .chip-extra {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  font-size: 11.5px; font-weight: 600;
+  border: 1px dashed #E3D2BE; border-radius: 999px;
+  background: #FBF6EE; color: #9A8776;
+}
+.rc-extra .chip-extra.active { border-style: solid; border-color: #E0B9C1; background: #FDEDF0; color: #B8566B; }
+.rc-extra .chip-extra svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.rc-extra .chip-extra:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.rc-extra__note { font-size: 11px; color: #9A8776; }
 .recipe-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; margin-bottom: 0.35rem; }
 .recipe-detail-heading .detail-title { min-width: 0; margin-bottom: 0; }

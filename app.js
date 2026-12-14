@@ -713,9 +713,11 @@ function renderRecipeGate() {
   const authed = !!state.user;
   const gate = document.getElementById('recipes-gate');
   const content = document.getElementById('recipes-content');
+  const fav = document.getElementById('favorites-filter');
   if (!gate || !content) return;
   gate.hidden = authed;
   content.hidden = !authed;
+  if (fav) fav.hidden = !authed;
 }
 
 /* ---------- 렌더: 냉장고 ---------- */
@@ -828,12 +830,19 @@ function updateTabBadge() {
 function renderFilters() {
   const wrap = document.getElementById('category-filters');
   const chips = ['전체', ...state.categories].map(c =>
-    `<button class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}">${c}</button>`
+    `<button type="button" class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}">${c}</button>`
   );
-  if (state.user && state.fridge.length > 0) {
-    chips.push(`<button class="chip chip-filter${state.overlapOnly ? ' active' : ''}" data-overlap="1">겹치는 것만</button>`);
-  }
   wrap.innerHTML = chips.join('');
+  /* 겹치는 것만 — 둘째 줄 작은 보조 칩 (냉장고에 재료가 있을 때만) */
+  const extra = document.getElementById('overlap-filters');
+  if (!extra) return;
+  const show = !!(state.user && state.fridge.length > 0);
+  extra.hidden = !show;
+  extra.innerHTML = show
+    ? `<button type="button" class="chip chip-extra${state.overlapOnly ? ' active' : ''}" data-overlap="1" aria-pressed="${state.overlapOnly}">` +
+      `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9.1" cy="12" r="5.3"/><circle cx="14.9" cy="12" r="5.3"/></svg>겹치는 것만</button>` +
+      `<span class="rc-extra__note">냉장고 재료와 겹치는 레시피만</span>`
+    : '';
 }
 
 function recipeCardHtml(r, fridge) {
@@ -894,8 +903,7 @@ function renderList() {
       const a = analyzeRecipe(r, fridge);
       return !a.makeable && a.matched > 0;
     }).length;
-    hint.textContent = `가장 급한 재료가 든 레시피를 맨 위에 보여드려요. ` +
-      `재료가 다 있는 레시피 ${makeable}개, 일부 겹치는 레시피 ${partial}개!`;
+    hint.textContent = `재료가 다 있는 레시피 ${makeable}개 · 일부 겹치는 레시피 ${partial}개`;
     hint.classList.add('on');
   } else if (state.user) {
     hint.textContent = '냉장고에 재료를 넣으면 지금 만들 수 있는 레시피를 먼저 보여드려요.';
@@ -1535,8 +1543,9 @@ var GAME_SCREENS = { games: true };
 function syncTopMenu(name) {
   var inGames = !!GAME_SCREENS[name];
   var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
-  document.querySelectorAll('.topmenu__item').forEach(function (b) {
-    const active = b.dataset.area === 'games' ? inGames : inRecipes;
+  document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
+    const key = b.dataset.nx;
+    const active = key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN) : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1560,7 +1569,93 @@ function syncTopMenu(name) {
   }
   const brand = document.getElementById('home-brand');
   if (name === HOME_SCREEN) brand.setAttribute('aria-current', 'page'); else brand.removeAttribute('aria-current');
+  renderNxDrawer(name);
 }
+/* ---------- ≡ 메뉴 드로어 (로그인·마이페이지 상태 + 화면 바로가기) ---------- */
+let nxLastFocus = null;
+
+function renderNxDrawer(name) {
+  const box = document.getElementById('nx-drawer-acct');
+  if (!box) return;
+  box.replaceChildren();
+  if (state.user) {
+    const name_ = displayNameOf() || '내 계정';
+    const me = document.createElement('div');
+    me.className = 'nx-me';
+    const ava = document.createElement('span');
+    ava.className = 'nx-me__ava';
+    ava.setAttribute('aria-hidden', 'true');
+    ava.textContent = (name_ || '내').slice(0, 1);
+    const txt = document.createElement('span');
+    txt.className = 'nx-me__txt';
+    const strong = document.createElement('strong');
+    strong.textContent = name_ + ' 님';
+    const small = document.createElement('small');
+    small.textContent = '냉장고와 즐겨찾기가 계정에 저장돼요';
+    txt.append(strong, small);
+    me.append(ava, txt);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nx-acct__btn';
+    btn.dataset.nxGo = 'mypage';
+    btn.textContent = '마이페이지';
+    box.append(me, btn);
+  } else {
+    const p = document.createElement('p');
+    p.className = 'nx-acct__guest';
+    p.textContent = '로그인하면 냉장고가 계정에 저장돼요';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nx-acct__btn';
+    btn.id = 'nx-drawer-login';
+    btn.textContent = '로그인 / 회원가입';
+    box.append(p, btn);
+  }
+  const here = name || state.screen;
+  document.querySelectorAll('.nx-drawer__item').forEach(function (b) {
+    b.classList.toggle('is-current', b.dataset.nxGo === here);
+  });
+}
+
+function openNxDrawer() {
+  const d = document.getElementById('nx-drawer');
+  if (!d) return;
+  nxLastFocus = document.activeElement;
+  renderNxDrawer(state.screen);
+  d.hidden = false;
+  document.body.classList.add('nx-drawer-on');
+  const btn = document.getElementById('nx-menu-btn');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
+  if (first) first.focus({ preventScroll: true });
+}
+
+function closeNxDrawer(restoreFocus) {
+  const d = document.getElementById('nx-drawer');
+  if (!d || d.hidden) return;
+  d.hidden = true;
+  document.body.classList.remove('nx-drawer-on');
+  const btn = document.getElementById('nx-menu-btn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
+    nxLastFocus.focus({ preventScroll: true });
+  }
+  nxLastFocus = null;
+}
+
+/* 🔍: 유아식 레시피 화면으로 가서 검색창으로 스크롤·포커스 */
+function nxSearchToRecipes() {
+  if (state.screen !== 'recipes') showScreen('recipes');
+  const content = document.getElementById('recipes-content');
+  const input = document.getElementById('search');
+  if (!input) return;
+  if (!content || content.hidden) { toast('로그인하면 레시피를 검색할 수 있어요.'); return; }
+  window.requestAnimationFrame(function () {
+    input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    input.focus({ preventScroll: true });
+  });
+}
+
 function spoonGameOptions(game) {
   const player = state.user?.id;
   if (!player || !sb) return { live: false, onToast: toast };
@@ -1611,9 +1706,9 @@ function bind() {
     t.addEventListener('click', () => showScreen(t.dataset.screen));
   });
 
-  document.querySelectorAll('.topmenu__item').forEach(b => {
-    /* v62: 상단 `유아식 레시피`는 냉장고가 아니라 레시피 목록(recipes)으로 바로 이동 */
-    b.addEventListener('click', () => showScreen(b.dataset.area === 'games' ? 'games' : 'recipes'));
+  document.querySelectorAll('.nx-tab[data-nx]').forEach(b => {
+    /* v59: 겹쳐진 알약 3탭 — 홈 / 유아식 레시피(레시피 목록) / 미니게임 */
+    b.addEventListener('click', () => showScreen(b.dataset.nx));
   });
   document.getElementById('home-brand').addEventListener('click', () => {
     if (state.screen !== HOME_SCREEN) showScreen(HOME_SCREEN);
@@ -1621,6 +1716,39 @@ function bind() {
   document.getElementById('fridge-shortcut').addEventListener('click', () => {
     if (state.screen !== 'fridge') showScreen('fridge');
   });
+
+  /* ≡ 메뉴 드로어: 열기·닫기(ESC · 배경 · 항목 클릭) + 로그인·바로가기 */
+  const nxMenuBtn = document.getElementById('nx-menu-btn');
+  if (nxMenuBtn) nxMenuBtn.addEventListener('click', () => {
+    const d = document.getElementById('nx-drawer');
+    if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+  });
+  const nxDrawer = document.getElementById('nx-drawer');
+  if (nxDrawer) nxDrawer.addEventListener('click', e => {
+    if (e.target.closest('[data-nx-close]')) { closeNxDrawer(); return; }
+    if (e.target.closest('#nx-drawer-login')) { closeNxDrawer(false); openAuth('login'); return; }
+    const go = e.target.closest('[data-nx-go]');
+    if (!go) return;
+    const target = go.dataset.nxGo;
+    closeNxDrawer(false);
+    if (state.screen !== target) showScreen(target);
+    if (nxMenuBtn) nxMenuBtn.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', e => {
+    const d = document.getElementById('nx-drawer');
+    if (!d || d.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeNxDrawer(); return; }
+    if (e.key !== 'Tab') return;
+    const items = [...d.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  /* 🔍: 유아식 레시피 화면 → 검색창 포커스 */
+  const nxSearchBtn = document.getElementById('nx-search-btn');
+  if (nxSearchBtn) nxSearchBtn.addEventListener('click', nxSearchToRecipes);
   document.getElementById('home-login-btn').addEventListener('click', () => openAuth('login'));
   const shortcuts = document.querySelector('.home-shortcuts');
   if (shortcuts) shortcuts.addEventListener('click', e => {
@@ -1721,6 +1849,14 @@ function bind() {
     state.overlapOnly = false;
     state.query = '';
     document.getElementById('search').value = '';
+    state.page = 1;
+    renderFilters(); renderList();
+  });
+
+  const overlapWrap = document.getElementById('overlap-filters');
+  if (overlapWrap) overlapWrap.addEventListener('click', e => {
+    if (!e.target.closest('[data-overlap]')) return;
+    state.overlapOnly = !state.overlapOnly;
     state.page = 1;
     renderFilters(); renderList();
   });
