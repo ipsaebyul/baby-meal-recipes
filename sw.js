@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v65-tomato-link';
+const CACHE = 'baby-meal-v66-puree-label';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=65-tomato-link',
+  './style.css?v=66-puree-label',
   './assets/mascot_baby_spoon.png',
-  './app.js?v=65-tomato-link',
+  './app.js?v=66-puree-label',
   './ssukssukbobble.js?v=3',
   './ssukssukbobble.css?v=2',
   './ssukssukmoa.js?v=2',
