@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v72-fairytale-chars';
+const CACHE = 'baby-meal-v73-fairytale-copy';
 const SHELL = [
   './',
   './index.html',
@@ -14,7 +14,7 @@ const SHELL = [
   './ssukssukmoa.css?v=2',
   './ssukssukpang.js?v=7',
   './ssukssukpang.css?v=2',
-  './gyeongdan.js?v=7',
+  './gyeongdan.js?v=8',
   './gyeongdan.css?v=4',
   './config.js?v=1',
   './manifest.webmanifest?v=3',

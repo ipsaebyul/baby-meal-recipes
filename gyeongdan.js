@@ -759,7 +759,7 @@
     }
     S.warn = hot;
     S.warnT = Math.min(1, most / OVER_TIME);
-    if (most >= OVER_TIME) { gameOver('채소가 데드라인에 닿았어요'); }
+    if (most >= OVER_TIME) { gameOver('동화 친구가 데드라인에 닿았어요'); }
   }
 
   /** 한 걸음의 물리 — 중력 · 접촉 · 겹침 보정 · 충격 */
@@ -2161,7 +2161,7 @@
   function gameOver(reason) {
     if (!S || S.over) { return; }
     S.over = true;
-    S.overReason = reason || '채소가 데드라인을 넘었어요';
+    S.overReason = reason || '동화 친구가 데드라인을 넘었어요';
     S.tool = null;
     S.picks = [];
     clearSave();
@@ -2423,7 +2423,7 @@
     var isBest = S.score > 0 && Math.round(S.score) >= Math.round(S.best);
     el.over.innerHTML =
       '<div class="gd-over__card">' +
-      '<p class="gd-over__kicker">채소 바구니가 가득 찼어요</p>' +
+      '<p class="gd-over__kicker">동화 친구 바구니가 가득 찼어요</p>' +
       '<h3 class="gd-over__title">' + (isBest ? '새 최고 기록! 🍓' : '한 판 마쳤어요') + '</h3>' +
       '<p class="gd-over__score"><strong>' + fmtNum(S.score) + '</strong><span>점</span></p>' +
       '<p class="gd-over__meta">최고 ' + fmtNum(S.best) + '점 · 가장 높은 단계 <b>' + TIERS[S.maxTier].name + '</b></p>' +
