@@ -312,7 +312,7 @@ body {
 /* ---------- 야채 보관기간 ---------- */
 .storage-hero { margin-bottom: 1rem; }
 .storage-hero img {
-  width: 100%; display: block;
+  width: 100%; height: auto; display: block;
   border-radius: var(--radius); border: 1.5px solid var(--border);
 }
 .st-block {
