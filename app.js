@@ -227,32 +227,21 @@ function analyzeRecipe(recipe, fridge) {
   return { needed, missing, makeable: missing.length === 0, matched: needed.length - missing.length };
 }
 
-/* 냉장고 재료 중 기한 임박(0~3일)인 것과 맞닿은 재료가 있으면 가장 가까운 남은 일수, 없으면 null */
+/* 한 재고 항목은 한 번만 집계하고, 이름이 겹치는 다른 재고가 있어도 임박 항목을 찾아요. */
+function urgentRecipeStock(recipe, fridgeItems) {
+  const ingredients = recipe.ingredients.filter(i => !isFreeIngredient(i));
+  return fridgeItems.map(f => ({ name: f.name, d: daysLeft(f.expires_on) }))
+    .filter(f => f.d !== null && f.d >= 0 && f.d <= 3 && ingredients.some(i => matches(f.name, i.name)))
+    .sort((a, b) => a.d - b.d);
+}
+
 function recipeUrgency(recipe, fridgeItems) {
-  let best = null;
-  recipe.ingredients.forEach(i => {
-    if (isFreeIngredient(i)) return;
-    const f = fridgeItems.find(st => matches(st.name, i.name));
-    if (!f) return;
-    const d = daysLeft(f.expires_on);
-    if (d === null || d < 0 || d > 3) return;
-    if (best === null || d < best) best = d;
-  });
-  return best;
+  return urgentRecipeStock(recipe, fridgeItems)[0]?.d ?? null;
 }
 
 /* 기한 임박 재료 표시 문구 */
 function urgentNote(recipe, fridgeItems) {
-  const hits = [];
-  recipe.ingredients.forEach(i => {
-    if (isFreeIngredient(i)) return;
-    const f = fridgeItems.find(st => matches(st.name, i.name));
-    if (!f) return;
-    const d = daysLeft(f.expires_on);
-    if (d === null || d < 0 || d > 3) return;
-    hits.push({ name: f.name, d });
-  });
-  hits.sort((a, b) => a.d - b.d);
+  const hits = urgentRecipeStock(recipe, fridgeItems);
   if (!hits.length) return '';
   const label = d => d === 0 ? '오늘까지' : d === 1 ? '내일까지' : d + '일 남음';
   return '⏰ ' + hits.map(h => `${h.name} ${label(h.d)}`).join(', ');
@@ -811,15 +800,17 @@ function renderFridgeRecipes(names) {
     wrap.innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
     return;
   }
-  const ready = state.recipes
-    .filter(r => analyzeRecipe(r, names).makeable);
-  const readySorted = sortByFridge(ready, names, state.fridge);
-  if (!ready.length) {
-    wrap.innerHTML = '<p class="empty">아직 재료가 다 갖춰진 레시피가 없어요. 재료를 더 넣어 보세요.</p>';
-    return;
-  }
-  wrap.innerHTML = '<h3 class="fridge-sub">지금 만들 수 있어요</h3>' +
-    readySorted.map(r => recipeCardHtml(r, names)).join('');
+  if (state.recipeStatus === 'error') { wrap.innerHTML = ''; return; }
+  const urgent = state.recipes.map(r => ({ r, days: recipeUrgency(r, state.fridge) }))
+    .filter(item => item.days !== null)
+    .sort((a, b) => a.days - b.days || analyzeRecipe(b.r, names).matched - analyzeRecipe(a.r, names).matched);
+  const urgentHtml = urgent.length ? '<h3 class="fridge-sub">유통기한 임박 재료로 만들어요 (오늘~3일)</h3>' +
+    urgent.map(item => recipeCardHtml(item.r, names)).join('') : '';
+  const ready = state.recipes.filter(r => analyzeRecipe(r, names).makeable);
+  const readyHtml = ready.length
+    ? '<h3 class="fridge-sub">지금 만들 수 있어요</h3>' + sortByFridge(ready, names, state.fridge).map(r => recipeCardHtml(r, names)).join('')
+    : '<p class="empty">아직 재료가 다 갖춰진 레시피가 없어요. 재료를 더 넣어 보세요.</p>';
+  wrap.innerHTML = urgentHtml + readyHtml;
 }
 
 /* 냉장고 탭에 임박 표시 점 */
