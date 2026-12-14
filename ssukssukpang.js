@@ -14,12 +14,12 @@
 
   /* 신수 여섯 — 경단 그림의 단계와 이름. color 는 그림 아래 은은한 빛(구분 보조) */
   var TYPES = [
-    { tier: 11, name: '수박', color: '#83b39a', glow: 'rgba(139,188,159,.55)' },
-    { tier: 9,  name: '양배추', color: '#a3b670', glow: 'rgba(194,214,141,.55)' },
-    { tier: 7,  name: '포도', color: '#a58cc8', glow: 'rgba(190,160,216,.55)' },
-    { tier: 6,  name: '양파', color: '#c39767', glow: 'rgba(237,196,146,.55)' },
-    { tier: 3,  name: '딸기', color: '#bb89ba', glow: 'rgba(217,178,220,.55)' },
-    { tier: 2,  name: '레몬', color: '#d9bd5a', glow: 'rgba(240,214,120,.55)' }
+    { tier: 11, name: '수박', color: '#7fc06a', glow: 'rgba(150,205,130,.55)' },
+    { tier: 9,  name: '아기곰', color: '#b47a4e', glow: 'rgba(210,160,120,.55)' },
+    { tier: 7,  name: '진저브레드', color: '#cf8f52', glow: 'rgba(225,175,120,.55)' },
+    { tier: 6,  name: '블루베리', color: '#7b8fd9', glow: 'rgba(160,180,235,.55)' },
+    { tier: 3,  name: '딸기', color: '#e8546a', glow: 'rgba(240,140,155,.55)' },
+    { tier: 2,  name: '병아리', color: '#f2cf62', glow: 'rgba(250,220,130,.55)' }
   ];
   var TYPE_COUNT = TYPES.length;
 
@@ -37,7 +37,7 @@
       sprites[type.tier] = ['', '-face1', '-face2'].map(function (suffix) {
         var img = new Image();
         img.decoding = 'async';
-        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=26';
+        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=27';
         return img;
       });
     });

@@ -702,7 +702,7 @@
         var img = new Image();
         img.decoding = 'async';
         img.onload = function () { draw(); };
-        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=26';
+        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=27';
         return img;
       });
     });
@@ -1442,7 +1442,7 @@
   }
 
   function guideArt(tier, i) {
-    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=26" alt="">';
+    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=27" alt="">';
     var marks = ['<span>×3</span>', '<span>↓</span>', '<span>9+</span>', '<span>↓</span>', '<span>━</span>'];
     return '<span class="bb-guide-art bb-guide-art--' + i + '" aria-hidden="true">' + art + marks[i] + '</span>';
   }
