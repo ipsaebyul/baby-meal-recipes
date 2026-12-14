@@ -445,7 +445,7 @@
     var key = e.kind;
     var bob = Math.sin(S.elapsed * 3 + (e.seed || 0)) * 12;
     y -= liftPx(ITEM_H + bob, s);
-    var iw = S.h * 0.135 * s;
+    var iw = S.h * 0.15 * s;
     if (spriteReady(key)) {
       ctx.drawImage(sprites[key], x - iw / 2, y - iw / 2, iw, iw);
     } else {
