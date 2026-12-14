@@ -962,6 +962,7 @@ function ingredientPartnerUrl(name) {
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
   if (key === '시금치') return 'https://link.coupang.com/a/jsVpVv1eTc';
+  if (key === '토마토소스') return 'https://link.coupang.com/a/jsVtcZhUIu';
   return /^(?:아기|유아)?간장$/.test(key) ? SOY_SAUCE_PARTNER_URL : null;
 }
 function ingredientShoppingUrl(name) {
