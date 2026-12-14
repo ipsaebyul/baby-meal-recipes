@@ -109,6 +109,7 @@
     el.over = $('#mr-over');
     el.close = $('#mamarun-close');
     el.rankBtn = $('#mr-rank-btn');
+    el.guideBtn = $('#mr-guide-btn');
     el.restartBtn = $('#mr-restart-btn');
     el.hint = $('#mr-hint');
     el.sheet = $('#mr-sheet');
@@ -597,6 +598,70 @@
       '<p class="gd-sheet__note gd-sheet__note--bonus">카드 병정과 찻잔은 옆으로 비켜 가고, 크로켓 허들은 점프로만 넘을 수 있어요</p>';
   }
 
+  var guideOpen = false;
+  var guideRows = [
+    ['key', '황금 열쇠', '+' + KEY_SCORE + '점', 'collect'],
+    ['tart', '딸기 타르트', '+' + TART_SCORE + '점', 'collect'],
+    ['poison', '보라 독버섯', '피하기', 'avoid'],
+    ['card_soldier', '카드 병정', '옆으로 피하기', 'avoid'],
+    ['teacup_stone', '찻잔', '옆으로 피하기', 'avoid'],
+    ['teatable_log', '찻상', '옆으로 피하기', 'avoid'],
+    ['croquet_hurdle', '크로켓 허들', '점프로 넘기', 'jump']
+  ];
+
+  function guideMarkup() {
+    return '<div class="gd-sheet__head"><h3 id="mr-guide-title">📖 아이템 도감</h3>' +
+      '<button type="button" class="gd-sheet__close" data-guide-close aria-label="아이템 도감 닫기">×</button></div>' +
+      '<p class="mr-guide-intro">열쇠와 타르트는 먹고, 독버섯과 장애물은 피해요.</p>' +
+      '<ul class="gd-chart mr-guide-list">' + guideRows.map(function (row) {
+        return '<li class="gd-chart__row mr-guide-row">' +
+          '<img src="' + ASSET_DIR + SPRITE_FILES[row[0]] + '" alt="" width="40" height="40">' +
+          '<span class="mr-guide-copy"><strong>' + row[1] + '</strong>' +
+          (row[0] === 'poison' ? '<small>콤보가 끊기고 초당 점수가 깎여요.</small>' : '') + '</span>' +
+          '<span class="mr-guide-tag mr-guide-tag--' + row[3] + '">' + row[2] + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="mr-guide-combo"><strong>연속 콤보</strong> 열쇠와 타르트를 연속으로 10개 모을 때마다 다음 아이템부터 배수가 1씩 올라가요. 11번째는 2배, 21번째는 3배예요.</p>';
+  }
+
+  function openGuide() {
+    if (!el.sheet || guideOpen) { return; }
+    guideOpen = true;
+    if (S && S.running) {
+      cancelAnimationFrame(S.raf);
+      S.steerDir = 0;
+      S.pointerId = null;
+      pointer.id = null;
+      keysDown = {};
+    }
+    el.sheet.innerHTML = guideMarkup();
+    el.sheet.classList.add('mr-guide-sheet');
+    el.sheet.setAttribute('role', 'dialog');
+    el.sheet.setAttribute('aria-modal', 'true');
+    el.sheet.setAttribute('aria-labelledby', 'mr-guide-title');
+    Array.prototype.forEach.call(el.sheet.parentNode.children, function (node) {
+      if (node !== el.sheet) { node.inert = true; }
+    });
+    show(el.sheet);
+    el.sheet.scrollTop = 0;
+    var closer = $('[data-guide-close]', el.sheet);
+    closer.addEventListener('click', function () { closeGuide(true); });
+    closer.focus({ preventScroll: true });
+  }
+
+  function closeGuide(resume) {
+    if (!guideOpen) { return; }
+    guideOpen = false;
+    hide(el.sheet);
+    el.sheet.innerHTML = '';
+    el.sheet.classList.remove('mr-guide-sheet');
+    ['role', 'aria-modal', 'aria-labelledby'].forEach(function (name) { el.sheet.removeAttribute(name); });
+    Array.prototype.forEach.call(el.sheet.parentNode.children, function (node) { node.inert = false; });
+    if (resume) {
+      el.guideBtn.focus({ preventScroll: true });
+      if (S && S.running) { S.lastTs = 0; S.raf = requestAnimationFrame(tick); }
+    }
+  }
+
   function openSheet() {
     if (!el.sheet) { return; }
     el.sheet.hidden = false;
@@ -648,6 +713,11 @@
   var keysDown = {};
   function onKeyDown(e) {
     if (!el.root || el.root.hidden) { return; }
+    if (guideOpen) {
+      if (e.code === 'Escape') { e.preventDefault(); closeGuide(true); }
+      if (e.code === 'Tab') { e.preventDefault(); $('[data-guide-close]', el.sheet).focus({ preventScroll: true }); }
+      return;
+    }
     if (e.code === 'Space' || e.code === 'ArrowUp') {
       e.preventDefault();
       jump();
@@ -673,6 +743,7 @@
     bound = true;
     el.close.addEventListener('click', close);
     el.rankBtn.addEventListener('click', openSheet);
+    if (el.guideBtn) { el.guideBtn.addEventListener('click', openGuide); }
     el.restartBtn.addEventListener('click', startRun);
     el.stage.addEventListener('pointerdown', onPointerDown);
     el.stage.addEventListener('pointermove', onPointerMove);
@@ -702,6 +773,7 @@
 
   function close() {
     window.YM_GAME_ACTIVE = false;
+    closeGuide(false);
     if (S) { S.running = false; cancelAnimationFrame(S.raf); }
     if (el.sheet) { hide(el.sheet); el.sheet.innerHTML = ''; }
     if (el.over) { hide(el.over); }
