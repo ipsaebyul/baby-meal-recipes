@@ -961,6 +961,7 @@ function ingredientPartnerUrl(name) {
   const key = name.replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
+  if (key === '시금치') return 'https://link.coupang.com/a/jsVpVv1eTc';
   return /^(?:아기|유아)?간장$/.test(key) ? SOY_SAUCE_PARTNER_URL : null;
 }
 function ingredientShoppingUrl(name) {
@@ -974,6 +975,16 @@ function shopDisclosure(placement) {
   if (placement === 'title') note.classList.add('ingredient-shop-disclosure-title');
   note.textContent = SHOP_DISCLOSURE;
   return note;
+}
+function appendTitleDisclosure(heading) {
+  const wrap = document.createElement('div');
+  wrap.className = 'ingredient-shop-title-notice';
+  const note = shopDisclosure('title');
+  const support = document.createElement('p');
+  support.className = 'ingredient-shop-disclosure-support';
+  support.textContent = '가격은 똑같고 수수료는 사이트 운영 비용으로 사용해요';
+  wrap.append(note, support);
+  heading.after(wrap);
 }
 
 function appendIngredientShopping(detail, ingredients) {
@@ -1059,7 +1070,7 @@ function renderDetail() {
     ${cookBox}
   `;
   if (r.ingredients.some(i => ingredientPartnerUrl(String(i.name || '')))) {
-    detail.querySelector('.recipe-detail-heading').after(shopDisclosure('title'));
+    appendTitleDisclosure(detail.querySelector('.recipe-detail-heading'));
   }
   appendIngredientShopping(detail, r.ingredients);
 }
