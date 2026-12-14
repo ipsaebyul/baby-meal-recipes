@@ -154,7 +154,7 @@
       running: false, over: false,
       raf: 0, lastTs: 0,
       w: 0, h: 0, scale: 1,
-      dist: 0, score: 0, itemCount: 0, itemScore: 0, combo: 0, maxCombo: 0, poisonCount: 0,
+      dist: 0, score: 0, itemCount: 0, itemScore: 0, combo: 0, maxCombo: 0, poisonCount: 0, poisonPenalty: 0,
       speed: SPEED0, elapsed: 0,
       duckX: 0, duckY: 0, vy: 0, air: false,
       steerDir: 0,
@@ -342,7 +342,10 @@
     S.elapsed += dt;
     S.speed = Math.min(SPEED_MAX, S.speed + SPEED_ACC * dt);
     S.dist += S.speed * dt;
-    S.score = Math.min(SCORE_CAP, Math.floor(S.dist / DIST_PER_SCREEN) * SCREEN_SCORE + S.itemScore);
+    if (S.poisonCount > 0) {
+      S.poisonPenalty += S.poisonCount * POISON_PER_SEC * dt;
+    }
+    S.score = Math.min(SCORE_CAP, Math.max(0, Math.floor(S.dist / DIST_PER_SCREEN) * SCREEN_SCORE + S.itemScore - Math.floor(S.poisonPenalty)));
 
     /* 좌우 이동 — 키보드 방향 또는 손가락이 가리키는 자리로 */
     if (S.steerDir !== 0) {
@@ -391,7 +394,7 @@
       if (!e.got && Math.abs(e.z) < HIT_Z && Math.abs(e.x - S.duckX) < 0.30 + DUCK_HALF_W) {
         e.got = true;
         if (e.kind === 'poison') {
-          S.poisonCount++;      /* 독버섯: 점수는 그대로, 초당점수 -10 · 콤보 초기화 */
+          S.poisonCount++;      /* 독버섯: 초당점수 -10 누적 · 콤보 초기화 */
           S.combo = 0;
         } else {
           S.itemCount++;
