@@ -9,6 +9,10 @@ const state = {
   categories: [],
   query: '',
   category: '전체',
+  favoriteOnly: false,
+  favorites: new Set(),
+  favoritePending: new Set(),
+  favoriteStatus: 'loading',
   overlapOnly: false,      // 겹치는 레시피만 보기
   page: 1,                 // 레시피 목록 페이지 (5개씩)
   screen: 'home',          // home | fridge | recipes | detail | storage | games
@@ -54,6 +58,85 @@ async function loadData() {
   state.recipes = result.data || [];
   const found = [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
   state.categories = [...CATEGORY_ORDER, ...found.filter(c => !CATEGORY_ORDER.includes(c))];
+}
+
+/* ---------- 계정에 저장한 레시피 ---------- */
+function resetFavorites() {
+  state.favoriteOnly = false;
+  state.favorites = new Set();
+  state.favoritePending = new Set();
+  state.favoriteStatus = 'loading';
+}
+
+async function loadFavorites(userId) {
+  try {
+    const { data, error } = await sb.from('recipe_favorites').select('recipe_id').eq('user_id', userId);
+    if (state.user?.id !== userId) return;
+    if (error) throw error;
+    state.favorites = new Set(data.map(row => row.recipe_id));
+    state.favoriteStatus = 'ready';
+  } catch {
+    if (state.user?.id === userId) state.favoriteStatus = 'error';
+  }
+}
+
+const FAVORITE_HEART = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.2 4.2 13a4.9 4.9 0 0 1 6.9-7l.9.9.9-.9a4.9 4.9 0 0 1 6.9 7Z"/></svg>';
+
+function favoriteButton(recipeId, label = false) {
+  const pressed = state.favorites.has(recipeId);
+  const inactive = state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId);
+  return `<button type="button" class="recipe-heart${label ? ' recipe-heart-detail' : ''}" data-favorite="${recipeId}" aria-label="레시피 즐겨찾기" aria-pressed="${pressed}"${inactive ? ' aria-disabled="true"' : ''}>
+    ${FAVORITE_HEART}${label ? `<span>${pressed ? '저장됨' : '저장'}</span>` : ''}
+  </button>`;
+}
+
+function syncFavoriteButtons(recipeId) {
+  const pressed = state.favorites.has(recipeId);
+  const inactive = state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId);
+  document.querySelectorAll('[data-favorite]').forEach(btn => {
+    if (btn.dataset.favorite !== recipeId) return;
+    btn.setAttribute('aria-pressed', String(pressed));
+    if (inactive) btn.setAttribute('aria-disabled', 'true');
+    else btn.removeAttribute('aria-disabled');
+    const label = btn.querySelector('span');
+    if (label) label.textContent = pressed ? '저장됨' : '저장';
+  });
+}
+
+async function toggleFavorite(recipeId) {
+  const userId = state.user?.id;
+  if (!userId || !sb || state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId)) return;
+  if (!state.recipes.some(recipe => recipe.id === recipeId)) return;
+  const pending = state.favoritePending;
+  const wasSaved = state.favorites.has(recipeId);
+  pending.add(recipeId);
+  syncFavoriteButtons(recipeId);
+  try {
+    const table = sb.from('recipe_favorites');
+    const { error } = wasSaved
+      ? await table.delete().eq('user_id', userId).eq('recipe_id', recipeId)
+      : await table.upsert({ user_id: userId, recipe_id: recipeId }, { onConflict: 'user_id,recipe_id', ignoreDuplicates: true });
+    if (state.user?.id !== userId || state.favoritePending !== pending) return;
+    if (error) throw error;
+    if (wasSaved) state.favorites.delete(recipeId);
+    else state.favorites.add(recipeId);
+    const focused = document.activeElement?.dataset.favorite === recipeId && state.screen === 'recipes';
+    if (state.favoriteOnly) renderList();
+    if (focused && state.favoriteOnly) document.getElementById('favorites-filter').focus();
+    toast(wasSaved ? '즐겨찾기에서 뺐어요.' : '즐겨찾기에 저장했어요.');
+  } catch {
+    if (state.user?.id === userId && state.favoritePending === pending) toast('즐겨찾기를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    pending.delete(recipeId);
+    if (state.user?.id === userId && state.favoritePending === pending) syncFavoriteButtons(recipeId);
+  }
+}
+
+function handleFavoriteClick(event) {
+  const button = event.target.closest('[data-favorite]');
+  if (!button) return false;
+  void toggleFavorite(button.dataset.favorite);
+  return true;
 }
 
 function iconFor(recipe) {
@@ -342,6 +425,7 @@ async function initAuth() {
       state.categories = [];
       state.recipeStatus = 'ready';
       state.rankingReady = false;
+      resetFavorites();
       renderAuth(); renderFridge(); renderFilters(); renderList(); renderHome();
       if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
     }
@@ -349,6 +433,7 @@ async function initAuth() {
 }
 
 async function onSignedIn(user) {
+  resetFavorites();
   state.user = user;
   state.recipes = [];
   state.rankingReady = false;
@@ -358,7 +443,7 @@ async function onSignedIn(user) {
   renderFridge();   // 게이트 → 냉장고로 전환 (재료는 불러오는 중 표시)
   await migrateLocalFridge(user.id);
   if (state.user?.id !== user.id) return;
-  await Promise.all([loadFridgeFromDB(), loadData()]);
+  await Promise.all([loadFridgeFromDB(), loadData(), loadFavorites(user.id)]);
   if (state.user?.id !== user.id) return;
   renderFridge(); renderFilters(); renderList(); renderHome();
   mpCarryGuestMemo();
@@ -784,12 +869,19 @@ function recipeCardHtml(r, fridge) {
         </div>
         ${note}
       </div>
+      ${state.user ? favoriteButton(r.id) : ''}
     </article>`;
 }
 
 function renderList() {
+  const filter = document.getElementById('favorites-filter');
+  filter.setAttribute('aria-pressed', String(state.favoriteOnly));
+  const status = document.getElementById('favorites-status');
+  status.textContent = state.user && state.favoriteStatus === 'error'
+    ? '즐겨찾기를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : '';
   const fridge = state.user ? fridgeNames() : [];
   let list = state.recipes.filter(r => {
+    if (state.favoriteOnly && !state.favorites.has(r.id)) return false;
     if (state.category !== '전체' && r.category !== state.category) return false;
     if (state.query) {
       const q = norm(state.query);
@@ -830,7 +922,12 @@ function renderList() {
 
   const wrap = document.getElementById('recipe-list');
   if (list.length === 0) {
-    wrap.innerHTML = '<p class="empty">맞는 레시피가 없어요.</p>';
+    const message = state.favoriteOnly && state.favoriteStatus !== 'ready'
+      ? (state.favoriteStatus === 'error' ? '' : '즐겨찾기를 불러오는 중이에요.')
+      : state.favoriteOnly && state.favorites.size === 0
+        ? '아직 저장한 레시피가 없어요. 하트를 눌러 저장해 보세요.'
+        : '맞는 레시피가 없어요.';
+    wrap.innerHTML = message ? `<p class="empty">${message}</p>` : '';
     renderPager(0);
     return;
   }
@@ -955,7 +1052,7 @@ function renderDetail() {
   const detail = document.getElementById('detail-body');
   detail.innerHTML = `
     ${art}
-    <h2 class="detail-title">${r.name}</h2>
+    <div class="recipe-detail-heading"><h2 class="detail-title">${r.name}</h2>${favoriteButton(r.id, true)}</div>
     <div class="badges">
       <span class="badge badge-cat">${r.category}</span>
     </div>
@@ -969,7 +1066,7 @@ function renderDetail() {
     ${cookBox}
   `;
   if (r.ingredients.some(i => ingredientPartnerUrl(String(i.name || '')))) {
-    detail.querySelector('.detail-title').after(shopDisclosure('title'));
+    detail.querySelector('.recipe-detail-heading').after(shopDisclosure('title'));
   }
   appendIngredientShopping(detail, r.ingredients);
 }
@@ -1579,6 +1676,16 @@ function bind() {
     state.query = e.target.value; state.page = 1; renderList();
   });
 
+  document.getElementById('favorites-filter').addEventListener('click', () => {
+    state.favoriteOnly = !state.favoriteOnly;
+    state.category = '전체';
+    state.overlapOnly = false;
+    state.query = '';
+    document.getElementById('search').value = '';
+    state.page = 1;
+    renderFilters(); renderList();
+  });
+
   document.getElementById('category-filters').addEventListener('click', e => {
     const ov = e.target.closest('[data-overlap]');
     if (ov) {
@@ -1606,11 +1713,13 @@ function bind() {
   });
 
   document.getElementById('recipe-list').addEventListener('click', e => {
+    if (handleFavoriteClick(e)) return;
     const card = e.target.closest('[data-open]');
     if (card) openRecipe(card.dataset.open);
   });
 
   document.getElementById('fridge-recipes').addEventListener('click', e => {
+    if (handleFavoriteClick(e)) return;
     const card = e.target.closest('[data-open]');
     if (card) openRecipe(card.dataset.open);
   });
@@ -1618,6 +1727,7 @@ function bind() {
   document.getElementById('detail-back').addEventListener('click', () => showScreen(state.detailOrigin));
 
   document.getElementById('detail-body').addEventListener('click', e => {
+    if (handleFavoriteClick(e)) return;
     const cook = e.target.closest('[data-cook]');
     if (cook) { cookRecipe(cook.dataset.cook); return; }
     const fill = e.target.closest('[data-fill]');
@@ -2161,4 +2271,3 @@ Promise.resolve().then(() => {
     '<p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p>';
   console.error(err);
 });
-
