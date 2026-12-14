@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v60-fridge-urgent';
+const CACHE = 'baby-meal-v61-ghibli-unify';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=59-favorites',
+  './style.css?v=61-ghibli-unify',
   './assets/mascot_baby_spoon.png',
   './app.js?v=60-fridge-urgent',
   './ssukssukbobble.js?v=3',

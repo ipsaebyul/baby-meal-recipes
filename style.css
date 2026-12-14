@@ -503,11 +503,12 @@ body {
   position: relative; display: flex; align-items: center; gap: 6px;
   padding: 9px 12px; background: #DCF2E2;
 }
-.shortcut-card--recipe .shortcut-card__head { background: #FBE0E6; }
+.shortcut-card--recipe .shortcut-card__head { background: #EBF3EE; box-shadow: inset 0 -1px 0 #D5E5DA; }
 .shortcut-card--game .shortcut-card__head { padding-right: 58px; background: #FBEBDA; }
 .shortcut-card__headicon { font-size: 15px; line-height: 1; }
 .shortcut-card__headtext { font-size: 12.5px; font-weight: 820; letter-spacing: -.02em; color: #4C6A55; }
-.shortcut-card--recipe .shortcut-card__headtext { color: #8A5560; }
+.shortcut-card--recipe .shortcut-card__headtext { color: #3E6953; }
+.shortcut-card--recipe { border-color: #D5E5DA; }
 .shortcut-card--game .shortcut-card__headtext { color: #7A4A38; }
 .shortcut-card__chev { font-weight: 700; opacity: .5; }
 
