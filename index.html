@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="ssukssukpang.css?v=2">
 <link rel="stylesheet" href="ssukssukmoa.css?v=2">
 <link rel="stylesheet" href="ssukssukbobble.css?v=2">
+<link rel="stylesheet" href="mamarun.css?v=1">
 </head>
 <body>
 <!-- 파스텔 소품 SVG 모음 (당근·브로콜리·별·숟가락) -->
@@ -280,6 +281,13 @@
         <p class="tagline">잠시 쉬어볼까요?</p>
       </div>
       <div class="game-list">
+        <button type="button" class="game-card" data-game="mamarun">
+          <span class="game-card__emoji" aria-hidden="true">👑</span>
+          <span class="game-card__text">
+            <span class="game-card__name">맘마 인 원더랜드</span>
+            <span class="game-card__desc">카드 병정과 찻잔을 피해 하트 여왕의 나라를 달려 보세요</span>
+          </span>
+        </button>
         <button type="button" class="game-card" data-game="ssukssuk">
           <span class="game-card__emoji" aria-hidden="true">🍓</span>
           <span class="game-card__text">
@@ -589,6 +597,37 @@
     </div>
   </section>
 
+  <!-- 미니게임: 맘마 인 원더랜드 (연못 문파 '오리 대모험' 이식 · 달리기) -->
+  <section class="gyeongdan mamarun" id="mamarun" hidden aria-label="맘마 인 원더랜드">
+    <div class="gyeongdan__panel" role="dialog" aria-modal="true" aria-labelledby="mamarun-title">
+      <header class="gyeongdan__head">
+        <p class="gyeongdan__title" id="mamarun-title"><span class="gyeongdan__mark" aria-hidden="true">👑</span>맘마 인 원더랜드<em>냠콩 미니게임</em></p>
+        <button type="button" class="gyeongdan__close" id="mamarun-close" aria-label="맘마 인 원더랜드 닫기">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <div class="gyeongdan__hud" id="mamarun-hud">
+        <div class="gd-stat"><span class="gd-stat__label">점수</span><strong class="gd-stat__value" id="mr-score">0</strong></div>
+        <div class="gd-stat gd-stat--best"><span class="gd-stat__label">최고</span><strong class="gd-stat__value" id="mr-best">0</strong></div>
+        <div class="gd-stat"><span class="gd-stat__label">아이템</span><strong class="gd-stat__value" id="mr-count">0</strong></div>
+      </div>
+
+      <div class="gyeongdan__stage" id="mamarun-stage">
+        <canvas class="gyeongdan__canvas" id="mamarun-canvas" aria-label="맘마 인 원더랜드 놀이판"></canvas>
+        <div class="gyeongdan__over" id="mr-over" hidden></div>
+      </div>
+
+      <div class="gyeongdan__actions">
+        <button type="button" class="gd-btn" id="mr-rank-btn">🍓 내 기록</button>
+        <button type="button" class="gd-btn gd-btn--accent" id="mr-restart-btn">다시하기</button>
+      </div>
+
+      <p class="gyeongdan__hint" id="mr-hint"></p>
+      <div class="gyeongdan__sheet" id="mr-sheet" hidden></div>
+    </div>
+  </section>
+
   <!-- 로그인/회원가입 모달 -->
   <div id="auth-modal" class="modal" hidden>
     <div class="modal-card">
@@ -639,10 +678,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
 <script src="gyeongdan.js?v=6"></script>
+<script src="mamarun.js?v=1"></script>
 <script src="ssukssukpang.js?v=6"></script>
 <script src="ssukssukmoa.js?v=2"></script>
 <script src="ssukssukbobble.js?v=3"></script>
-<script src="app.js?v=66-puree-label"></script>
+<script src="app.js?v=67-mamarun"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {

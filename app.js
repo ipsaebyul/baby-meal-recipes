@@ -1622,6 +1622,11 @@ function bind() {
     const row = e.target.closest('[data-home-open]');
     if (row) openRecipe(row.dataset.homeOpen);
   });
+  const mamarunCard = document.querySelector('[data-game="mamarun"]');
+  if (mamarunCard) mamarunCard.addEventListener('click', () => {
+    if (!window.YM_MAMARUN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+    window.YM_MAMARUN.open({ onToast: toast });
+  });
   const ssukCard = document.querySelector('[data-game="ssukssuk"]');
   if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
   const pangCard = document.querySelector('[data-game="ssukssukpang"]');
@@ -1941,7 +1946,7 @@ function mpChipHtml(kind, sign) {
 /* 미니게임 최고점: 게임들이 기기에 남기는 최고 기록 중 가장 높은 값 */
 function mpBestScore() {
   let best = 0;
-  ['bm.ym.gyeongdan.best', 'bm.ssukssukmoa.best', 'bm.ssukssukpang.best', 'bm.ssukssukbobble.best']
+  ['bm.ym.gyeongdan.best', 'bm.ssukssukmoa.best', 'bm.ssukssukpang.best', 'bm.ssukssukbobble.best', 'bm.ym.mamarun.best']
     .forEach(k => {
       try {
         const v = Number(JSON.parse(localStorage.getItem(k) || '0')) || 0;

@@ -1,0 +1,89 @@
+/* 👑 맘마 인 원더랜드 — 전진 달리기 (연못 '오리 대모험' 이식)
+   판·HUD·결과 카드는 「쑥쑥 모아」와 같은 크림 테마(gyeongdan.css)를 그대로 쓰고,
+   달리기 판에 필요한 비율·여백만 이 파일에서 덮어씁니다. */
+
+.mamarun .gyeongdan__stage {
+  /* 넓고 낮은 달리기 판 (4:3) — 배경 그림의 지평선과 원근이 이 비율에 맞춰져 있어요 */
+  aspect-ratio: 4 / 3;
+  background: #efe6d6;
+}
+
+.mamarun .gyeongdan__canvas {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mamarun .gyeongdan__canvas:active { cursor: grabbing; }
+
+/* 아래 버튼은 두 개 — 기록 · 다시하기 */
+.mamarun .gyeongdan__actions {
+  grid-template-columns: 1fr 1.15fr;
+}
+
+/* HUD 세 칸 (점수 · 최고 · 아이템) */
+.mamarun .gyeongdan__hud .gd-stat__value { font-size: 20px; }
+
+/* 제목이 두 줄로 꺾이지 않게 */
+.mamarun .gyeongdan__title { font-size: 16px; white-space: nowrap; }
+.mamarun .gyeongdan__title em { white-space: nowrap; }
+@media (max-width: 360px) {
+  .mamarun .gyeongdan__title { font-size: 13.5px; gap: 5px; }
+  .mamarun .gyeongdan__mark { font-size: 15px; }
+  .mamarun .gyeongdan__title em { font-size: 8.5px; padding: 2px 5px; }
+  .mamarun .gyeongdan__hud .gd-stat { padding: 6px 9px; }
+  .mamarun .gyeongdan__hud .gd-stat__value { font-size: 18px; }
+}
+
+/* 기록 시트 문장이 상자 밖으로 넘치지 않게 */
+.mamarun .gd-sheet__note { word-break: keep-all; overflow-wrap: anywhere; }
+
+.mamarun .gyeongdan__hint {
+  min-height: 14px;
+  margin-top: 4px;
+}
+
+/* 결과 카드 — 넘어진 엄마가 아래에 보이도록 판 위쪽에 놓고, 판은 살짝만 가립니다 */
+.mamarun .gyeongdan__over {
+  align-items: start;
+  padding: 8px 10px 0;
+  background: linear-gradient(180deg, rgba(255, 253, 248, .95) 0%, rgba(255, 250, 243, .82) 58%, rgba(255, 250, 243, .08) 100%);
+  backdrop-filter: none;
+}
+.mamarun .gd-over__card {
+  max-width: 268px;
+  padding: 9px 12px 10px;
+}
+.mamarun .gd-over__kicker { margin-bottom: 1px; font-size: 9.5px; }
+.mamarun .gd-over__title { margin-bottom: 2px; font-size: 15px; }
+.mamarun .gd-over__score strong { font-size: 30px; }
+.mamarun .gd-over__score span { font-size: 11px; }
+.mamarun .gd-over__meta { margin-top: 3px; font-size: 10px; }
+.mamarun .gd-over__row { margin-top: 7px; }
+
+/* 결과 카드 안 버튼은 결과판 위에 그대로 눌리도록 */
+.mamarun .gd-over__card .btn {
+  width: auto;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  border-radius: 10px;
+  gap: 4px;
+}
+.mamarun .gd-over__card .btn--primary {
+  background: #D89AA0;
+  color: #FFFFFF;
+  border: 1px solid #C98B91;
+}
+.mamarun .gd-over__card .btn--ghost {
+  background: #FFFDF8;
+  color: #8A6A5C;
+  border: 1px solid #F0DEC9;
+}
+
+/* 아주 낮은 화면에서도 판이 넘치지 않게 */
+/* 아주 낮은 화면에서도 판이 넘치지 않게 */
+@media (max-height: 620px) {
+  .mamarun .gyeongdan__hud .gd-stat { padding: 5px 10px; }
+  .mamarun .gyeongdan__hud .gd-stat__value { font-size: 17px; }
+  .mamarun .gyeongdan__title { font-size: 15px; }
+}
