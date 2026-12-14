@@ -1584,6 +1584,27 @@ function openSsukssuk() {
   window.YM_GYEONGDAN.open(spoonGameOptions('merge'));
 }
 
+function openBobbleBattle() {
+  if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+  const player = state.user?.id;
+  const options = { autoLobby: true, live: !!(player && sb), rankingPlayer: player || null, onToast: toast, onLogin: () => openAuth('login') };
+  if (options.live) {
+    const rpc = async (action, args = {}) => {
+      if (state.user?.id !== player) throw new Error('다시 로그인해 주세요.');
+      const { data, error } = await sb.rpc('spoon_bobble_battle_' + action, args);
+      if (error) throw error;
+      if (state.user?.id !== player) throw new Error('다시 로그인해 주세요.');
+      return data;
+    };
+    options.battleApi = {
+      status: () => rpc('status'), start: (mode, id) => rpc('start', {p_mode: mode, p_target_run_id: id}),
+      abandon: id => rpc('abandon', {p_run_id: id}),
+      end: (id, turns, pops, droppedTotal, drops) => rpc('end', {p_run_id: id, p_turns: turns, p_pops: pops, p_drops: drops})
+    };
+  }
+  window.YM_BOBBLE.open(options);
+}
+
 /* ---------- 이벤트 ---------- */
 function bind() {
   document.querySelectorAll('.tabbar .tab').forEach(t => {
@@ -1639,6 +1660,8 @@ function bind() {
     if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_SINSUMOA.open(spoonGameOptions('bangbang'));
   });
+  const battleCard = document.querySelector('[data-game="ssukssukbattle"]');
+  if (battleCard) battleCard.addEventListener('click', openBobbleBattle);
   const bobbleCard = document.querySelector('[data-game="ssukssukbobble"]');
   if (bobbleCard) bobbleCard.addEventListener('click', () => {
     if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
