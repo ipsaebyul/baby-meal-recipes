@@ -1060,6 +1060,8 @@ function appendIngredientShopping(detail, ingredients) {
   detail.append(section);
 }
 
+// Keep verified provenance in storage; suppress only these three detail rows.
+const RECIPES_WITH_HIDDEN_SOURCE = new Set(['sogogi-tomato-stew', 'chicken-cream-stew', 'jidori-udon']);
 function renderDetail() {
   const r = state.recipes.find(x => x.id === state.detailId);
   if (!r) { showScreen('recipes'); return; }
@@ -1109,7 +1111,7 @@ function renderDetail() {
     <h3>만드는 법</h3>
     <ol class="step-list">${stepsHtml}</ol>
     ${r.memo ? `<div class="memo"><h3>메모</h3><p>${r.memo}</p></div>` : ''}
-    ${r.source ? `<p class="source">원문: <a href="${r.source}" target="_blank" rel="noopener">${r.source_label || r.source}</a></p>` : ''}
+    ${r.source && !RECIPES_WITH_HIDDEN_SOURCE.has(r.id) ? `<p class="source">원문: <a href="${r.source}" target="_blank" rel="noopener">${r.source_label || r.source}</a></p>` : ''}
     ${cookBox}
   `;
   if (r.ingredients.some(i => ingredientPartnerUrl(String(i.name || '')))) {
