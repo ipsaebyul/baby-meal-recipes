@@ -1,7 +1,7 @@
 /* 냠콩: 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
 
 const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined')
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: window.NyamUpdate?.fetch || window.fetch.bind(window) } })
   : null;
 
 const state = {
@@ -26,6 +26,8 @@ const state = {
   authMode: 'login',       // login | signup
   authBusy: false,
 };
+
+window.nyamAppUpdateBusy = () => state.authBusy || state.favoritePending.size > 0;
 
 /* 카테고리 이름 → 일러스트 파일. 새 카테고리를 추가하면 여기에 아이콘을 연결하세요. */
 const CATEGORY_ICONS = {
