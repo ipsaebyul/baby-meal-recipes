@@ -1246,10 +1246,10 @@ body {
 }
 .nx-logo:focus-visible { outline: 2px solid #94616B; outline-offset: 3px; border-radius: 8px; }
 
-/* 배너 아래쪽에 얹힌 흰 알약 탭 */
+/* 배너 아래쪽에 얹힌 흰 알약 탭 — 좌우로 여백을 두어 배너(꽃밭·하늘)가 양옆으로 보이게 (2026-12-15) */
 .nx-tabs {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px;
-  width: min(calc(100% - 32px), 480px);
+  width: min(calc(100% - 88px), 470px);
   display: flex; align-items: center;
   padding: 4px 8px 3px;
   border-radius: 16px;
@@ -1428,6 +1428,11 @@ body.nx-drawer-on { overflow: hidden; }
 /* 하단 바가 본문·버튼·토스트를 가리지 않도록 자리 비우기 */
 #app { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 #toast { bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 70; }
+
+@media (max-width: 379px) {
+  /* 좁은 폰: '유아식 레시피'가 답답해지지 않도록 여백을 조금 덜 준다 */
+  .nx-tabs { width: calc(100% - 60px); }
+}
 
 @media (max-width: 345px) {
   .nx-logo img { height: 38px; }
