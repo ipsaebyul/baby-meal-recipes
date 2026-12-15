@@ -1,11 +1,12 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v78-recipe-source-display';
+const CACHE = 'baby-meal-v79-safe-update';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=68-storage-banner',
+  './style.css?v=79-safe-update',
   './assets/mascot_baby_spoon.png',
-  './app.js?v=75-recipe-source-display',
+  './app.js?v=76-safe-update',
+  './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
   './ssukssukbobble.js?v=6',
@@ -78,13 +79,18 @@ const SHELL = [
 
 self.addEventListener('install', (e) => {
   // Fetch a fresh shell when installing a new version, rather than keeping cached asset responses.
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })))));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data?.type === 'NYAM_GET_VERSION' && e.ports[0]) e.ports[0].postMessage({version:CACHE});
+  if (e.data?.type === 'NYAM_ACTIVATE_UPDATE' && e.source?.type === 'window') e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('baby-meal-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
