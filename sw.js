@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v76-game-exits';
+const CACHE = 'baby-meal-v77-battle-result-retry';
 const SHELL = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const SHELL = [
   './app.js?v=74-game-exits',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
-  './ssukssukbobble.js?v=5',
+  './ssukssukbobble.js?v=6',
   './ssukssukbobble.css?v=3',
   './ssukssukmoa.js?v=3',
   './ssukssukmoa.css?v=2',
