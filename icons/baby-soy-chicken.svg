@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="간장 치킨 일러스트">
+  <circle cx="100" cy="100" r="96" fill="#F7ECDD"/>
+  <ellipse cx="101" cy="145" rx="66" ry="13" fill="#DFCBB2" opacity=".45"/>
+  <ellipse cx="100" cy="116" rx="70" ry="34" fill="#FFFCF3" stroke="#D6B995" stroke-width="4"/>
+  <ellipse cx="100" cy="117" rx="56" ry="25" fill="#F3DFC0"/>
+  <g fill="#BB754D" stroke="#995537" stroke-width="3" stroke-linejoin="round">
+    <path d="M53 109q2-10 16-13l14 4q8 5 4 15l-9 11-18-1q-9-4-7-16z"/>
+    <path d="M80 99q6-11 21-12l17 6q6 5 4 13l-10 12-17-2q-13-2-15-17z"/>
+    <path d="M109 114q0-10 13-15l17 1q12 4 10 14l-6 10-18 5q-11-1-16-15z"/>
+    <path d="M76 120q11-9 24-5l13 6q6 7 0 13l-18 4-17-5q-5-4-2-13z"/>
+  </g>
+  <g fill="none" stroke="#F2BD8C" stroke-width="3.5" stroke-linecap="round">
+    <path d="M60 108q5-4 12-4m15-5q6-5 15-5m15 19q7-6 14-5m-46 15q5-2 12 0"/>
+    <path d="M84 70q-6-5 0-10t0-10m18 17q-6-5 0-10t0-10" stroke="#D9B99C"/>
+  </g>
+  <g fill="none" stroke="#88A877" stroke-width="4" stroke-linecap="round">
+    <path d="M68 118l7 3m22-12 8-5m26 15 7-2m-36 14 5-2"/>
+  </g>
+</svg>
