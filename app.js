@@ -293,12 +293,12 @@ function validNick(nick) {
   return /^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_]{2,10}$/.test(nick.trim());
 }
 
-/* 로그인 상태에 맞춰 안내문과 홈 맨 아래 MY SPACE 뱃지를 다시 그립니다. */
+/* 로그인 상태에 맞춰 안내문과 하단 플로팅 바 뱃지를 다시 그립니다. */
 function renderAuth() {
   setAuthNote(state.user
     ? '냉장고와 레시피가 내 계정에 저장되고 있어요'
     : '로그인하면 냉장고가 계정에 저장돼요');
-  renderMySpace();
+  renderBottomBar();
   renderMypage();
 }
 
@@ -827,9 +827,9 @@ function renderFridgeRecipes(names) {
   wrap.innerHTML = urgentHtml + readyHtml;
 }
 
-/* 냉장고 탭에 임박 표시 점 + 홈 맨 아래 MY SPACE 뱃지 */
+/* 냉장고 탭에 임박 표시 점 + 하단 플로팅 바 뱃지 */
 function updateTabBadge() {
-  renderMySpace();
+  renderBottomBar();
   const tab = document.querySelector('.tabbar .tab[data-screen="fridge"]');
   if (!tab) return;
   const urgent = state.user && state.fridge.some(f => {
@@ -839,12 +839,20 @@ function updateTabBadge() {
   tab.classList.toggle('has-urgent', !!urgent);
 }
 
-/* 홈 맨 아래 NYAMKONG · MY SPACE 카드 뱃지 — 실제 냉장고·로그인 상태를 따라갑니다. */
-function renderMySpace() {
-  const count = document.getElementById('ms-fridge-count');
+/* 하단 플로팅 바 뱃지 — 실제 냉장고 개수와 로그인 상태를 따라갑니다. */
+function renderBottomBar() {
+  const count = document.getElementById('fridge-count');
   if (count) count.textContent = '재료 ' + (state.fridge || []).length + '개';
-  const who = document.getElementById('ms-mypage-badge');
-  if (who) who.textContent = state.user ? (displayNameOf() || '내 계정') + ' 님' : '로그인하기';
+  const who = document.getElementById('mypage-badge');
+  const me = document.getElementById('mypage-btn');
+  if (state.user) {
+    const name = displayNameOf() || '내 계정';
+    if (who) who.textContent = name + ' 님';
+    if (me) me.setAttribute('aria-label', name + ' · 마이페이지');
+  } else {
+    if (who) who.textContent = '로그인하기';
+    if (me) me.setAttribute('aria-label', '로그인 · 마이페이지');
+  }
 }
 
 /* ---------- 렌더: 목록 ---------- */
@@ -1573,15 +1581,14 @@ function syncTopMenu(name) {
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   var onMypage = name === 'mypage';
-  /* 하단 플로팅 메뉴바 — 지금 화면에 맞춰 활성 탭과 볼록 올라온 곡선을 함께 옮깁니다. */
-  var dockFor = name === 'games' ? 'games' : onMypage ? 'mypage' : name === HOME_SCREEN ? 'home' : 'recipes';
-  document.querySelectorAll('.dock__tab[data-dock]').forEach(function (b) {
-    var on = b.dataset.dock === dockFor;
-    b.classList.toggle('is-active', on);
-    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-  });
-  document.querySelectorAll('.dock__shape[data-dock-shape]').forEach(function (p) {
-    p.classList.toggle('is-on', p.dataset.dockShape === dockFor);
+  /* 하단 플로팅 바 — 냉장고·보관기간이면 왼쪽, 마이페이지면 오른쪽 카드를 강조합니다. */
+  var onFridge = name === 'fridge' || name === 'storage';
+  [[document.getElementById('fridge-shortcut'), onFridge],
+   [document.getElementById('mypage-btn'), onMypage]].forEach(function (pair) {
+    var btn = pair[0];
+    if (!btn) return;
+    btn.classList.toggle('is-on', pair[1]);
+    if (pair[1]) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
@@ -1736,15 +1743,6 @@ function bind() {
   });
   document.getElementById('fridge-shortcut').addEventListener('click', () => {
     if (state.screen !== 'fridge') showScreen('fridge');
-  });
-  document.querySelectorAll('.dock__tab[data-dock]').forEach(b => {
-    b.addEventListener('click', () => {
-      if (state.screen !== b.dataset.dock) showScreen(b.dataset.dock);
-    });
-  });
-  const msMypage = document.getElementById('ms-mypage');
-  if (msMypage) msMypage.addEventListener('click', () => {
-    if (state.screen !== 'mypage') showScreen('mypage');
   });
 
   /* ≡ 메뉴 드로어: 열기·닫기(ESC · 배경 · 항목 클릭) + 로그인·바로가기 */
