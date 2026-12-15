@@ -2658,6 +2658,7 @@
   function openSheet(kind) {
     if (!el.sheet) { return; }
     el.sheet.hidden = false;
+    el.sheet.scrollTop = 0;
     el.sheet.setAttribute('data-kind', kind);
     if (kind === 'chart') {
       el.sheet.innerHTML = chartMarkup();
@@ -2672,7 +2673,7 @@
   }
 
   function closeSheet() {
-    if (!el.sheet) { return; }
+    if (!el.sheet || el.sheet.hidden) { return; }
     el.sheet.hidden = true;
     el.sheet.innerHTML = '';
     el.sheet.removeAttribute('data-kind');
@@ -2790,9 +2791,6 @@
       if (el.chartBtn) { el.chartBtn.addEventListener('click', function () { openSheet('chart'); }); }
       if (el.rankBtn) { el.rankBtn.addEventListener('click', function () { openRanking(); }); }
       if (el.restartBtn) { el.restartBtn.addEventListener('click', function () { restart(true); }); }
-      el.sheet.addEventListener('click', function (e) {
-        if (e.target && e.target.closest && e.target.closest('[data-sheet-close]')) { closeSheet(); }
-      });
       window.addEventListener('resize', function () { if (opened) { resize(); } });
       /* 폰을 돌리거나 판이 늦게 자리를 잡아도 바로 따라가도록 */
       if (window.ResizeObserver) {
@@ -2800,7 +2798,7 @@
         if (el.stage) { ro.observe(el.stage); }
       }
       window.addEventListener('keydown', function (e) {
-        if (!opened) { return; }
+        if (!opened || el.root.hidden) { return; }
         if (e.key === 'Escape') {
           if (el.sheet && !el.sheet.hidden) { closeSheet(); return; }
           if (S && S.tool) { selectTool(null); return; }
@@ -2918,4 +2916,3 @@
     }
   };
 })();
-
