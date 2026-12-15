@@ -131,6 +131,41 @@
   function clearSave(battleOnly) {
     try { window.localStorage.removeItem((window.YM_GAME_KEY_PREFIX || '') + (battleOnly ? battleSaveKey() : SAVE_KEY)); } catch (e) { /* 무시 */ }
   }
+  /* Save the terminal request, not a playable snapshot. A lost reply can be retried by run ID. */
+  function battleFinishKey() { return battleSaveKey() + ':finish'; }
+  function readBattleFinish() {
+    if (!opts.rankingPlayer || !opts.battleApi) { return null; }
+    var p = storeGet(battleFinishKey(), null);
+    if (!p || p.player !== opts.rankingPlayer || !p.runId || !Number.isInteger(p.turns) ||
+        p.turns < 1 || p.turns > 10000 || !Array.isArray(p.pops) || !Array.isArray(p.drops) ||
+        p.pops.length !== p.turns || p.drops.length !== p.turns ||
+        (p.mode !== 'solo' && p.mode !== 'challenge')) { return null; }
+    return p;
+  }
+  function rememberBattleFinish() {
+    var p = { player: S.rankingPlayer, runId: S.battle.runId, mode: S.battle.mode,
+      turns: S.shots, score: S.score, why: S.overWhy, pops: S.battle.log.slice(),
+      drops: S.battle.dropLog.slice(), dropped: S.battle.dropped || 0 };
+    storeSet(battleFinishKey(), p);
+    return p;
+  }
+  function clearBattleFinish(key, runId) {
+    var p = storeGet(key, null);
+    if (!p || p.runId !== runId) { return; }
+    try { window.localStorage.removeItem((window.YM_GAME_KEY_PREFIX || '') + key); } catch (e) { /* 무시 */ }
+  }
+  function restoreBattleFinish(p) {
+    S.rankingPlayer = p.player;
+    S.battle = { mode:p.mode, runId:p.runId, log:p.pops, dropLog:p.drops, dropped:p.dropped,
+      targetShots:[], ownShots:[], saved:0 };
+    S.shots = p.turns;
+    S.score = p.score;
+    S.over = true;
+    S.overWhy = p.why;
+    S.finish = p;
+    showOver();
+  }
+
   function readSave(key) {
     var sv = storeGet(key || SAVE_KEY, null);
     if (!sv || typeof sv !== 'object') { return null; }
@@ -680,9 +715,11 @@
 
   function gameOver(why) {
     if (S.over) { return; }
-    clearSave(!!S.battle);
     S.over = true;
     S.overWhy = why;
+    if (S.battle && S.battle.runId && S.rankingPlayer) { S.finish = rememberBattleFinish(); }
+    // Keep a prior playable checkpoint if the device cannot persist the terminal request.
+    if (!S.finish || readBattleFinish()?.runId === S.finish.runId) { clearSave(!!S.battle); }
     S.running = false;
     cancelAnimationFrame(S.raf);
     showOver();
@@ -1093,8 +1130,8 @@
   function currentResultHtml() {
     var res = S.res;
     if (S.battle) {
-      if (S.submitState.pending) { return '배틀 기록을 올리는 중이에요…'; }
-      if (S.battleError) { return '배틀 기록을 올리지 못했어요 · ' + escapeHtml(S.battleError) + ' <button type="button" class="gd-btn" data-battle-retry>다시 저장</button>'; }
+      if (S.submitState.pending) { return '배틀 기록을 확인하는 중이에요…'; }
+      if (S.battleError) { return '배틀 기록을 올리지 못했어요 · ' + escapeHtml(S.battleError) + ' <button type="button" class="gd-btn" data-battle-retry>다시 저장</button> <button type="button" class="gd-btn" data-battle-discard>이 판 포기</button>'; }
       var br = S.battleResult;
       if (br) {
         if (br.result === 'win') { return '⚔️ <b>도전 성공!</b> 생존 <b>' + fmt(S.shots) + '</b>턴으로 순위표에 올랐어요'; }
@@ -1183,19 +1220,47 @@
     });
   }
   function submitBattle() {
-    var mine = S;
-    if (mine.submitState.pending) { return; }
+    var mine = S, requested = opts, p = mine.finish;
+    if (!p || mine.submitState.pending) { return; }
+    var key = battleFinishKey();
     mine.submitState.pending = true;
     mine.battleError = null;
     refreshOverResult(mine);
-    opts.battleApi.end(mine.battle.runId, mine.shots, mine.battle.log, mine.battle.dropped || 0, mine.battle.dropLog || []).then(function (res) {
+    requested.battleApi.end(p.runId, p.turns, p.pops, p.dropped, p.drops).then(function (res) {
+      if (!res || ['registered','not_registered','win','win_keep','win_no_slot','lose','expired'].indexOf(res.result) < 0) {
+        throw new Error('저장 결과를 확인하지 못했어요.');
+      }
+      clearBattleFinish(key, p.runId);
+      mine.finish = null;
       mine.submitState.pending = false;
-      mine.battleResult = res || null;
-      battle.status = 'idle';   // 순위가 바뀌었을 수 있어 다음엔 다시 불러옴
+      mine.battleResult = res;
+      if (opts === requested) { battle.status = 'idle'; }
       refreshOverResult(mine);
     }).catch(function (err) {
       mine.submitState.pending = false;
       mine.battleError = String((err && err.message) || '기록하지 못했어요.');
+      refreshOverResult(mine);
+    });
+  }
+  function discardBattleFinish() {
+    var mine = S, requested = opts, p = mine.finish;
+    if (!p || mine.submitState.pending || typeof requested.battleApi.abandon !== 'function' ||
+        !window.confirm('이 판의 저장되지 않은 결과를 포기할까요?')) { return; }
+    var key = battleFinishKey();
+    mine.submitState.pending = true;
+    refreshOverResult(mine);
+    requested.battleApi.abandon(p.runId).then(function (res) {
+      if (!res || res.ok !== true) { throw new Error('포기 여부를 확인하지 못했어요.'); }
+      clearBattleFinish(key, p.runId);
+      if (S !== mine || opts !== requested || el.root.hidden) { return; }
+      mine.finish = null;
+      if (el.rankBtn) { el.rankBtn.disabled = false; }
+      hide(el.over);
+      opts.battle = null;
+      loadBattle(true);
+    }).catch(function () {
+      mine.submitState.pending = false;
+      mine.battleError = '이 판을 포기하지 못했어요. 이미 저장됐을 수 있으니 다시 저장을 눌러 확인해 주세요.';
       refreshOverResult(mine);
     });
   }
@@ -1206,6 +1271,11 @@
       box.innerHTML = currentResultHtml();
       var retry = $('[data-battle-retry]', box);
       if (retry) { retry.addEventListener('click', submitBattle); }
+      var discard = $('[data-battle-discard]', box);
+      if (discard) { discard.addEventListener('click', discardBattleFinish); }
+      var rank = $('#bb-over-rank', el.over);
+      if (rank && mine.battle) { rank.disabled = !!mine.finish; }
+      if (el.rankBtn && mine.battle) { el.rankBtn.disabled = !!mine.finish; }
     }
   }
 
@@ -1272,6 +1342,7 @@
   var battle = { status: 'idle', data: null, message: '' };
 
   function loadBattle(openNow) {
+    if (S && S.finish) { return; }
     if (!opts.live || !opts.battleApi || typeof opts.battleApi.status !== 'function') {
       battle = { status: 'guest', data: null, message: '' };
       if (openNow) { openSheet('battle'); }
@@ -1375,6 +1446,7 @@
   }
 
   function startBattle(mode, targetRunId) {
+    if (readBattleFinish()) { return; }
     if (!opts.battleApi || typeof opts.battleApi.start !== 'function') { return; }
     battle.status = 'loading';
     openSheet('battle');
@@ -1562,6 +1634,7 @@
     bind();
     loadSprites();
     el.root.hidden = false;
+    if (el.rankBtn) { el.rankBtn.disabled = false; }
     window.YM_GAME_ACTIVE = true;   // 게임이 떠 있는 동안 앱 업데이트 안내·자동 전환을 미룹니다
     document.body.classList.add('is-game-open');
     if (S) { cancelAnimationFrame(S.raf); }
@@ -1574,7 +1647,10 @@
     if (opts.autoLobby) {
       el.rankBtn.textContent = '⚔️ 도전 목록';
       el.restartBtn.style.display = 'none';
-      paintHud(); draw(); loadBattle(true); return;
+      paintHud(); draw();
+      var finished = readBattleFinish();
+      if (finished) { restoreBattleFinish(finished); } else { loadBattle(true); }
+      return;
     }
     if (ranking.status === 'idle') { loadRanking(); }
     if (window.YM_TIERS) { window.YM_TIERS.update('bobble', 0); }   /* 구간 보상표(준형 님 12/7 15:18) */
