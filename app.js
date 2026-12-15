@@ -293,31 +293,12 @@ function validNick(nick) {
   return /^[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_]{2,10}$/.test(nick.trim());
 }
 
-const MP_PERSON_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" focusable="false"><circle cx="12" cy="8.3" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 20c.9-3.4 3.7-5.3 7.1-5.3s6.2 1.9 7.1 5.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-
-/* 상단 1줄 마이페이지 버튼과 마이페이지 화면을 로그인 상태에 맞춰 그립니다. */
+/* 로그인 상태에 맞춰 안내문과 홈 맨 아래 MY SPACE 뱃지를 다시 그립니다. */
 function renderAuth() {
-  const label = document.getElementById('mypage-label');
-  const ava = document.getElementById('mypage-ava');
-  const btn = document.getElementById('mypage-btn');
-  if (state.user) {
-    const name = displayNameOf() || '내 계정';
-    if (label) label.textContent = name + ' 님';
-    if (ava) ava.textContent = (name || '내').slice(0, 1);
-    if (btn) {
-      btn.classList.add('is-authed');
-      btn.setAttribute('aria-label', name + ' · 마이페이지');
-    }
-    setAuthNote('냉장고와 레시피가 내 계정에 저장되고 있어요');
-  } else {
-    if (label) label.textContent = '마이페이지';
-    if (ava) ava.innerHTML = MP_PERSON_ICON;
-    if (btn) {
-      btn.classList.remove('is-authed');
-      btn.setAttribute('aria-label', '로그인 · 마이페이지');
-    }
-    setAuthNote('로그인하면 냉장고가 계정에 저장돼요');
-  }
+  setAuthNote(state.user
+    ? '냉장고와 레시피가 내 계정에 저장되고 있어요'
+    : '로그인하면 냉장고가 계정에 저장돼요');
+  renderMySpace();
   renderMypage();
 }
 
@@ -846,8 +827,9 @@ function renderFridgeRecipes(names) {
   wrap.innerHTML = urgentHtml + readyHtml;
 }
 
-/* 냉장고 탭에 임박 표시 점 */
+/* 냉장고 탭에 임박 표시 점 + 홈 맨 아래 MY SPACE 뱃지 */
 function updateTabBadge() {
+  renderMySpace();
   const tab = document.querySelector('.tabbar .tab[data-screen="fridge"]');
   if (!tab) return;
   const urgent = state.user && state.fridge.some(f => {
@@ -855,6 +837,14 @@ function updateTabBadge() {
     return d !== null && d <= 1;
   });
   tab.classList.toggle('has-urgent', !!urgent);
+}
+
+/* 홈 맨 아래 NYAMKONG · MY SPACE 카드 뱃지 — 실제 냉장고·로그인 상태를 따라갑니다. */
+function renderMySpace() {
+  const count = document.getElementById('ms-fridge-count');
+  if (count) count.textContent = '재료 ' + (state.fridge || []).length + '개';
+  const who = document.getElementById('ms-mypage-badge');
+  if (who) who.textContent = state.user ? (displayNameOf() || '내 계정') + ' 님' : '로그인하기';
 }
 
 /* ---------- 렌더: 목록 ---------- */
@@ -1583,18 +1573,16 @@ function syncTopMenu(name) {
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   var onMypage = name === 'mypage';
-  var mepill = document.getElementById('mypage-btn');
-  if (mepill) {
-    mepill.classList.toggle('is-active', onMypage);
-    mepill.classList.toggle('is-on', onMypage);
-    if (onMypage) mepill.setAttribute('aria-current', 'page'); else mepill.removeAttribute('aria-current');
-  }
-  var fridgeCell = document.getElementById('fridge-shortcut');
-  if (fridgeCell) {
-    var onFridge = name === 'fridge';
-    fridgeCell.classList.toggle('is-on', onFridge);
-    if (onFridge) fridgeCell.setAttribute('aria-current', 'page'); else fridgeCell.removeAttribute('aria-current');
-  }
+  /* 하단 플로팅 메뉴바 — 지금 화면에 맞춰 활성 탭과 볼록 올라온 곡선을 함께 옮깁니다. */
+  var dockFor = name === 'games' ? 'games' : onMypage ? 'mypage' : name === HOME_SCREEN ? 'home' : 'recipes';
+  document.querySelectorAll('.dock__tab[data-dock]').forEach(function (b) {
+    var on = b.dataset.dock === dockFor;
+    b.classList.toggle('is-active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.dock__shape[data-dock-shape]').forEach(function (p) {
+    p.classList.toggle('is-on', p.dataset.dockShape === dockFor);
+  });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
     tabbar.hidden = inGames || name === HOME_SCREEN || onMypage;
@@ -1748,6 +1736,15 @@ function bind() {
   });
   document.getElementById('fridge-shortcut').addEventListener('click', () => {
     if (state.screen !== 'fridge') showScreen('fridge');
+  });
+  document.querySelectorAll('.dock__tab[data-dock]').forEach(b => {
+    b.addEventListener('click', () => {
+      if (state.screen !== b.dataset.dock) showScreen(b.dataset.dock);
+    });
+  });
+  const msMypage = document.getElementById('ms-mypage');
+  if (msMypage) msMypage.addEventListener('click', () => {
+    if (state.screen !== 'mypage') showScreen('mypage');
   });
 
   /* ≡ 메뉴 드로어: 열기·닫기(ESC · 배경 · 항목 클릭) + 로그인·바로가기 */
