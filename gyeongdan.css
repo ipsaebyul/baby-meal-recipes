@@ -575,3 +575,19 @@
 .gd-rank__wl, .gd-rank__sep { color: #A3937F; }
 .gd-rank__poop { color: #C08A3E; }
 .gd-rank__empty { border-color: #E8D4BC; background: #FFFDF8; color: #8A6A5C; }
+
+/* Keep the exit within reach even when the guide/ranking is scrolled. */
+:is(#gd-sheet, #sp-sheet, #sm-sheet, #bb-sheet, #mr-sheet) .gd-sheet__head {
+  position: sticky;
+  top: -1px;
+  z-index: 2;
+  flex: none;
+  background: #FFFDF8;
+  box-shadow: 0 -14px #FFFDF8;
+  border-radius: 12px;
+}
+:is(#gd-sheet, #sp-sheet, #sm-sheet, #bb-sheet, #mr-sheet) .gd-sheet__close {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
