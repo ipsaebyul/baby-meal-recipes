@@ -475,7 +475,36 @@ const GAMES_SCREEN = 'games';
 let navFromPop = false;
 let exitArmUntil = 0;
 
+// Browser Back dismisses the innermost visible layer before changing screens.
+const GAME_EXIT_LAYERS = [
+  ['gyeongdan', 'gd-sheet'], ['sinsupang', 'sp-sheet'], ['sinsumoa', 'sm-sheet'],
+  ['bobble', 'bb-sheet'], ['mamarun', 'mr-sheet']
+];
+function closeTopOverlay() {
+  if (!document.getElementById('auth-modal').hidden) { closeAuth(); return true; }
+  if (!document.getElementById('guide-modal').hidden) { closeGuides(); return true; }
+  if (!document.getElementById('nx-drawer').hidden) { closeNxDrawer(); return true; }
+  for (const [rootId, sheetId] of GAME_EXIT_LAYERS) {
+    const root = document.getElementById(rootId);
+    if (!root || root.hidden) continue;
+    const sheet = document.getElementById(sheetId);
+    const sheetClose = sheet && !sheet.hidden && sheet.querySelector('[data-sheet-close], [data-guide-close]');
+    const gameClose = document.getElementById(rootId + '-close');
+    const button = sheetClose || gameClose;
+    if (!button) return false;
+    button.click(); // Use each layer's close path to preserve pause/resume, saves, and battle return behavior.
+    return true;
+  }
+  return false;
+}
+
 window.addEventListener('popstate', (e) => {
+  if (closeTopOverlay()) {
+    exitArmUntil = 0;
+    // Restore the active screen entry consumed by Back, without re-rendering or losing a draft.
+    try { history.pushState({ s: state.screen, d: state.detailId, ...(state.screen === HOME_SCREEN ? { trap: 1 } : {}) }, ''); } catch (err) {}
+    return;
+  }
   const st = e.state;
   if (st && st.s) {
     if (st.s === HOME_SCREEN && !st.trap) {
