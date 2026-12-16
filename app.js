@@ -1259,7 +1259,7 @@ const GUIDE_DATA = {
         label: '가을',
         lead: '단호박과 배가 달아지는 계절. 자연스러운 단맛으로 간을 대신할 수 있어요.',
         items: [
-          ['단호박', '쪄서 으깨면 19개월에도 인기 반찬이에요. 씨를 빼고 껍질째 쪄도 좋아요.'],
+          ['단호박', '쪄서 으깨면 유아식 시기에도 인기 반찬이에요. 씨를 빼고 껍질째 쪄도 좋아요.'],
           ['브로콜리', '송이 부분만 잘게 다져 데치면 부드러워요. 줄기는 섬유가 질겨요.'],
           ['배', '강판에 갈아 소고기 밑간에 쓰면 양념 없이도 달콤해요.'],
           ['사과', '익혀서 주면 소화가 편해요. 생사과는 잘게 썰어 한입 크기로.'],
@@ -1344,11 +1344,60 @@ const GUIDE_DATA = {
   mama_care: {
     title: '엄마, 걱정말아요',
     art: 'assets/guide_mama_care.png',
-    desc: '밥을 안 먹을 때, 편식이 시작됐을 때, 지칠 때',
+    desc: '밥을 안 먹을 때, 식탁의 마음가짐, 편식, 지칠 때',
     tabs: [
       {
         label: '밥을 안 먹을 때',
-        lead: '19개월쯤이면 성장 속도가 느려지면서 입이 짧아 보이는 때예요. 한 끼 적게 먹는다고 아이가 굶는 건 아니에요.',
+        stages: [
+          {
+            label: '초기 4~6m',
+            lead: '원래 모유·분유만 빨아 먹던 아기가 처음 숟가락과 낯선 식감을 만나는 4~6개월 시기예요.',
+            items: [
+              ['혀 내밀기 반사', '아직 입안에 든 것을 혀로 밀어내는 반사가 남아 있어요. 거부가 아니라 서툰 연습이에요.'],
+              ['수유 직후 배부름', '방금 모유·분유를 먹어 배가 부르면 입을 닫기 쉬워요. 수유 사이 살짝 출출할 때 시도해 보세요.'],
+              ['너무 배고파도 짜증', '젖병처럼 바로 삼키지 못해 배고플 때 울고 보채요. 기분 좋은 시간대에 한두 숟가락부터요.'],
+              ['하루 1~2숟가락부터', '주 영양원은 아직 모유·분유예요. 숟가락에 모유·분유를 살짝 묻혀 익숙한 맛으로 시작해요.'],
+            ],
+            tip: '처음엔 잘 먹는 게 아니라 ‘숟가락을 만나는 연습’이에요. 뱉더라도 며칠 쉬었다가 다시 해 보세요.',
+          },
+          {
+            label: '중기 7~9m',
+            lead: '수유량이 많아 배가 덜 고프거나, 알갱이·고기 질감으로 넘어가며 낯설어하는 7~9개월 시기예요.',
+            items: [
+              ['수유로 배가 덜 고플 때', '모유·분유 비중이 높으면 이유식 때 배가 덜 고파요. 수유 간격을 조금 띄워 살짝 출출할 때 주세요.'],
+              ['갑자기 커진 입자감', '고운 미음에서 알갱이·고기 질감으로 넘어가며 헛구역질하거나 뱉을 수 있어요. 입자는 천천히 키워 주세요.'],
+              ['고기 질감·냄새', '퍽퍽한 고기는 곱게 다져 주고 양파·무로 잡내를 잡아 주면 부드럽게 잘 넘어가요.'],
+              ['이앓이 시작', '잇몸이 붓고 불편해 일시적으로 안 먹을 수 있어요. 차갑지 않은 부드러운 메뉴로 며칠 지켜봐 주세요.'],
+            ],
+            tip: '거부는 대부분 ‘질감’이나 ‘수유 타이밍’ 때문이에요. 입자를 반 단계만 낮춰도 다시 잘 먹는 경우가 많아요.',
+          },
+          {
+            label: '말기 10~12m',
+            lead: '간식·수유로 배가 차거나, 호기심과 “내가 할래!” 자기주도가 커지는 10~12개월 시기예요.',
+            items: [
+              ['간식·수유로 배가 참', '간식이나 수유가 잦으면 주식인 밥을 밀어내요. 밥 전 1~2시간은 간식·수유를 쉬어 주세요.'],
+              ['스스로 먹고 싶은 욕구', '숟가락을 뺏거나 손으로 만지려 하면 아기용 숟가락을 하나 더 쥐여 주고 핑거푸드를 곁들여요.'],
+              ['호기심·산만함', '장난감이나 TV가 있으면 금세 고개를 돌려요. 식탁은 단순하게, 한 끼는 20~30분이면 정리해요.'],
+              ['물·국에 말아주지 않기', '안 먹는다고 말아 주면 씹는 연습이 안 돼요. 힘들어하면 진밥 물기만 살짝 늘려 주세요.'],
+            ],
+            tip: '서서히 모유·분유에서 밥이 주식으로 바뀌는 때예요. 흘려도 직접 먹어 보게 두면 식사 흥미가 살아나요.',
+          },
+          {
+            label: '유아식 돌+',
+            lead: '돌이 지나면 성장 속도가 느려져 몸이 필요한 열량이 줄며 자연스럽게 입이 짧아 보이는 시기예요.',
+            items: [
+              ['자연스러운 ‘밥태기’', '아기 때만큼 빨리 크지 않아 덜 먹는 게 정상이에요. 한 끼 적게 먹는다고 굶는 건 아니에요.'],
+              ['하루보다 일주일로', '오늘 덜 먹었어도 일주일 안에 잘 먹는 날이 섞여 있다면 괜찮아요.'],
+              ['간식·우유로 채우지 않기', '안 먹는다고 우유나 간식을 바로 주면 다음 끼도 배가 안 고파 악순환이 돼요.'],
+              ['선택권과 20~30분 규칙', '“당근 먹을래, 계란 먹을래?” 둘 중 하나를 고르게 하고, 30분이 지나면 미련 없이 치워 주세요.'],
+            ],
+            tip: '단, 체중이 줄거나 2주 이상 물도 못 마실 정도로 안 먹고 기운이 없다면 소아과 상담이 우선이에요.',
+          },
+        ],
+      },
+      {
+        label: '식탁의 마음가짐',
+        lead: '아이가 적게 먹어 마음이 조급해질 때, 오늘 한 끼가 전부가 아니라는 걸 먼저 떠올려 보세요.',
         items: [
           ['하루가 아니라 일주일로', '그 주에 잘 먹은 날이 있으면 괜찮아요. 아이는 며칠 단위로 먹어요.'],
           ['20~30분이면 정리', '안 먹으면 내려놓아도 돼요. 길게 앉혀 두면 식탁이 힘든 곳이 돼요.'],
@@ -1386,14 +1435,14 @@ const GUIDE_DATA = {
   },
 };
 
-const guideState = { view: 'index', key: null, tab: 0, returnFocus: null };
+const guideState = { view: 'index', key: null, tab: 0, stage: 0, returnFocus: null };
 
 function openGuides(key) {
   const modal = document.getElementById('guide-modal');
   if (!modal) return;
   guideState.returnFocus = document.activeElement;
   if (key && GUIDE_DATA[key]) {
-    if (guideState.view !== 'detail' || guideState.key !== key) guideState.tab = 0;
+    if (guideState.view !== 'detail' || guideState.key !== key) { guideState.tab = 0; guideState.stage = 0; }
     guideState.view = 'detail';
     guideState.key = key;
   } else {
@@ -1480,7 +1529,7 @@ function renderGuide() {
 
   body.replaceChildren();
   const tabs = document.createElement('div');
-  tabs.className = 'guide-tabs';
+  tabs.className = 'guide-tabs' + (guide.tabs.some(t => t.label.length > 6) ? ' guide-tabs--wrap' : '');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', guide.title + ' 단계');
   guide.tabs.forEach((t, i) => {
@@ -1495,14 +1544,38 @@ function renderGuide() {
   });
   body.append(tabs);
 
+  const hasStages = Array.isArray(tab.stages) && tab.stages.length > 0;
+  const stageIndex = hasStages ? Math.min(Math.max(guideState.stage || 0, 0), tab.stages.length - 1) : 0;
+  const content = hasStages ? tab.stages[stageIndex] : tab;
+  if (hasStages) {
+    const stageGroup = document.createElement('div');
+    stageGroup.className = 'guide-stages';
+    stageGroup.setAttribute('role', 'group');
+    stageGroup.setAttribute('aria-label', '시기 선택');
+    tab.stages.forEach((s, i) => {
+      const sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'guide-stage';
+      sb.dataset.guideStage = String(i);
+      sb.setAttribute('aria-pressed', i === stageIndex ? 'true' : 'false');
+      sb.textContent = s.label;
+      stageGroup.append(sb);
+    });
+    body.append(stageGroup);
+  }
+
+  const panel = document.createElement('div');
+  panel.className = 'guide-panel' + (hasStages ? ' guide-panel--stage' : '');
+  if (hasStages) panel.dataset.stage = String(stageIndex);
+
   const lead = document.createElement('p');
   lead.className = 'guide-lead';
-  lead.textContent = tab.lead;
-  body.append(lead);
+  lead.textContent = content.lead;
+  panel.append(lead);
 
   const list = document.createElement('ul');
   list.className = 'guide-list';
-  tab.items.forEach(([name, descText]) => {
+  content.items.forEach(([name, descText]) => {
     const li = document.createElement('li');
     const wrap = document.createElement('div');
     const b = document.createElement('b');
@@ -1513,7 +1586,7 @@ function renderGuide() {
     li.append(wrap);
     list.append(li);
   });
-  body.append(list);
+  panel.append(list);
 
   const tip = document.createElement('p');
   tip.className = 'guide-tip';
@@ -1532,9 +1605,10 @@ function renderGuide() {
     mark.textContent = '🌱';
   }
   const tipText = document.createElement('span');
-  tipText.textContent = tab.tip;
+  tipText.textContent = content.tip;
   tip.append(mark, tipText);
-  body.append(tip);
+  panel.append(tip);
+  body.append(panel);
 
   if (guide.foot) {
     const foot = document.createElement('p');
@@ -1844,7 +1918,15 @@ function bind() {
   const guideBody = document.getElementById('guide-body');
   if (guideBody) guideBody.addEventListener('click', e => {
     const tab = e.target.closest('[data-guide-tab]');
-    if (tab) { guideState.tab = Number(tab.dataset.guideTab) || 0; renderGuide(); return; }
+    if (tab) { guideState.tab = Number(tab.dataset.guideTab) || 0; guideState.stage = 0; renderGuide(); return; }
+    const stage = e.target.closest('[data-guide-stage]');
+    if (stage) {
+      guideState.stage = Number(stage.dataset.guideStage) || 0;
+      renderGuide();
+      const sel = guideBody.querySelector('.guide-stage[aria-pressed="true"]');
+      if (sel) sel.focus({ preventScroll: true });
+      return;
+    }
     const open = e.target.closest('[data-guide-open]');
     if (open) { openGuides(open.dataset.guideOpen); return; }
     if (e.target.closest('[data-guide-close]')) closeGuides();

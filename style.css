@@ -782,6 +782,32 @@ body {
 }
 .guide-tab[aria-selected="true"] { background: #D89AA0; border-color: #D89AA0; color: #FFFFFF; }
 .guide-tab:focus-visible { outline: 2px solid #A6705A; outline-offset: 2px; }
+/* 탭 라벨이 긴 안내서(엄마, 걱정말아요): 390px에서도 4탭이 잘리지 않게 2×2 */
+.guide-tabs--wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; overflow: visible; padding-bottom: 0; }
+.guide-tabs--wrap .guide-tab { min-width: 0; padding: 7px 6px; text-align: center; letter-spacing: -.02em; }
+
+/* 시기 선택 (밥을 안 먹을 때) */
+.guide-stages {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  margin: -4px 0 12px; padding: 4px;
+  background: #FAEBDB; border: 1px solid #F3DAC3; border-radius: 14px;
+}
+.guide-stage {
+  min-width: 0; padding: 7px 2px; border: 0; border-radius: 10px; background: transparent;
+  color: #8A6A56; font-family: inherit; font-size: 11px; font-weight: 780; letter-spacing: -.035em;
+  line-height: 1.25; white-space: nowrap; text-align: center; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.guide-stage[aria-pressed="true"] {
+  background: #FFFDF8; color: #B8566B;
+  box-shadow: 0 0 0 1px #F0C7CC, 0 1px 3px rgba(176, 110, 86, .16);
+}
+.guide-stage:focus-visible { outline: 2px solid #A6705A; outline-offset: 1px; }
+.guide-stage:active { transform: scale(.98); }
+.guide-panel--stage { animation: guideStageIn .18s ease-out; }
+@keyframes guideStageIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .guide-panel--stage { animation: none; } }
+@media (max-width: 359px) { .guide-stage { font-size: 10px; letter-spacing: -.045em; } }
 
 /* 내용 */
 .guide-lead {
