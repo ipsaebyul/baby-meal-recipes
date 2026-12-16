@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="사과를 넣고 삶은 아기 수육 일러스트">
+  <circle cx="100" cy="100" r="96" fill="#f6ecdc"/>
+  <ellipse cx="102" cy="151" rx="68" ry="12" fill="#deccb4" opacity=".55"/>
+  <ellipse cx="100" cy="118" rx="73" ry="39" fill="#fff9f0" stroke="#c8ad8e" stroke-width="4"/>
+  <ellipse cx="100" cy="119" rx="62" ry="28" fill="#f1e4cb"/>
+  <g fill="#dca891" stroke="#9b6859" stroke-width="3" stroke-linejoin="round">
+    <path d="M55 127q-3-8 5-15l17-14q6-5 14 0l16 9q7 4 1 11l-20 18q-6 5-14 2z"/>
+    <path d="M73 117q-3-7 4-14l18-15q6-5 14 0l17 9q7 4 1 11l-21 18q-6 5-14 2z"/>
+    <path d="M94 106q-3-7 4-14l17-15q7-5 15-1l17 9q7 4 1 11l-21 19q-6 5-14 2z"/>
+  </g>
+  <g fill="none" stroke="#f8d7bd" stroke-width="4" stroke-linecap="round"><path d="M61 123q8-8 17-15m2 5q8-8 18-15m3 6q10-10 18-17"/></g>
+  <path d="M130 132q10-21 26-21 8 1 2 9-9 13-28 12z" fill="#ffe8aa" stroke="#cb7666" stroke-width="3"/>
+  <path d="M128 141q16-12 30-13 6 3-1 8-15 9-29 5z" fill="#ffe8aa" stroke="#cb7666" stroke-width="3"/>
+  <g fill="none" stroke="#81a676" stroke-width="5" stroke-linecap="round"><path d="M42 120l6-2m0 13 5 2m61 7 6-3m31-39 5-3"/></g>
+  <g fill="none" stroke="#c7a78f" stroke-width="3" stroke-linecap="round"><path d="M79 76q-7-5-1-10t0-10m19 15q-7-5-1-10t0-10m20 16q-7-5-1-10t0-10"/></g>
+</svg>
