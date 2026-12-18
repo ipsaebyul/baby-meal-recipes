@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="고사리와 들깨가루를 곁들인 짧은 파스타 일러스트">
+  <circle cx="100" cy="100" r="96" fill="#f5ecdb"/>
+  <ellipse cx="101" cy="152" rx="69" ry="12" fill="#cabea5" opacity=".42"/>
+  <ellipse cx="100" cy="113" rx="74" ry="42" fill="#e2d2ec" stroke="#a691b1" stroke-width="3.5"/>
+  <ellipse cx="100" cy="109" rx="65" ry="33" fill="#fffaf2"/>
+  <ellipse cx="100" cy="108" rx="53" ry="25" fill="#e8cea2"/>
+  <g fill="none" stroke="#ac8561" stroke-width="7.5" stroke-linecap="round"><path d="M62 98q15-7 27 2m20-12q11 0 22 11m-40 18q12-7 23 5m20-13q9 1 11 9m-98-8q15 2 21 14"/></g>
+  <g fill="none" stroke="#f4d58e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M53 104q3-6 8 0t8 0t8 0m8-11q4-5 8 0t8 0t8 0m-32 28q3-5 7 0t8 0t8 0m6-14q3-5 7 0t8 0t8 0m-13 16q4-6 8 0t8 0t8 0m-10-28q4-6 8 0t8 0"/></g>
+  <g fill="#986a57"><circle cx="72" cy="90" r="3"/><circle cx="104" cy="112" r="3"/><circle cx="119" cy="94" r="3"/><circle cx="102" cy="128" r="2.7"/><circle cx="146" cy="107" r="2.6"/></g>
+  <g fill="#fef2d5"><circle cx="77" cy="109" r="1.6"/><circle cx="98" cy="101" r="1.6"/><circle cx="116" cy="113" r="1.8"/><circle cx="133" cy="103" r="1.6"/><circle cx="63" cy="116" r="1.7"/><circle cx="110" cy="96" r="1.6"/></g>
+  <g fill="none" stroke="#c1ab8d" stroke-width="2.8" stroke-linecap="round"><path d="M92 67q-7-6-2-10t-1-11m22 19q-6-5-1-10t0-9"/></g>
+  <path d="M46 54q4-7 10-1 2 4-2 8l-8 7-8-7q-5-5-1-9 5-3 9 2Z" fill="#edaca1"/>
+</svg>
