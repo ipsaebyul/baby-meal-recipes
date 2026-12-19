@@ -1,13 +1,13 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v85-first-meal-tools';
+const CACHE = 'baby-meal-v86-allergy-tab';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=85-first-meal-tools',
+  './style.css?v=86-allergy-tab',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
-  './app.js?v=85-first-meal-tools',
+  './app.js?v=86-allergy-tab',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
