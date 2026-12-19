@@ -1386,16 +1386,40 @@ const GUIDE_DATA = {
       {
         label: '알레르기',
         lead: '처음 새 재료를 만나는 날, 제일 걱정되는 게 알레르기죠. 정답처럼 정해진 스케줄보다는 우리 아기 컨디션과 반응을 살피며 천천히 가도 괜찮아요.',
-        items: [
-          ['기준보다 우리 아기 속도', '최근엔 알레르기를 유발하는 식품을 너무 늦추지 말라는 가이드라인도 많지만, 소아과 선생님마다 의견이 달라요. 아기 상태를 보며 굳이 위험하게 조기 테스트를 권하지 않는 분도 많고요. 인플루언서나 유행하는 스케줄을 꼭 쫓아가지 않아도 괜찮아요. 우리 아기 컨디션과 반응을 보며 천천히 가요.'],
-          ['언제, 어떻게 시작할까요', '병원 진료가 가능한 평일 오전·낮에, 아기 컨디션이 좋은 날(감기·예방접종 직후는 피해요) 시작해요. 한 번에 새 재료 1가지만 1/4작은술~1티스푼 소량으로 먹이고, 최소 2시간은 곁에서 살펴요.'],
-          ['간격은 유연하게', '초기엔 2~3일 간격으로 지켜봐요. 큰 무리가 없었다면 중기 이후엔 아기도 어느 정도 적응한 상태라 채소류는 하루, 단백질원(고기·생선·달걀·콩 등)만 3일 간격으로 테스트해도 괜찮아요. 이상 없던 재료는 식단에 꾸준히 넣어 유지해요.'],
-          ['속까지 완전히 익혀요', '모든 재료는 속까지 완전히 익혀야 해요. 특히 계란류는 익힘 상태를 꼭 확인하세요. 분유빵을 전자레인지로 만들 때는 기종에 따라 계란이 속까지 완전히 안 익는 경우도 있으니 각별히 주의해요.'],
-          ['주요 주의 식품', '달걀(특히 흰자), 우유·유제품, 밀, 대두(콩), 땅콩·견과류(가루나 부드러운 버터 형태), 생선, 갑각류·조개류, 메밀은 특히 하나씩 살펴보며 먹여요. 토마토·감귤류 같은 산성 식품은 알레르기보다 입가에 닿아 붉어지는 단순 접촉 자극인 경우도 많아요.'],
-          ['돌 전 꼭 지킬 것', '꿀은 보툴리누스균 위험으로 절대 금지예요. 마시는 생우유는 신장 부담·철분 문제로 돌 이후를 권장하고, 조리용 소량·요거트·치즈는 단계별로 괜찮아요.'],
-          ['반응이 보이면', '즉시 먹이던 재료를 멈추고, 먹인 음식·시간·양·피부 사진을 기록해요. 숨 가쁨·붓기·반복 구토 등 심한 반응이었다면 집에서 임의로 재시도하지 말고 소아과 상담을 먼저 받아요.'],
-          ['재테스트와 병원 검사', '첫 알레르기 확인 후 최소 한 달 뒤 재테스트에서도 동일한 증상이 나오면 돌 이후에 다시 테스트하도록 권장해요. 병원 알레르기 검사(혈액·피부반응검사 등)도 돌 이후에 권장해요.'],
-          ['응급 증상은 즉시 119', '숨쉬기 힘듦·쌕쌕거림, 혀·목 부기, 창백해지거나 축 처짐 같은 증상이 보이면 바로 119에 연락해요.'],
+        accordion: [
+          {
+            title: '1. 마음가짐 & 시작 원칙',
+            sub: '우리 아기 속도로 · 언제, 어떻게 시작할지',
+            items: [
+              ['기준보다 우리 아기 속도', '최근엔 알레르기를 유발하는 식품을 너무 늦추지 말라는 가이드라인도 많지만, 소아과 선생님마다 의견이 달라요. 아기 상태를 보며 굳이 위험하게 조기 테스트를 권하지 않는 분도 많고요. 인플루언서나 유행하는 스케줄을 꼭 쫓아가지 않아도 괜찮아요. 우리 아기 컨디션과 반응을 보며 천천히 가요.'],
+              ['언제, 어떻게 시작할까요', '병원 진료가 가능한 평일 오전·낮에, 아기 컨디션이 좋은 날(감기·예방접종 직후는 피해요) 시작해요. 한 번에 새 재료 1가지만 1/4작은술~1티스푼 소량으로 먹이고, 최소 2시간은 곁에서 살펴요.'],
+            ],
+          },
+          {
+            title: '2. 간격 & 완전 가열 (계란·분유빵)',
+            sub: '초기 2~3일 간격 · 중기 이후 채소는 하루',
+            items: [
+              ['간격은 유연하게', '초기엔 2~3일 간격으로 지켜봐요. 큰 무리가 없었다면 중기 이후엔 아기도 어느 정도 적응한 상태라 채소류는 하루, 단백질원(고기·생선·달걀·콩 등)만 3일 간격으로 테스트해도 괜찮아요. 이상 없던 재료는 식단에 꾸준히 넣어 유지해요.'],
+              ['속까지 완전히 익혀요', '모든 재료는 속까지 완전히 익혀야 해요. 특히 계란류는 익힘 상태를 꼭 확인하세요. 분유빵을 전자레인지로 만들 때는 기종에 따라 계란이 속까지 완전히 안 익는 경우도 있으니 각별히 주의해요.'],
+            ],
+          },
+          {
+            title: '3. 주의 식품 & 돌 전 금지',
+            sub: '달걀·우유·밀·땅콩 등 · 꿀은 절대 금지',
+            items: [
+              ['주요 주의 식품', '달걀(특히 흰자), 우유·유제품, 밀, 대두(콩), 땅콩·견과류(가루나 부드러운 버터 형태), 생선, 갑각류·조개류, 메밀은 특히 하나씩 살펴보며 먹여요. 토마토·감귤류 같은 산성 식품은 알레르기보다 입가에 닿아 붉어지는 단순 접촉 자극인 경우도 많아요.'],
+              ['돌 전 꼭 지킬 것', '꿀은 보툴리누스균 위험으로 절대 금지예요. 마시는 생우유는 신장 부담·철분 문제로 돌 이후를 권장하고, 조리용 소량·요거트·치즈는 단계별로 괜찮아요.'],
+            ],
+          },
+          {
+            title: '4. 반응 대처 · 재테스트 · 119',
+            sub: '즉시 중단·기록 · 한 달 뒤 재테스트 · 119',
+            items: [
+              ['반응이 보이면', '즉시 먹이던 재료를 멈추고, 먹인 음식·시간·양·피부 사진을 기록해요. 숨 가쁨·붓기·반복 구토 등 심한 반응이었다면 집에서 임의로 재시도하지 말고 소아과 상담을 먼저 받아요.'],
+              ['재테스트와 병원 검사', '첫 알레르기 확인 후 최소 한 달 뒤 재테스트에서도 동일한 증상이 나오면 돌 이후에 다시 테스트하도록 권장해요. 병원 알레르기 검사(혈액·피부반응검사 등)도 돌 이후에 권장해요.'],
+              ['응급 증상은 즉시 119', '숨쉬기 힘듦·쌕쌕거림, 혀·목 부기, 창백해지거나 축 처짐 같은 증상이 보이면 바로 119에 연락해요.'],
+            ],
+          },
         ],
         tip: '엄마, 너무 걱정하지 마세요. 알레르기 확인은 아기를 위한 시간이지 시험이 아니에요. 한 가지씩, 우리 아기 속도에 맞춰 천천히 가면 돼요.',
       },
@@ -1633,20 +1657,67 @@ function renderGuide() {
   lead.textContent = content.lead;
   panel.append(lead);
 
-  const list = document.createElement('ul');
-  list.className = 'guide-list';
-  content.items.forEach(([name, descText]) => {
-    const li = document.createElement('li');
-    const wrap = document.createElement('div');
-    const b = document.createElement('b');
-    b.textContent = name;
-    const span = document.createElement('span');
-    span.textContent = descText;
-    wrap.append(b, span);
-    li.append(wrap);
-    list.append(li);
-  });
-  panel.append(list);
+  const buildList = items => {
+    const list = document.createElement('ul');
+    list.className = 'guide-list';
+    items.forEach(([name, descText]) => {
+      const li = document.createElement('li');
+      const wrap = document.createElement('div');
+      const b = document.createElement('b');
+      b.textContent = name;
+      const span = document.createElement('span');
+      span.textContent = descText;
+      wrap.append(b, span);
+      li.append(wrap);
+      list.append(li);
+    });
+    return list;
+  };
+
+  if (Array.isArray(content.accordion) && content.accordion.length > 0) {
+    const acc = document.createElement('div');
+    acc.className = 'guide-acc';
+    content.accordion.forEach((group, gi) => {
+      const item = document.createElement('div');
+      item.className = 'guide-acc__item';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'guide-acc__toggle';
+      btn.dataset.guideAcc = '';
+      btn.id = 'guide-acc-btn-' + gi;
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', 'guide-acc-panel-' + gi);
+      const textBox = document.createElement('span');
+      textBox.className = 'guide-acc__text';
+      const accTitle = document.createElement('span');
+      accTitle.className = 'guide-acc__title';
+      accTitle.textContent = group.title;
+      textBox.append(accTitle);
+      if (group.sub) {
+        const accSub = document.createElement('span');
+        accSub.className = 'guide-acc__sub';
+        accSub.textContent = group.sub;
+        textBox.append(accSub);
+      }
+      const chev = document.createElement('span');
+      chev.className = 'guide-acc__chev';
+      chev.setAttribute('aria-hidden', 'true');
+      chev.textContent = '▾';
+      btn.append(textBox, chev);
+      const accPanel = document.createElement('div');
+      accPanel.className = 'guide-acc__panel';
+      accPanel.id = 'guide-acc-panel-' + gi;
+      accPanel.setAttribute('role', 'region');
+      accPanel.setAttribute('aria-labelledby', btn.id);
+      accPanel.hidden = true;
+      accPanel.append(buildList(group.items || []));
+      item.append(btn, accPanel);
+      acc.append(item);
+    });
+    panel.append(acc);
+  } else {
+    panel.append(buildList(content.items || []));
+  }
 
   const tip = document.createElement('p');
   tip.className = 'guide-tip';
@@ -1985,6 +2056,16 @@ function bind() {
       renderGuide();
       const sel = guideBody.querySelector('.guide-stage[aria-pressed="true"]');
       if (sel) sel.focus({ preventScroll: true });
+      return;
+    }
+    const accBtn = e.target.closest('[data-guide-acc]');
+    if (accBtn) {
+      const isOpen = accBtn.getAttribute('aria-expanded') === 'true';
+      accBtn.setAttribute('aria-expanded', String(!isOpen));
+      const accItem = accBtn.closest('.guide-acc__item');
+      if (accItem) accItem.classList.toggle('is-open', !isOpen);
+      const accPanel = document.getElementById(accBtn.getAttribute('aria-controls'));
+      if (accPanel) accPanel.hidden = isOpen;
       return;
     }
     const open = e.target.closest('[data-guide-open]');
