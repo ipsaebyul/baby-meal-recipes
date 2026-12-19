@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v91-tofu-link';
+const CACHE = 'baby-meal-v92-potato-starch-link';
 const SHELL = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const SHELL = [
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
-  './app.js?v=91-tofu-link',
+  './app.js?v=92-potato-starch-link',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
