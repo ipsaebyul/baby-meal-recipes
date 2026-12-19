@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=88-allergy-accordion">
+<link rel="stylesheet" href="style.css?v=93-mypage-living">
 <link rel="stylesheet" href="gyeongdan.css?v=5">
 <link rel="stylesheet" href="ssukssukpang.css?v=2">
 <link rel="stylesheet" href="ssukssukmoa.css?v=2">
@@ -359,104 +359,136 @@
       </div>
     </section>
 
-    <!-- 화면 6: 마이페이지 -->
-    <section id="screen-mypage" class="screen screen--mypage" aria-label="마이페이지">
-      <div class="games-hero mypage-hero">
-        <img src="assets/hero_living.webp" alt="깔끔한 펜선으로 그린 햇살 드는 포근한 거실 일러스트">
-        <h2>마이페이지</h2>
-        <p class="tagline">내 공간에서 천천히 챙겨 보세요</p>
-      </div>
+    <!-- 화면 6: 마이페이지 (2안 — 거실 감성 배너형) -->
+    <section id="screen-mypage" class="screen screen--mypage d2" aria-label="마이페이지">
 
-      <div class="mp-stack">
-
-        <!-- 1. 내 프로필 -->
-        <section class="mp-card" aria-labelledby="mp-h-profile">
-          <header class="mp-head">
-            <span class="mp-ico mp-ico--me" aria-hidden="true">👤</span>
-            <h3 id="mp-h-profile">내 프로필</h3>
-            <span class="mp-tag" id="mp-profile-tag">로그인 전</span>
-          </header>
-          <div id="mp-profile"></div>
-        </section>
-
-        <!-- 2. 포인트 정보 -->
-        <section class="mp-card" aria-labelledby="mp-h-point">
-          <header class="mp-head">
-            <span class="mp-ico mp-ico--point" aria-hidden="true">🍓</span>
-            <h3 id="mp-h-point">포인트 정보</h3>
-            <span class="mp-tag mp-tag--soft">이번 주</span>
-          </header>
-          <div class="mp-point">
-            <div class="mp-point__top">
-              <div>
-                <p class="mp-point__label">보유 포인트</p>
-                <p class="mp-point__value mp-point__value--soon"><strong id="mp-point-value">준비 중</strong></p>
-              </div>
-              <p class="mp-point__today">지난주 정산<b>월 04:00</b></p>
-            </div>
-            <p class="mp-point__soon">잔액 표시는 준비 중이에요. 지금까지 모은 포인트는 그대로 쌓이고 있어요.</p>
-            <ul class="mp-point__log">
-              <li><span>🍓 새 점수 구간마다</span><b>+500 P</b></li>
-              <li><span>🏆 주간 1~5위</span><b>1,000~600 P</b></li>
-              <li><span>🥄 그 주에 한 판이라도</span><b>+100 P</b></li>
-            </ul>
+      <!-- 거실 감성 상단 헤더 카드: 프로필 + 우리 아기 메모 -->
+      <section class="d2-living" aria-label="내 프로필">
+        <div class="d2-living__art">
+          <img src="assets/hero_living.webp" alt="햇살 드는 포근한 거실 일러스트">
+          <span class="d2-living__scrim" aria-hidden="true"></span>
+          <div class="d2-living__caption">
+            <span class="d2-living__chip">우리 집 거실</span>
+            <p>천천히 쉬어 가는 내 공간</p>
           </div>
-          <p class="mp-hint">게임마다 <b>주 최대 2,500P</b>(점수 구간 5개 × 500P)까지 모여요. 구간에 닿으면 10분 안에 들어오고, <b>주간 순위 상금과 참가상은 매주 월요일 04:00</b>에 지난주 기록으로 지급돼요.</p>
-        </section>
-
-        <!-- 3. 오늘의 운세 -->
-        <section class="mp-card" aria-labelledby="mp-h-luck">
-          <header class="mp-head">
-            <span class="mp-ico mp-ico--luck" aria-hidden="true">🌤️</span>
-            <h3 id="mp-h-luck">오늘의 운세</h3>
-            <span class="mp-date" id="mp-luck-date"></span>
-          </header>
-          <p class="mp-fortune" id="mp-fortune-text" aria-live="polite">띠나 별자리를 고르면 오늘의 응원 한 줄을 보여드려요.</p>
-          <p class="mp-chips__label">띠로 보기</p>
-          <div class="mp-chips" id="mp-chips-zodiac" role="group" aria-label="띠 선택"></div>
-          <p class="mp-chips__label">별자리로 보기</p>
-          <div class="mp-chips" id="mp-chips-star" role="group" aria-label="별자리 선택"></div>
-        </section>
-
-        <!-- 4. 우리 아이 메모 & 활동 요약 -->
-        <section class="mp-card" aria-labelledby="mp-h-baby">
-          <header class="mp-head">
-            <span class="mp-ico mp-ico--baby" aria-hidden="true">🥄</span>
-            <h3 id="mp-h-baby">우리 아이 메모</h3>
-            <span class="mp-tag mp-tag--soft">이 기기에 저장</span>
-          </header>
-          <p class="mp-memo is-empty" id="mp-baby-memo">우리 아이 태명·개월 수를 적어 보세요. 잘 먹는 메뉴나 피하는 재료를 같이 적어 두면 좋아요.</p>
+        </div>
+        <div class="d2-living__panel">
+          <div class="d2-who">
+            <span class="d2-ava" aria-hidden="true"><img src="assets/dock_icon_baby.png" alt=""></span>
+            <div class="d2-who__txt">
+              <p class="d2-who__hi" id="mp-who-hi"></p>
+              <p class="d2-who__sub" id="mp-who-sub"></p>
+            </div>
+            <button type="button" class="d2-iconbtn" id="mp-nick-pencil" aria-label="닉네임 바꾸기" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg>
+            </button>
+          </div>
+          <div class="d2-guest" id="mp-guest-box" hidden>
+            <p class="d2-guest__txt">로그인하면 <b>냉장고·레시피·포인트</b>가 내 계정에 저장돼요. 닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
+            <div class="d2-guest__btns">
+              <button type="button" class="btn btn-primary" id="mp-login" data-auth="login">로그인</button>
+              <button type="button" class="btn btn-ghost" id="mp-signup" data-auth="signup">회원가입</button>
+            </div>
+          </div>
+          <form class="mp-nickform" id="mp-nick-form" hidden>
+            <input class="mp-input" id="mp-nick-input" maxlength="10" placeholder="화면에 보일 이름 (2~10자)" autocomplete="nickname">
+            <button type="submit" class="mp-mini mp-mini--primary">저장</button>
+            <button type="button" class="mp-mini" id="mp-nick-cancel">취소</button>
+            <p class="mp-formnote">화면에 보이는 이름만 바뀌어요. 로그인할 때 쓰는 아이디와 게임 랭킹 이름은 그대로예요.</p>
+          </form>
+          <button type="button" class="d2-memo" id="mp-memo-open">
+            <span class="d2-memo__tag">우리 아기 메모</span>
+            <span class="d2-memo__txt" id="mp-baby-memo">우리 아기 특징·잘 먹는 메뉴를 적어두세요</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg>
+          </button>
           <form class="mp-memo-edit" id="mp-memo-form" hidden>
-            <textarea id="mp-memo-input" class="mp-textarea" rows="3" maxlength="120" placeholder="예: 태명, 개월 수, 잘 먹는 메뉴, 피하는 재료"></textarea>
+            <textarea id="mp-memo-input" class="mp-textarea" rows="3" maxlength="120" placeholder="예: 우리 아기 특징, 잘 먹는 메뉴, 피하는 재료"></textarea>
             <div class="mp-memo-edit__btns">
               <button type="button" class="mp-mini" id="mp-memo-cancel">취소</button>
               <button type="submit" class="mp-mini mp-mini--primary">메모 저장</button>
             </div>
           </form>
-          <button type="button" class="mp-link" id="mp-memo-open">메모 적기</button>
-          <div class="mp-stats">
-            <div class="mp-stat"><span>내 냉장고 재료</span><strong id="mp-stat-fridge">0</strong><em>가지</em></div>
-            <div class="mp-stat"><span>미니게임 최고점</span><strong id="mp-stat-best">0</strong><em>점</em></div>
-            <div class="mp-stat"><span>볼 수 있는 레시피</span><strong id="mp-stat-recipes">0</strong><em>개</em></div>
-          </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 5. 홈 화면에 추가 -->
-        <section class="mp-card mp-install" aria-labelledby="mp-h-install">
-          <header class="mp-head">
-            <span class="mp-ico mp-ico--install mp-ico--img" aria-hidden="true"><img src="icons/app/icon-192.png" alt=""></span>
-            <h3 id="mp-h-install">홈 화면에 추가</h3>
-            <span class="mp-tag mp-tag--soft" id="mp-install-tag">1분</span>
-          </header>
-          <p class="mp-install__desc" id="mp-install-desc">홈 화면에 두면 앱처럼 한 번에 열 수 있어요.</p>
-          <div class="mp-install__btns" id="mp-install-btns">
-            <button type="button" class="mp-install__btn" data-install="ios"><span aria-hidden="true">🍎</span>iPhone<small>Safari로 열기</small></button>
-            <button type="button" class="mp-install__btn" data-install="android"><span aria-hidden="true">🤖</span>Android<small>Chrome으로 열기</small></button>
-          </div>
-        </section>
+      <!-- 오늘 챙길 것 & 즐겨찾기 2칸 타일 -->
+      <section class="d2-tiles" aria-label="오늘 챙길 것과 즐겨찾기">
+        <button type="button" class="d2-tile d2-tile--warm" id="mp-tile-fridge">
+          <span class="d2-tile__ico" aria-hidden="true">⏰</span>
+          <span class="d2-tile__k">오늘 챙길 것</span>
+          <strong class="d2-tile__title">임박 재료 <em id="mp-tile-soon-count">0가지</em></strong>
+          <span class="d2-tile__desc" id="mp-tile-soon-desc">임박 재료 없음</span>
+          <span class="d2-tile__go">냉장고 열기
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>
+          </span>
+        </button>
+        <button type="button" class="d2-tile d2-tile--rose" id="mp-tile-fav">
+          <span class="d2-tile__ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 20.4S3.6 15.2 3.6 9.4C3.6 6.5 5.8 4.4 8.5 4.4c1.6 0 2.8.7 3.5 1.8.7-1.1 1.9-1.8 3.5-1.8 2.7 0 4.9 2.1 4.9 5 0 5.8-8.4 11-8.4 11z"/></svg>
+          </span>
+          <span class="d2-tile__k">즐겨찾기</span>
+          <strong class="d2-tile__title">모아보기 <em id="mp-tile-fav-count">0개</em></strong>
+          <span class="d2-tile__desc" id="mp-tile-fav-desc">저장한 레시피만 한눈에</span>
+          <span class="d2-tile__go">모아보기
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>
+          </span>
+        </button>
+      </section>
 
-        <p class="mp-note">냉장고·레시피는 계정에, 아이 메모와 운세 선택은 이 기기에 저장돼요.</p>
-      </div>
+      <!-- 기록·포인트 미니 배지 바 -->
+      <section class="d2-badges" aria-label="기록과 포인트">
+        <span class="d2-badge"><i aria-hidden="true">🍓</i>포인트 <b>준비 중</b></span>
+        <span class="d2-badge"><i aria-hidden="true">🏆</i>최고 <b id="mp-best-score">0점</b></span>
+        <span class="d2-badge"><i aria-hidden="true">🗓</i>정산 <b>월 04:00</b></span>
+      </section>
+
+      <!-- 접힌 운세 & 설정 아코디언 2줄 -->
+      <section class="d2-acc" aria-label="운세와 설정">
+        <div class="d2-acc__item">
+          <button type="button" class="d2-acc__row" id="mp-luck-toggle" data-acc-toggle aria-expanded="false" aria-controls="mp-luck-panel">
+            <span class="d2-acc__ico d2-acc__ico--sun" aria-hidden="true">🌤️</span>
+            <span class="d2-acc__txt"><b>오늘의 운세</b><small>띠·별자리로 응원 한 줄 · <span id="mp-luck-date"></span></small></span>
+            <svg class="d2-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
+          </button>
+          <div class="d2-acc__panel" id="mp-luck-panel" hidden>
+            <p class="mp-fortune" id="mp-fortune-text" aria-live="polite">띠나 별자리를 고르면 오늘의 응원 한 줄을 보여드려요.</p>
+            <p class="mp-chips__label">띠로 보기</p>
+            <div class="mp-chips" id="mp-chips-zodiac" role="group" aria-label="띠 선택"></div>
+            <p class="mp-chips__label">별자리로 보기</p>
+            <div class="mp-chips" id="mp-chips-star" role="group" aria-label="별자리 선택"></div>
+          </div>
+        </div>
+        <div class="d2-acc__item">
+          <button type="button" class="d2-acc__row" id="mp-settings-toggle" data-acc-toggle aria-expanded="false" aria-controls="mp-settings-panel">
+            <span class="d2-acc__ico d2-acc__ico--mute" aria-hidden="true">⚙️</span>
+            <span class="d2-acc__txt"><b>설정</b><small>닉네임 · 비밀번호 변경 · 홈 화면 추가 · 로그아웃</small></span>
+            <svg class="d2-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
+          </button>
+          <div class="d2-acc__panel" id="mp-settings-panel" hidden>
+            <div class="d2-set" id="mp-settings-authed" hidden>
+              <div class="d2-set__grid">
+                <button type="button" class="d2-setbtn" id="mp-nick-open"><span aria-hidden="true">✏️</span>닉네임 바꾸기</button>
+                <button type="button" class="d2-setbtn" id="mp-pw-open"><span aria-hidden="true">🔒</span>비밀번호 변경</button>
+                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true">🍎</span>홈 화면 추가<small>iPhone</small></button>
+                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true">🤖</span>홈 화면 추가<small>Android</small></button>
+              </div>
+              <p class="d2-set__note" id="mp-install-desc">홈 화면에 두면 앱처럼 한 번에 열 수 있어요.</p>
+              <button type="button" class="d2-setbtn d2-setbtn--quit" id="mp-logout">로그아웃</button>
+            </div>
+            <div class="d2-set" id="mp-settings-guest" hidden>
+              <p class="d2-set__note">로그인하면 냉장고·레시피·포인트가 내 계정에 저장돼요.</p>
+              <div class="d2-set__grid">
+                <button type="button" class="d2-setbtn d2-setbtn--primary" data-auth="login">로그인</button>
+                <button type="button" class="d2-setbtn" data-auth="signup">회원가입</button>
+                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true">🍎</span>홈 화면 추가<small>iPhone</small></button>
+                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true">🤖</span>홈 화면 추가<small>Android</small></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="mp-note d-note">냉장고·레시피는 계정에, 아이 메모와 운세 선택은 이 기기에 저장돼요.</p>
     </section>
 
   </main>
@@ -731,8 +763,8 @@
 <script src="ssukssukpang.js?v=7"></script>
 <script src="ssukssukmoa.js?v=3"></script>
 <script src="ssukssukbobble.js?v=6"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v92-potato-starch-link" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v93-mypage-living" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=92-potato-starch-link"></script>
+<script src="app.js?v=93-mypage-living"></script>
 </body>
 </html>

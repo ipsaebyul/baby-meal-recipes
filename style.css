@@ -1230,6 +1230,113 @@ body {
 .mp-point__value--soon { font-size: 18px; }
 .mp-point__value--soon strong { font-size: 18px; font-weight: 800; }
 
+/* ══════════════ 마이페이지 2안 — 거실 감성 배너형 (v89, 2026-12-20) ══════════════
+   · 거실 배너 카드(프로필 + 우리 아기 메모) → 2칸 타일 → 기록·포인트 배지 → 접힌 운세·설정 아코디언 */
+.d2 { padding-top: 2px; }
+.d2 button { -webkit-tap-highlight-color: transparent; }
+
+/* 거실 헤더 카드 */
+.d2-living { border-radius: 24px; border: 1.5px solid #F1DCC6; overflow: hidden; background: #FFF9F1; }
+.d2-living__art { position: relative; height: 118px; }
+.d2-living__art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
+.d2-living__scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 249, 238, .04) 35%, rgba(255, 247, 234, .55) 100%); }
+.d2-living__caption { position: absolute; left: 14px; top: 12px; display: flex; flex-direction: column; gap: 3px; }
+.d2-living__chip { align-self: flex-start; padding: 3px 9px; border-radius: 999px; border: 1px solid #F3DDD0; background: rgba(255, 253, 248, .92); font-size: 10px; font-weight: 800; letter-spacing: .02em; color: #A8646B; }
+.d2-living__caption p { align-self: flex-start; padding: 3px 9px; border-radius: 10px; border: 1px solid rgba(243, 221, 208, .9); background: rgba(255, 250, 242, .92); font-size: 11px; font-weight: 800; color: #6B4F42; }
+.d2-living__panel { position: relative; margin-top: -22px; padding: 14px 14px 13px; border-radius: 22px 22px 0 0; border-top: 1px solid #F6E6D2; background: linear-gradient(180deg, #FFFDF8 0%, #FFF9EF 100%); }
+
+.d2-who { display: flex; align-items: center; gap: 10px; }
+.d2-ava { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #FFFFFF; background: linear-gradient(150deg, #FFF3DC, #FDE3E0); box-shadow: 0 1px 4px rgba(160, 120, 90, .25); display: grid; place-items: center; overflow: hidden; }
+.d2-ava img { display: block; width: 42px; height: 42px; object-fit: contain; }
+.d2-who__txt { flex: 1 1 auto; min-width: 0; }
+.d2-who__hi { font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; color: #5E4A3E; line-height: 1.3; }
+.d2-who__hi span { margin-left: 4px; font-size: 11px; font-weight: 700; color: #B4777E; }
+.d2-who__sub { margin-top: 1px; font-size: 10.5px; color: #9A8574; }
+.d2-iconbtn { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #F0D9C4; background: #FFFDF8; color: #B08A7A; cursor: pointer; padding: 0; }
+.d2-iconbtn[hidden] { display: none; }
+.d2-iconbtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.d2-iconbtn:hover { border-color: #E4B8BC; }
+
+.d2-guest { margin-top: 10px; }
+.d2-guest[hidden] { display: none; }
+.d2-guest__txt { font-size: 11.5px; line-height: 1.55; color: #6B584C; word-break: keep-all; }
+.d2-guest__txt b { color: #A8646B; }
+.d2-guest__btns { display: flex; gap: 7px; margin-top: 8px; }
+.d2-guest__btns .btn { flex: 1 1 0; font-size: 12.5px; padding: 8px 10px; text-align: center; }
+
+.d2 .mp-nickform { margin-top: 10px; }
+.d2 .mp-nickform[hidden] { display: none; }
+
+.d2-memo { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 13px; border: 1px dashed #EBD3B8; background: #FFF6EA; text-align: left; cursor: pointer; }
+.d2-memo:hover { border-color: #E4B8BC; }
+.d2-memo__tag { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: #FDEEF0; font-size: 9.5px; font-weight: 800; color: #B4777E; white-space: nowrap; }
+.d2-memo__txt { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 600; line-height: 1.4; color: #6B584C; word-break: keep-all; }
+.d2-memo__txt.is-empty { color: #A9988A; }
+.d2-memo > svg { flex: 0 0 auto; width: 13px; height: 13px; fill: none; stroke: #B08A7A; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.d2 .mp-memo-edit[hidden] { display: none; }
+
+/* 오늘 챙길 것 & 즐겨찾기 2칸 타일 */
+.d2-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 11px; }
+.d2-tile { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 142px; padding: 12px 12px 11px; border-radius: 19px; text-align: left; cursor: pointer; }
+.d2-tile--warm { background: linear-gradient(165deg, #FFF9EF 0%, #FDF1E0 100%); border: 1.5px solid #F2DFC6; }
+.d2-tile--rose { background: linear-gradient(165deg, #FFF5F6 0%, #FCEBEE 100%); border: 1.5px solid #F3D9DD; }
+.d2-tile__ico { width: 32px; height: 32px; display: grid; place-items: center; margin-bottom: 8px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(160, 120, 90, .12); font-size: 15px; }
+.d2-tile--rose .d2-tile__ico svg { width: 17px; height: 17px; fill: #E08D97; }
+.d2-tile__k { font-size: 10px; font-weight: 800; letter-spacing: .02em; color: #B08A7A; }
+.d2-tile--rose .d2-tile__k { color: #C08590; }
+.d2-tile__title { margin-top: 2px; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: #5E4A3E; }
+.d2-tile__title em { font-style: normal; color: #B4777E; }
+.d2-tile__desc { margin-top: 3px; font-size: 10px; line-height: 1.45; color: #9A8574; word-break: keep-all; }
+.d2-tile__go { display: inline-flex; align-items: center; gap: 1px; margin-top: auto; padding-top: 8px; font-size: 10px; font-weight: 800; color: #A8646B; }
+.d2-tile--rose .d2-tile__go { color: #B8566B; }
+.d2-tile__go svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 기록·포인트 미니 배지 바 */
+.d2-badges { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 10px; padding: 8px 10px; border-radius: 16px; border: 1.5px solid #F1E2CE; background: #FFFBF4; }
+.d2-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #9A8574; white-space: nowrap; }
+.d2-badge i { font-style: normal; font-size: 11px; }
+.d2-badge b { font-size: 11px; font-weight: 800; color: #8A5B62; }
+.d2-badge + .d2-badge { padding-left: 8px; border-left: 1px solid #F1E2CE; }
+
+/* 접힌 운세 & 설정 아코디언 2줄 */
+.d2-acc { margin-top: 10px; border-radius: 18px; border: 1.5px solid #F0DEC9; background: #FFFFFF; overflow: hidden; }
+.d2-acc__row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 13px; border: 0; background: none; text-align: left; cursor: pointer; }
+.d2-acc__item + .d2-acc__item { border-top: 1px solid #F5E9DB; }
+.d2-acc__ico { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; font-size: 14px; }
+.d2-acc__ico--sun { background: #FDF3DE; }
+.d2-acc__ico--mute { background: #F3EFE9; }
+.d2-acc__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.d2-acc__txt b { font-size: 12.5px; font-weight: 800; color: #5E4A3E; }
+.d2-acc__txt small { font-size: 10px; line-height: 1.4; color: #9A8574; word-break: keep-all; }
+.d2-acc__row > svg { flex: 0 0 auto; width: 15px; height: 15px; fill: none; stroke: #B08A7A; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
+.d2-acc__item.is-open .d2-acc__chev { transform: rotate(180deg); }
+.d2-acc__panel { padding: 2px 13px 14px; border-top: 1px dashed #F3E6D6; }
+.d2-acc__panel[hidden] { display: none; }
+.d2-acc__panel .mp-fortune { margin-top: 10px; }
+.d2-acc__panel .mp-chips__label { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .d2-acc__row > svg { transition: none; } }
+
+/* 설정 펼침 내용 */
+.d2-set { padding-top: 11px; }
+.d2-set[hidden] { display: none; }
+.d2-set__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.d2-setbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 46px; padding: 7px 8px; border-radius: 12px; border: 1.5px solid #F0DEC9; background: #FFFCF6; font-family: inherit; font-size: 12px; font-weight: 700; color: #6B584C; cursor: pointer; }
+.d2-setbtn > span { font-size: 14px; line-height: 1.25; }
+.d2-setbtn small { font-size: 9.5px; font-weight: 600; color: #9A8574; }
+.d2-setbtn:hover { border-color: var(--accent); }
+.d2-setbtn--primary { background: var(--btn-bg); border-color: var(--btn-bg); color: #FFFFFF; }
+.d2-setbtn--quit { width: 100%; margin-top: 8px; flex-direction: row; gap: 4px; color: #A8646B; background: #FFF7F5; border-color: #F0D9D2; }
+.d2-set__note { font-size: 10.5px; line-height: 1.5; color: #9A8574; margin-top: 8px; word-break: keep-all; }
+.d2-set__note:first-child { margin-top: 0; margin-bottom: 8px; }
+.d2 .d-note { margin-top: 14px; padding: 0 4px 2px; font-size: 10.5px; line-height: 1.5; color: #B3A28F; text-align: center; word-break: keep-all; }
+
+@media (max-width: 355px) {
+  .d2-tile { padding: 10px 10px 10px; min-height: 136px; }
+  .d2-badge { font-size: 9.5px; gap: 3px; }
+  .d2-badge b { font-size: 10.5px; }
+  .d2-badge + .d2-badge { padding-left: 6px; }
+}
+
 /* ══════════ v59 상단바·서브 칩·드로어 + 하단 2등분 슬림 바 (2026-12-14) ══════════
    · 하단: 나의 냉장고 | 마이페이지 — 52px + safe-area
    본문은 하단 바에 가리지 않도록 #app padding-bottom 으로 자리를 비워 둡니다. */

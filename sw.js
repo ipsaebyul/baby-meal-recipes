@@ -1,13 +1,13 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v92-potato-starch-link';
+const CACHE = 'baby-meal-v93-mypage-living';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=88-allergy-accordion',
+  './style.css?v=93-mypage-living',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
-  './app.js?v=92-potato-starch-link',
+  './app.js?v=93-mypage-living',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',

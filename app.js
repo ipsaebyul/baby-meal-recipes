@@ -2439,44 +2439,110 @@ function mpIsStandalone() {
   return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 }
 
-function renderMypage() {
-  const box = document.getElementById('mp-profile');
-  if (!box) return;
-  box.innerHTML = state.user ? mpProfileAuthedHtml() : mpProfileGuestHtml();
-  const tag = document.getElementById('mp-profile-tag');
-  if (tag) {
-    tag.textContent = state.user ? '로그인 중' : '로그인 전';
-    tag.classList.toggle('mp-tag--ok', !!state.user);
+/* 오늘~3일 안에 써야 하는 냉장고 재료 (기한 임박 순) */
+function mpUrgentItems() {
+  return (state.fridge || [])
+    .map(f => ({ name: f.name, d: daysLeft(f.expires_on), label: expiryLabel(f.expires_on) }))
+    .filter(f => f.d !== null && f.d >= 0 && f.d <= 3)
+    .sort((a, b) => a.d - b.d);
+}
+
+function toggleMpAccordion(btn) {
+  const panel = document.getElementById(btn.getAttribute('aria-controls') || '');
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', String(!open));
+  if (panel) panel.hidden = open;
+  const item = btn.closest('.d2-acc__item');
+  if (item) item.classList.toggle('is-open', !open);
+}
+
+/* 즐겨찾기 모아보기: 레시피 탭을 즐겨찾기 필터가 켜진 상태로 엽니다. */
+function mpOpenFavorites() {
+  if (state.user) {
+    state.favoriteOnly = true;
+    state.category = '전체';
+    state.overlapOnly = false;
+    state.query = '';
+    const search = document.getElementById('search');
+    if (search) search.value = '';
+    state.page = 1;
+    renderFilters();
+    renderList();
   }
+  showScreen('recipes');
+}
+
+function renderMypage() {
+  const screen = document.getElementById('screen-mypage');
+  if (!screen) return;
+  const authed = !!state.user;
+  const name = displayNameOf() || '내 계정';
+
+  const hi = document.getElementById('mp-who-hi');
+  if (hi) {
+    hi.innerHTML = authed
+      ? `${mpEsc(name)} 님 <span>오늘도 반가워요</span>`
+      : '반가워요 <span>우리 집 거실에 오신 걸 환영해요</span>';
+  }
+  const sub = document.getElementById('mp-who-sub');
+  if (sub) {
+    sub.textContent = authed
+      ? `냉장고 ${(state.fridge || []).length}가지 · 볼 수 있는 레시피 ${(state.recipes || []).length}개`
+      : '로그인하면 냉장고와 레시피를 내 계정에 저장할 수 있어요';
+  }
+
+  const pencil = document.getElementById('mp-nick-pencil');
+  if (pencil) pencil.hidden = !authed;
+  const guestBox = document.getElementById('mp-guest-box');
+  if (guestBox) guestBox.hidden = authed;
+  const nickForm = document.getElementById('mp-nick-form');
+  if (!authed && nickForm) nickForm.hidden = true;
+  const setAuthed = document.getElementById('mp-settings-authed');
+  if (setAuthed) setAuthed.hidden = !authed;
+  const setGuest = document.getElementById('mp-settings-guest');
+  if (setGuest) setGuest.hidden = authed;
 
   renderMypageLuck();
 
   const memo = document.getElementById('mp-baby-memo');
   const memoText = mpMemoText();
   if (memo) {
-    memo.textContent = memoText || '우리 아이 태명·개월 수를 적어 보세요. 잘 먹는 메뉴나 피하는 재료를 같이 적어 두면 좋아요.';
+    memo.textContent = memoText || '우리 아기 특징·잘 먹는 메뉴를 적어두세요';
     memo.classList.toggle('is-empty', !memoText);
   }
   const memoOpen = document.getElementById('mp-memo-open');
-  if (memoOpen) memoOpen.textContent = memoText ? '메모 고치기' : '메모 적기';
+  if (memoOpen) memoOpen.setAttribute('aria-label', memoText ? '우리 아기 메모 고치기' : '우리 아기 메모 적기');
 
-  const setStat = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = Number(val || 0).toLocaleString('ko-KR');
-  };
-  setStat('mp-stat-fridge', (state.fridge || []).length);
-  setStat('mp-stat-best', mpBestScore());
-  setStat('mp-stat-recipes', (state.recipes || []).length);
-
-  const installTag = document.getElementById('mp-install-tag');
-  const installDesc = document.getElementById('mp-install-desc');
-  if (mpIsStandalone()) {
-    if (installTag) installTag.textContent = '설치됨';
-    if (installDesc) installDesc.textContent = '지금 홈 화면 앱으로 열고 있어요.';
-  } else {
-    if (installTag) installTag.textContent = '1분';
-    if (installDesc) installDesc.textContent = '홈 화면에 두면 앱처럼 한 번에 열 수 있어요.';
+  /* 오늘 챙길 것 — 임박 재료 개수와 상위 1~2개 */
+  const soon = authed ? mpUrgentItems() : [];
+  const soonCount = document.getElementById('mp-tile-soon-count');
+  const soonDesc = document.getElementById('mp-tile-soon-desc');
+  if (soonCount) soonCount.textContent = `${soon.length}가지`;
+  if (soonDesc) {
+    if (!authed) soonDesc.textContent = '로그인하면 임박 재료를 알려드려요';
+    else if (soon.length === 0) soonDesc.textContent = '임박 재료 없음';
+    else soonDesc.innerHTML = soon.slice(0, 2).map(f => `${mpEsc(f.name)} ${mpEsc(f.label)}`).join('<br>');
   }
+
+  /* 즐겨찾기 모아보기 */
+  const favCount = authed ? state.favorites.size : 0;
+  const favEl = document.getElementById('mp-tile-fav-count');
+  const favDesc = document.getElementById('mp-tile-fav-desc');
+  if (favEl) favEl.textContent = `${favCount}개`;
+  if (favDesc) {
+    favDesc.textContent = !authed
+      ? '로그인하면 저장한 레시피를 모아볼 수 있어요'
+      : (favCount === 0 ? '하트를 눌러 저장한 레시피를 모아보세요' : '저장한 레시피만 한눈에');
+  }
+
+  /* 기록·포인트 미니 배지 바 */
+  const best = document.getElementById('mp-best-score');
+  if (best) best.textContent = mpBestScore().toLocaleString('ko-KR') + '점';
+
+  const installDesc = document.getElementById('mp-install-desc');
+  if (installDesc) installDesc.textContent = mpIsStandalone()
+    ? '지금 홈 화면 앱으로 열고 있어요.'
+    : '홈 화면에 두면 앱처럼 한 번에 열 수 있어요.';
 }
 
 function openNickForm() {
@@ -2651,10 +2717,15 @@ function bindMypage() {
       const t = e.target.closest('button');
       if (!t) return;
       if (t.dataset.luck) { mpSetLuck(t.dataset.luckKind, t.dataset.luck); return; }
+      if (t.dataset.auth) { openAuth(t.dataset.auth); return; }
       if (t.dataset.install) { startInstall(t.dataset.install); return; }
+      if (t.hasAttribute('data-acc-toggle')) { toggleMpAccordion(t); return; }
+      if (t.id === 'mp-tile-fridge') { showScreen('fridge'); return; }
+      if (t.id === 'mp-tile-fav') { mpOpenFavorites(); return; }
       switch (t.id) {
         case 'mp-login': openAuth('login'); break;
         case 'mp-signup': openAuth('signup'); break;
+        case 'mp-nick-pencil': openNickForm(); break;
         case 'mp-nick-open': openNickForm(); break;
         case 'mp-nick-cancel': closeNickForm(); break;
         case 'mp-pw-open': openPwModal(); break;
