@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v99-dairy-garlic-links';
+const CACHE = 'baby-meal-v100-thigh-ingredient-link';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=99-dairy-garlic-links',
+  './app.js?v=100-thigh-ingredient-link',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
