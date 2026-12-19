@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v88-allergy-accordion';
+const CACHE = 'baby-meal-v89-ingredient-links';
 const SHELL = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const SHELL = [
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
-  './app.js?v=88-allergy-accordion',
+  './app.js?v=89-ingredient-links',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',

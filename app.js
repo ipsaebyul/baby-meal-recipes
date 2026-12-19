@@ -996,6 +996,9 @@ const SOY_SAUCE_PARTNER_URL = 'https://link.coupang.com/a/jsrImjPsd2';
 /* Match soy-sauce ingredients, not ingredient names that merely mention a sauce. */
 function ingredientPartnerUrl(name) {
   const key = name.replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
+  if (key === '감자') return "https://link.coupang.com/a/jB8C9ZBi6C";
+  if (key === '당근') return "https://link.coupang.com/a/jB8Kh1VOfY";
+  if (key === '현미유') return "https://link.coupang.com/a/jB8MKWTJOS";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
   if (key === '시금치') return 'https://link.coupang.com/a/jsVpVv1eTc';
