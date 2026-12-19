@@ -1589,7 +1589,7 @@ function renderGuide() {
 
   body.replaceChildren();
   const tabs = document.createElement('div');
-  tabs.className = 'guide-tabs' + (guide.tabs.some(t => t.label.length > 6) ? ' guide-tabs--wrap' : '');
+  tabs.className = 'guide-tabs' + (guide.tabs.some(t => t.label.length > 6) ? ' guide-tabs--wrap' : '') + (guide.tabs.length >= 6 ? ' guide-tabs--many' : '');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', guide.title + ' 단계');
   guide.tabs.forEach((t, i) => {

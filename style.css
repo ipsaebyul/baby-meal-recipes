@@ -782,6 +782,9 @@ body {
 }
 .guide-tab[aria-selected="true"] { background: #D89AA0; border-color: #D89AA0; color: #FFFFFF; }
 .guide-tab:focus-visible { outline: 2px solid #A6705A; outline-offset: 2px; }
+/* 탭이 6개인 안내서(처음 시작하는 이유식): 390px에서도 6탭이 한 줄에 다 들어오게 */
+.guide-tabs--many { gap: 4px; }
+.guide-tabs--many .guide-tab { padding: 6px 9px; letter-spacing: -.02em; }
 /* 탭 라벨이 긴 안내서(엄마, 걱정말아요): 390px에서도 4탭이 잘리지 않게 2×2 */
 .guide-tabs--wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; overflow: visible; padding-bottom: 0; }
 .guide-tabs--wrap .guide-tab { min-width: 0; padding: 7px 6px; text-align: center; letter-spacing: -.02em; }
