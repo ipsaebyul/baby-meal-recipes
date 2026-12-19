@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v94-minced-beef-link';
+const CACHE = 'baby-meal-v95-eggplant-onion-links';
 const SHELL = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const SHELL = [
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
-  './app.js?v=94-minced-beef-link',
+  './app.js?v=95-eggplant-onion-links',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
