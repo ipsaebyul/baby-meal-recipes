@@ -1005,11 +1005,14 @@ function ingredientPartnerUrl(name) {
   if (key === '소고기다짐육' || key === '다진소고기') return "https://link.coupang.com/a/jCaI7Y6L5U";
   if (key === '가지') return "https://link.coupang.com/a/jCa7K7ZXKS";
   if (key === '양파') return "https://link.coupang.com/a/jCa9wi4jo4";
+  if (/^(?:(?:계란|달걀)(?:노른자|흰자)?|노른자|흰자)$/.test(key)) return "https://link.coupang.com/a/jCcIiL03d6";
+  if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
   if (key === '시금치') return 'https://link.coupang.com/a/jsVpVv1eTc';
   if (key === '토마토퓨레') return 'https://link.coupang.com/a/jsVtcZhUIu';
   if (key === '참기름') return 'https://link.coupang.com/a/jsVzrdZODI';
+  if (key === '아기치즈') return "https://link.coupang.com/a/jCcDtmKEHk";
   if (key === '아기치즈또는모짜렐라' || /^(?:모짜렐라|모차렐라)(?:치즈)?$/.test(key)) return 'https://link.coupang.com/a/jsVLeZhG68';
   return /^(?:아기|유아)?간장$/.test(key) ? SOY_SAUCE_PARTNER_URL : null;
 }
