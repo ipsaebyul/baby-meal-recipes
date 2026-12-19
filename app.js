@@ -2684,9 +2684,9 @@ function renderMypage() {
       : (favCount === 0 ? '하트를 눌러 저장한 레시피를 모아보세요' : '저장한 레시피만 한눈에');
   }
 
-  /* 기록·포인트 미니 배지 바 */
+  /* 놀이 기록 & 포인트 카드 — 미니게임 최고 기록 */
   const best = document.getElementById('mp-best-score');
-  if (best) best.textContent = mpBestScore().toLocaleString('ko-KR') + '점';
+  if (best) best.innerHTML = mpBestScore().toLocaleString('ko-KR') + '<span class="d2-pc-cell__unit">점</span>';
 
   const installDesc = document.getElementById('mp-install-desc');
   if (installDesc) installDesc.textContent = mpIsStandalone()

@@ -1291,12 +1291,22 @@ body {
 .d2-tile--rose .d2-tile__go { color: #B8566B; }
 .d2-tile__go svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 기록·포인트 미니 배지 바 */
-.d2-badges { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 10px; padding: 8px 10px; border-radius: 16px; border: 1.5px solid #F1E2CE; background: #FFFBF4; }
-.d2-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #9A8574; white-space: nowrap; }
-.d2-badge i { font-style: normal; font-size: 11px; }
-.d2-badge b { font-size: 11px; font-weight: 800; color: #8A5B62; }
-.d2-badge + .d2-badge { padding-left: 8px; border-left: 1px solid #F1E2CE; }
+/* 놀이 기록 & 포인트 카드 (v97 — 시안 1번) */
+.d2-pointcard { margin-top: 10px; padding: 13px 13px 12px; border-radius: 18px; border: 1.5px solid #F0DEC9; background: #FFFFFF; }
+.d2-pointcard__head { display: flex; align-items: center; gap: 9px; }
+.d2-pointcard__ico { flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: #FBEDEF; font-size: 15px; line-height: 1; }
+.d2-pointcard__title { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; color: #5E4A3E; }
+.d2-pointcard__pill { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 22px; padding: 0 4px; border-radius: 999px; background: #F8F1E7; font-size: 10px; font-weight: 700; letter-spacing: -.02em; color: #9A8574; white-space: nowrap; }
+.d2-pointcard__box { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; border-radius: 14px; border: 1.5px solid #F4E0D8; background: linear-gradient(90deg, #FDF3F3 0%, #FEF6F0 50%, #FFF8EF 100%); }
+.d2-pc-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; padding: 11px 4px 12px; text-align: center; }
+.d2-pc-cell + .d2-pc-cell::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 12px; width: 1px; background: #F1DDD2; }
+.d2-pc-cell__label { font-size: 10px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; color: #9A8574; white-space: nowrap; }
+.d2-pc-cell__value { margin-top: 4px; font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: #8A5B62; white-space: nowrap; }
+.d2-pc-cell__value--soon { font-size: 13px; color: #B4777E; }
+.d2-pc-cell__unit { margin-left: 1px; font-size: 10px; font-weight: 800; letter-spacing: 0; }
+.d2-pc-cell__sub { margin-top: 1px; font-size: 9px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; color: #B3A28F; white-space: nowrap; }
+.d2-pointcard__hint { margin-top: 9px; font-size: 10px; font-weight: 600; letter-spacing: -.01em; line-height: 1.4; color: #9A8574; text-align: center; word-break: keep-all; }
+.d2-pointcard__hint b { font-weight: 800; color: #B4777E; }
 
 /* 접힌 운세 & 설정 아코디언 2줄 */
 .d2-acc { margin-top: 10px; border-radius: 18px; border: 1.5px solid #F0DEC9; background: #FFFFFF; overflow: hidden; }
@@ -1332,9 +1342,15 @@ body {
 
 @media (max-width: 355px) {
   .d2-tile { padding: 10px 10px 10px; min-height: 136px; }
-  .d2-badge { font-size: 9.5px; gap: 3px; }
-  .d2-badge b { font-size: 10.5px; }
-  .d2-badge + .d2-badge { padding-left: 6px; }
+  .d2-pointcard { padding: 12px 11px 13px; }
+  .d2-pointcard__head { gap: 8px; }
+  .d2-pointcard__pill { padding: 0 4px; font-size: 9px; }
+  .d2-pc-cell { padding: 9px 2px 11px; }
+  .d2-pc-cell__label { font-size: 9.5px; }
+  .d2-pc-cell__value { font-size: 14.5px; }
+  .d2-pc-cell__value--soon { font-size: 12.5px; }
+  .d2-pc-cell__sub { font-size: 8.5px; }
+  .d2-pointcard__hint { font-size: 9.5px; }
 }
 
 /* ══════════════ 우리 아기 프로필 — 파스텔 아바타 16종 고르기 (v94, 2026-12-20) ══════════════ */

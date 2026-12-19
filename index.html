@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=94-mypage-avatars">
+<link rel="stylesheet" href="style.css?v=97-mypage-point-card">
 <link rel="stylesheet" href="gyeongdan.css?v=5">
 <link rel="stylesheet" href="ssukssukpang.css?v=2">
 <link rel="stylesheet" href="ssukssukmoa.css?v=2">
@@ -438,11 +438,31 @@
         </button>
       </section>
 
-      <!-- 기록·포인트 미니 배지 바 -->
-      <section class="d2-badges" aria-label="기록과 포인트">
-        <span class="d2-badge"><i aria-hidden="true">🍓</i>포인트 <b>준비 중</b></span>
-        <span class="d2-badge"><i aria-hidden="true">🏆</i>최고 <b id="mp-best-score">0점</b></span>
-        <span class="d2-badge"><i aria-hidden="true">🗓</i>정산 <b>월 04:00</b></span>
+      <!-- 놀이 기록 & 포인트 카드 (v97 — 시안 1번) -->
+      <section class="d2-pointcard" aria-label="놀이 기록과 포인트">
+        <header class="d2-pointcard__head">
+          <span class="d2-pointcard__ico" aria-hidden="true">🍓</span>
+          <h3 class="d2-pointcard__title">놀이 기록 &amp; 포인트</h3>
+          <span class="d2-pointcard__pill">한곳에 모아</span>
+        </header>
+        <div class="d2-pointcard__box">
+          <div class="d2-pc-cell">
+            <span class="d2-pc-cell__label">보유 포인트</span>
+            <strong class="d2-pc-cell__value d2-pc-cell__value--soon">준비 중</strong>
+            <span class="d2-pc-cell__sub">쌓이는 중</span>
+          </div>
+          <div class="d2-pc-cell">
+            <span class="d2-pc-cell__label">미니게임 최고</span>
+            <strong class="d2-pc-cell__value" id="mp-best-score">0<span class="d2-pc-cell__unit">점</span></strong>
+            <span class="d2-pc-cell__sub">내 최고 기록</span>
+          </div>
+          <div class="d2-pc-cell">
+            <span class="d2-pc-cell__label">지난주 정산</span>
+            <strong class="d2-pc-cell__value">월 04:00</strong>
+            <span class="d2-pc-cell__sub">주간 순위</span>
+          </div>
+        </div>
+        <p class="d2-pointcard__hint">점수 구간마다 <b>+500P</b> · 주 최대 <b>2,500P</b> · 잔액 표시는 준비 중이에요</p>
       </section>
 
       <!-- 접힌 운세 & 설정 아코디언 2줄 -->
@@ -792,8 +812,8 @@
 <script src="ssukssukpang.js?v=7"></script>
 <script src="ssukssukmoa.js?v=3"></script>
 <script src="ssukssukbobble.js?v=6"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v94-mypage-avatars" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v97-mypage-point-card" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=94-mypage-avatars"></script>
+<script src="app.js?v=97-mypage-point-card"></script>
 </body>
 </html>
