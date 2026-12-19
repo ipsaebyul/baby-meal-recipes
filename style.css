@@ -1337,6 +1337,61 @@ body {
   .d2-badge + .d2-badge { padding-left: 6px; }
 }
 
+/* ══════════════ 우리 아기 프로필 — 파스텔 아바타 16종 고르기 (v94, 2026-12-20) ══════════════ */
+/* 마이페이지 거실 카드의 프로필 사진을 누르면 열리는 버튼 + 작은 편집 배지 */
+.d2-ava-btn { position: relative; flex: 0 0 auto; display: block; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
+.d2-ava-btn:focus-visible { outline: 2px solid #C98B91; outline-offset: 2px; }
+.d2-ava-btn:hover .d2-ava, .d2-ava-btn:active .d2-ava { border-color: #F3D3D8; box-shadow: 0 2px 7px rgba(160, 120, 90, .30); }
+.d2-ava { transition: border-color .15s ease, box-shadow .15s ease; }
+.d2-ava.is-custom img { width: 100%; height: 100%; object-fit: cover; }
+.d2-ava__edit { position: absolute; right: -3px; bottom: -3px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #FFFDF8; background: #D89AA0; box-shadow: 0 1px 3px rgba(160, 110, 110, .32); pointer-events: none; }
+.d2-ava__edit svg { width: 10px; height: 10px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fbar__art--me.is-custom { background: linear-gradient(160deg, #FFFDF8 0%, #FBF0E0 100%); }
+
+/* 고르기 시트 */
+.av-panel { max-height: calc(100vh - 20px); overflow-y: auto; }
+.av-head { margin-bottom: 10px; }
+.av-tabs { display: flex; gap: 5px; padding: 4px; margin-bottom: 12px; border-radius: 999px; border: 1.5px solid #F3E2CE; background: #FFF8EF; }
+.av-tab { flex: 1 1 0; height: 34px; border: 0; border-radius: 999px; background: transparent; font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; color: #9A8574; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; }
+.av-tab:focus-visible { outline: 2px solid #C98B91; outline-offset: 1px; }
+.av-tab--boy.is-on { background: #E9F4EC; color: #467E63; box-shadow: inset 0 0 0 1px #CFE6D6; }
+.av-tab--girl.is-on { background: #FCE9EC; color: #B8566B; box-shadow: inset 0 0 0 1px #F2CDD3; }
+
+.av-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px 8px; padding: 2px 0 4px; }
+.av-grid[hidden] { display: none; }
+.av-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.av-item__ring { position: relative; width: 100%; max-width: 70px; aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid #F3E4D2; background: #FFFCF6; box-shadow: 0 1px 4px rgba(160, 120, 90, .12); transition: border-color .15s ease, box-shadow .15s ease, transform .12s ease; }
+.av-item__ring img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.av-item:active .av-item__ring { transform: scale(.96); }
+.av-item:focus-visible { outline: none; }
+.av-item:focus-visible .av-item__ring { outline: 2px solid #C98B91; outline-offset: 2px; }
+.av-item.is-on .av-item__ring { border-color: #D89AA0; box-shadow: 0 0 0 3px rgba(216, 154, 160, .22), 0 1px 4px rgba(160, 120, 90, .14); }
+.av-item.is-on .av-item__ring::after { content: '✓'; position: absolute; right: -3px; bottom: -3px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #FFFDF8; background: #D89AA0; color: #FFFFFF; font-size: 11px; font-weight: 900; line-height: 1; }
+.av-item__label { max-width: 100%; font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #7E6A58; white-space: nowrap; }
+.av-item.is-on .av-item__label { color: #B8566B; font-weight: 800; }
+
+/* 기본 아이콘으로 되돌리기 */
+.av-default { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 8px 11px; border-radius: 15px; border: 1.5px solid #F0DEC9; background: #FFFCF6; text-align: left; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s ease, background-color .15s ease; }
+.av-default.is-on { border-color: #D89AA0; background: #FFF5F6; box-shadow: 0 0 0 3px rgba(216, 154, 160, .16); }
+.av-default:focus-visible { outline: 2px solid #C98B91; outline-offset: 2px; }
+.av-default__thumb { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #F3E4D2; background: linear-gradient(150deg, #FFF3DC, #FDE3E0); overflow: hidden; }
+.av-default__thumb img { display: block; width: 30px; height: 30px; object-fit: contain; }
+.av-default__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.av-default__txt b { font-size: 12px; font-weight: 800; color: #5E4A3E; }
+.av-default__txt small { font-size: 10px; line-height: 1.4; color: #9A8574; }
+.av-default__check { flex: 0 0 20px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #EBD9C6; background: #FFFFFF; color: transparent; font-size: 11px; font-weight: 900; line-height: 1; }
+.av-default__check::before { content: '✓'; }
+.av-default.is-on .av-default__check { border-color: #D89AA0; background: #D89AA0; color: #FFFFFF; }
+
+@media (max-width: 359px) {
+  .av-grid { gap: 11px 6px; }
+  .av-item__ring { max-width: 62px; }
+  .av-item__label { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-item__ring, .av-tab, .av-default, .d2-ava { transition: none; }
+}
+
 /* ══════════ v59 상단바·서브 칩·드로어 + 하단 2등분 슬림 바 (2026-12-14) ══════════
    · 하단: 나의 냉장고 | 마이페이지 — 52px + safe-area
    본문은 하단 바에 가리지 않도록 #app padding-bottom 으로 자리를 비워 둡니다. */

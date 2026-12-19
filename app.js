@@ -419,6 +419,7 @@ async function onSignedIn(user) {
   if (state.user?.id !== user.id) return;
   renderFridge(); renderFilters(); renderList(); renderHome();
   mpCarryGuestMemo();
+  mpCarryGuestAvatar();
   renderMypage();
   if (state.screen === 'recipes') renderRecipeGate();
 }
@@ -466,6 +467,8 @@ const GAME_EXIT_LAYERS = [
 function closeTopOverlay() {
   if (!document.getElementById('auth-modal').hidden) { closeAuth(); return true; }
   if (!document.getElementById('guide-modal').hidden) { closeGuides(); return true; }
+  const avatarSheet = document.getElementById('avatar-sheet');
+  if (avatarSheet && !avatarSheet.hidden) { closeAvatarSheet(); return true; }
   if (!document.getElementById('nx-drawer').hidden) { closeNxDrawer(); return true; }
   for (const [rootId, sheetId] of GAME_EXIT_LAYERS) {
     const root = document.getElementById(rootId);
@@ -2191,6 +2194,34 @@ function bind() {
 const MP_LUCK_STORE = 'baby-meal-mypage-luck-v1';
 const MP_MEMO_PREFIX = 'baby-meal-baby-memo-v1';
 
+/* 우리 아기 프로필 — 여리여리 파스텔 아바타 16종 (남아 8 · 여아 8) */
+const MP_AVATAR_PREFIX = 'baby-meal-avatar-v1:';
+const MP_AVATAR_DEFAULT_SRC = 'assets/dock_icon_baby.png';
+const MP_AVATARS = {
+  boy: [
+    { id: 'boy_1', label: '밤톨', name: '밤톨 민트' },
+    { id: 'boy_2', label: '멜빵', name: '뽀글 멜빵' },
+    { id: 'boy_3', label: '곰돌이', name: '곰돌이 비니' },
+    { id: 'boy_4', label: '가디건', name: '가디건 미소' },
+    { id: 'boy_5', label: '공룡', name: '공룡 후드' },
+    { id: 'boy_6', label: '안경', name: '동글 안경' },
+    { id: 'boy_7', label: '벙거지', name: '노랑 벙거지' },
+    { id: 'boy_8', label: '살구', name: '바가지 살구' },
+  ],
+  girl: [
+    { id: 'girl_1', label: '사과머리', name: '사과머리' },
+    { id: 'girl_2', label: '양갈래', name: '양갈래 노랑' },
+    { id: 'girl_3', label: '단발핀', name: '똑단발 핀' },
+    { id: 'girl_4', label: '토끼보넷', name: '토끼 보넷' },
+    { id: 'girl_5', label: '베레모', name: '베레모 땋기' },
+    { id: 'girl_6', label: '리본', name: '긴머리 리본' },
+    { id: 'girl_7', label: '똥머리', name: '똥머리 연보라' },
+    { id: 'girl_8', label: '병아리', name: '병아리 비니' },
+  ],
+};
+const MP_AVATAR_ALL = [...MP_AVATARS.boy, ...MP_AVATARS.girl];
+const mpAvatarUi = { tab: 'boy', returnFocus: null };
+
 /* 날짜 + 띠/별자리로 매일 다른 문구를 골라요. 같은 날에는 같은 문구가 나옵니다. */
 const MP_LUCK_SIGNS = {
   zodiac: [
@@ -2396,6 +2427,116 @@ function mpCarryGuestMemo() {
   } catch (e) { /* 사생활 보호 모드 */ }
 }
 
+/* 아바타 선택도 아이 메모처럼 계정별로 이 기기에만 저장해요. */
+function mpAvatarKey() {
+  return MP_AVATAR_PREFIX + (state.user ? state.user.id : 'guest');
+}
+function mpAvatarById(id) {
+  return MP_AVATAR_ALL.find(a => a.id === id) || null;
+}
+function mpAvatarId() {
+  try {
+    const v = localStorage.getItem(mpAvatarKey()) || '';
+    return mpAvatarById(v) ? v : '';
+  } catch (e) { return ''; }
+}
+function mpAvatarSrc(item) {
+  return item ? `assets/avatars/${item.id}.webp` : MP_AVATAR_DEFAULT_SRC;
+}
+function mpCarryGuestAvatar() {
+  if (!state.user) return;
+  try {
+    const guest = localStorage.getItem(MP_AVATAR_PREFIX + 'guest');
+    if (guest && mpAvatarById(guest) && !localStorage.getItem(mpAvatarKey())) {
+      localStorage.setItem(mpAvatarKey(), guest);
+      localStorage.removeItem(MP_AVATAR_PREFIX + 'guest');
+    }
+  } catch (e) { /* 사생활 보호 모드 */ }
+}
+/* 마이페이지 상단 프로필과 하단 플로팅 바의 마이페이지 아이콘을 함께 바꿔요. */
+function mpApplyAvatar() {
+  const item = mpAvatarById(mpAvatarId());
+  const src = mpAvatarSrc(item);
+  const avatarImg = document.getElementById('mp-avatar-img');
+  const avatarBox = document.getElementById('mp-avatar');
+  if (avatarImg && avatarImg.getAttribute('src') !== src) avatarImg.setAttribute('src', src);
+  if (avatarBox) avatarBox.classList.toggle('is-custom', !!item);
+  const barImg = document.getElementById('fbar-me-img');
+  const barArt = document.getElementById('fbar-me-art');
+  if (barImg && barImg.getAttribute('src') !== src) barImg.setAttribute('src', src);
+  if (barArt) barArt.classList.toggle('is-custom', !!item);
+}
+function mpAvatarItemHtml(item, selectedId) {
+  const on = item.id === selectedId;
+  return `<button type="button" class="av-item${on ? ' is-on' : ''}" data-avatar="${item.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${mpEsc(item.name)} 아바타">` +
+    `<span class="av-item__ring"><img src="assets/avatars/${item.id}.webp" alt="" width="320" height="320"></span>` +
+    `<span class="av-item__label">${mpEsc(item.label)}</span>` +
+    `</button>`;
+}
+function renderAvatarSheet() {
+  const sheet = document.getElementById('avatar-sheet');
+  if (!sheet) return;
+  const selectedId = mpAvatarId();
+  ['boy', 'girl'].forEach(group => {
+    const grid = document.getElementById('av-grid-' + group);
+    if (!grid) return;
+    if (!grid.childElementCount) grid.innerHTML = MP_AVATARS[group].map(a => mpAvatarItemHtml(a, selectedId)).join('');
+    grid.hidden = mpAvatarUi.tab !== group;
+    grid.querySelectorAll('[data-avatar]').forEach(btn => {
+      const on = btn.dataset.avatar === selectedId;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const tab = document.getElementById('av-tab-' + group);
+    if (tab) {
+      const active = mpAvatarUi.tab === group;
+      tab.classList.toggle('is-on', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+    }
+  });
+  const defBtn = document.getElementById('av-default-btn');
+  if (defBtn) {
+    const on = !selectedId;
+    defBtn.classList.toggle('is-on', on);
+    defBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function openAvatarSheet() {
+  const sheet = document.getElementById('avatar-sheet');
+  if (!sheet) return;
+  const selected = mpAvatarById(mpAvatarId());
+  if (selected) mpAvatarUi.tab = selected.id.split('_')[0];
+  mpAvatarUi.returnFocus = document.activeElement;
+  renderAvatarSheet();
+  sheet.hidden = false;
+  const focusTarget = document.getElementById('av-tab-' + mpAvatarUi.tab) || sheet.querySelector('.sheet__close');
+  if (focusTarget) focusTarget.focus();
+}
+function closeAvatarSheet(restoreFocus) {
+  const sheet = document.getElementById('avatar-sheet');
+  if (!sheet || sheet.hidden) return;
+  sheet.hidden = true;
+  if (restoreFocus) {
+    const back = mpAvatarUi.returnFocus && document.contains(mpAvatarUi.returnFocus)
+      ? mpAvatarUi.returnFocus
+      : document.getElementById('mp-avatar-btn');
+    if (back) back.focus({ preventScroll: true });
+  }
+  mpAvatarUi.returnFocus = null;
+}
+function mpChooseAvatar(id) {
+  const item = mpAvatarById(id);
+  if (id && !item) return;
+  try {
+    if (item) localStorage.setItem(mpAvatarKey(), item.id);
+    else localStorage.removeItem(mpAvatarKey());
+  } catch (e) { /* 사생활 보호 모드 */ }
+  mpApplyAvatar();
+  closeAvatarSheet(true);
+  toast(item ? '우리 아기 프로필을 바꿨어요.' : '기본 아이콘으로 되돌렸어요.');
+}
+
 function mpProfileAuthedHtml() {
   const name = displayNameOf() || '내 계정';
   return `
@@ -2483,6 +2624,8 @@ function renderMypage() {
   if (!screen) return;
   const authed = !!state.user;
   const name = displayNameOf() || '내 계정';
+
+  mpApplyAvatar();
 
   const hi = document.getElementById('mp-who-hi');
   if (hi) {
@@ -2729,6 +2872,7 @@ function bindMypage() {
       if (t.id === 'mp-tile-fridge') { showScreen('fridge'); return; }
       if (t.id === 'mp-tile-fav') { mpOpenFavorites(); return; }
       switch (t.id) {
+        case 'mp-avatar-btn': openAvatarSheet(); break;
         case 'mp-login': openAuth('login'); break;
         case 'mp-signup': openAuth('signup'); break;
         case 'mp-nick-pencil': openNickForm(); break;
@@ -2747,6 +2891,31 @@ function bindMypage() {
   }
 
   document.querySelectorAll('[data-sheet-close]').forEach(el => el.addEventListener('click', closeInstallSheet));
+  const avatarSheet = document.getElementById('avatar-sheet');
+  if (avatarSheet) {
+    avatarSheet.addEventListener('click', (e) => {
+      if (e.target.closest('[data-avatar-close]')) { closeAvatarSheet(); return; }
+      const tab = e.target.closest('[data-av-tab]');
+      if (tab) {
+        mpAvatarUi.tab = tab.dataset.avTab;
+        renderAvatarSheet();
+        const activeTab = document.getElementById('av-tab-' + mpAvatarUi.tab);
+        if (activeTab) activeTab.focus();
+        return;
+      }
+      const item = e.target.closest('[data-avatar]');
+      if (item) { mpChooseAvatar(item.dataset.avatar); return; }
+      if (e.target.closest('#av-default-btn')) { mpChooseAvatar(''); return; }
+    });
+    avatarSheet.addEventListener('keydown', (e) => {
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !e.target.closest('.av-tab')) return;
+      e.preventDefault();
+      mpAvatarUi.tab = mpAvatarUi.tab === 'boy' ? 'girl' : 'boy';
+      renderAvatarSheet();
+      const activeTab = document.getElementById('av-tab-' + mpAvatarUi.tab);
+      if (activeTab) activeTab.focus();
+    });
+  }
   const pwClose = document.getElementById('pw-close');
   if (pwClose) pwClose.addEventListener('click', closePwModal);
   const pwSave = document.getElementById('pw-save');
@@ -2754,6 +2923,7 @@ function bindMypage() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     closeInstallSheet();
+    closeAvatarSheet();
     const m = document.getElementById('pw-modal');
     if (m && !m.hidden) closePwModal();
   });
