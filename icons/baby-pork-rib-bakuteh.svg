@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="아기 돼지등갈비 바쿠테 일러스트">
+  <circle cx="100" cy="100" r="94" fill="#fff0ce"/>
+  <path d="M48 68v14m-7-7h14m96-17v12m-6-6h12" stroke="#e8b86c" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="100" cy="163" rx="61" ry="8" fill="#eac992" opacity=".5"/>
+  <path d="M34 105h132c-4 29-26 54-53 56H87c-28-2-49-27-53-56z" fill="#fffdf7" stroke="#805b50" stroke-width="4"/>
+  <path d="M49 134c11 14 25 21 40 22h24c15-1 29-8 39-22-11 8-29 13-52 13s-40-5-51-13z" fill="#f9d6cb"/>
+  <ellipse cx="100" cy="104" rx="66" ry="22" fill="#f6cf90" stroke="#805b50" stroke-width="4"/>
+  <ellipse cx="100" cy="106" rx="56" ry="14" fill="#e9ae6c"/>
+  <path d="M63 100c4-8 19-15 30-13 5 1 7 5 5 9-4 7-21 13-30 12-4-1-7-4-5-8zm41 2c6-10 21-13 30-9 5 3 4 8-2 12-7 5-19 7-25 4-3-2-4-4-3-7z" fill="#b07058" stroke="#8e5547" stroke-width="2"/>
+  <path d="M72 99c5-4 11-6 16-6m25 11c4-3 10-5 14-5" stroke="#e6a585" stroke-width="2" stroke-linecap="round"/>
+  <path d="m93 112 9 3m35-6 7-3m-89-1 7 4m39-19 7 2" stroke="#6f984f" stroke-width="4" stroke-linecap="round"/>
+  <path d="M77 72c-9-10 8-14 0-23m25 22c-10-13 10-15 1-29m23 31c-6-10 9-13 3-21" fill="none" stroke="#d7a774" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="88" cy="137" r="2.4" fill="#805b50"/><circle cx="112" cy="137" r="2.4" fill="#805b50"/>
+  <path d="M96 139q4 5 8 0" fill="none" stroke="#805b50" stroke-width="1.7" stroke-linecap="round"/>
+  <ellipse cx="82" cy="141" rx="4" ry="2.3" fill="#f4a4a0"/><ellipse cx="118" cy="141" rx="4" ry="2.3" fill="#f4a4a0"/>
+</svg>
