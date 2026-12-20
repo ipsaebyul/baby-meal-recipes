@@ -1238,8 +1238,23 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
   detail.append(section);
 }
 
-// Keep verified provenance in storage; suppress only these three detail rows.
-const RECIPES_WITH_HIDDEN_SOURCE = new Set(['sogogi-tomato-stew', 'chicken-cream-stew', 'jidori-udon']);
+// Keep source records; hide only the approved, reviewed attribution rows.
+const RECIPES_WITH_HIDDEN_SOURCE = new Set([
+  'sogogi-tomato-stew', 'chicken-cream-stew', 'jidori-udon',
+  'baechu-doenjang-guk',
+  'dangmyeon-egg-mandu',
+  'dubu-jorim',
+  'dubu-saewoo-jeon',
+  'dwaeji-sukju-bokkeum',
+  'gaji-lasagna',
+  'goguma-cheese-gyeranmari',
+  'gyul-mini-muffin',
+  'janchi-guksu',
+  'neutari-bokkeum',
+  'sigeumchi-oat-pancake',
+  'sogogi-miyeokguk',
+  'yeongeun-deulkkae-jorim',
+]);
 function renderDetail() {
   const r = state.recipes.find(x => x.id === state.detailId);
   if (!r) { showScreen('recipes'); return; }

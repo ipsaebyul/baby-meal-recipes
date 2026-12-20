@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v140-pot-rice-stock-seasoning-links';
+const CACHE = 'baby-meal-v141-reviewed-recipe-source-display';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=140-pot-rice-stock-seasoning-links',
+  './app.js?v=141-reviewed-recipe-source-display',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',
