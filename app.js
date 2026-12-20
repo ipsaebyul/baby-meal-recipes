@@ -1167,6 +1167,7 @@ function shopDisclosure(placement) {
   return note;
 }
 function externalIngredientRetailUrl(name, recipeId) {
+  if (recipeId === 'jidori-udon' && name === '우동면(생면)') return "https://naver.me/5eDfU9Ac";
   return recipeId === 'baby-tuna-vegetable-porridge' && name === '채수' ? "https://naver.me/5B0ycQYR" : null;
 }
 function appendIngredientShopping(detail, ingredients, recipeId) {
@@ -1195,8 +1196,9 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
     link.href = external || affiliate || ingredientShoppingUrl(name);
     link.target = '_blank';
     link.rel = affiliate && !external ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-    link.textContent = external ? `${name} (네이버)` : name;
-    link.setAttribute('aria-label', `${name}, ${external ? '네이버에서 상품 보기' : '쿠팡에서 찾기'} (새 탭)`);
+    const label = external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : name);
+    link.textContent = label;
+    link.setAttribute('aria-label', `${external && recipeId === 'jidori-udon' ? label : name}, ${external ? '네이버에서 상품 보기' : '쿠팡에서 찾기'} (새 탭)`);
     item.append(link);
     links.append(item);
   }
