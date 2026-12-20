@@ -1035,6 +1035,10 @@ function ingredientPartnerUrl(name) {
   if (key === '당면') return "https://link.coupang.com/a/jCTOjbDfAy";
   if (key === '파스타건면') return "https://link.coupang.com/a/jCTSEUrmpw";
   if (key === '밀가루') return "https://link.coupang.com/a/jCTUCWlxE4";
+  if (key === '부침가루') return "https://link.coupang.com/a/jCUqPfvKCG";
+  if (key === '베이킹파우더') return "https://link.coupang.com/a/jCUsSd6FHM";
+  if (key === '아기용카레가루') return "https://link.coupang.com/a/jCUvtytGpw";
+  if (key === '아기케첩') return "https://link.coupang.com/a/jCUw5wo3ye";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
