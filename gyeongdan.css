@@ -93,7 +93,7 @@
 .gyeongdan__title em {
   font-style: normal;
   font-family: var(--sans);
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: .06em;
   color: rgba(230, 199, 146, .8);
   padding: 2px 6px;
@@ -102,6 +102,7 @@
 }
 .gyeongdan__mark { font-size: 18px; line-height: 1; }
 .gyeongdan__close {
+  position: relative;
   flex: none;
   width: 32px;
   height: 32px;
@@ -112,7 +113,9 @@
   background: rgba(14, 22, 44, .72);
   color: rgba(240, 217, 165, .85);
 }
-.gyeongdan__close:hover { color: #fff6e2; }
+/* 보이는 원은 32px 그대로, 터치 영역만 44px */
+.gyeongdan__close::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; }
+.gyeongdan__close:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 
 /* ---- HUD : 점수 · 최고 ---- */
 .gyeongdan__hud {
@@ -135,7 +138,7 @@
   background: linear-gradient(180deg, rgba(17, 26, 50, .9), rgba(12, 19, 38, .82));
   box-shadow: inset 0 1px 0 rgba(255, 226, 176, .08);
 }
-.gd-stat__label { font-size: 9.5px; letter-spacing: .1em; color: rgba(226, 196, 146, .82); }
+.gd-stat__label { font-size: 11.5px; letter-spacing: .08em; color: rgba(226, 196, 146, .82); }
 .gd-stat__value {
   font-size: 22px;
   font-weight: 800;
@@ -180,7 +183,7 @@
 .gd-tools__label {
   display: block;
   margin: 0 2px 5px;
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: .06em;
   color: rgba(226, 196, 146, .62);
 }
@@ -211,13 +214,13 @@
   flex: none;
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   color: rgba(240, 217, 165, .9);
   background: rgba(240, 217, 165, .14);
 }
-.gd-tool:hover { background: rgba(64, 48, 34, .9); color: #fff6e2; }
-.gd-tool:active { transform: scale(.98); }
+.gd-tool:active { transform: scale(.97); }
+.gd-tool:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 .gd-tool.is-active {
   border-color: rgba(240, 217, 165, .8);
   background: rgba(240, 217, 165, .18);
@@ -241,6 +244,8 @@
   padding: 7px 2px 0;
 }
 .gd-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px;
   padding: 9px 6px;
   border-radius: 11px;
   border: 1px solid rgba(233, 199, 140, .24);
@@ -249,9 +254,10 @@
   font-size: 11.5px;
   font-weight: 650;
   letter-spacing: .01em;
-  transition: background .18s ease, color .18s ease, border-color .18s ease;
+  transition: transform 100ms cubic-bezier(.23,1,.32,1), background .18s ease, color .18s ease, border-color .18s ease;
 }
-.gd-btn:hover { background: rgba(64, 48, 34, .9); color: #fff6e2; }
+.gd-btn:active { transform: scale(.97); }
+.gd-btn:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 .gd-btn--accent { border-color: rgba(233, 199, 140, .42); color: #f7e4b6; background: rgba(240, 217, 165, .14); }
 .gd-btn--accent.is-armed { border-color: rgba(242, 162, 185, .7); color: var(--lotus-soft); background: rgba(242, 162, 185, .18); }
 
@@ -259,7 +265,7 @@
   flex: none;
   min-height: 15px;
   margin: 5px 2px 0;
-  font-size: 10px;
+  font-size: 11.5px;
   line-height: 1.5;
   color: rgba(226, 205, 170, .72);
   text-align: center;
@@ -308,14 +314,14 @@
   box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 226, 176, .1);
   text-align: center;
 }
-.gd-over__kicker { margin: 0 0 3px; font-size: 10px; letter-spacing: .1em; color: rgba(226, 196, 146, .72); }
+.gd-over__kicker { margin: 0 0 3px; font-size: 11px; letter-spacing: .1em; color: rgba(226, 196, 146, .72); }
 .gd-over__title { margin: 0 0 8px; font-family: var(--serif); font-size: 19px; letter-spacing: .04em; color: #fdf4e2; }
 .gd-over__score { margin: 0; line-height: 1; }
 .gd-over__score strong { font-size: 40px; font-weight: 800; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
 .gd-over__score span { margin-left: 3px; font-size: 13px; color: rgba(226, 196, 146, .8); }
-.gd-over__meta { margin: 6px 0 0; font-size: 10.5px; color: #e2d6bf; }
+.gd-over__meta { margin: 6px 0 0; font-size: 11.5px; color: #e2d6bf; }
 .gd-over__meta b { color: var(--gold-soft); }
-.gd-over__result { margin: 8px 0 12px; font-size: 10.5px; line-height: 1.5; color: #cfe3cf; min-height: 16px; }
+.gd-over__result { margin: 8px 0 12px; font-size: 11.5px; line-height: 1.5; color: #cfe3cf; min-height: 16px; }
 .gd-over__row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .gd-over__row .btn { width: auto; }
 .gd-over__row .btn--primary {
@@ -351,8 +357,11 @@
   color: rgba(240, 217, 165, .85);
   font-size: 16px;
   line-height: 1;
+  transition: transform 100ms cubic-bezier(.23,1,.32,1);
 }
-.gd-sheet__note { margin: 8px 0 4px; font-size: 10px; line-height: 1.55; color: rgba(226, 205, 170, .7); }
+.gd-sheet__close:active { transform: scale(.97); }
+.gd-sheet__close:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.gd-sheet__note { margin: 8px 0 4px; font-size: 11.5px; line-height: 1.55; color: rgba(226, 205, 170, .7); }
 .gd-sheet__note b { color: var(--gold-soft); }
 .gd-sheet__note--bonus { margin-top: 10px; color: rgba(240, 217, 165, .85); }
 
@@ -401,7 +410,7 @@
   border-radius: 9px;
   background: rgba(10, 12, 20, .82);
   border: 1px solid rgba(226, 196, 146, .22);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 800;
   text-align: right;
   color: #7fe07a;
@@ -452,9 +461,9 @@
 .gd-rank__avatar .avatar__img { object-fit: cover; }
 .gd-rank__who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .gd-rank__who b { font-size: 12px; font-weight: 650; color: #f6ecd8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gd-rank__role { font-size: 9.5px; color: rgba(226, 205, 170, .62); }
+.gd-rank__role { font-size: 11px; color: rgba(226, 205, 170, .62); }
 .gd-rank__wl { flex: none; font-size: 11px; font-weight: 700; color: #9fb4a8; font-variant-numeric: tabular-nums; }
-.gd-rank__sep { list-style: none; margin: 7px 0 1px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #9fb4a8; text-align: center; }
+.gd-rank__sep { list-style: none; margin: 7px 0 1px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #9fb4a8; text-align: center; }
 .gd-rank__score { flex: none; font-size: 13px; font-weight: 800; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
 .gd-rank__score { text-align: right; }
 .gd-rank__poop { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; color: #e3b27a; font-variant-numeric: tabular-nums; }
@@ -486,10 +495,10 @@
    ☀️ 밝은 크림 테마 (아기밥 앱 파스텔에 맞춤 — 화사하고 밝고 귀엽게)
    ========================================================= */
 .gyeongdan {
-  --lotus-soft: #C98B91;
-  --gold-soft: #C08A3E;
+  --lotus-soft: #96505F;
+  --gold-soft: #8A5E28;
   --ink: #6B584C;
-  --ink-dim: #A3937F;
+  --ink-dim: #7A6A5B;
   background:
     radial-gradient(120% 62% at 50% 0%, rgba(228, 184, 188, .22), transparent 62%),
     radial-gradient(90% 55% at 50% 100%, rgba(255, 214, 170, .25), transparent 72%),
@@ -504,77 +513,74 @@
 }
 .gyeongdan__panel::after { border-color: rgba(216, 154, 160, .18); }
 .gyeongdan__title { color: #6B584C; }
-.gyeongdan__title em { color: #C98B91; border-color: rgba(216, 154, 160, .4); }
-.gyeongdan__close { border-color: #E8D4BC; background: #FFFDF8; color: #C98B91; }
-.gyeongdan__close:hover { color: #6B584C; }
+.gyeongdan__title em { color: #96505F; border-color: rgba(216, 154, 160, .4); }
+.gyeongdan__close { border-color: #E8D4BC; background: #FFFDF8; color: #96505F; }
 .gd-stat {
   border-color: #F0DEC9;
   background: #FFFDF8;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
 }
-.gd-stat__label { color: #A3937F; }
+.gd-stat__label { color: #7A6A5B; }
 .gd-stat__value { color: #6B584C; text-shadow: none; }
-.gd-stat--best .gd-stat__value { color: #C08A3E; }
-.gd-stat--persec .gd-stat__value { color: #6FA98F; }
+.gd-stat--best .gd-stat__value { color: #8A5E28; }
+.gd-stat--persec .gd-stat__value { color: #3F7760; }
 .gyeongdan__stage {
   border-color: #E8D4BC;
   background: #FFF1DE;
   box-shadow: inset 0 0 30px rgba(230, 180, 140, .35), 0 0 0 1px rgba(255, 255, 255, .6);
 }
-.gd-tools__label { color: #A3937F; }
-.gd-tools__label em { color: #C98B91; }
-.gd-tool { border-color: #F0DEC9; background: #FFFDF8; color: #8A6A5C; }
-.gd-tool__tag { color: #C98B91; background: rgba(216, 154, 160, .14); }
-.gd-tool:hover { background: #F5E6DA; color: #6B584C; }
+.gd-tools__label { color: #7A6A5B; }
+.gd-tools__label em { color: #96505F; }
+.gd-tool { border-color: #F0DEC9; background: #FFFDF8; color: #6B584C; }
+.gd-tool__tag { color: #96505F; background: rgba(216, 154, 160, .14); }
 .gd-tool.is-active {
-  border-color: #D89AA0;
-  background: rgba(216, 154, 160, .16);
-  color: #C98B91;
+  border-color: #A85B68;
+  background: rgba(216, 154, 160, .18);
+  color: #96505F;
   box-shadow: 0 0 0 1px rgba(216, 154, 160, .25), 0 6px 18px rgba(190, 130, 110, .25);
 }
-.gd-tool--cancel { border-color: rgba(216, 154, 160, .5); color: #C98B91; background: rgba(216, 154, 160, .12); }
-.gd-btn { border-color: #F0DEC9; background: #FFFDF8; color: #8A6A5C; }
-.gd-btn:hover { background: #F5E6DA; color: #6B584C; }
-.gd-btn--accent { border-color: #C98B91; color: #FFFFFF; background: #D89AA0; }
-.gd-btn--accent.is-armed { border-color: #C98B91; color: #C98B91; background: rgba(216, 154, 160, .16); }
-.gyeongdan__hint { color: #A3937F; }
-.gyeongdan__credit, .gd-sheet__credit { color: rgba(163, 147, 127, .75); }
+.gd-tool--cancel { border-color: rgba(216, 154, 160, .5); color: #96505F; background: rgba(216, 154, 160, .12); }
+.gd-btn { border-color: #F0DEC9; background: #FFFDF8; color: #6B584C; }
+.gd-btn--accent { border-color: #96505F; color: #FFFFFF; background: #A85B68; }
+.gd-btn--accent.is-armed { border-color: #96505F; color: #96505F; background: rgba(216, 154, 160, .16); }
+.gyeongdan__hint { color: #7A6A5B; }
+.gyeongdan__credit, .gd-sheet__credit { color: #7A6A5B; }
 .gyeongdan__over { background: rgba(255, 255, 255, .82); }
 .gd-over__card {
   border-color: #E8D4BC;
   background: linear-gradient(170deg, #FFFDF8, #FFF1E0);
   box-shadow: 0 18px 40px rgba(160, 110, 90, .35), inset 0 1px 0 rgba(255, 255, 255, .8);
 }
-.gd-over__kicker { color: #A3937F; }
+.gd-over__kicker { color: #7A6A5B; }
 .gd-over__title { color: #6B584C; }
-.gd-over__score span { color: #A3937F; }
-.gd-over__meta { color: #8A6A5C; }
-.gd-over__result { color: #6FA98F; }
+.gd-over__score span { color: #7A6A5B; }
+.gd-over__meta { color: #6B584C; }
+.gd-over__result { color: #3F7760; }
 .gd-over__row .btn--primary {
-  background: #D89AA0;
+  background: #A85B68;
   color: #FFFFFF;
-  border-color: #C98B91;
+  border-color: #96505F;
   box-shadow: 0 6px 16px rgba(190, 130, 110, .35);
 }
 .gyeongdan__sheet { background: linear-gradient(180deg, #FFFDF8, #FFF1E0); }
 .gd-sheet__head h3 { color: #6B584C; }
-.gd-sheet__close { border-color: #E8D4BC; background: #FFFDF8; color: #C98B91; }
-.gd-sheet__note { color: #A3937F; }
-.gd-sheet__note b { color: #C08A3E; }
-.gd-sheet__note--bonus { color: #C98B91; }
+.gd-sheet__close { border-color: #E8D4BC; background: #FFFDF8; color: #96505F; }
+.gd-sheet__note { color: #7A6A5B; }
+.gd-sheet__note b { color: #8A5E28; }
+.gd-sheet__note--bonus { color: #96505F; }
 .gd-chart__row { background: #FFFDF8; border-color: #F0DEC9; }
 .gd-chart__name { color: #6B584C; }
-.gd-chart__op { color: #A3937F; }
-.gd-chart__score { background: #F5E6DA; border-color: #E8D4BC; color: #4E9B5F; }
+.gd-chart__op { color: #7A6A5B; }
+.gd-chart__score { background: #F5E6DA; border-color: #E8D4BC; color: #2F6B43; }
 .gd-rank__row { background: #FFFDF8; border-color: #F0DEC9; }
 .gd-rank__row.is-mine { border-color: #D89AA0; background: rgba(216, 154, 160, .1); }
 .gd-rank__avatar { background-color: #F5E6DA; border-color: #E8D4BC; }
-.gd-rank__avatar--initial { color: #8A6A5C; }
+.gd-rank__avatar--initial { color: #6B584C; }
 .gd-rank__who b { color: #6B584C; }
-.gd-rank__role { color: #A3937F; }
-.gd-rank__wl, .gd-rank__sep { color: #A3937F; }
-.gd-rank__poop { color: #C08A3E; }
-.gd-rank__empty { border-color: #E8D4BC; background: #FFFDF8; color: #8A6A5C; }
+.gd-rank__role { color: #7A6A5B; }
+.gd-rank__wl, .gd-rank__sep { color: #7A6A5B; }
+.gd-rank__poop { color: #8A5E28; }
+.gd-rank__empty { border-color: #E8D4BC; background: #FFFDF8; color: #6B584C; }
 
 /* Keep the exit within reach even when the guide/ranking is scrolled. */
 :is(#gd-sheet, #sp-sheet, #sm-sheet, #bb-sheet, #mr-sheet) .gd-sheet__head {
@@ -590,4 +596,12 @@
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
+}
+
+/* P1-1 hover는 hover 가능한 기기에서만 */
+@media (hover: hover) and (pointer: fine) {
+  .gyeongdan__close:hover { color: #6B584C; }
+  .gd-tool:hover { background: #F5E6DA; color: #6B584C; }
+  .gd-btn:hover { background: #F5E6DA; color: #6B584C; }
+  .gd-btn--accent:hover { background: #96505F; color: #FFFFFF; }
 }

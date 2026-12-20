@@ -2,21 +2,21 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>냠콩</title>
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<meta name="theme-color" content="#D89AA0">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<meta name="theme-color" content="#DCEFF8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=97-mypage-point-card">
-<link rel="stylesheet" href="gyeongdan.css?v=5">
-<link rel="stylesheet" href="ssukssukpang.css?v=2">
-<link rel="stylesheet" href="ssukssukmoa.css?v=2">
-<link rel="stylesheet" href="ssukssukbobble.css?v=3">
-<link rel="stylesheet" href="mamarun.css?v=2">
+<link rel="stylesheet" href="style.css?v=121-guide-polish">
+<link rel="stylesheet" href="gyeongdan.css?v=6">
+<link rel="stylesheet" href="ssukssukpang.css?v=3">
+<link rel="stylesheet" href="ssukssukmoa.css?v=3">
+<link rel="stylesheet" href="ssukssukbobble.css?v=4">
+<link rel="stylesheet" href="mamarun.css?v=3">
 </head>
 <body>
 <!-- 파스텔 소품 SVG 모음 (당근·브로콜리·별·숟가락) -->
@@ -43,6 +43,89 @@
   </symbol>
   <symbol id="bms-heart" viewBox="0 0 24 24">
     <path d="M12 20.4S3.6 15.2 3.6 9.4C3.6 6.5 5.8 4.4 8.5 4.4c1.6 0 2.8.7 3.5 1.8.7-1.1 1.9-1.8 3.5-1.8 2.7 0 4.9 2.1 4.9 5 0 5.8-8.4 11-8.4 11z" fill="#EBB0B6"/>
+  </symbol>
+  <!-- 파스텔 인라인 아이콘 (OS 이모지 대신 앱 톤으로 통일) -->
+  <symbol id="bms-ico-chef" viewBox="0 0 24 24">
+    <path d="M8.4 12.8c-2-.6-3-2.2-2.4-4 .5-1.5 1.9-2.3 3.4-2 .6-1.5 2-2.4 3.6-2.4 1.7 0 3.2 1 3.7 2.6 1.5-.2 2.8.7 3.2 2.1.5 1.8-.5 3.3-2.5 3.7" fill="#FFFDF8" stroke="#DFBBAD" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M7.8 12.6h8.4v4.6a2 2 0 0 1-2 2H9.8a2 2 0 0 1-2-2z" fill="#F7D6D9" stroke="#D9A8AE" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M10.2 15.6h3.6" stroke="#D9A8AE" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-gamepad" viewBox="0 0 24 24">
+    <path d="M8.4 7.8h7.2c3 0 5.3 2.4 5.6 5.5.2 2.3-1 4.1-2.8 4.1-1.3 0-2.1-.8-2.8-1.8H8.4c-.7 1-1.5 1.8-2.8 1.8-1.8 0-3-1.8-2.8-4.1.3-3.1 2.6-5.5 5.6-5.5z" fill="#EFE0F4" stroke="#C7A9D6" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M7 10.6v3.2M5.4 12.2h3.2" stroke="#8A6A9A" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="15" cy="11.4" r=".95" fill="#8A6A9A"/><circle cx="17.1" cy="13.3" r=".95" fill="#8A6A9A"/>
+  </symbol>
+  <symbol id="bms-ico-crown" viewBox="0 0 24 24">
+    <path d="M5 16.4 3.8 7.8l4.6 3.4L12 5.6l3.6 5.6 4.6-3.4-1.2 8.6z" fill="#F8E1A8" stroke="#D8AE62" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M5.4 19h13.2" stroke="#D8AE62" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="12" cy="11.4" r="1.1" fill="#E9A1AE"/>
+  </symbol>
+  <symbol id="bms-ico-berry" viewBox="0 0 24 24">
+    <path d="M12 7.4c3.4-2 8.4 1 7.2 6.2-.9 4-4.3 7.4-7.2 8.4-2.9-1-6.3-4.4-7.2-8.4C3.6 8.4 8.6 5.4 12 7.4z" fill="#F6B2BC" stroke="#DC8797" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M12 7.4c-.6-1.6-1.8-2.7-3.4-3M12 7.4c.6-1.6 1.8-2.7 3.4-3M12 7.4V4.2" fill="none" stroke="#8DB88A" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="9.4" cy="12" r=".7" fill="#FFF3F4"/><circle cx="13.2" cy="11.2" r=".7" fill="#FFF3F4"/><circle cx="11.6" cy="14.6" r=".7" fill="#FFF3F4"/>
+  </symbol>
+  <symbol id="bms-ico-blueberry" viewBox="0 0 24 24">
+    <circle cx="12" cy="13.6" r="6.6" fill="#B9C6EE" stroke="#8E9FD8" stroke-width="1.2"/>
+    <path d="M12 7.2c-.5-1.4-1.5-2.3-2.9-2.6M12 7.2c.5-1.4 1.5-2.3 2.9-2.6" fill="none" stroke="#8DB88A" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M10.6 12.6c1-.6 1.8-.6 2.8 0" stroke="#F4F6FF" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="bms-ico-bubble" viewBox="0 0 24 24">
+    <circle cx="9.4" cy="13.6" r="5.2" fill="#CDE8F4" stroke="#8FC1D8" stroke-width="1.2"/>
+    <circle cx="17" cy="8.6" r="3.2" fill="#E4F4FA" stroke="#8FC1D8" stroke-width="1.2"/>
+    <circle cx="16.4" cy="16.8" r="2.1" fill="#E4F4FA" stroke="#8FC1D8" stroke-width="1.2"/>
+    <path d="M7.7 11.7c.5-.8 1.3-1.3 2.2-1.4" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="bms-ico-beads" viewBox="0 0 24 24">
+    <circle cx="8.6" cy="9.2" r="3.6" fill="#F7D6D9" stroke="#D9A8AE" stroke-width="1.2"/>
+    <circle cx="15.4" cy="8.2" r="3.1" fill="#D8EDDD" stroke="#9DC5AB" stroke-width="1.2"/>
+    <circle cx="12.2" cy="15.6" r="3.8" fill="#FBE7C4" stroke="#DDBB80" stroke-width="1.2"/>
+  </symbol>
+  <symbol id="bms-ico-battle" viewBox="0 0 24 24">
+    <path d="M5.6 18.4 17.8 6.2M18.4 18.4 6.2 6.2" stroke="#C98B91" stroke-width="2" stroke-linecap="round"/>
+    <path d="M15.6 4.6l3.8 3.8M8.4 4.6 4.6 8.4M7.6 16.4l-2 2M16.4 16.4l2 2" stroke="#D8AE62" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="13.2" r="7" fill="#FBE7C4" stroke="#DDBB80" stroke-width="1.2"/>
+    <path d="M12 9.4v4l2.6 1.6" fill="none" stroke="#8A6A5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.6 5.8 3.8 7.4M18.4 5.8l1.8 1.6" stroke="#DDBB80" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M9.4 21.2h5.2" stroke="#DDBB80" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="10.6" r="4" fill="#FBE7C4" stroke="#DDBB80" stroke-width="1.2"/>
+    <path d="M12 3.6v1.8M5.8 6.2l1.3 1.3M18.2 6.2l-1.3 1.3M4 10.8h1.8M18.2 10.8H20" stroke="#DDBB80" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M8.2 18.6c.8-1.5 2.2-2.4 3.8-2.4s3 .9 3.8 2.4" fill="#FFFDF8" stroke="#DDBB80" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="6.2" fill="#ECE7F3" stroke="#A99BC4" stroke-width="1.2"/>
+    <circle cx="12" cy="12" r="2.4" fill="#FFFDF8" stroke="#A99BC4" stroke-width="1.2"/>
+    <path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5" stroke="#A99BC4" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-pencil" viewBox="0 0 24 24">
+    <path d="M4.6 19.4l1-4.2L15.8 5a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.8 18.4z" fill="#FBE7C4" stroke="#B08A5C" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M14.1 6.7l3.2 3.2" stroke="#B08A5C" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-lock" viewBox="0 0 24 24">
+    <rect x="5.6" y="10.6" width="12.8" height="9.2" rx="2.4" fill="#E4F0EA" stroke="#7FA894" stroke-width="1.2"/>
+    <path d="M8.6 10.6V8.2a3.4 3.4 0 0 1 6.8 0v2.4" fill="none" stroke="#7FA894" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="12" cy="15.2" r="1.3" fill="#7FA894"/>
+  </symbol>
+  <symbol id="bms-ico-install" viewBox="0 0 24 24">
+    <rect x="6.8" y="3.4" width="10.4" height="17.2" rx="2.6" fill="#EFEAF8" stroke="#9B8EC2" stroke-width="1.2"/>
+    <path d="M12 8.2v5.6M9.4 11.4l2.6 2.6 2.6-2.6" fill="none" stroke="#7A6AA8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10.4 18h3.2" stroke="#9B8EC2" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-leaf" viewBox="0 0 24 24">
+    <path d="M18.6 5.4C10 5.8 5.4 9.6 5.8 16.4c0 0 0 2.2 1.8 2.2 6.6.2 10.6-4.6 11-13.2z" fill="#CDE5C7" stroke="#86B283" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M7.6 18.2c2.6-3.6 5.6-5.8 8.8-7.2" fill="none" stroke="#86B283" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-trophy" viewBox="0 0 24 24">
+    <path d="M8 4.8h8v4.4a4 4 0 0 1-8 0z" fill="#FBE7C4" stroke="#D8AE62" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M8 6H5.2a2.6 2.6 0 0 0 3 2.8M16 6h2.8a2.6 2.6 0 0 1-3 2.8M12 13.2v3.2M8.8 19h6.4" fill="none" stroke="#D8AE62" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-book" viewBox="0 0 24 24">
+    <path d="M4.8 5.6c2.6-.8 5-.6 7.2.6 2.2-1.2 4.6-1.4 7.2-.6v12.4c-2.6-.8-5-.6-7.2.6-2.2-1.2-4.6-1.4-7.2-.6z" fill="#EAF1FB" stroke="#8FA6CC" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M12 6.2v12.4" stroke="#8FA6CC" stroke-width="1.2"/>
   </symbol>
 </svg>
 <div id="app">
@@ -104,7 +187,6 @@
           <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 9.4c3 0 5 2 4.6 4.8-.5 3.2-2.9 6.6-4.6 9.2-1.7-2.6-4.1-6-4.6-9.2-.4-2.8 1.6-4.8 4.6-4.8z"/><path d="M12 9.6c0-1.9.8-3.3 2.4-4.2M12 9.6c-.7-1.9-1.8-3-3.4-3.4"/></svg></span>보관기간
         </button>
       </nav>
-      <p class="nx-drawer__foot">한 숟가락씩, 천천히 자라는 우리 아이</p>
     </div>
   </div>
   <p class="sr-only" id="auth-note">로그인하면 냉장고가 계정에 저장돼요</p>
@@ -116,9 +198,9 @@
       <!-- v58 홈 히어로 — 1번 정원 일러스트(동화 펜선) + 오른쪽 크림 패널 문구 -->
       <section class="home-hero" aria-labelledby="home-hero-title">
         <div class="home-hero__panel">
-          <p class="home-hero__eyebrow"><span class="home-hero__dot" aria-hidden="true"></span>오늘도 냠냠, 내일도 콩콩</p>
+          <p class="home-hero__eyebrow">오늘도 냠냠, 내일도 콩콩</p>
           <h1 class="home-hero__title" id="home-hero-title">냠냠 맛있게 먹고<br>재밌게 <em>콩콩</em> 뛰어놀아요</h1>
-          <p class="home-hero__sub">한 숟가락씩, 콩콩 자라는 우리 아이</p>
+          <p class="home-hero__sub">냉장고 재료로 오늘 만드는 유아식 · 이유식 안내</p>
         </div>
       </section>
 
@@ -126,15 +208,15 @@
         <!-- 오늘의 이유식 레시피 (냉장고 재료로 자동 추천) -->
         <button type="button" class="shortcut-card shortcut-card--recipe" id="today-recipe-card" data-home-go="recipes">
           <span class="shortcut-card__head">
-            <span class="shortcut-card__headicon" aria-hidden="true">👩‍🍳</span>
+            <span class="shortcut-card__headicon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-chef"/></svg></span>
             <span class="shortcut-card__headtext">오늘의 이유식 레시피 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
           </span>
           <span class="recipe-panel">
             <span class="recipe-panel__photo">
               <img id="today-recipe-photo" src="assets/today_recipe.png" alt="오늘의 이유식" loading="lazy">
-              <span class="bubble-badge bubble-badge--best" id="today-recipe-badge" aria-hidden="true">
-                <svg viewBox="0 0 24 24" preserveAspectRatio="none" focusable="false"><path d="M6.6 20.4a4.9 4.9 0 0 1-.5-9.8 6.4 6.4 0 0 1 11.9-1.6 5 5 0 0 1 1 9.9z" fill="#F495AE" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>
-                <span class="bubble-badge__txt" id="today-recipe-badge-txt">BEST</span>
+              <span class="recipe-sample" id="today-recipe-sample">예시 레시피</span>
+              <span class="bubble-badge bubble-badge--best" id="today-recipe-badge" aria-hidden="true" hidden>
+                <span class="bubble-badge__txt" id="today-recipe-badge-txt">냉장고 맞춤</span>
               </span>
               <span class="recipe-carrot" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
             </span>
@@ -142,10 +224,10 @@
               <span class="recipe-panel__title" id="today-recipe-title">단호박 닭고기 유아식</span>
               <span class="recipe-panel__desc" id="today-recipe-desc">달콤한 단호박과 부드러운 닭고기의 조화!</span>
               <span class="recipe-panel__tags" id="today-recipe-tags">
-                <span class="r-tag">#유아식</span><span class="r-tag">#영양만점</span><span class="r-tag">#간단레시피</span>
+                <span class="r-tag">유아식</span><span class="r-tag">영양만점</span><span class="r-tag">간단레시피</span>
               </span>
               <span class="recipe-panel__foot">
-                <span class="recipe-like" id="today-recipe-like"><svg class="recipe-like__ico" aria-hidden="true"><use href="#bms-heart"/></svg><span id="today-recipe-like-num">245</span></span>
+                <span class="recipe-like" id="today-recipe-like" hidden><svg class="recipe-like__ico" aria-hidden="true"><use href="#bms-heart"/></svg><span id="today-recipe-like-num"></span></span>
                 <span class="recipe-go">레시피 보기 <span aria-hidden="true">›</span></span>
               </span>
             </span>
@@ -155,7 +237,7 @@
         <!-- 오늘의 미니게임 -->
         <button type="button" class="shortcut-card shortcut-card--game" data-home-go="games">
           <span class="shortcut-card__head">
-            <span class="shortcut-card__headicon" aria-hidden="true">🎮</span>
+            <span class="shortcut-card__headicon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-gamepad"/></svg></span>
             <span class="shortcut-card__headtext">오늘의 미니게임 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
           </span>
           <span class="game-panel">
@@ -177,7 +259,7 @@
         </div>
         <button type="button" class="btn btn-primary" id="home-login-btn">로그인 / 회원가입</button>
       </div>
-      <div class="home-grid" aria-live="polite">
+      <div class="home-grid" aria-live="polite" hidden>
         <section class="home-card" aria-labelledby="home-popular-title">
           <h2 id="home-popular-title"><span aria-hidden="true">♥</span>인기 레시피</h2><p class="home-order">조회수 높은 순</p>
           <p class="home-empty" id="home-popular-empty"></p><ol id="home-popular"></ol>
@@ -226,7 +308,6 @@
           <svg><use href="#bms-heart"/></svg>
           <svg><use href="#bms-broccoli"/></svg>
         </span>
-        <p>한 숟가락씩, 천천히 자라는 우리 아이</p>
       </footer>
     </section>
 
@@ -241,20 +322,20 @@
         <img src="icons/fridge.svg" alt="냉장고 일러스트" class="gate-art">
         <p class="gate-title">로그인하고 내 냉장고를 저장해요</p>
         <p class="gate-desc">로그인하면 재료가 계정에 저장되고<br>레시피도 볼 수 있어요.</p>
-        <button id="gate-login-btn" class="btn btn-primary">로그인 / 회원가입</button>
+        <button type="button" id="gate-login-btn" class="btn btn-primary">로그인 / 회원가입</button>
       </div>
 
       <!-- 로그인 후 냉장고 -->
       <div id="fridge-inner" hidden>
         <div class="fridge-add">
-          <input type="text" id="fridge-input" placeholder="재료 이름 (예: 당근)">
-          <button id="fridge-add-btn" class="btn btn-primary">넣기</button>
+          <input type="text" id="fridge-input" placeholder="재료 이름 (예: 당근)" aria-label="냉장고에 넣을 재료 이름">
+          <button type="button" id="fridge-add-btn" class="btn btn-primary">넣기</button>
         </div>
         <div id="fridge-alert" class="fridge-alert" hidden></div>
         <div id="fridge-list" class="fridge-list"></div>
         <div id="fridge-summary" class="fridge-summary"></div>
         <div id="fridge-recipes" class="recipe-list fridge-recipes"></div>
-        <button id="goto-recipes" class="btn btn-ghost">전체 레시피 보러 가기 →</button>
+        <button type="button" id="goto-recipes" class="btn btn-ghost">전체 레시피 보러 가기 →</button>
       </div>
     </section>
 
@@ -273,7 +354,7 @@
         <img src="icons/bap.svg" alt="밥그릇 일러스트" class="gate-art">
         <p class="gate-title">로그인하면 레시피를 볼 수 있어요</p>
         <p class="gate-desc">닉네임과 비밀번호로 간단히 가입하고<br>우리 아이 유아식 레시피를 만나 보세요.</p>
-        <button id="recipes-gate-login" class="btn btn-primary">로그인 / 회원가입</button>
+        <button type="button" id="recipes-gate-login" class="btn btn-primary">로그인 / 회원가입</button>
       </div>
       <!-- 로그인 후 레시피 -->
       <div id="recipes-content">
@@ -294,7 +375,7 @@
 
     <!-- 화면 3: 레시피 상세 -->
     <section id="screen-detail" class="screen">
-      <button id="detail-back" class="btn btn-ghost btn-back">← 목록으로</button>
+      <button type="button" id="detail-back" class="btn btn-ghost btn-back">← 목록으로</button>
       <article id="detail-body"></article>
     </section>
 
@@ -317,42 +398,42 @@
       </div>
       <div class="game-list">
         <button type="button" class="game-card" data-game="mamarun">
-          <span class="game-card__emoji" aria-hidden="true">👑</span>
+          <span class="game-card__ico game-card__ico--crown" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-crown"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">맘마 인 원더랜드</span>
             <span class="game-card__desc">카드 병정과 찻잔을 피해 하트 여왕의 나라를 달려 보세요</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssuk">
-          <span class="game-card__emoji" aria-hidden="true">🍓</span>
+          <span class="game-card__ico game-card__ico--berry" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-berry"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">쑥쑥 모아</span>
             <span class="game-card__desc">같은 동화 친구 두 개를 합쳐서 수박 요정까지 키워 보세요</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssukpang">
-          <span class="game-card__emoji" aria-hidden="true">🫐</span>
+          <span class="game-card__ico game-card__ico--blueberry" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-blueberry"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">쑥쑥팡</span>
             <span class="game-card__desc">같은 동화 친구 세 개를 맞추는 60초 퍼즐</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssukmoa">
-          <span class="game-card__emoji" aria-hidden="true">🫧</span>
+          <span class="game-card__ico game-card__ico--bubble" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-bubble"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">쑥쑥빵빵</span>
             <span class="game-card__desc">가로세로로 이어진 네 개 이상을 모아 터뜨리는 60초 퍼즐</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssukbobble">
-          <span class="game-card__emoji" aria-hidden="true">🥄</span>
+          <span class="game-card__ico game-card__ico--beads" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-beads"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">쑥쑥보글</span>
             <span class="game-card__desc">같은 얼굴 세 개 이상 붙이면 터지는 구슬 쏘기</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssukbattle">
-          <span class="game-card__emoji" aria-hidden="true">⚔️</span>
+          <span class="game-card__ico game-card__ico--battle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-battle"/></svg></span>
           <span class="game-card__text"><span class="game-card__name">쑥쑥배틀보글</span>
           <span class="game-card__desc">다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span></span>
         </button>
@@ -394,7 +475,7 @@
             </div>
           </div>
           <form class="mp-nickform" id="mp-nick-form" hidden>
-            <input class="mp-input" id="mp-nick-input" maxlength="10" placeholder="화면에 보일 이름 (2~10자)" autocomplete="nickname">
+            <input class="mp-input" id="mp-nick-input" maxlength="10" placeholder="화면에 보일 이름 (2~10자)" autocomplete="nickname" aria-label="화면에 보일 이름">
             <button type="submit" class="mp-mini mp-mini--primary">저장</button>
             <button type="button" class="mp-mini" id="mp-nick-cancel">취소</button>
             <p class="mp-formnote">화면에 보이는 이름만 바뀌어요. 로그인할 때 쓰는 아이디와 게임 랭킹 이름은 그대로예요.</p>
@@ -405,7 +486,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg>
           </button>
           <form class="mp-memo-edit" id="mp-memo-form" hidden>
-            <textarea id="mp-memo-input" class="mp-textarea" rows="3" maxlength="120" placeholder="예: 우리 아기 특징, 잘 먹는 메뉴, 피하는 재료"></textarea>
+            <textarea id="mp-memo-input" class="mp-textarea" rows="3" maxlength="120" placeholder="예: 우리 아기 특징, 잘 먹는 메뉴, 피하는 재료" aria-label="우리 아기 메모"></textarea>
             <div class="mp-memo-edit__btns">
               <button type="button" class="mp-mini" id="mp-memo-cancel">취소</button>
               <button type="submit" class="mp-mini mp-mini--primary">메모 저장</button>
@@ -417,7 +498,7 @@
       <!-- 오늘 챙길 것 & 즐겨찾기 2칸 타일 -->
       <section class="d2-tiles" aria-label="오늘 챙길 것과 즐겨찾기">
         <button type="button" class="d2-tile d2-tile--warm" id="mp-tile-fridge">
-          <span class="d2-tile__ico" aria-hidden="true">⏰</span>
+          <span class="d2-tile__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-clock"/></svg></span>
           <span class="d2-tile__k">오늘 챙길 것</span>
           <strong class="d2-tile__title">임박 재료 <em id="mp-tile-soon-count">0가지</em></strong>
           <span class="d2-tile__desc" id="mp-tile-soon-desc">임박 재료 없음</span>
@@ -441,7 +522,7 @@
       <!-- 놀이 기록 & 포인트 카드 (v97 — 시안 1번) -->
       <section class="d2-pointcard" aria-label="놀이 기록과 포인트">
         <header class="d2-pointcard__head">
-          <span class="d2-pointcard__ico" aria-hidden="true">🍓</span>
+          <span class="d2-pointcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-berry"/></svg></span>
           <h3 class="d2-pointcard__title">놀이 기록 &amp; 포인트</h3>
           <span class="d2-pointcard__pill">한곳에 모아</span>
         </header>
@@ -449,7 +530,6 @@
           <div class="d2-pc-cell">
             <span class="d2-pc-cell__label">보유 포인트</span>
             <strong class="d2-pc-cell__value d2-pc-cell__value--soon">준비 중</strong>
-            <span class="d2-pc-cell__sub">쌓이는 중</span>
           </div>
           <div class="d2-pc-cell">
             <span class="d2-pc-cell__label">미니게임 최고</span>
@@ -458,18 +538,17 @@
           </div>
           <div class="d2-pc-cell">
             <span class="d2-pc-cell__label">지난주 정산</span>
-            <strong class="d2-pc-cell__value">월 04:00</strong>
-            <span class="d2-pc-cell__sub">주간 순위</span>
+            <strong class="d2-pc-cell__value d2-pc-cell__value--time">매주 월 04:00 정산</strong>
           </div>
         </div>
-        <p class="d2-pointcard__hint">점수 구간마다 <b>+500P</b> · 주 최대 <b>2,500P</b> · 잔액 표시는 준비 중이에요</p>
+        <p class="d2-pointcard__hint">점수 구간마다 <b>+500P</b> · 주 최대 <b>2,500P</b></p>
       </section>
 
       <!-- 접힌 운세 & 설정 아코디언 2줄 -->
       <section class="d2-acc" aria-label="운세와 설정">
         <div class="d2-acc__item">
           <button type="button" class="d2-acc__row" id="mp-luck-toggle" data-acc-toggle aria-expanded="false" aria-controls="mp-luck-panel">
-            <span class="d2-acc__ico d2-acc__ico--sun" aria-hidden="true">🌤️</span>
+            <span class="d2-acc__ico d2-acc__ico--sun" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-sun"/></svg></span>
             <span class="d2-acc__txt"><b>오늘의 운세</b><small>띠·별자리로 응원 한 줄 · <span id="mp-luck-date"></span></small></span>
             <svg class="d2-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
           </button>
@@ -483,28 +562,28 @@
         </div>
         <div class="d2-acc__item">
           <button type="button" class="d2-acc__row" id="mp-settings-toggle" data-acc-toggle aria-expanded="false" aria-controls="mp-settings-panel">
-            <span class="d2-acc__ico d2-acc__ico--mute" aria-hidden="true">⚙️</span>
+            <span class="d2-acc__ico d2-acc__ico--mute" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-gear"/></svg></span>
             <span class="d2-acc__txt"><b>설정</b><small>닉네임 · 비밀번호 변경 · 홈 화면 추가 · 로그아웃</small></span>
             <svg class="d2-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
           </button>
           <div class="d2-acc__panel" id="mp-settings-panel" hidden>
             <div class="d2-set" id="mp-settings-authed" hidden>
               <div class="d2-set__grid">
-                <button type="button" class="d2-setbtn" id="mp-nick-open"><span aria-hidden="true">✏️</span>닉네임 바꾸기</button>
-                <button type="button" class="d2-setbtn" id="mp-pw-open"><span aria-hidden="true">🔒</span>비밀번호 변경</button>
-                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true">🍎</span>홈 화면 추가<small>iPhone</small></button>
-                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true">🤖</span>홈 화면 추가<small>Android</small></button>
+                <button type="button" class="d2-setbtn" id="mp-nick-open"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-pencil"/></svg></span>닉네임 바꾸기</button>
+                <button type="button" class="d2-setbtn" id="mp-pw-open"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-lock"/></svg></span>비밀번호 변경</button>
+                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>iPhone</small></button>
+                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>Android</small></button>
               </div>
               <p class="d2-set__note" id="mp-install-desc">홈 화면에 두면 앱처럼 한 번에 열 수 있어요.</p>
               <button type="button" class="d2-setbtn d2-setbtn--quit" id="mp-logout">로그아웃</button>
             </div>
             <div class="d2-set" id="mp-settings-guest" hidden>
-              <p class="d2-set__note">로그인하면 냉장고·레시피·포인트가 내 계정에 저장돼요.</p>
+              <p class="d2-set__note">닉네임과 비밀번호만 있으면 바로 시작해요.</p>
               <div class="d2-set__grid">
                 <button type="button" class="d2-setbtn d2-setbtn--primary" data-auth="login">로그인</button>
                 <button type="button" class="d2-setbtn" data-auth="signup">회원가입</button>
-                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true">🍎</span>홈 화면 추가<small>iPhone</small></button>
-                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true">🤖</span>홈 화면 추가<small>Android</small></button>
+                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>iPhone</small></button>
+                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>Android</small></button>
               </div>
             </div>
           </div>
@@ -579,7 +658,7 @@
   <section class="survival bobble" id="bobble" hidden aria-label="쑥쑥보글">
   <div class="survival__panel" role="dialog" aria-modal="true" aria-labelledby="bobble-title">
     <header class="survival__head">
-      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true">🥄</span><span id="bb-mode-title">쑥쑥보글</span><em>냠콩 미니게임</em></p>
+      <p class="survival__title" id="bobble-title"><span class="survival__mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-beads"/></svg></span><span id="bb-mode-title">쑥쑥보글</span><em>냠콩 미니게임</em></p>
       <button type="button" class="survival__close" id="bobble-close" aria-label="쑥쑥보글 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -601,8 +680,8 @@
     </div>
 
     <div class="survival__actions">
-      <button type="button" class="gd-btn" id="bb-rank-btn">🏆 내 기록</button>
-      <button type="button" class="gd-btn" id="bb-guide-btn">📖 배틀 도감</button>
+      <button type="button" class="gd-btn" id="bb-rank-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>내 기록</button>
+      <button type="button" class="gd-btn" id="bb-guide-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-book"/></svg>배틀 도감</button>
       <button type="button" class="gd-btn gd-btn--accent" id="bb-restart-btn">다시하기</button>
     </div>
 
@@ -616,7 +695,7 @@
   <section class="sinsumoa" id="sinsumoa" hidden aria-label="쑥쑥빵빵">
   <div class="sinsumoa__panel" role="dialog" aria-modal="true" aria-labelledby="sinsumoa-title">
     <header class="sinsumoa__head">
-      <p class="sinsumoa__title" id="sinsumoa-title"><span class="sinsumoa__mark" aria-hidden="true">🫧</span>쑥쑥빵빵<em>냠콩 미니게임</em></p>
+      <p class="sinsumoa__title" id="sinsumoa-title"><span class="sinsumoa__mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-bubble"/></svg></span>쑥쑥빵빵<em>냠콩 미니게임</em></p>
       <button type="button" class="sinsumoa__close" id="sinsumoa-close" aria-label="쑥쑥빵빵 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -639,7 +718,7 @@
     </div>
 
     <div class="sinsumoa__actions">
-      <button type="button" class="gd-btn" id="sm-rank-btn">🏆 내 기록</button>
+      <button type="button" class="gd-btn" id="sm-rank-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>내 기록</button>
       <button type="button" class="gd-btn gd-btn--accent" id="sm-restart-btn">다시하기</button>
     </div>
 
@@ -653,7 +732,7 @@
   <section class="sinsupang" id="sinsupang" hidden aria-label="쑥쑥팡">
   <div class="sinsupang__panel" role="dialog" aria-modal="true" aria-labelledby="sinsupang-title">
     <header class="sinsupang__head">
-      <p class="sinsupang__title" id="sinsupang-title"><span class="sinsupang__mark" aria-hidden="true">🫐</span>쑥쑥팡<em>냠콩 미니게임</em></p>
+      <p class="sinsupang__title" id="sinsupang-title"><span class="sinsupang__mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-blueberry"/></svg></span>쑥쑥팡<em>냠콩 미니게임</em></p>
       <button type="button" class="sinsupang__close" id="sinsupang-close" aria-label="쑥쑥팡 닫기">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
@@ -676,7 +755,7 @@
     </div>
 
     <div class="sinsupang__actions">
-      <button type="button" class="gd-btn" id="sp-rank-btn">🏆 내 기록</button>
+      <button type="button" class="gd-btn" id="sp-rank-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>내 기록</button>
       <button type="button" class="gd-btn gd-btn--accent" id="sp-restart-btn">다시하기</button>
     </div>
 
@@ -692,7 +771,7 @@
   <section class="gyeongdan" id="gyeongdan" hidden aria-label="쑥쑥 모아">
     <div class="gyeongdan__panel" role="dialog" aria-modal="true" aria-labelledby="gyeongdan-title">
       <header class="gyeongdan__head">
-        <p class="gyeongdan__title" id="gyeongdan-title"><span class="gyeongdan__mark" aria-hidden="true">🍓</span>쑥쑥 모아<em>냠콩 미니게임</em></p>
+        <p class="gyeongdan__title" id="gyeongdan-title"><span class="gyeongdan__mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-berry"/></svg></span>쑥쑥 모아<em>냠콩 미니게임</em></p>
         <button type="button" class="gyeongdan__close" id="gyeongdan-close" aria-label="쑥쑥 모아 닫기">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
@@ -710,7 +789,7 @@
 
       <div class="gyeongdan__actions">
         <button type="button" class="gd-btn" id="gd-chart-btn">동화 친구 도감</button>
-        <button type="button" class="gd-btn" id="gd-rank-btn">🏆 내 기록</button>
+        <button type="button" class="gd-btn" id="gd-rank-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>내 기록</button>
         <button type="button" class="gd-btn gd-btn--accent" id="gd-restart-btn">다시하기</button>
       </div>
 
@@ -723,7 +802,7 @@
   <section class="gyeongdan mamarun" id="mamarun" hidden aria-label="맘마 인 원더랜드">
     <div class="gyeongdan__panel" role="dialog" aria-modal="true" aria-labelledby="mamarun-title">
       <header class="gyeongdan__head">
-        <p class="gyeongdan__title" id="mamarun-title"><span class="gyeongdan__mark" aria-hidden="true">👑</span>맘마 인 원더랜드<em>냠콩 미니게임</em></p>
+        <p class="gyeongdan__title" id="mamarun-title"><span class="gyeongdan__mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-crown"/></svg></span>맘마 인 원더랜드<em>냠콩 미니게임</em></p>
         <button type="button" class="gyeongdan__close" id="mamarun-close" aria-label="맘마 인 원더랜드 닫기">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
@@ -741,8 +820,8 @@
       </div>
 
       <div class="gyeongdan__actions">
-        <button type="button" class="gd-btn" id="mr-rank-btn">🍓 내 기록</button>
-        <button type="button" class="gd-btn" id="mr-guide-btn" aria-haspopup="dialog">📖 아이템 도감</button>
+        <button type="button" class="gd-btn" id="mr-rank-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>내 기록</button>
+        <button type="button" class="gd-btn" id="mr-guide-btn" aria-haspopup="dialog"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-book"/></svg>아이템 도감</button>
         <button type="button" class="gd-btn gd-btn--accent" id="mr-restart-btn">다시하기</button>
       </div>
 
@@ -753,17 +832,20 @@
 
   <!-- 로그인/회원가입 모달 -->
   <div id="auth-modal" class="modal" hidden>
-    <div class="modal-card">
-      <button id="auth-close" class="modal-x" aria-label="닫기">×</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button type="button" id="auth-close" class="modal-x" aria-label="닫기">×</button>
       <img src="icons/fridge.svg" alt="" class="modal-art">
       <h2 id="auth-title" class="modal-title">로그인</h2>
       <p id="auth-desc" class="modal-desc">계정으로 로그인하면 냉장고가 저장돼요.</p>
-      <input type="text" id="auth-id" class="modal-input" placeholder="닉네임 (2~10자)" maxlength="10" autocomplete="username">
+      <label class="sr-only" for="auth-id">닉네임</label>
+      <input type="text" id="auth-id" class="modal-input" placeholder="닉네임 (2~10자)" maxlength="10" autocomplete="username" aria-describedby="auth-error">
+      <label class="sr-only" for="auth-password">비밀번호</label>
       <input type="password" id="auth-password" class="modal-input" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+      <label class="sr-only" for="auth-password2">비밀번호 확인</label>
       <input type="password" id="auth-password2" class="modal-input" placeholder="비밀번호 한 번 더" autocomplete="new-password" hidden>
-      <p id="auth-error" class="auth-error"></p>
-      <button id="auth-submit" class="btn btn-primary btn-block">로그인</button>
-      <button id="auth-toggle" class="btn btn-ghost btn-block">아직 계정이 없어요 · 회원가입</button>
+      <p id="auth-error" class="auth-error" role="alert"></p>
+      <button type="button" id="auth-submit" class="btn btn-primary btn-block">로그인</button>
+      <button type="button" id="auth-toggle" class="btn btn-ghost btn-block">아직 계정이 없어요 · 회원가입</button>
     </div>
   </div>
 
@@ -807,13 +889,13 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
-<script src="gyeongdan.js?v=9"></script>
+<script src="gyeongdan.js?v=10"></script>
 <script src="mamarun.js?v=4"></script>
-<script src="ssukssukpang.js?v=7"></script>
-<script src="ssukssukmoa.js?v=3"></script>
-<script src="ssukssukbobble.js?v=6"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v120-round12-ingredient-links" role="status" aria-live="polite" hidden></div>
+<script src="ssukssukpang.js?v=8"></script>
+<script src="ssukssukmoa.js?v=4"></script>
+<script src="ssukssukbobble.js?v=7"></script>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v121-guide-polish" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=120-round12-ingredient-links"></script>
+<script src="app.js?v=121-guide-polish"></script>
 </body>
 </html>

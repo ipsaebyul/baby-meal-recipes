@@ -1082,7 +1082,10 @@
   }
   /* 배틀 판 화면 정리 (12/8 준형 님) — 랭킹 버튼은 도전 목록으로, 구간 보상 칸은 배틀에선 숨김 */
   function paintBattleChrome() {
-    if (el.rankBtn) { el.rankBtn.textContent = (S && S.battle) ? '⚔️ 도전 목록' : (opts.live ? '🏆 랭킹' : '🏆 내 기록'); }
+    if (el.rankBtn) {
+      var ico = (S && S.battle) ? '#bms-ico-battle' : '#bms-ico-trophy';
+      el.rankBtn.innerHTML = '<svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="' + ico + '"/></svg>' + ((S && S.battle) ? '도전 목록' : (opts.live ? '랭킹' : '내 기록'));
+    }
     var tiers = $('#bb-tiers');
     if (tiers) { tiers.style.display = (S && S.battle) ? 'none' : ''; }
   }
@@ -1645,7 +1648,7 @@
     if (el.title) { el.title.textContent = opts.autoLobby ? '쑥쑥배틀보글' : '쑥쑥보글'; }
     el.root.setAttribute('aria-label', opts.autoLobby ? '쑥쑥배틀보글' : '쑥쑥보글');
     if (opts.autoLobby) {
-      el.rankBtn.textContent = '⚔️ 도전 목록';
+      el.rankBtn.innerHTML = '<svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-battle"/></svg>도전 목록';
       el.restartBtn.style.display = 'none';
       paintHud(); draw();
       var finished = readBattleFinish();

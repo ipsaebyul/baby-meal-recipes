@@ -1959,7 +1959,7 @@
       opened = true;
     }
     ranking = { status: 'idle', rows: [], message: '' };
-    if (el.rankBtn) { el.rankBtn.textContent = '🏆 ' + rankWord(); }
+    if (el.rankBtn) { el.rankBtn.innerHTML = '<svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>' + rankWord(); }
     if (el.root) { el.root.hidden = false; }
     document.body.classList.add('is-locked');
     startGame(true);

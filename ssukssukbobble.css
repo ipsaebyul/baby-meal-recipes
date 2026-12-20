@@ -66,15 +66,17 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
   font-style: normal;
   white-space: nowrap;   /* 「도깨비의 세/계」 접힘 방지 */
   font-family: var(--sans);
-  font-size: 9.5px;
-  letter-spacing: .06em;
-  color: #986673;
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: #96505F;
   padding: 2px 6px;
   border-radius: 999px;
   border: 1px solid #eed4d8;
 }
-.survival__mark { font-size: 18px; line-height: 1; }
+.survival__mark { width: 20px; height: 20px; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+.survival__mark svg { display: block; width: 20px; height: 20px; }
 .survival__close {
+  position: relative;
   flex: none;
   width: 32px;
   height: 32px;
@@ -83,9 +85,13 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
   border-radius: 50%;
   border: 1px solid #eed4d8;
   background: #fffdf8;
-  color: #a96878;
+  color: #96505F;
+  transition: transform 100ms cubic-bezier(.23,1,.32,1);
 }
-.survival__close:hover { color: #754d58; }
+.survival__close::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; }
+.survival__close:active { transform: scale(.97); }
+.survival__close:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .survival__close:hover { color: #754d58; } }
 
 .survival__hud {
   position: relative;
@@ -163,7 +169,7 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
   flex: none;
   min-height: 15px;
   margin: 5px 2px 0;
-  font-size: 10px;
+  font-size: 11.5px;
   line-height: 1.5;
   color: #785e51;
   text-align: center;
