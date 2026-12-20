@@ -1900,14 +1900,13 @@ function renderGuide() {
   body.scrollTop = 0;
 }
 
-/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v126: 새 글 4편 + 기존 4편) ---------- */
+/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v127: 카드 디자인 통일 · 8편) ---------- */
 const QNA_NOTE = '이 글은 냠콩이 엄마들의 고민을 함께 나누려고 준비한 기본 내용이에요. 아이마다 속도가 다르니, 성장이나 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.';
-const QNA_ART_RAFT = '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><ellipse cx="48" cy="78" rx="27" ry="4.5" fill="#B9C7B5" opacity=".35"/><path d="M35 20c-2 3-2 5 0 8M46 18c-2 3-2 5 0 8M57 21c-2 3-2 5 0 8" fill="none" stroke="#C6D9C8" stroke-width="2.2" stroke-linecap="round"/><path d="M20 50h56c0 16-11.5 26-28 26S20 66 20 50z" fill="#F8DEC4" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 50h56" stroke="#C89270" stroke-width="2.4" stroke-linecap="round"/><path d="M27 50c0-12 9-20 21-20s21 8 21 20" fill="#FFFDF7" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/><circle cx="38" cy="45" r="1.3" fill="#E7D2B8"/><circle cx="47" cy="41" r="1.3" fill="#E7D2B8"/><circle cx="55" cy="47" r="1.3" fill="#E7D2B8"/><g transform="rotate(11 62 44)"><rect x="53" y="30" width="19" height="25" rx="2.6" fill="#6F8E74" stroke="#4E6B56" stroke-width="2.4"/><path d="M58 38h9M58 43.5h7" stroke="#B6D0BA" stroke-width="1.8" stroke-linecap="round"/></g></svg>';
-const QNA_ART_MENU = '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><ellipse cx="48" cy="77" rx="27" ry="5" fill="#AFC2D4" opacity=".3"/><path d="M23 48h50c0 16.5-10 27-25 27S23 64.5 23 48z" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 47c0-9 7-16 16-16s16 7 16 16" fill="#FFFFFF" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/><path d="M46 56.5c0-2.6 2-4.6 4.4-4.6 2.5 0 4.4 2 4.4 4.6 0 2.7-2 4.5-4.4 6.2-2.4-1.7-4.4-3.5-4.4-6.2z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 33c1.6-4.6 4.4-7 8.6-7.6M78 30c-1-3.6-3.2-5.6-6.6-6.2" fill="none" stroke="#9DB6CC" stroke-width="2" stroke-linecap="round"/></svg>';
+const qnaArt = id => '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-' + id + '"></use></svg>';
 const QNA_DATA = {
   skip: {
     tone: 'peach', tag: '엄마 마음',
-    art: '<img src="assets/qna_sprout_refuse.webp" alt="">',
+    art: qnaArt('skip'),
     title: '이유식, 며칠 빼먹었는데 어떻게 하죠?',
     lead: '이유식을 며칠 빼먹으면 처음부터 다시 해야 할 것 같아 불안하죠. 괜찮아요. 잠시 쉬었다고 아기가 배운 것까지 사라지는 건 아니에요.',
     points: [
@@ -1919,7 +1918,7 @@ const QNA_DATA = {
   },
   formula: {
     tone: 'sage', tag: '안 먹어요',
-    art: QNA_ART_RAFT,
+    art: qnaArt('formula'),
     title: '분유는 잘 먹는데 이유식은 잘 안 먹어요',
     lead: '분유는 잘 먹길래 이유식도 수월할 줄 알았는데, 입을 닫으면 내가 뭘 잘못하나 싶죠. 잘못하는 게 아니에요. 아기에게 이유식은 아직 새로운 경험이에요.',
     points: [
@@ -1931,7 +1930,7 @@ const QNA_DATA = {
   },
   effort: {
     tone: 'butter', tag: '엄마 마음',
-    art: '<img src="assets/qna_sprout_spoon.webp" alt="">',
+    art: qnaArt('effort'),
     title: '열심히 만드는데 아기가 너무 안 먹어요',
     lead: '시간 들여 만들었는데 입을 닫으면 울고 싶은 날이 있죠. 속상한 게 당연해요. 음식보다 엄마 마음이 먼저 무너지는 날도 있잖아요.',
     points: [
@@ -1943,7 +1942,7 @@ const QNA_DATA = {
   },
   sweet: {
     tone: 'sky', tag: '안 먹어요',
-    art: QNA_ART_MENU,
+    art: qnaArt('sweet'),
     title: '고구마·단호박 같은 단 것만 먹어요',
     lead: '아기가 단 것만 찾으면 내가 입맛을 잘못 들였나 싶죠. 잘못한 게 아니에요. 처음에는 달고 부드러운 맛이 더 쉽게 느껴질 수 있어요.',
     points: [
@@ -1967,7 +1966,7 @@ const QNA_DATA = {
   },
   raft: {
     tone: 'sage', tag: '안 먹어요',
-    art: QNA_ART_RAFT,
+    art: qnaArt('raft'),
     title: '맨밥·김만 먹는다면, 밥은 먹고 있잖아요',
     lead: '맨밥과 김만 보이면 “또 이거야?” 싶겠지만, 아이는 지금 밥을 먹고 있어요. 잘 먹는 것 하나가 있다는 건 식탁에서 아이가 편안함을 느끼고 있다는 뜻이에요.',
     points: [
@@ -1992,7 +1991,7 @@ const QNA_DATA = {
   },
   menu: {
     tone: 'sky', tag: '메뉴 고민',
-    art: QNA_ART_MENU,
+    art: qnaArt('menu'),
     title: '한 그릇만 먹고 금방 질려해요',
     lead: '좋아하던 메뉴도 며칠 지나면 질려 하죠. 그렇다고 매일 새 메뉴를 만들어야 하는 건 아니에요. 아이는 낯선 것보다 익숙한 것에서 안심을 느껴요.',
     points: [

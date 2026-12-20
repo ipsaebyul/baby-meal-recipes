@@ -2243,7 +2243,7 @@ body.nx-drawer-on { overflow: hidden; }
   .sinsumoa__timer.is-urgent .sm-timer__text, .sinsupang__timer.is-urgent .sp-timer__text { animation: none !important; }
   .btn, .chip, .pager-btn, .shortcut-card, .game-card, .guide-card, .fbar__btn, .nx-circle, .nx-tab,
   .nx-sub .tab, .d2-tile, .d2-acc__row, .d2-setbtn, .d2-memo, .d2-iconbtn, .av-item__ring, .av-tab,
-  .av-default, .d2-ava, .guide-tab, .guide-stage, .guide-sheet__x, .sheet__close, .modal-x, .nx-drawer__x {
+  .av-default, .d2-ava, .guide-tab, .guide-stage, .guide-sheet__x, .sheet__close, .modal-x, .nx-drawer__x, .q3-card, .q3-chevron {
     transition: none !important;
   }
 }
@@ -2287,21 +2287,19 @@ body.nx-drawer-on { overflow: hidden; }
   letter-spacing: -.01em; color: #7A5F52; word-break: keep-all;
 }
 
-/* 매거진 구분선 · 섹션 머리 */
-.q3-rule { display: flex; align-items: center; gap: 8px; margin: 5px 6px 4px; }
-.q3-rule span { flex: 1 1 auto; height: 1px; background: #EDDFCE; }
-.q3-rule svg { width: 14px; height: 14px; display: block; }
+/* 매거진 섹션 머리 — 새싹 + 제목 + 가는 선(flex:1) + 편수 (v127) */
+.q3-sec { display: flex; align-items: center; gap: 7px; margin: 14px 4px 9px; }
+.q3-sec__sprout { flex: none; width: 19px; height: 19px; display: block; }
+.q3-sec h2 { flex: none; margin: 0; font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #4A382C; }
+.q3-sec__line { flex: 1 1 auto; height: 1px; margin: 0 3px; background: #E3D8C2; border-radius: 1px; }
+.q3-sec__count { flex: none; font-size: 13px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: #4B6A4E; }
 
-.q3-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 4px 6px; }
-.q3-sec h2 { font-size: 13px; font-weight: 800; letter-spacing: -.01em; color: #5B4436; }
-.q3-sec span { font-size: 11px; font-weight: 700; color: #836E5C; }
-
-/* 파스텔 매거진 카드 피드 */
-.q3-feed { display: flex; flex-direction: column; gap: 7px; }
+/* 슬림 파스텔 매거진 카드 피드 (v127) — 카드 8장 공통 규격 */
+.q3-feed { display: flex; flex-direction: column; gap: 6px; }
 .q3-card {
-  position: relative; display: flex; align-items: center; gap: 8px; width: 100%;
-  padding: 8px 12px 8px 16px; border-radius: 24px; overflow: hidden;
-  border: 1px solid rgba(120, 90, 60, .07);
+  position: relative; display: flex; align-items: center; gap: 3px; width: 100%; min-height: 44px;
+  padding: 9px 6px 9px 14px; border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(120, 90, 60, .10);
   font-family: inherit; text-align: left; color: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 100ms cubic-bezier(.23,1,.32,1), box-shadow .18s ease;
@@ -2315,38 +2313,38 @@ body.nx-drawer-on { overflow: hidden; }
 
 .q3-card__txt { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; display: block; }
 .q-tag {
-  display: inline-flex; align-items: center; height: 22px; padding: 0 9px;
-  border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: -.01em;
+  display: inline-flex; align-items: center; height: 21px; padding: 0 8px;
+  border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
   line-height: 1; white-space: nowrap;
 }
-.q-tag--eat { background: #FAEBEE; color: #96505F; }
-.q-tag--menu { background: #EAF3EC; color: #3F7760; }
-.q-tag--mom { background: #F7EFE0; color: #7A5A2E; }
+.q-tag--eat { background: #FAE6EA; color: #8E4453; }
+.q-tag--menu { background: #E6F1E8; color: #356B55; }
+.q-tag--mom { background: #F7EDDA; color: #6E4E22; }
+/* 제목은 8장 모두 같은 글자 크기·굵기·자간·줄 간격 (카드별로 바꾸지 않음) */
 .q3-card__title {
-  display: block; margin-top: 4px;
-  font-weight: 700; font-size: 17.6px; line-height: 1.25; letter-spacing: -.035em;
-  color: #5B4436; word-break: keep-all;
+  display: block; margin-top: 3px;
+  font-weight: 750; font-size: 14px; line-height: 1.3; letter-spacing: -.03em;
+  color: #4F3628; word-break: keep-all;
 }
 .q3-comfort {
-  display: block; margin-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.4;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  min-height: 2.9em;
+  margin-top: 1px; font-size: 11.5px; font-weight: 600; line-height: 1.45;
   letter-spacing: -.02em; color: #67523F; word-break: keep-all;
 }
-.q3-more {
-  display: inline-flex; align-items: center; gap: 1px; margin-top: 3px;
-  font-size: 11.5px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; color: #96505F;
-}
-.q3-more svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
+/* 원형 일러스트 프레임 — 8장 같은 크기·위치 */
 .q3-art {
-  position: relative; z-index: 1; flex: 0 0 78px; width: 78px; height: 78px;
+  position: relative; z-index: 1; flex: 0 0 66px; width: 66px; height: 66px; margin-left: 2px;
   border-radius: 50%; overflow: hidden; display: grid; place-items: center;
-  background: rgba(255, 255, 255, .66); border: 2px solid rgba(255, 255, 255, .92);
-  box-shadow: 0 7px 15px -11px rgba(120, 90, 60, .45);
+  background: rgba(255, 255, 255, .74); border: 2px solid #FFFFFF;
+  box-shadow: 0 6px 14px -9px rgba(120, 90, 60, .5), 0 0 0 1px rgba(120, 90, 60, .07);
 }
 .q3-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.q3-art svg { width: 61px; height: 61px; display: block; }
+.q3-art svg { width: 56px; height: 56px; display: block; }
 .q3-art--peach img { object-position: 50% 42%; }
 .q3-art--butter img { object-position: 50% 28%; }
+.q3-chevron { flex: none; display: grid; place-items: center; width: 14px; height: 16px; color: #7A5F52; transition: transform .18s ease; }
+.q3-chevron svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
 .q3-foot {
   margin: 12px 6px 0; font-size: 11.5px; line-height: 1.55; letter-spacing: -.01em;
@@ -2355,7 +2353,7 @@ body.nx-drawer-on { overflow: hidden; }
 
 @media (hover: hover) and (pointer: fine) {
   .q3-card:hover { box-shadow: 0 8px 18px -14px rgba(120, 90, 60, .5); }
-  .q3-card:hover .q3-more { text-decoration: underline; }
+  .q3-card:hover .q3-chevron { transform: translateX(1.5px); }
 }
 
 @media (min-width: 561px) {
@@ -2364,18 +2362,33 @@ body.nx-drawer-on { overflow: hidden; }
   .q-hero__title { font-size: 22px; }
   .q-hero__eyebrow { font-size: 11px; }
   .q-hero__sub { font-size: 11.5px; }
-  .q3-card__title { font-size: 18.5px; }
+  .q3-sec h2 { font-size: 17px; }
+  .q3-sec__count { font-size: 14px; }
+  .q3-sec__sprout { width: 21px; height: 21px; }
+  .q3-card { padding: 10px 8px 10px 16px; border-radius: 20px; }
+  .q3-card__title { font-size: 16px; }
   .q3-comfort { font-size: 12.5px; }
-  .q3-art { flex-basis: 86px; width: 86px; height: 86px; }
-  .q3-art svg { width: 68px; height: 68px; }
+  .q3-art { flex-basis: 76px; width: 76px; height: 76px; }
+  .q3-art svg { width: 64px; height: 64px; }
+  .q3-chevron svg { width: 17px; height: 17px; }
+}
+@media (max-width: 389px) {
+  /* 좁은 화면에서도 8장 제목이 한 줄에 들어가도록 카드 안쪽 여백과 원형 일러스트를 줄인다 */
+  .q3-card { padding: 8px 4px 8px 12px; gap: 2px; }
+  .q3-card__title { font-size: 13px; }
+  .q3-comfort { font-size: 11px; }
+  .q3-art { flex-basis: 58px; width: 58px; height: 58px; margin-left: 1px; }
+  .q3-art svg { width: 49px; height: 49px; }
+  .q3-chevron { width: 12px; }
+  .q3-chevron svg { width: 13px; height: 13px; }
 }
 @media (max-width: 360px) {
   .q-hero { min-height: 174px; }
   .q-hero__panel { width: 57%; padding-right: 3.6%; }
-  .q3-card { padding: 8px 10px 8px 13px; gap: 6px; }
-  .q3-art { flex-basis: 68px; width: 68px; height: 68px; }
-  .q3-art svg { width: 54px; height: 54px; }
-  .q3-card__title { font-size: 16.5px; }
+  .q3-card__title { font-size: 12px; }
+  .q3-comfort { font-size: 10.5px; }
+  .q3-art { flex-basis: 54px; width: 54px; height: 54px; }
+  .q3-art svg { width: 46px; height: 46px; }
 }
 
 /* 상세 모달 — 폰에서는 아래에서 올라오는 시트(가이드 시트와 같은 패턴) */
