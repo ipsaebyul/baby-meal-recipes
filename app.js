@@ -1900,11 +1900,59 @@ function renderGuide() {
   body.scrollTop = 0;
 }
 
-/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v125) ---------- */
+/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v126: 새 글 4편 + 기존 4편) ---------- */
 const QNA_NOTE = '이 글은 냠콩이 엄마들의 고민을 함께 나누려고 준비한 기본 내용이에요. 아이마다 속도가 다르니, 성장이나 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.';
 const QNA_ART_RAFT = '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><ellipse cx="48" cy="78" rx="27" ry="4.5" fill="#B9C7B5" opacity=".35"/><path d="M35 20c-2 3-2 5 0 8M46 18c-2 3-2 5 0 8M57 21c-2 3-2 5 0 8" fill="none" stroke="#C6D9C8" stroke-width="2.2" stroke-linecap="round"/><path d="M20 50h56c0 16-11.5 26-28 26S20 66 20 50z" fill="#F8DEC4" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 50h56" stroke="#C89270" stroke-width="2.4" stroke-linecap="round"/><path d="M27 50c0-12 9-20 21-20s21 8 21 20" fill="#FFFDF7" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/><circle cx="38" cy="45" r="1.3" fill="#E7D2B8"/><circle cx="47" cy="41" r="1.3" fill="#E7D2B8"/><circle cx="55" cy="47" r="1.3" fill="#E7D2B8"/><g transform="rotate(11 62 44)"><rect x="53" y="30" width="19" height="25" rx="2.6" fill="#6F8E74" stroke="#4E6B56" stroke-width="2.4"/><path d="M58 38h9M58 43.5h7" stroke="#B6D0BA" stroke-width="1.8" stroke-linecap="round"/></g></svg>';
 const QNA_ART_MENU = '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><ellipse cx="48" cy="77" rx="27" ry="5" fill="#AFC2D4" opacity=".3"/><path d="M23 48h50c0 16.5-10 27-25 27S23 64.5 23 48z" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 47c0-9 7-16 16-16s16 7 16 16" fill="#FFFFFF" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/><path d="M46 56.5c0-2.6 2-4.6 4.4-4.6 2.5 0 4.4 2 4.4 4.6 0 2.7-2 4.5-4.4 6.2-2.4-1.7-4.4-3.5-4.4-6.2z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 33c1.6-4.6 4.4-7 8.6-7.6M78 30c-1-3.6-3.2-5.6-6.6-6.2" fill="none" stroke="#9DB6CC" stroke-width="2" stroke-linecap="round"/></svg>';
 const QNA_DATA = {
+  skip: {
+    tone: 'peach', tag: '엄마 마음',
+    art: '<img src="assets/qna_sprout_refuse.webp" alt="">',
+    title: '이유식, 며칠 빼먹었는데 어떻게 하죠?',
+    lead: '이유식을 며칠 빼먹으면 처음부터 다시 해야 할 것 같아 불안하죠. 괜찮아요. 잠시 쉬었다고 아기가 배운 것까지 사라지는 건 아니에요.',
+    points: [
+      { h: '처음부터 다시 하지 않아도 돼요', b: '돌아온 뒤에는 먹던 단계부터 다시 가볍게 시작해 보세요. 아기가 낯설어하면 양을 조금 줄여도 괜찮아요.' },
+      { h: '여행 중에는 편한 쪽을 골라요', b: '특히 이유식 초기에는 여행 갈 때 분유를 챙겨도 괜찮아요. 아기와 엄마가 편한 쪽을 고르는 것도 좋은 선택이에요.' },
+      { h: '스케줄보다 아기 속도를 봐요', b: '이유식 스케줄을 너무 칼같이 지킬 필요는 없어요. 하루 이틀 어긋나도 아기는 자기 속도로 이어서 배워가요.' },
+    ],
+    tip: '여행 전에는 평소 먹던 분유와 익숙한 숟가락만 챙겨도 충분해요. 돌아온 다음 끼니부터 평소대로 시작해 보세요.',
+  },
+  formula: {
+    tone: 'sage', tag: '안 먹어요',
+    art: QNA_ART_RAFT,
+    title: '분유는 잘 먹는데 이유식은 잘 안 먹어요',
+    lead: '분유는 잘 먹길래 이유식도 수월할 줄 알았는데, 입을 닫으면 내가 뭘 잘못하나 싶죠. 잘못하는 게 아니에요. 아기에게 이유식은 아직 새로운 경험이에요.',
+    points: [
+      { h: '분유와 이유식은 달라요', b: '맛도, 입안에서 느끼는 감각도, 삼키는 방법도 달라요. 익숙해지는 데 시간이 필요한 아기도 있어요.' },
+      { h: '한 숟가락이면 충분한 날도 있어요', b: '처음에는 먹는 양보다 맛보고 익숙해지는 시간이 중요해요. 오늘은 한 숟가락으로 마무리해도 괜찮아요.' },
+      { h: '내일 다시 만나면 돼요', b: '고개를 돌리거나 입을 닫으면 오늘은 거기서 멈춰 주세요. 내일 같은 음식을 다시 가볍게 만나면 됩니다.' },
+    ],
+    tip: '배고픔이 너무 크지 않은 시간에, 익숙한 자리에서 한 숟가락만 건네 보세요. 먹은 양보다 편안했던 기억을 남기는 게 먼저예요.',
+  },
+  effort: {
+    tone: 'butter', tag: '엄마 마음',
+    art: '<img src="assets/qna_sprout_spoon.webp" alt="">',
+    title: '열심히 만드는데 아기가 너무 안 먹어요',
+    lead: '시간 들여 만들었는데 입을 닫으면 울고 싶은 날이 있죠. 속상한 게 당연해요. 음식보다 엄마 마음이 먼저 무너지는 날도 있잖아요.',
+    points: [
+      { h: '엄마가 잘못 만든 게 아니에요', b: '잘 안 먹는 날이 있다고 해서 엄마의 정성이 부족한 건 아니에요. 아기 컨디션과 익숙함이 함께 작용해요.' },
+      { h: '씹고 삼키는 데도 시간이 필요해요', b: '분유 같은 액체는 익숙하게 마실 수 있지만, 이유식은 씹고 삼키는 데 익숙해지는 시간이 필요해요.' },
+      { h: '오늘은 여기까지 해도 돼요', b: '한 숟가락 맛봤다면 오늘은 거기서 마무리해도 괜찮아요. 엄마도 잠시 숨을 돌려 주세요.' },
+    ],
+    tip: '안 먹는 날에는 양을 조금만 담아 보세요. 남는 음식이 적으면 엄마 마음도 조금 덜 무너져요.',
+  },
+  sweet: {
+    tone: 'sky', tag: '안 먹어요',
+    art: QNA_ART_MENU,
+    title: '고구마·단호박 같은 단 것만 먹어요',
+    lead: '아기가 단 것만 찾으면 내가 입맛을 잘못 들였나 싶죠. 잘못한 게 아니에요. 처음에는 달고 부드러운 맛이 더 쉽게 느껴질 수 있어요.',
+    points: [
+      { h: '지금은 익숙해지는 중이에요', b: '분유 말고 다른 음식을 입으로 먹는 경험 자체에 익숙해지는 게 중요해요. 좋아하는 맛도 그 시작이 될 수 있어요.' },
+      { h: '좋아하는 맛 곁에 조금씩요', b: '고구마나 단호박 곁에 밥, 고기, 채소를 조금씩 섞어 보세요. 비율은 천천히 늘려가면 돼요.' },
+      { h: '아기는 자기 속도로 배워요', b: '오늘 안 먹었다고 내일도 안 먹는 건 아니에요. 익숙한 맛 옆에서 새 맛을 천천히 만나게 해 주세요.' },
+    ],
+    tip: '좋아하는 단맛 재료에 밥이나 채소를 한 숟가락만 섞어 보세요. 잘 먹으면 다음에는 조금 더 늘려도 괜찮아요.',
+  },
   refuse: {
     tone: 'peach', tag: '안 먹어요',
     art: '<img src="assets/qna_sprout_refuse.webp" alt="">',
