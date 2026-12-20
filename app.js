@@ -1044,6 +1044,11 @@ function ingredientPartnerUrl(name) {
   if (key === '알배추') return "https://link.coupang.com/a/jDrZberPky";
   if (key === '부추') return "https://link.coupang.com/a/jDr0FaqYPR";
   if (key === '숙주') return "https://link.coupang.com/a/jDr10ms2xM";
+  if (key === '느타리버섯') return "https://link.coupang.com/a/jDr9bBfXiL";
+  if (key === '삶은고사리') return "https://link.coupang.com/a/jDsbPYBggm";
+  if (key === '토마토') return "https://link.coupang.com/a/jDsd2RWbpQ";
+  if (key === '배') return "https://link.coupang.com/a/jDsgVoU9Lg";
+  if (key === '귤과육') return "https://link.coupang.com/a/jDsizJvZtY";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
