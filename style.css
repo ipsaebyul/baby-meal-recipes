@@ -617,36 +617,87 @@ body {
   box-shadow: 0 2px 6px rgba(150, 80, 95, .25);
 }
 
-/* 카드 1: 오늘의 이유식 레시피 (DOM 순서: 레시피 → 미니게임) */
+/* 카드 1: 오늘의 이유식 레시피 (DOM 순서: 레시피 → 미니게임) — v124 배경 3안 + 오른쪽 2안 체크리스트형 */
 .recipe-panel { flex: 1 1 auto; display: flex; gap: 9px; padding: 10px; background: #FFFDF9; }
 .recipe-panel__photo { position: relative; flex: 0 0 42%; min-width: 0; aspect-ratio: 1 / 1; }
-.recipe-panel__photo img {
+
+/* 썸네일: 사진은 기존처럼 꽉 채워 보여 주고, 메뉴 일러스트(is-icon)일 때만 파스텔 매트 위 흰 스티커로 올려요 */
+.recipe-panel__photo .thumb__bg { display: none; }
+.recipe-panel__photo .thumb__art { position: absolute; inset: 0; display: block; }
+.recipe-panel__photo .thumb__art > img {
   display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 45%;
   border-radius: 13px; background: #F6EEE4;
 }
-/* 사진이 없는 레시피는 메뉴 일러스트를 잘리지 않게 담아 보여줘요 */
-.recipe-panel__photo img.is-icon {
-  object-fit: contain; object-position: center; padding: 9px; background: #FFFBF4;
+.recipe-panel__photo.is-icon .thumb__bg {
+  display: block; position: absolute; inset: 0; border-radius: 13px; overflow: hidden; z-index: 0;
 }
-.recipe-carrot {
-  position: absolute; left: -3px; bottom: 4px; width: 34px; height: 41px;
-  transform: rotate(-8deg); filter: drop-shadow(0 2px 2px rgba(120, 80, 60, .18));
+.recipe-panel__photo .thumb__bg img {
+  display: block; width: 100%; height: 100%; border-radius: 0; background: transparent;
 }
-.recipe-carrot svg { display: block; width: 100%; height: 100%; }
-.recipe-panel__info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding-top: 2px; }
-.recipe-panel__title { font-size: 15px; font-weight: 850; line-height: 1.3; letter-spacing: -.02em; color: #6B4A44; word-break: keep-all; }
-.recipe-panel__desc { margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: #6B584C; word-break: keep-all; }
-.recipe-panel__tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
-.r-tag { padding: 2px 7px; border-radius: 999px; background: #F6F1EA; color: #6B584C; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.recipe-panel__foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px; }
-.recipe-like { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 800; color: #96505F; }
-.recipe-like[hidden] { display: none; }
-.recipe-like__ico { width: 12px; height: 12px; display: block; }
-.recipe-go {
-  display: inline-flex; align-items: center; gap: 3px;
-  padding: 4px 10px; border-radius: 999px; border: 1.4px solid #D9BFA9;
-  background: #FFFDF9; color: #7C5A4A; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+.recipe-panel__photo.is-icon .thumb__art { display: grid; place-items: center; z-index: 1; }
+.recipe-panel__photo.is-icon .thumb__art::before {
+  content: ""; position: absolute; width: 86%; aspect-ratio: 1; border-radius: 50%; background: #FFFFFF;
+  box-shadow: 0 2px 0 rgba(196, 158, 133, .30), 0 5px 9px rgba(150, 110, 88, .24);
 }
+.recipe-panel__photo.is-icon .thumb__art > img {
+  position: relative; display: block; width: 78%; height: 78%; padding: 0;
+  object-fit: contain; object-position: center; border-radius: 0; background: transparent;
+  filter: drop-shadow(0 1px 0 rgba(120, 95, 75, .10));
+}
+
+/* 오른쪽 2안: 제목 + 카테고리 라벨 + 체크리스트 박스 + 세이지 그라데이션 버튼 */
+.recipe-panel__info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding-top: 2px; }
+.rc-top { display: block; min-width: 0; }
+.rc-head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.rc-title {
+  flex: 0 1 auto; min-width: 0; font-size: 15px; font-weight: 850; line-height: 1.3;
+  letter-spacing: -.022em; color: #6B4A44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rc-cat {
+  flex: none; padding: 2px 6px; border-radius: 6px; background: #E7F0E9; color: #3E6953;
+  font-size: 10px; font-weight: 800; line-height: 1.3; letter-spacing: 0; white-space: nowrap;
+}
+.rc-cat[hidden] { display: none; }
+.rc-check {
+  margin-top: 9px; display: flex; flex-direction: column; gap: 5px; padding: 8px 9px;
+  border-radius: 12px; background: #F9F4EC; border: 1px solid #EFE3D3; min-width: 0;
+}
+.rc-check[hidden] { display: none; }
+.rc-check__row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rc-check__row[hidden] { display: none; }
+.rc-key {
+  flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 1.5px 6px 1.5px 5px;
+  border-radius: 6px; font-size: 10.5px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; white-space: nowrap;
+}
+.rc-key svg { width: 9px; height: 9px; display: block; flex: none; }
+.rc-key--have { background: #DFEDE3; color: #32604A; }
+.rc-key--need { background: #F7E0DD; color: #9A4D5B; }
+.rc-val {
+  flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 750; letter-spacing: -.012em; color: #5C483E;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rc-val--need { color: #77443F; }
+.rc-val--none { color: #4E7A63; }
+.rc-note {
+  margin-top: 9px; display: flex; flex-direction: column; gap: 2px; padding: 8px 9px;
+  border-radius: 12px; background: #F9F4EC; border: 1px solid #EFE3D3; min-width: 0;
+}
+.rc-note[hidden] { display: none; }
+.rc-note__desc {
+  font-size: 11.5px; font-weight: 700; line-height: 1.45; letter-spacing: -.012em; color: #5C483E; word-break: keep-all;
+}
+.rc-note__ing {
+  font-size: 11px; font-weight: 700; line-height: 1.4; color: #7D6A5C;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rc-foot { display: flex; justify-content: flex-end; }
+.rc-go-fill {
+  display: inline-flex; align-items: center; gap: 3px; padding: 5.5px 13px; border-radius: 999px;
+  background: linear-gradient(180deg, #4E8068 0%, #3E6953 100%); color: #FFFFFF;
+  font-size: 11.5px; font-weight: 800; letter-spacing: -.015em; white-space: nowrap;
+  box-shadow: 0 2px 5px -1px rgba(62, 105, 83, .40), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+.rc-go-fill .chev { font-weight: 700; opacity: .82; margin-left: 1px; }
 
 
 /* 넓은 화면: 두 카드 나란히 + 한 단계 작은 글씨 */
@@ -667,15 +718,24 @@ body {
   .game-panel__btn { padding: 4px 10px; border-width: 1.5px; font-size: 11.5px; }
   .recipe-panel { gap: 7px; padding: 8px; }
   .recipe-panel__photo { flex-basis: 44%; }
-  .recipe-panel__title { font-size: 14px; }
-  .recipe-panel__desc { margin-top: 2px; font-size: 11.5px; }
-  .recipe-panel__tags { margin-top: 4px; gap: 3px; }
-  .r-tag { padding: 1.5px 5px; font-size: 11px; }
-  .recipe-panel__foot { gap: 4px; }
-  .recipe-like { font-size: 11px; }
-  .recipe-like__ico { width: 11px; height: 11px; }
-  .recipe-go { padding: 3px 8px; border-width: 1.2px; font-size: 11px; }
-  .recipe-carrot { left: -2px; bottom: 3px; width: 27px; height: 33px; }
+  .recipe-panel__info { gap: 5px; }
+  .rc-head { align-items: flex-start; }
+  .rc-title {
+    font-size: 13px; line-height: 1.28; white-space: normal; word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .rc-cat { margin-top: 1px; padding: 1.5px 5px; font-size: 9.5px; }
+  .rc-check { margin-top: 6px; gap: 4px; padding: 6px 7px; border-radius: 10px; }
+  .rc-key { padding: 1px 5px 1px 4px; gap: 2px; font-size: 9.5px; border-radius: 5px; }
+  .rc-key svg { width: 8px; height: 8px; }
+  .rc-val {
+    font-size: 10.5px; letter-spacing: -.02em; line-height: 1.3; white-space: normal; word-break: keep-all;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .rc-note { margin-top: 6px; padding: 6px 7px; border-radius: 10px; }
+  .rc-note__desc { font-size: 10.5px; line-height: 1.4; }
+  .rc-note__ing { font-size: 10px; white-space: normal; word-break: keep-all; }
+  .rc-go-fill { padding: 4.5px 11px; font-size: 10.5px; }
 }
 
 /* 로그인 안내 */
@@ -986,8 +1046,9 @@ body {
   .home-shortcuts { gap: 8px; }
   .game-panel { min-height: 172px; }
   .recipe-panel { padding: 8px; gap: 7px; }
-  .recipe-panel__title { font-size: 13.5px; }
-  .recipe-panel__desc { font-size: 11.5px; }
+  .rc-title { font-size: 13.5px; }
+  .rc-check { margin-top: 7px; padding: 7px 8px; gap: 4px; }
+  .rc-val { font-size: 11.5px; }
 }
 
 @media (max-width: 430px) {
@@ -2105,7 +2166,7 @@ body.nx-drawer-on { overflow: hidden; }
 .game-card:focus-visible, .shortcut-card:focus-visible, .d2-tile:focus-visible, .d2-acc__row:focus-visible,
 .d2-setbtn:focus-visible, .d2-memo:focus-visible, .d2-iconbtn:focus-visible,
 .mp-chip:focus-visible, .mp-mini:focus-visible, .guide-close-btn:focus-visible,
-.sheet__close:focus-visible, .modal-x:focus-visible, .recipe-go:focus-visible,
+.sheet__close:focus-visible, .modal-x:focus-visible,
 .av-default:focus-visible, .home-login .btn:focus-visible {
   outline: 2px solid #94616B; outline-offset: 2px;
 }

@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v123-hero-colors';
+const CACHE = 'baby-meal-v124-recipe-card';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=123-hero-colors',
+  './style.css?v=124-recipe-card',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=123-hero-colors',
+  './app.js?v=124-recipe-card',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',
@@ -90,6 +90,7 @@ const SHELL = [
   './icons/fridge.svg',
   './icons/bap.svg',
   './icons/carrot.svg',
+  './icons/swatch_bg3_stripes.svg',
   './icons/app/icon-192.png',
   './icons/app/icon-512.png',
   './icons/app/apple-touch-icon.png'

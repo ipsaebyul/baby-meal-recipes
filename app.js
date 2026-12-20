@@ -635,9 +635,10 @@ function renderHome() {
 /* ---------- 메인 카드: 오늘의 이유식 레시피 (냉장고 재료 자동 추천) ---------- */
 const TODAY_RECIPE_FALLBACK = {
   title: '단호박 닭고기 유아식',
+  category: '밥',
   desc: '달콤한 단호박과 부드러운 닭고기의 조화!',
+  ingredients: ['단호박', '닭고기'],
   photo: 'assets/today_recipe.png',
-  tags: ['유아식', '영양만점', '간단레시피'],
 };
 
 /* 오늘의 레시피 카드 그림: 레시피 사진 → 그 메뉴 일러스트 → 대표 사진 순서로 대신해요.
@@ -650,6 +651,8 @@ function applyTodayPhoto() {
   const src = todayPhotoQueue.shift();
   const isIcon = src.startsWith('icons/') || /\.svg(\?|$)/i.test(src);
   photo.classList.toggle('is-icon', isIcon);
+  const box = photo.closest('.recipe-panel__photo');
+  if (box) box.classList.toggle('is-icon', isIcon);
   if (photo.getAttribute('src') !== src) photo.src = src;  // 이미 같은 그림이면 그대로 둠
 }
 
@@ -689,6 +692,18 @@ function pickTodayRecipe() {
   return scored[0];
 }
 
+/* 재료 이름 표시용: "아기간장(저염 간장)"처럼 괄호 설명이 붙으면 떼고 보여 줘요. */
+function displayIngredientName(name) {
+  const clean = (name || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  return clean || (name || '').trim();
+}
+
+/* 체크리스트 한 줄에 들어가도록 요약: 앞의 max개만 나열하고 나머지는 "외 N개"로 줄여요. */
+function summarizeIngredientNames(names, max) {
+  if (names.length <= max) return names.join(', ');
+  return `${names.slice(0, max).join(', ')} 외 ${names.length - max}개`;
+}
+
 function renderTodayRecipeCard() {
   const card = document.getElementById('today-recipe-card');
   if (!card) return;
@@ -696,41 +711,43 @@ function renderTodayRecipeCard() {
   const badge = document.getElementById('today-recipe-badge');
   const badgeTxt = document.getElementById('today-recipe-badge-txt');
   const sample = document.getElementById('today-recipe-sample');
-  const likeWrap = document.getElementById('today-recipe-like');
   const titleEl = document.getElementById('today-recipe-title');
-  const descEl = document.getElementById('today-recipe-desc');
-  const tagsEl = document.getElementById('today-recipe-tags');
-  const likeIco = document.querySelector('#today-recipe-like .recipe-like__ico use');
-  const likeNum = document.getElementById('today-recipe-like-num');
-  if (!photo || !titleEl || !descEl || !tagsEl) return;
+  const catEl = document.getElementById('today-recipe-cat');
+  const checkEl = document.getElementById('today-recipe-check');
+  const haveRow = document.getElementById('today-recipe-have-row');
+  const haveVal = document.getElementById('today-recipe-have');
+  const needRow = document.getElementById('today-recipe-need-row');
+  const needVal = document.getElementById('today-recipe-need');
+  const noteEl = document.getElementById('today-recipe-note');
+  const noteDesc = document.getElementById('today-recipe-note-desc');
+  const noteIng = document.getElementById('today-recipe-note-ing');
+  if (!photo || !titleEl || !checkEl || !haveRow || !needRow || !noteEl) return;
 
-  const renderTags = tags => tagsEl.replaceChildren(...tags.map(text => {
-    const chip = document.createElement('span');
-    chip.className = 'r-tag';
-    chip.textContent = text;
-    return chip;
-  }));
   const pick = pickTodayRecipe();
 
   if (!pick) {
-    /* 로그인 전 · 냉장고 비었 · 겹치는 레시피 없음 → 예시 레시피 카드 (가짜 배지·좋아요 숫자 없음) */
+    /* 로그인 전 · 냉장고 비었 · 겹치는 레시피 없음 → 예시 레시피 카드 (빈 체크리스트 대신 한 줄 소개) */
     delete card.dataset.homeRecipe;
     card.dataset.homeGo = 'recipes';
     card.removeAttribute('aria-label');
     setTodayPhotoArt(null);
     if (badge) badge.hidden = true;
     if (sample) sample.hidden = false;
-    if (likeWrap) likeWrap.hidden = true;
     titleEl.textContent = TODAY_RECIPE_FALLBACK.title;
-    descEl.textContent = TODAY_RECIPE_FALLBACK.desc;
-    renderTags(TODAY_RECIPE_FALLBACK.tags);
+    if (catEl) {
+      catEl.textContent = TODAY_RECIPE_FALLBACK.category;
+      catEl.hidden = !TODAY_RECIPE_FALLBACK.category;
+    }
+    checkEl.hidden = true;
+    noteEl.hidden = false;
+    if (noteDesc) noteDesc.textContent = TODAY_RECIPE_FALLBACK.desc;
+    if (noteIng) noteIng.textContent = `주요 재료 ${TODAY_RECIPE_FALLBACK.ingredients.join(' · ')}`;
     return;
   }
 
   const { recipe: r, analysis: a } = pick;
-  const missing = a.missing.map(i => i.name);
-  const missingText = missing.length === 0 ? ''
-    : missing.slice(0, 2).join(', ') + (missing.length > 2 ? ` 외 ${missing.length - 2}개` : '') + '만 더 있으면 완성!';
+  const haveNames = a.needed.filter(i => !a.missing.includes(i)).map(i => displayIngredientName(i.name)).filter(Boolean);
+  const missingNames = a.missing.map(i => displayIngredientName(i.name)).filter(Boolean);
 
   card.dataset.homeRecipe = r.id;
   delete card.dataset.homeGo;
@@ -739,17 +756,30 @@ function renderTodayRecipeCard() {
   if (badge) badge.hidden = false;
   if (sample) sample.hidden = true;
   if (badgeTxt) badgeTxt.textContent = '냉장고 맞춤';
-  if (likeWrap) likeWrap.hidden = false;
   titleEl.textContent = r.name;
-  descEl.textContent = a.makeable
-    ? `냉장고 재료 ${a.matched}가지로 바로 만들 수 있어요!`
-    : missingText;
-  const tags = [`재료 ${a.matched}개 보유`];
-  if (r.category) tags.push(r.category);
-  tags.push(a.makeable ? '지금 바로' : `${missing[0]} 필요`);
-  renderTags(tags);
-  if (likeIco) likeIco.setAttribute('href', '#bms-star');
-  if (likeNum) likeNum.textContent = `재료 ${a.matched}개`;
+  if (catEl) {
+    catEl.textContent = r.category || '';
+    catEl.hidden = !r.category;
+  }
+  checkEl.hidden = false;
+  noteEl.hidden = true;
+  haveRow.hidden = haveNames.length === 0;
+  if (haveVal) {
+    haveVal.textContent = summarizeIngredientNames(haveNames, 2);
+    haveVal.title = haveNames.join(', ');
+  }
+  needRow.hidden = false;
+  if (needVal) {
+    if (missingNames.length === 0) {
+      needVal.textContent = '없음';
+      needVal.classList.add('rc-val--none');
+      needVal.title = '필요한 재료가 없어요';
+    } else {
+      needVal.textContent = summarizeIngredientNames(missingNames, 1);
+      needVal.classList.remove('rc-val--none');
+      needVal.title = missingNames.join(', ');
+    }
+  }
 }
 
 function openRecipe(id) {

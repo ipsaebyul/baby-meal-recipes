@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=123-hero-colors">
+<link rel="stylesheet" href="style.css?v=124-recipe-card">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -49,6 +49,12 @@
     <path d="M8.4 12.8c-2-.6-3-2.2-2.4-4 .5-1.5 1.9-2.3 3.4-2 .6-1.5 2-2.4 3.6-2.4 1.7 0 3.2 1 3.7 2.6 1.5-.2 2.8.7 3.2 2.1.5 1.8-.5 3.3-2.5 3.7" fill="#FFFDF8" stroke="#DFBBAD" stroke-width="1.2" stroke-linejoin="round"/>
     <path d="M7.8 12.6h8.4v4.6a2 2 0 0 1-2 2H9.8a2 2 0 0 1-2-2z" fill="#F7D6D9" stroke="#D9A8AE" stroke-width="1.2" stroke-linejoin="round"/>
     <path d="M10.2 15.6h3.6" stroke="#D9A8AE" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bms-ico-check" viewBox="0 0 12 12">
+    <path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="bms-ico-plus" viewBox="0 0 12 12">
+    <path d="M6 2.3v7.4M2.3 6h7.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
   </symbol>
   <symbol id="bms-ico-gamepad" viewBox="0 0 24 24">
     <path d="M8.4 7.8h7.2c3 0 5.3 2.4 5.6 5.5.2 2.3-1 4.1-2.8 4.1-1.3 0-2.1-.8-2.8-1.8H8.4c-.7 1-1.5 1.8-2.8 1.8-1.8 0-3-1.8-2.8-4.1.3-3.1 2.6-5.5 5.6-5.5z" fill="#EFE0F4" stroke="#C7A9D6" stroke-width="1.2" stroke-linejoin="round"/>
@@ -212,23 +218,39 @@
             <span class="shortcut-card__headtext">오늘의 이유식 레시피 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
           </span>
           <span class="recipe-panel">
-            <span class="recipe-panel__photo">
-              <img id="today-recipe-photo" src="assets/today_recipe.png" alt="오늘의 이유식" loading="lazy">
+            <span class="recipe-panel__photo" id="today-recipe-photo-box">
+              <span class="thumb__bg" aria-hidden="true"><img src="icons/swatch_bg3_stripes.svg" alt=""></span>
+              <span class="thumb__art">
+                <img id="today-recipe-photo" src="assets/today_recipe.png" alt="오늘의 이유식" loading="lazy">
+              </span>
               <span class="recipe-sample" id="today-recipe-sample">예시 레시피</span>
               <span class="bubble-badge bubble-badge--best" id="today-recipe-badge" aria-hidden="true" hidden>
                 <span class="bubble-badge__txt" id="today-recipe-badge-txt">냉장고 맞춤</span>
               </span>
-              <span class="recipe-carrot" aria-hidden="true"><svg><use href="#bms-carrot"/></svg></span>
             </span>
             <span class="recipe-panel__info">
-              <span class="recipe-panel__title" id="today-recipe-title">단호박 닭고기 유아식</span>
-              <span class="recipe-panel__desc" id="today-recipe-desc">달콤한 단호박과 부드러운 닭고기의 조화!</span>
-              <span class="recipe-panel__tags" id="today-recipe-tags">
-                <span class="r-tag">유아식</span><span class="r-tag">영양만점</span><span class="r-tag">간단레시피</span>
+              <span class="rc-top">
+                <span class="rc-head">
+                  <span class="rc-title" id="today-recipe-title">단호박 닭고기 유아식</span>
+                  <span class="rc-cat" id="today-recipe-cat">밥</span>
+                </span>
+                <span class="rc-check" id="today-recipe-check" hidden>
+                  <span class="rc-check__row" id="today-recipe-have-row">
+                    <span class="rc-key rc-key--have"><svg aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg>보유</span>
+                    <span class="rc-val" id="today-recipe-have"></span>
+                  </span>
+                  <span class="rc-check__row" id="today-recipe-need-row">
+                    <span class="rc-key rc-key--need"><svg aria-hidden="true" focusable="false"><use href="#bms-ico-plus"/></svg>필요</span>
+                    <span class="rc-val rc-val--need" id="today-recipe-need"></span>
+                  </span>
+                </span>
+                <span class="rc-note" id="today-recipe-note">
+                  <span class="rc-note__desc" id="today-recipe-note-desc">달콤한 단호박과 부드러운 닭고기의 조화!</span>
+                  <span class="rc-note__ing" id="today-recipe-note-ing">주요 재료 단호박 · 닭고기</span>
+                </span>
               </span>
-              <span class="recipe-panel__foot">
-                <span class="recipe-like" id="today-recipe-like" hidden><svg class="recipe-like__ico" aria-hidden="true"><use href="#bms-heart"/></svg><span id="today-recipe-like-num"></span></span>
-                <span class="recipe-go">레시피 보기 <span aria-hidden="true">›</span></span>
+              <span class="rc-foot">
+                <span class="rc-go-fill">레시피 보기 <span class="chev" aria-hidden="true">›</span></span>
               </span>
             </span>
           </span>
@@ -894,8 +916,8 @@
 <script src="ssukssukpang.js?v=8"></script>
 <script src="ssukssukmoa.js?v=4"></script>
 <script src="ssukssukbobble.js?v=7"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v123-hero-colors" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v124-recipe-card" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=123-hero-colors"></script>
+<script src="app.js?v=124-recipe-card"></script>
 </body>
 </html>
