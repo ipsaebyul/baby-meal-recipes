@@ -1978,7 +1978,7 @@ function renderGuide() {
   body.scrollTop = 0;
 }
 
-/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v144: 단 것+질림 합친 글 · 먹뱉·장난 새 글 · 8편) ---------- */
+/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v145: 8편 일러스트 모두 파스텔 라인 SVG로 통일) ---------- */
 const QNA_NOTE = '이 글은 냠콩이 엄마들의 고민을 함께 나누려고 준비한 기본 내용이에요. 아이마다 속도가 다르니, 성장이나 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.';
 const qnaArt = id => '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-' + id + '"></use></svg>';
 const QNA_DATA = {
@@ -2032,7 +2032,7 @@ const QNA_DATA = {
   },
   refuse: {
     tone: 'peach', tag: '안 먹어요',
-    art: '<img src="assets/qna_sprout_refuse.webp" alt="">',
+    art: qnaArt('refuse'),
     title: '안 먹어도 괜찮은 날이 있어요',
     lead: '어제까지 잘 먹던 아이가 갑자기 고개를 돌리면 마음이 철렁 내려앉죠. 괜찮아요. 아이의 밥그릇은 하루가 아니라 일주일 단위로 봐도 충분해요.',
     points: [
@@ -2057,7 +2057,7 @@ const QNA_DATA = {
   },
   spoon: {
     tone: 'butter', tag: '엄마 마음',
-    art: '<img src="assets/qna_sprout_spoon.webp" alt="">',
+    art: qnaArt('spoon'),
     title: '시판이든 집밥이든, 엄마 밥이에요',
     lead: '오늘 시판 이유식을 내렸다면, 그 한 끼도 엄마가 아이에게 차려 준 밥이에요. 무엇이든 아이 입에 들어가고 배가 부르면 잘 먹인 거예요.',
     points: [
