@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v143-drawer-inquiry';
+const CACHE = 'baby-meal-v144-qna-merge-play';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=143-drawer-inquiry',
+  './style.css?v=144-qna-merge-play',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=143-drawer-inquiry',
+  './app.js?v=144-qna-merge-play',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=143-drawer-inquiry">
+<link rel="stylesheet" href="style.css?v=144-qna-merge-play">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -470,7 +470,7 @@
       </div>
     </section>
 
-    <!-- 화면 5-1: 궁금해요 (v127 — 냠콩 매거진 · 고민 나눔 · 카드 디자인 통일 · 새 글 4편 + 기존 4편 총 8편) -->
+    <!-- 화면 5-1: 궁금해요 (v144 — 냠콩 매거진 · 고민 나눔 · 카드 디자인 통일 · 단 것+질림 합친 글 · 먹뱉·장난 새 글 포함 총 8편) -->
     <section id="screen-qna" class="screen screen--qna" aria-label="궁금해요">
       <section class="q-hero" aria-labelledby="qna-hero-title">
         <div class="q-hero__panel">
@@ -525,12 +525,12 @@
           <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
         </button>
 
-        <!-- 카드 4 (새 글 4) -->
+        <!-- 카드 4 (v144 합친 글 — 기존 sweet 자리) -->
         <button type="button" class="q3-card q3-card--sky" data-qna-open="sweet" aria-haspopup="dialog">
           <span class="q3-card__txt">
             <span class="q-tag q-tag--eat">안 먹어요</span>
-            <span class="q3-card__title">고구마·단호박 같은 단 것만 먹어요</span>
-            <span class="q3-comfort">단맛부터 좋아하는 아기도 있어요. 제가 잘못한 건 아니에요.</span>
+            <span class="q3-card__title">좋아하는 것만 먹고 금방 질려해요</span>
+            <span class="q3-comfort">단맛이나 익숙한 음식만 찾아도 괜찮아요. 엄마가 잘못한 건 아니에요.</span>
           </span>
           <span class="q3-art q3-art--sky" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-sweet"></use></svg></span>
           <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
@@ -569,14 +569,14 @@
           <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
         </button>
 
-        <!-- 카드 8 (기존 글 4) -->
-        <button type="button" class="q3-card q3-card--sky" data-qna-open="menu" aria-haspopup="dialog">
+        <!-- 카드 8 (v144 새 글 — 기존 menu 자리) -->
+        <button type="button" class="q3-card q3-card--sky" data-qna-open="play" aria-haspopup="dialog">
           <span class="q3-card__txt">
-            <span class="q-tag q-tag--menu">메뉴 고민</span>
-            <span class="q3-card__title">한 그릇만 먹고 금방 질려해요</span>
-            <span class="q3-comfort">새 메뉴를 매일 만들지 않아도 괜찮아요. 좋아하는 것 하나면 충분해요.</span>
+            <span class="q-tag q-tag--eat">안 먹어요</span>
+            <span class="q3-card__title">자꾸 먹뱉하고 손으로 장난만 쳐요</span>
+            <span class="q3-comfort">먹는 것보다 만지는 게 더 재미있는 시기일 수 있어요. 오늘은 조금 놓아줘도 괜찮아요.</span>
           </span>
-          <span class="q3-art q3-art--sky" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-menu"></use></svg></span>
+          <span class="q3-art q3-art--sky" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-play"></use></svg></span>
           <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
         </button>
       </div>
@@ -1117,13 +1117,29 @@
         <path d="M58 38h9M58 43.5h7" stroke="#B6D0BA" stroke-width="1.8" stroke-linecap="round"/>
       </g>
     </symbol>
-    <!-- menu: 밥그릇과 하트 (기존 인라인 SVG) -->
-    <symbol id="qna-art-menu" viewBox="0 0 96 96">
-      <ellipse cx="48" cy="77" rx="27" ry="5" fill="#AFC2D4" opacity=".3"/>
-      <path d="M23 48h50c0 16.5-10 27-25 27S23 64.5 23 48z" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M32 47c0-9 7-16 16-16s16 7 16 16" fill="#FFFFFF" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M46 56.5c0-2.6 2-4.6 4.4-4.6 2.5 0 4.4 2 4.4 4.6 0 2.7-2 4.5-4.4 6.2-2.4-1.7-4.4-3.5-4.4-6.2z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M16 33c1.6-4.6 4.4-7 8.6-7.6M78 30c-1-3.6-3.2-5.6-6.6-6.2" fill="none" stroke="#9DB6CC" stroke-width="2" stroke-linecap="round"/>
+    <!-- play: 푸드캐처 위 그릇을 만지작거리는 아기 손 (v144) -->
+    <symbol id="qna-art-play" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="85" rx="30" ry="4.4" fill="#AFC2D4" opacity=".3"/>
+      <path d="M9 73h78l-4.4 9.2a4 4 0 0 1-3.6 2.1H17a4 4 0 0 1-3.6-2.1z" fill="#EAF3FB" stroke="#7E9DB8" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M15 79h66" fill="none" stroke="#B9D2E8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 4.5"/>
+      <path d="M26 50h44c0 14-9.8 23-22 23S26 64 26 50z" fill="#FFFDF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse cx="48" cy="50" rx="22" ry="5.6" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.4"/>
+      <ellipse cx="47" cy="50.8" rx="14.5" ry="3" fill="#F8C96A"/>
+      <path d="M66 62.4c1.8-2.4 4.8-3.6 7.6-2.8" fill="none" stroke="#D79A45" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="75" cy="64" rx="4.6" ry="3.2" fill="#F8C96A" stroke="#D79A45" stroke-width="1.8"/>
+      <circle cx="84" cy="55.6" r="2.2" fill="#F8C96A" stroke="#D79A45" stroke-width="1.5"/>
+      <circle cx="23" cy="61" r="2.4" fill="#BFE0AE" stroke="#7EA676" stroke-width="1.6"/>
+      <circle cx="17.5" cy="55.5" r="1.8" fill="#BFE0AE" stroke="#7EA676" stroke-width="1.5"/>
+      <path d="M70 31c1.6-2 2.6-4.4 2.8-6.8" fill="none" stroke="#D79A45" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 5"/>
+      <ellipse cx="76" cy="21.5" rx="4.2" ry="3.1" fill="#F8C96A" stroke="#D79A45" stroke-width="1.8"/>
+      <g transform="rotate(-34 72 34)">
+        <rect x="66" y="18" width="26" height="32" rx="12" fill="#FFE9D6" stroke="#C89270" stroke-width="2.4"/>
+        <rect x="50" y="19.4" width="22" height="6.6" rx="3.3" fill="#FFE9D6" stroke="#C89270" stroke-width="2.2"/>
+        <rect x="46" y="27" width="26" height="6.6" rx="3.3" fill="#FFE9D6" stroke="#C89270" stroke-width="2.2"/>
+        <rect x="48" y="34.6" width="24" height="6.6" rx="3.3" fill="#FFE9D6" stroke="#C89270" stroke-width="2.2"/>
+        <rect x="68" y="42" width="18" height="6.4" rx="3.2" fill="#FFE9D6" stroke="#C89270" stroke-width="2.2"/>
+        <path d="M70 23.4c2-1.6 4.4-2.2 6.6-1.8" fill="none" stroke="#F8C96A" stroke-width="3" stroke-linecap="round"/>
+      </g>
     </symbol>
   </svg>
 
@@ -1172,8 +1188,8 @@
 <script src="ssukssukpang.js?v=8"></script>
 <script src="ssukssukmoa.js?v=4"></script>
 <script src="ssukssukbobble.js?v=7"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v143-drawer-inquiry" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v144-qna-merge-play" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=143-drawer-inquiry"></script>
+<script src="app.js?v=144-qna-merge-play"></script>
 </body>
 </html>
