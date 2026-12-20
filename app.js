@@ -1071,7 +1071,7 @@ function renderPager(totalPages) {
 const SHOP_DISCLOSURE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 const SOY_SAUCE_PARTNER_URL = 'https://link.coupang.com/a/jsrImjPsd2';
 /* Match soy-sauce ingredients, not ingredient names that merely mention a sauce. */
-function ingredientPartnerUrl(name) {
+function ingredientPartnerUrl(name, recipeId) {
   const key = name.replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
   if (key === '감자') return "https://link.coupang.com/a/jB8C9ZBi6C";
   if (key === '당근') return "https://link.coupang.com/a/jB8Kh1VOfY";
@@ -1084,7 +1084,7 @@ function ingredientPartnerUrl(name) {
   if (key === '양파') return "https://link.coupang.com/a/jCa9wi4jo4";
   if (/^(?:(?:계란|달걀)(?:노른자|흰자)?|노른자|흰자)$/.test(key)) return "https://link.coupang.com/a/jCcIiL03d6";
   if (key === '우유') return "https://link.coupang.com/a/jCfPqqQMG4";
-  if (key === '무염버터') return "https://link.coupang.com/a/jCfStuTBFA";
+  if (key === '무염버터' || (key === '버터' && recipeId === 'baby-cabbage-tuna-pot-rice')) return "https://link.coupang.com/a/jCfStuTBFA";
   if (key === '다진마늘' || key === '간마늘') return "https://link.coupang.com/a/jCfYIcNWo0";
   if (key === '닭다리살') return "https://link.coupang.com/a/jCgie5BDIy";
   if (key === '대파') return "https://link.coupang.com/a/jCgnJMvH5w";
@@ -1165,7 +1165,7 @@ function shopDisclosure(placement) {
   note.textContent = SHOP_DISCLOSURE;
   return note;
 }
-function appendIngredientShopping(detail, ingredients) {
+function appendIngredientShopping(detail, ingredients, recipeId) {
   const names = [...new Set(ingredients.flatMap(i => {
     const name = String(i.name || '').trim();
     if (name.replace(/\s+/g, '') === '양지고기(또는다진소고기)') return ['양지고기'];
@@ -1184,7 +1184,7 @@ function appendIngredientShopping(detail, ingredients) {
   for (const name of names) {
     const item = document.createElement('li');
     const link = document.createElement('a');
-    const affiliate = ingredientPartnerUrl(name);
+    const affiliate = ingredientPartnerUrl(name, recipeId);
     link.href = affiliate || ingredientShoppingUrl(name);
     link.target = '_blank';
     link.rel = affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
@@ -1260,7 +1260,7 @@ function renderDetail() {
     ${r.source && !RECIPES_WITH_HIDDEN_SOURCE.has(r.id) ? `<p class="source">원문: <a href="${r.source}" target="_blank" rel="noopener">${r.source_label || r.source}</a></p>` : ''}
     ${cookBox}
   `;
-  appendIngredientShopping(detail, r.ingredients);
+  appendIngredientShopping(detail, r.ingredients, r.id);
 }
 
 /* ---------- 렌더: 야채 보관기간 ---------- */
