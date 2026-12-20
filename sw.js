@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v128-new-recipe-ingredient-links';
+const CACHE = 'baby-meal-v129-header-spacing';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=127-qna-card-polish',
+  './style.css?v=129-header-spacing',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',

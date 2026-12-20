@@ -1570,7 +1570,7 @@ body {
    · 배너 한 장 위에 ≡ · 냠콩 로고 · 🔍 를 앉히고, 배너 아래쪽에 흰 알약 3탭을 얹습니다.
    · 서브 화면의 1줄 칩(냉장고 | 레시피 | 보관기간)은 배너 밑 별도 줄, 하단 2등분 바는 그대로. */
 .nx-head {
-  --nx-art-h: 116px;
+  --nx-art-h: 136px;
   position: relative;
   height: calc(var(--nx-art-h) + env(safe-area-inset-top, 0px));
   padding-top: env(safe-area-inset-top, 0px);
@@ -1586,7 +1586,7 @@ body {
   background: #DCEFF8 url("assets/header_sky_hills.webp") center 72% / cover no-repeat;
 }
 .nx-top {
-  position: absolute; top: 8px; left: 12px; right: 12px;
+  position: absolute; top: 10px; left: 18px; right: 18px;
   display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
   z-index: 2;
 }
@@ -1599,7 +1599,7 @@ body {
   transition: transform 100ms cubic-bezier(.23,1,.32,1);
 }
 .nx-circle::before {
-  content: ''; position: absolute; inset: 3px; border-radius: 50%;
+  content: ''; position: absolute; inset: 2px; border-radius: 50%;
   background: #FFFFFF; border: 1px solid rgba(107, 88, 76, .10);
   z-index: 0;
 }
@@ -1607,7 +1607,7 @@ body {
 .nx-circle:active { transform: scale(.97); }
 .nx-circle:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 .nx-circle svg {
-  width: 18px; height: 18px;
+  width: 19px; height: 19px;
   fill: none; stroke: currentColor;
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -1621,7 +1621,7 @@ body {
 }
 .nx-logo picture { display: block; }
 .nx-logo img {
-  display: block; height: 42px; width: auto;
+  display: block; height: 44px; width: auto;
   filter: drop-shadow(0 1px 2px rgba(126, 90, 66, .18));
 }
 .nx-logo:focus-visible { outline: 2px solid #94616B; outline-offset: 3px; border-radius: 8px; }
@@ -1668,8 +1668,9 @@ body {
 }
 
 /* v125: 4탭(홈 · 유아식 레시피 · 미니게임 · 궁금해요) — 3안 시안 실측대로
-   알약 폭·글씨·아이콘·구분선 간격을 조정해 390px에서도 4칸이 한 줄에 잘림 없이 들어갑니다. */
-.nx-tabs { width: calc(100% - 30px); padding: 4px 6px 3px; }
+   알약 폭·글씨·아이콘·구분선 간격을 조정해 390px에서도 4칸이 한 줄에 잘림 없이 들어갑니다.
+   v129: 알약을 배너 안쪽 12px에 앉히고 안쪽 여백을 살짝 늘려 좌우가 답답하지 않게. */
+.nx-tabs { width: min(calc(100% - 48px), 560px); padding: 5px 8px 4px; }
 .nx-tab { font-size: 11.3px; letter-spacing: -.03em; }
 .nx-tab__ico { width: 19px; height: 19px; }
 .nx-sep { margin: 0; height: 19px; }
@@ -1898,26 +1899,27 @@ body.nx-drawer-on { overflow: hidden; }
 
 @media (max-width: 379px) {
   /* 좁은 폰: 4탭이 한 줄에 들어가도록 알약은 넓게 유지하고 좌우 여백만 조금 줄인다 */
-  .nx-tabs { width: calc(100% - 24px); padding: 4px 4px 3px; }
+  .nx-tabs { width: calc(100% - 40px); padding: 5px 6px 4px; }
   .nx-tab { font-size: 11px; letter-spacing: -.035em; }
 }
 
 @media (max-width: 345px) {
-  .nx-logo img { height: 38px; }
-  .nx-tab { font-size: 11px; }
+  .nx-logo img { height: 40px; }
+  .nx-tabs { width: calc(100% - 28px); padding: 4px 4px 3px; }
+  .nx-tab { font-size: 10.7px; letter-spacing: -.04em; padding-left: 1px; padding-right: 1px; }
   .nx-tab__ico { width: 18px; height: 18px; }
 }
 
 /* 넓은 화면: 배너와 알약 탭을 같은 비율로만 키웁니다 (P2-10: 1280px 헤더를 본문 컬럼 560px에 맞춤) */
 @media (min-width: 760px) {
-  .nx-head { --nx-art-h: 150px; margin-bottom: 14px; }
+  .nx-head { --nx-art-h: 170px; margin-bottom: 14px; }
   .nx-art { border-radius: 24px; background-position: center 60%; width: min(calc(100% - 24px), 560px); }
-  .nx-top { top: 12px; left: 20px; right: 20px; grid-template-columns: 44px 1fr 44px; }
+  .nx-top { top: 16px; left: 24px; right: 24px; grid-template-columns: 44px 1fr 44px; }
   .nx-circle { width: 44px; height: 44px; }
   .nx-circle::before { inset: 0; }
   .nx-circle svg { width: 20px; height: 20px; }
   .nx-logo img { height: 60px; }
-  .nx-tabs { bottom: 10px; width: min(calc(100% - 40px), 520px); padding: 6px 12px 5px; border-radius: 18px; }
+  .nx-tabs { bottom: 12px; width: min(calc(100% - 40px), 520px); padding: 6px 14px 5px; border-radius: 20px; }
   .nx-tab { font-size: 12.5px; padding: 2px 2px 7px; }
   .nx-tab__ico { width: 22px; height: 22px; }
   .nx-tab.is-active::after { width: 24px; }
