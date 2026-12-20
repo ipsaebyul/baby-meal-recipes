@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=124-recipe-card">
+<link rel="stylesheet" href="style.css?v=125-qna-tab">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -155,6 +155,8 @@
       <button type="button" class="nx-tab" data-nx="recipes"><span class="nx-tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.3 15.2c-2 0-3.7-1.6-3.7-3.6S6.2 8 8.3 8c.2-2 1.9-3.5 3.8-3.5s3.6 1.5 3.8 3.5c2.1 0 3.7 1.6 3.7 3.6s-1.7 3.6-3.7 3.6"/><path d="M8.3 15.2h7.6v2.5c0 .5-.4 1-.9 1H9.2c-.5 0-.9-.5-.9-1z"/><path d="M9.7 21h4.6"/></svg></span><span class="nx-tab__label">유아식 레시피</span></button>
       <span class="nx-sep" aria-hidden="true"></span>
       <button type="button" class="nx-tab" data-nx="games"><span class="nx-tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.7 7.7h6.6c3 0 5.3 2.3 5.6 5.3.2 2.3-.9 4-2.6 4-1.2 0-1.9-.7-2.5-1.6H7.9c-.6.9-1.3 1.6-2.5 1.6-1.7 0-2.8-1.7-2.6-4 .3-3 2.6-5.3 5.6-5.3z"/><path d="M7.3 10.6v3.2M5.7 12.2h3.2"/><circle cx="15.4" cy="11.5" r=".85" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13.5" r=".85" fill="currentColor" stroke="none"/></svg></span><span class="nx-tab__label">미니게임</span></button>
+      <span class="nx-sep" aria-hidden="true"></span>
+      <button type="button" class="nx-tab" data-nx="qna"><span class="nx-tab__ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.2h14a2.2 2.2 0 0 1 2.2 2.2v6.8a2.2 2.2 0 0 1-2.2 2.2h-6.1l-4.3 3.4v-3.4H5a2.2 2.2 0 0 1-2.2-2.2V8.4A2.2 2.2 0 0 1 5 6.2z"/><path d="M9.9 10.1a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.5" r=".8" fill="currentColor" stroke="none"/></svg></span><span class="nx-tab__label">궁금해요</span></button>
     </nav>
   </header>
 
@@ -185,6 +187,9 @@
         </button>
         <button type="button" class="nx-drawer__item" data-nx-go="games">
           <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.7 7.7h6.6c3 0 5.3 2.3 5.6 5.3.2 2.3-.9 4-2.6 4-1.2 0-1.9-.7-2.5-1.6H7.9c-.6.9-1.3 1.6-2.5 1.6-1.7 0-2.8-1.7-2.6-4 .3-3 2.6-5.3 5.6-5.3z"/><path d="M7.3 10.6v3.2M5.7 12.2h3.2"/></svg></span>미니게임
+        </button>
+        <button type="button" class="nx-drawer__item" data-nx-go="qna">
+          <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 6.2h14a2.2 2.2 0 0 1 2.2 2.2v6.8a2.2 2.2 0 0 1-2.2 2.2h-6.1l-4.3 3.4v-3.4H5a2.2 2.2 0 0 1-2.2-2.2V8.4A2.2 2.2 0 0 1 5 6.2z"/><path d="M9.9 10.1a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.5" r=".8" fill="currentColor" stroke="none"/></svg></span>궁금해요
         </button>
         <button type="button" class="nx-drawer__item" data-nx-go="fridge">
           <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6.1" y="3.2" width="11.8" height="17.6" rx="2.6"/><path d="M6.1 9.9h11.8"/><path d="M9 6v2.2M9 12.5v2.4"/></svg></span>나의 냉장고
@@ -460,6 +465,99 @@
           <span class="game-card__desc">다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span></span>
         </button>
       </div>
+    </section>
+
+    <!-- 화면 5-1: 궁금해요 (v125 — 냠콩 매거진 · 고민 나눔) -->
+    <section id="screen-qna" class="screen screen--qna" aria-label="궁금해요">
+      <section class="q-hero" aria-labelledby="qna-hero-title">
+        <div class="q-hero__panel">
+          <p class="q-hero__eyebrow">냠콩 매거진 · 고민 나눔</p>
+          <h1 class="q-hero__title" id="qna-hero-title">엄마, <em>괜찮아요.</em></h1>
+          <p class="q-hero__sub">우리 함께 고민을 나눠봐요</p>
+        </div>
+      </section>
+
+      <div class="q3-rule" aria-hidden="true">
+        <span></span>
+        <svg viewBox="0 0 24 24" focusable="false"><path d="M18.6 5.4C10 5.8 5.4 9.6 5.8 16.4c0 0 0 2.2 1.8 2.2 6.6.2 10.6-4.6 11-13.2z" fill="#CDE5C7" stroke="#86B283" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 18.2c2.6-3.6 5.6-5.8 8.8-7.2" fill="none" stroke="#86B283" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span></span>
+      </div>
+
+      <div class="q3-sec">
+        <h2>이번 주의 고민</h2>
+        <span>4편</span>
+      </div>
+
+      <div class="q3-feed">
+        <!-- 카드 1 -->
+        <button type="button" class="q3-card q3-card--peach" data-qna-open="refuse" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--eat">안 먹어요</span>
+            <span class="q3-card__title">안 먹어도 괜찮은<br>날이 있어요</span>
+            <span class="q3-comfort">하루보다 일주일로 봐 주세요. 잘 먹은 날 한 번이면 충분해요.</span>
+            <span class="q3-more">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span>
+          </span>
+          <span class="q3-art q3-art--peach"><img src="assets/qna_sprout_refuse.webp" alt="" width="360" height="360" loading="lazy" decoding="async"></span>
+        </button>
+
+        <!-- 카드 2 -->
+        <button type="button" class="q3-card q3-card--sage" data-qna-open="raft" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--eat">안 먹어요</span>
+            <span class="q3-card__title">맨밥·김만 먹는다면,<br>밥은 먹고 있잖아요</span>
+            <span class="q3-comfort">좋아하는 것 곁에 새 반찬을 한 숟가락만 살짝요.</span>
+            <span class="q3-more">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span>
+          </span>
+          <span class="q3-art q3-art--sage">
+            <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+              <ellipse cx="48" cy="78" rx="27" ry="4.5" fill="#B9C7B5" opacity=".35"/>
+              <path d="M35 20c-2 3-2 5 0 8M46 18c-2 3-2 5 0 8M57 21c-2 3-2 5 0 8" fill="none" stroke="#C6D9C8" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M20 50h56c0 16-11.5 26-28 26S20 66 20 50z" fill="#F8DEC4" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M20 50h56" stroke="#C89270" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M27 50c0-12 9-20 21-20s21 8 21 20" fill="#FFFDF7" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="38" cy="45" r="1.3" fill="#E7D2B8"/>
+              <circle cx="47" cy="41" r="1.3" fill="#E7D2B8"/>
+              <circle cx="55" cy="47" r="1.3" fill="#E7D2B8"/>
+              <g transform="rotate(11 62 44)">
+                <rect x="53" y="30" width="19" height="25" rx="2.6" fill="#6F8E74" stroke="#4E6B56" stroke-width="2.4"/>
+                <path d="M58 38h9M58 43.5h7" stroke="#B6D0BA" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </span>
+        </button>
+
+        <!-- 카드 3 -->
+        <button type="button" class="q3-card q3-card--butter" data-qna-open="spoon" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--mom">엄마 마음</span>
+            <span class="q3-card__title">시판이든 집밥이든,<br>엄마 밥이에요</span>
+            <span class="q3-comfort">먹이면 된 거예요. 죄책감은 조금 내려놓아도 괜찮아요.</span>
+            <span class="q3-more">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span>
+          </span>
+          <span class="q3-art q3-art--butter"><img src="assets/qna_sprout_spoon.webp" alt="" width="360" height="360" loading="lazy" decoding="async"></span>
+        </button>
+
+        <!-- 카드 4 -->
+        <button type="button" class="q3-card q3-card--sky" data-qna-open="menu" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--menu">메뉴 고민</span>
+            <span class="q3-card__title">한 그릇만 먹고<br>금방 질려해요</span>
+            <span class="q3-comfort">새 메뉴를 매일 만들지 않아도 괜찮아요. 좋아하는 것 하나면 충분해요.</span>
+            <span class="q3-more">자세히 보기 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></span>
+          </span>
+          <span class="q3-art q3-art--sky">
+            <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+              <ellipse cx="48" cy="77" rx="27" ry="5" fill="#AFC2D4" opacity=".3"/>
+              <path d="M23 48h50c0 16.5-10 27-25 27S23 64.5 23 48z" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M32 47c0-9 7-16 16-16s16 7 16 16" fill="#FFFFFF" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M46 56.5c0-2.6 2-4.6 4.4-4.6 2.5 0 4.4 2 4.4 4.6 0 2.7-2 4.5-4.4 6.2-2.4-1.7-4.4-3.5-4.4-6.2z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M16 33c1.6-4.6 4.4-7 8.6-7.6M78 30c-1-3.6-3.2-5.6-6.6-6.2" fill="none" stroke="#9DB6CC" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <p class="q3-foot">내용은 참고용이에요. 성장과 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.</p>
     </section>
 
     <!-- 화면 6: 마이페이지 (2안 — 거실 감성 배너형) -->
@@ -886,6 +984,21 @@
     </div>
   </div>
 
+  <!-- 궁금해요 상세 모달 (v125) -->
+  <div id="qna-modal" class="modal qna-modal" hidden>
+    <div class="qna-sheet" role="dialog" aria-modal="true" aria-labelledby="qna-modal-title">
+      <header class="qna-sheet__head">
+        <span class="qna-sheet__art" id="qna-modal-art" aria-hidden="true"></span>
+        <span class="qna-sheet__titles">
+          <span class="qna-sheet__eyebrow" id="qna-modal-eyebrow">궁금해요</span>
+          <span class="qna-sheet__title" id="qna-modal-title">궁금해요</span>
+        </span>
+        <button type="button" class="guide-sheet__x" id="qna-close" aria-label="닫기">×</button>
+      </header>
+      <div class="qna-sheet__body" id="qna-modal-body"></div>
+    </div>
+  </div>
+
   <!-- 하단 플로팅 바로가기 — 나의 냉장고 · 마이페이지 2칸 (포근한 크림 바 안의 아담한 흰 카드) -->
   <nav class="fbar" id="fbar" aria-label="바로가기">
     <button type="button" class="fbar__btn" id="fridge-shortcut">
@@ -916,8 +1029,8 @@
 <script src="ssukssukpang.js?v=8"></script>
 <script src="ssukssukmoa.js?v=4"></script>
 <script src="ssukssukbobble.js?v=7"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v124-recipe-card" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v125-qna-tab" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=124-recipe-card"></script>
+<script src="app.js?v=125-qna-tab"></script>
 </body>
 </html>

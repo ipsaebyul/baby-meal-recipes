@@ -310,7 +310,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #guide-modal, #pw-modal, #avatar-sheet, #install-sheet, #nx-drawer')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #avatar-sheet, #install-sheet, #nx-drawer')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -503,6 +503,8 @@ function closeTopOverlay() {
   if (!document.getElementById('auth-modal').hidden) { closeAuth(); return true; }
   const pwModal = document.getElementById('pw-modal');
   if (pwModal && !pwModal.hidden) { closePwModal(); return true; }
+  const qnaModal = document.getElementById('qna-modal');
+  if (qnaModal && !qnaModal.hidden) { closeQna(); return true; }
   if (!document.getElementById('guide-modal').hidden) { closeGuides(); return true; }
   const avatarSheet = document.getElementById('avatar-sheet');
   if (avatarSheet && !avatarSheet.hidden) { closeAvatarSheet(true); return true; }
@@ -1898,6 +1900,148 @@ function renderGuide() {
   body.scrollTop = 0;
 }
 
+/* ---------- 궁금해요 (냠콩 매거진 · 고민 나눔 — v125) ---------- */
+const QNA_NOTE = '이 글은 냠콩이 엄마들의 고민을 함께 나누려고 준비한 기본 내용이에요. 아이마다 속도가 다르니, 성장이나 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.';
+const QNA_ART_RAFT = '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><ellipse cx="48" cy="78" rx="27" ry="4.5" fill="#B9C7B5" opacity=".35"/><path d="M35 20c-2 3-2 5 0 8M46 18c-2 3-2 5 0 8M57 21c-2 3-2 5 0 8" fill="none" stroke="#C6D9C8" stroke-width="2.2" stroke-linecap="round"/><path d="M20 50h56c0 16-11.5 26-28 26S20 66 20 50z" fill="#F8DEC4" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 50h56" stroke="#C89270" stroke-width="2.4" stroke-linecap="round"/><path d="M27 50c0-12 9-20 21-20s21 8 21 20" fill="#FFFDF7" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/><circle cx="38" cy="45" r="1.3" fill="#E7D2B8"/><circle cx="47" cy="41" r="1.3" fill="#E7D2B8"/><circle cx="55" cy="47" r="1.3" fill="#E7D2B8"/><g transform="rotate(11 62 44)"><rect x="53" y="30" width="19" height="25" rx="2.6" fill="#6F8E74" stroke="#4E6B56" stroke-width="2.4"/><path d="M58 38h9M58 43.5h7" stroke="#B6D0BA" stroke-width="1.8" stroke-linecap="round"/></g></svg>';
+const QNA_ART_MENU = '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><ellipse cx="48" cy="77" rx="27" ry="5" fill="#AFC2D4" opacity=".3"/><path d="M23 48h50c0 16.5-10 27-25 27S23 64.5 23 48z" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 47c0-9 7-16 16-16s16 7 16 16" fill="#FFFFFF" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/><path d="M46 56.5c0-2.6 2-4.6 4.4-4.6 2.5 0 4.4 2 4.4 4.6 0 2.7-2 4.5-4.4 6.2-2.4-1.7-4.4-3.5-4.4-6.2z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 33c1.6-4.6 4.4-7 8.6-7.6M78 30c-1-3.6-3.2-5.6-6.6-6.2" fill="none" stroke="#9DB6CC" stroke-width="2" stroke-linecap="round"/></svg>';
+const QNA_DATA = {
+  refuse: {
+    tone: 'peach', tag: '안 먹어요',
+    art: '<img src="assets/qna_sprout_refuse.webp" alt="">',
+    title: '안 먹어도 괜찮은 날이 있어요',
+    lead: '어제까지 잘 먹던 아이가 갑자기 고개를 돌리면 마음이 철렁 내려앉죠. 괜찮아요. 아이의 밥그릇은 하루가 아니라 일주일 단위로 봐도 충분해요.',
+    points: [
+      { h: '하루보다 일주일로 봐 주세요', b: '어떤 날은 한 숟갈, 어떤 날은 두 그릇이에요. 일주일을 쭉 펼쳐 놓고 보면 생각보다 고르게 먹고 있는 경우가 많아요.' },
+      { h: '잘 먹은 날 한 번이면 충분해요', b: '한 끼를 통째로 잘 먹은 날이 있었다면, 그 한 끼가 그 주의 영양을 든든히 받쳐 주고 있어요.' },
+      { h: '재촉 대신 “한 입만”', b: '“먹어!” 하고 다그치기보다 “한 입만 먹어 볼까?” 하고 숟가락을 내려놓아 주세요. 식탁에서의 부담이 줄어야 다음 끼니도 편해져요.' },
+    ],
+    tip: '안 먹는 날에는 물을 충분히 챙겨 주고, 다음 끼니 간격은 평소대로 지켜 주세요. 같은 음식을 계속 거부하면 3~5일 간격을 두고 조금씩 다시 내보면 돼요.',
+  },
+  raft: {
+    tone: 'sage', tag: '안 먹어요',
+    art: QNA_ART_RAFT,
+    title: '맨밥·김만 먹는다면, 밥은 먹고 있잖아요',
+    lead: '맨밥과 김만 보이면 “또 이거야?” 싶겠지만, 아이는 지금 밥을 먹고 있어요. 잘 먹는 것 하나가 있다는 건 식탁에서 아이가 편안함을 느끼고 있다는 뜻이에요.',
+    points: [
+      { h: '좋아하는 것 곁에 새 반찬 한 숟가락', b: '밥그릇 옆에 아주 작게 놓아 주세요. 먹지 않아도 바로 치우지 말고, 같은 자리에 두세 번 다시 내보내 보세요.' },
+      { h: '익숙한 모양으로 내보세요', b: '새 재료도 잘게 다져 밥에 섞거나, 김처럼 손에 잡히는 모양으로 내면 낯섦이 한결 줄어요.' },
+      { h: '고를 수 있는 두세 가지면 충분해요', b: '반찬을 한꺼번에 여러 개 늘리지 말고, 아이가 스스로 고를 수 있는 정도만 차려 주세요.' },
+    ],
+    tip: '새 반찬은 한 번에 한 가지씩, 8~10번쯤 다시 만나야 낯섦이 줄어요. 오늘 먹지 않았다고 내일 또 새로운 반찬을 내밀지 않아도 괜찮아요.',
+    note: '맨밥과 김만으로는 단백질과 철분이 부족할 수 있어요. 좋아하는 것 곁에 달걀이나 두부, 잘게 찢은 고기·생선을 조금씩 곁들여 주세요. ' + QNA_NOTE,
+  },
+  spoon: {
+    tone: 'butter', tag: '엄마 마음',
+    art: '<img src="assets/qna_sprout_spoon.webp" alt="">',
+    title: '시판이든 집밥이든, 엄마 밥이에요',
+    lead: '오늘 시판 이유식을 내렸다면, 그 한 끼도 엄마가 아이에게 차려 준 밥이에요. 무엇이든 아이 입에 들어가고 배가 부르면 잘 먹인 거예요.',
+    points: [
+      { h: '완벽한 한 끼보다 먹인 한 끼', b: '집밥이냐 시판이냐보다, 아이가 오늘 한 끼를 챙겨 먹었는지가 더 중요해요.' },
+      { h: '바쁜 날은 섞어도 괜찮아요', b: '집에서 만든 반찬과 시판 제품을 함께 내려도 괜찮아요. 엄마가 편안한 날 아이도 식탁에서 편안해요.' },
+      { h: '죄책감은 잠시 내려놓기', b: '밥상을 차리는 그 마음이 이미 아이에게 충분히 닿고 있어요. 오늘 한 끼 잘 먹였다면 그것으로 충분해요.' },
+    ],
+    tip: '시판 제품과 집밥을 함께 쓸 때는 같은 재료가 겹치지 않도록 이름표의 재료를 확인해 주세요. 처음 주는 알레르기 유발 재료는 한 번에 하나씩 확인하면 돼요.',
+  },
+  menu: {
+    tone: 'sky', tag: '메뉴 고민',
+    art: QNA_ART_MENU,
+    title: '한 그릇만 먹고 금방 질려해요',
+    lead: '좋아하던 메뉴도 며칠 지나면 질려 하죠. 그렇다고 매일 새 메뉴를 만들어야 하는 건 아니에요. 아이는 낯선 것보다 익숙한 것에서 안심을 느껴요.',
+    points: [
+      { h: '좋아하는 것 하나면 충분해요', b: '잘 먹는 메뉴 한 가지를 ‘안심 메뉴’로 정해 두고, 매 끼니의 중심에 놓아 주세요.' },
+      { h: '모양만 바꿔도 새 메뉴예요', b: '같은 재료를 주먹밥, 완자, 부침처럼 모양만 바꿔 보세요. 아이에겐 익숙한 맛인데도 새 메뉴처럼 느껴져요.' },
+      { h: '일주일 템플릿을 만들어 두세요', b: '일주일 중 3~4일은 익숙한 메뉴로 돌리고, 새 메뉴는 하루에 한 가지 정도만 더해 보세요.' },
+    ],
+    tip: '메뉴를 짜는 게 지칠 땐 냉장고에 있는 재료 두세 가지만 정해 놓고 만드는 방법으로 돌아와 보세요. 재료가 적을수록 준비도 가벼워지고, 남기는 재료도 줄어요.',
+  },
+};
+
+const qnaState = { key: null, returnFocus: null };
+
+function openQna(key) {
+  const modal = document.getElementById('qna-modal');
+  const data = QNA_DATA[key];
+  if (!modal || !data) return;
+  if (modal.hidden) qnaState.returnFocus = document.activeElement;
+  qnaState.key = key;
+  const sheet = modal.querySelector('.qna-sheet');
+  if (sheet) sheet.dataset.tone = data.tone;
+  const eyebrow = document.getElementById('qna-modal-eyebrow');
+  if (eyebrow) eyebrow.textContent = '궁금해요 · ' + data.tag;
+  const title = document.getElementById('qna-modal-title');
+  if (title) title.textContent = data.title;
+  const art = document.getElementById('qna-modal-art');
+  if (art) art.innerHTML = data.art;
+  const body = document.getElementById('qna-modal-body');
+  if (!body) return;
+  body.replaceChildren();
+  const lead = document.createElement('p');
+  lead.className = 'qna-lead';
+  lead.textContent = data.lead;
+  body.append(lead);
+  const list = document.createElement('ul');
+  list.className = 'qna-points';
+  data.points.forEach(function (pt) {
+    const li = document.createElement('li');
+    const wrap = document.createElement('div');
+    const head = document.createElement('b');
+    head.textContent = pt.h;
+    const desc = document.createElement('span');
+    desc.textContent = pt.b;
+    wrap.append(head, desc);
+    li.append(wrap);
+    list.append(li);
+  });
+  body.append(list);
+  const tip = document.createElement('div');
+  tip.className = 'qna-tip';
+  const mark = document.createElement('span');
+  mark.className = 'qna-tip__mark';
+  mark.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('focusable', 'false');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#bms-ico-leaf');
+  svg.append(use);
+  mark.append(svg);
+  const tipText = document.createElement('div');
+  const tipTitle = document.createElement('strong');
+  tipTitle.className = 'qna-tip__title';
+  tipTitle.textContent = '현실 팁';
+  const tipBody = document.createElement('span');
+  tipBody.textContent = data.tip;
+  tipText.append(tipTitle, tipBody);
+  tip.append(mark, tipText);
+  body.append(tip);
+  const note = document.createElement('p');
+  note.className = 'qna-note';
+  note.textContent = data.note || QNA_NOTE;
+  body.append(note);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'qna-close-btn';
+  close.dataset.qnaClose = '';
+  close.textContent = '닫기';
+  body.append(close);
+  body.scrollTop = 0;
+  modal.hidden = false;
+  syncBodyLock();
+  const x = document.getElementById('qna-close');
+  if (x) x.focus({ preventScroll: true });
+}
+
+function closeQna() {
+  const modal = document.getElementById('qna-modal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  syncBodyLock();
+  const back = qnaState.returnFocus;
+  qnaState.key = null;
+  qnaState.returnFocus = null;
+  if (back && typeof back.focus === 'function' && document.contains(back)) back.focus({ preventScroll: true });
+}
+
 /* ---------- 토스트 ---------- */
 let toastTimer = null;
 function toast(msg) {
@@ -1922,7 +2066,8 @@ function syncTopMenu(name) {
   var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
   document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
     const key = b.dataset.nx;
-    const active = key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN) : name === HOME_SCREEN;
+    const active = key === 'qna' ? name === 'qna'
+      : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN) : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1938,7 +2083,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || onMypage;
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || onMypage;
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -2129,6 +2274,8 @@ function bind() {
     if (e.key !== 'Tab') return;
     const authModal = document.getElementById('auth-modal');
     if (authModal && !authModal.hidden) { trapFocus(authModal, e); return; }
+    const qnaModalEl = document.getElementById('qna-modal');
+    if (qnaModalEl && !qnaModalEl.hidden) { trapFocus(qnaModalEl, e); return; }
     const d = document.getElementById('nx-drawer');
     if (!d || d.hidden) return;
     const items = [...d.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled && b.getClientRects().length);
@@ -2206,6 +2353,21 @@ function bind() {
   if (guideModal) {
     guideModal.addEventListener('click', e => { if (e.target.id === 'guide-modal') closeGuides(); });
   }
+  /* 궁금해요: 카드 → 상세 시트 · 닫기(X · 닫기 버튼 · 배경) */
+  const qnaFeed = document.querySelector('.q3-feed');
+  if (qnaFeed) qnaFeed.addEventListener('click', e => {
+    const card = e.target.closest('[data-qna-open]');
+    if (card) openQna(card.dataset.qnaOpen);
+  });
+  const qnaModal = document.getElementById('qna-modal');
+  if (qnaModal) {
+    qnaModal.addEventListener('click', e => {
+      if (e.target.id === 'qna-modal' || e.target.closest('[data-qna-close]')) closeQna();
+    });
+  }
+  const qnaClose = document.getElementById('qna-close');
+  if (qnaClose) qnaClose.addEventListener('click', closeQna);
+
   const guideBody = document.getElementById('guide-body');
   if (guideBody) guideBody.addEventListener('click', e => {
     const tab = e.target.closest('[data-guide-tab]');

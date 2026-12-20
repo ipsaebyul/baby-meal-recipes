@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v124-recipe-card';
+const CACHE = 'baby-meal-v125-qna-tab';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=124-recipe-card',
+  './style.css?v=125-qna-tab',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=124-recipe-card',
+  './app.js?v=125-qna-tab',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',
@@ -44,6 +44,9 @@ const SHELL = [
   './assets/guide_mama_care.png',
   './assets/minigame_room_b.webp',
   './assets/home_hero_garden.webp',
+  './assets/home_hero_qna.webp',
+  './assets/qna_sprout_refuse.webp',
+  './assets/qna_sprout_spoon.webp',
   './assets/home_mom_banner.webp',
   './assets/header_sky_hills.webp',
   './assets/hero_kitchen.webp',
