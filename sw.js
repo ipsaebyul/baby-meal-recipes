@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v104-baby-doenjang-link';
+const CACHE = 'baby-meal-v105-doenjang-seaweed-links';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=104-baby-doenjang-link',
+  './app.js?v=105-doenjang-seaweed-links',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
