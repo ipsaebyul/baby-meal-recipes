@@ -1075,10 +1075,10 @@ function ingredientPartnerUrl(name, recipeId) {
   const key = name.replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
   if (key === '감자') return "https://link.coupang.com/a/jB8C9ZBi6C";
   if (key === '당근') return "https://link.coupang.com/a/jB8Kh1VOfY";
-  if (key === '현미유') return "https://link.coupang.com/a/jB8MKWTJOS";
+  if (key === '현미유' || (key === '식용유' && recipeId === 'baby-shrimp-tomato-risotto')) return "https://link.coupang.com/a/jB8MKWTJOS";
   if (key === '다진닭고기' || key === '닭고기다짐육') return "https://link.coupang.com/a/jB8VWfB2Xs";
   if (key === '두부') return "https://link.coupang.com/a/jB9s24EJxs";
-  if (key === '감자전분') return "https://link.coupang.com/a/jB9RgRDLDE";
+  if (key === '감자전분' || (key === '전분' && recipeId === 'baby-eggplant-beef-rice')) return "https://link.coupang.com/a/jB9RgRDLDE";
   if (key === '소고기다짐육' || key === '다진소고기') return "https://link.coupang.com/a/jCaI7Y6L5U";
   if (key === '가지') return "https://link.coupang.com/a/jCa7K7ZXKS";
   if (key === '양파') return "https://link.coupang.com/a/jCa9wi4jo4";

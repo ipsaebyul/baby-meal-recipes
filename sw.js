@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v132-pot-rice-butter-link';
+const CACHE = 'baby-meal-v133-pot-rice-starch-oil-links';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=132-pot-rice-butter-link',
+  './app.js?v=133-pot-rice-starch-oil-links',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',
