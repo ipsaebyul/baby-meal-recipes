@@ -1140,6 +1140,8 @@ function ingredientPartnerUrl(name) {
   if (key === '무') return "https://link.coupang.com/a/jD90sTgTbU";
   if (key === '미니새송이버섯') return "https://link.coupang.com/a/jD913MW7QO";
   if (key === '무조미아기김') return "https://link.coupang.com/a/jD935OQSuO";
+  if (key === '쌀') return "https://link.coupang.com/a/jEaotutzye";
+  if (key === '쪽파') return "https://link.coupang.com/a/jEapLBKSFE";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
