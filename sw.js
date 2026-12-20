@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v141-reviewed-recipe-source-display';
+const CACHE = 'baby-meal-v142-feedback-inbox';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=129-header-spacing',
+  './style.css?v=142-feedback-inbox',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=141-reviewed-recipe-source-display',
+  './app.js?v=142-feedback-inbox',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',

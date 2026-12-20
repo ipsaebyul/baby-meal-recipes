@@ -25,6 +25,23 @@ const state = {
   fridge: [],              // 로그인한 계정의 냉장고 재료 이름
   authMode: 'login',       // login | signup
   authBusy: false,
+  /* 1:1 비공개 의견함 (v142) */
+  isOperator: false,
+  fbOperatorChecked: false,
+  fbView: 'mine',          // mine | admin
+  fbViewTouched: false,
+  fbMine: [],
+  fbAll: [],
+  fbLoaded: false,
+  fbLoading: false,
+  fbMissing: false,        // user_feedback 테이블이 아직 없을 때
+  fbError: false,
+  fbFilter: 'all',         // all | pending | answered
+  fbCategory: 'recipe_request',
+  fbDraft: '',
+  fbReplies: {},
+  fbEditing: new Set(),
+  fbBusy: false,
 };
 
 window.nyamAppUpdateBusy = () => state.authBusy || state.favoritePending.size > 0;
@@ -433,7 +450,9 @@ async function initAuth() {
       state.recipeStatus = 'ready';
       state.rankingReady = false;
       resetFavorites();
+      fbResetState();
       renderAuth(); renderFridge(); renderFilters(); renderList(); renderHome();
+      renderFeedback();
       if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
     }
   });
@@ -456,6 +475,9 @@ async function onSignedIn(user) {
   mpCarryGuestMemo();
   mpCarryGuestAvatar();
   renderMypage();
+  fbResetState();
+  renderFeedback();
+  if (state.screen === 'feedback') fbLoad(true);
   if (state.screen === 'recipes') renderRecipeGate();
 }
 
@@ -581,6 +603,7 @@ function showScreen(name, detailId) {
   if (name === HOME_SCREEN) renderHome();
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
+  if (name === 'feedback') { renderFeedback(); fbLoad(); }
   syncTopMenu(name);
   window.scrollTo(0, 0);
 }
@@ -2168,7 +2191,7 @@ function syncTopMenu(name) {
   var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
   document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
     const key = b.dataset.nx;
-    const active = key === 'qna' ? name === 'qna'
+    const active = key === 'qna' ? (name === 'qna' || name === 'feedback')
       : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN) : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -2185,7 +2208,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || onMypage;
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || onMypage;
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -2469,6 +2492,8 @@ function bind() {
   }
   const qnaClose = document.getElementById('qna-close');
   if (qnaClose) qnaClose.addEventListener('click', closeQna);
+  const qnaFbEntry = document.getElementById('qna-feedback-entry');
+  if (qnaFbEntry) qnaFbEntry.addEventListener('click', () => showScreen('feedback'));
 
   const guideBody = document.getElementById('guide-body');
   if (guideBody) guideBody.addEventListener('click', e => {
@@ -3188,11 +3213,13 @@ async function doLogout() {
   state.recipes = [];
   state.rankingReady = false;
   state.recipeStatus = 'ready';
+  fbResetState();
   renderAuth();
   renderFridge();
   renderFilters();
   renderList();
   renderHome();
+  if (state.screen === 'feedback') renderFeedback();
   toast('로그아웃했어요.');
 }
 
@@ -3302,6 +3329,7 @@ function bindMypage() {
         case 'mp-logout': doLogout(); break;
         case 'mp-memo-open': openMemo(); break;
         case 'mp-memo-cancel': closeMemo(); break;
+        case 'mp-feedback': showScreen('feedback'); break;
       }
     });
     screen.addEventListener('submit', (e) => {
@@ -3342,10 +3370,596 @@ function bindMypage() {
   if (pwSave) pwSave.addEventListener('click', savePassword);
 }
 
+
+/* ---------- 1:1 비공개 의견함 (v142 — 1안 피치·로즈 '새 쪽지' 대화 카드형 + 운영자 관리) ---------- */
+const FB_MAIL = 'winteryuu@naver.com';
+const FB_COLS = 'id,user_id,author_nickname,category,content,status,reply,replied_at,created_at,updated_at';
+const FB_OP_NAME = '잎새달';
+const FB_OP_AVATAR = 'icons/app/icon-192.png';
+const FB_CATS = [
+  { key: 'recipe_request', label: '레시피 신청', tag: 'fb1-tag--recipe', icon: '<path d="M4.4 11.8h15.2c0 4.5-3.4 7.5-7.6 7.5s-7.6-3-7.6-7.5z"/><path d="M8.6 8.8c0-2 1.4-3.5 3.4-3.5s3.4 1.5 3.4 3.5"/>' },
+  { key: 'feature', label: '기능 의견', tag: 'fb1-tag--feat', icon: '<path d="M5 6.2h14a2.2 2.2 0 0 1 2.2 2.2v6.8a2.2 2.2 0 0 1-2.2 2.2h-6.1l-4.3 3.4v-3.4H5a2.2 2.2 0 0 1-2.2-2.2V8.4A2.2 2.2 0 0 1 5 6.2z"/><path d="M8.6 10.4h6.8M8.6 13.4h4.4"/>' },
+  { key: 'bug', label: '오류·문의', tag: 'fb1-tag--bug', icon: '<circle cx="12" cy="12" r="8.3"/><path d="M12 7.6v5.2"/><circle cx="12" cy="16.3" r=".9" fill="currentColor" stroke="none"/>' },
+];
+const FB_LOCK_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.6" y="10.6" width="12.8" height="9.2" rx="2.4"/><path d="M8.6 10.6V8.2a3.4 3.4 0 0 1 6.8 0v2.4"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg>';
+const FB_MAIL_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="5.8" width="16.8" height="12.4" rx="2.6"/><path d="m4.8 8 7.2 5.2L19.2 8"/></svg>';
+const FB_COPY_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.4" y="8.4" width="10.4" height="11.2" rx="2.2"/><path d="M15.6 8.4V6.6a2 2 0 0 0-2-2H6.6a2 2 0 0 0-2 2v8.6a2 2 0 0 0 2 2h1.8"/></svg>';
+const FB_SEND_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 4.2 3.8 10.8l5.6 2.3 2.4 5.4z"/><path d="m9.4 13.1 4.5-4.6"/></svg>';
+const FB_CHECK_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.4l4.2 4.2L19 6.8"/></svg>';
+const FB_CLOCK_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l2.8 1.8"/></svg>';
+const FB_NOTICE_SVG = '<svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.4"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg>';
+
+function fbResetState() {
+  state.isOperator = false;
+  state.fbOperatorChecked = false;
+  state.fbView = 'mine';
+  state.fbViewTouched = false;
+  state.fbMine = [];
+  state.fbAll = [];
+  state.fbLoaded = false;
+  state.fbLoading = false;
+  state.fbMissing = false;
+  state.fbError = false;
+  state.fbFilter = 'all';
+  state.fbCategory = 'recipe_request';
+  state.fbDraft = '';
+  state.fbReplies = {};
+  state.fbEditing = new Set();
+  state.fbBusy = false;
+}
+
+/* 테이블·함수가 아직 없을 때(404 · PGRST205 · PGRST202 · 42P01)를 조용히 감지 */
+function fbIsMissingError(err) {
+  if (!err) return false;
+  const code = err.code || '';
+  const status = err.status || 0;
+  const text = [err.message || '', err.details || '', err.hint || ''].join(' ');
+  return code === 'PGRST205' || code === 'PGRST202' || code === '42P01' || status === 404 ||
+    /Could not find the table|Could not find the function|schema cache|does not exist/i.test(text);
+}
+
+/* 한국 시간(Asia/Seoul) 기준 'MM.DD HH:MM' */
+function fbFmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const t = new Date(d.getTime() + 9 * 3600 * 1000);
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(t.getUTCMonth() + 1)}.${pad(t.getUTCDate())} ${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`;
+}
+
+function fbCategoryMeta(key) {
+  return FB_CATS.find(c => c.key === key) || FB_CATS[0];
+}
+
+function fbHash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i += 1) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+function fbReplaceRow(row) {
+  if (!row) return;
+  [state.fbAll, state.fbMine].forEach(list => {
+    const i = list.findIndex(r => r.id === row.id);
+    if (i !== -1) list[i] = row;
+  });
+}
+
+function fbHeadHtml() {
+  return `<div class="fb1-head">
+    <div class="fb1-head__titles">
+      <h1 class="fb1-title">1:1 비공개 의견함</h1>
+      <p class="fb1-sub">${FB_OP_NAME} 님이 직접 읽어요 · 답글은 여기에서 확인해요</p>
+    </div>
+    <span class="fb1-priv">${FB_LOCK_SVG}비공개</span>
+  </div>`;
+}
+
+function fbMailHtml() {
+  return `<div class="fb1-mail">
+    <span class="fb1-mail__ico" aria-hidden="true">${FB_MAIL_SVG}</span>
+    <div class="fb1-mail__txt">
+      <b>메일로도 보낼 수 있어요</b>
+      <span>${FB_MAIL}</span>
+    </div>
+    <button type="button" class="fb1-copy" data-fb-copy aria-label="메일 주소 복사">${FB_COPY_SVG}복사</button>
+    <a class="fb1-mailbtn" href="mailto:${FB_MAIL}">${FB_MAIL_SVG}메일로 보내기</a>
+  </div>`;
+}
+
+function fbNoticeHtml() {
+  return `<div class="fb1-notice">
+    <span class="fb1-notice__ico" aria-hidden="true">${FB_NOTICE_SVG}</span>
+    <p class="fb1-notice__txt">의견함 준비 중이에요. 잠시 후 다시 시도하거나 메일로 보내주세요.</p>
+    <button type="button" class="btn btn-ghost" data-fb-retry>다시 시도</button>
+  </div>`;
+}
+
+function fbGuestHtml() {
+  return `${fbHeadHtml()}
+  <div class="fb1-guest">
+    <span class="fb1-guest__ico" aria-hidden="true">${FB_LOCK_SVG}</span>
+    <p class="fb1-guest__txt">로그인하면 1:1 의견 남기기와 답글 확인을 이용할 수 있어요</p>
+    <p class="fb1-guest__sub">닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
+    <button type="button" class="btn btn-primary" data-fb-login>로그인 / 회원가입</button>
+  </div>
+  ${fbMailHtml()}`;
+}
+
+function fbSwitchHtml() {
+  if (!state.isOperator) return '';
+  const pending = (state.fbAll || []).filter(r => r.status === 'pending').length;
+  const mineOn = state.fbView !== 'admin';
+  return `<div class="fb-switch" role="tablist" aria-label="의견함 보기">
+    <button type="button" class="fb-switch__btn${mineOn ? ' is-on' : ''}" role="tab" aria-selected="${mineOn}" data-fb-view="mine">내 의견함</button>
+    <button type="button" class="fb-switch__btn${mineOn ? '' : ' is-on'}" role="tab" aria-selected="${!mineOn}" data-fb-view="admin">의견함 관리 · 운영자${pending ? ` <em>${pending}</em>` : ''}</button>
+  </div>`;
+}
+
+function fbComposeHtml() {
+  const cats = FB_CATS.map(c => {
+    const on = state.fbCategory === c.key;
+    return `<button type="button" class="fb1-cat${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-fb-cat="${c.key}">
+      <span class="fb1-cat__ico"><svg class="fb-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${c.icon}</svg></span>${c.label}
+    </button>`;
+  }).join('');
+  const draft = state.fbDraft || '';
+  return `<div class="fb1-compose">
+    <div class="fb1-compose__top">
+      <span class="fb1-note-tag">새 쪽지</span>
+      <span class="fb1-to">${FB_OP_NAME} 님께</span>
+    </div>
+    <div class="fb1-cats" role="radiogroup" aria-label="의견 종류">${cats}</div>
+    <textarea class="fb1-text" id="fb-text" rows="2" maxlength="500" aria-label="의견 내용" placeholder="냠콩에게 하고 싶은 이야기를 적어 주세요 (500자까지)">${mpEsc(draft)}</textarea>
+    <div class="fb1-sendrow">
+      <span class="fb1-count" id="fb-count">${draft.length} / 500</span>
+      <button type="button" class="fb1-send" data-fb-send${state.fbBusy ? ' disabled' : ''}>${FB_SEND_SVG}${state.fbBusy ? '보내는 중…' : '보내기'}</button>
+    </div>
+  </div>`;
+}
+
+function fbThreadHtml(item) {
+  const cat = fbCategoryMeta(item.category);
+  const done = item.status === 'answered' && !!item.reply;
+  const replyHtml = done
+    ? `<div class="fb1-reply">
+        <span class="fb1-ava"><img src="${FB_OP_AVATAR}" alt=""></span>
+        <div class="fb1-reply__body">
+          <div class="fb1-reply__head"><b>${FB_OP_NAME}</b><span>냠콩 운영자</span><time datetime="${mpEsc(item.replied_at || item.updated_at || '')}">${fbFmtTime(item.replied_at || item.updated_at)}</time></div>
+          <p>${mpEsc(item.reply)}</p>
+        </div>
+      </div>`
+    : `<p class="fb1-waitnote">${FB_CLOCK_SVG}확인 중이에요 · 답글이 달리면 여기에서 볼 수 있어요</p>`;
+  return `<article class="fb1-thread${done ? '' : ' fb1-thread--wait'}">
+    <div class="fb1-mine">
+      <div class="fb1-mine__head">
+        <span class="fb1-tag ${cat.tag}">${cat.label}</span>
+        <time class="fb1-time" datetime="${mpEsc(item.created_at || '')}">${fbFmtTime(item.created_at)}</time>
+        ${done
+          ? `<span class="fb1-status fb1-status--done">${FB_CHECK_SVG}답변완료</span>`
+          : `<span class="fb1-status fb1-status--wait">답변 대기</span>`}
+      </div>
+      <p class="fb1-mine__txt">${mpEsc(item.content)}</p>
+    </div>
+    ${replyHtml}
+  </article>`;
+}
+
+function fbThreadsAreaHtml() {
+  if (state.fbLoading && !state.fbLoaded) return '<p class="fb1-loading">쪽지를 불러오는 중이에요…</p>';
+  if (state.fbError) return `<div class="fb1-notice"><p class="fb1-notice__txt">쪽지를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p><button type="button" class="btn btn-ghost" data-fb-retry>다시 시도</button></div>`;
+  if (!state.fbMine.length) return '<div class="fb1-empty">아직 보낸 쪽지가 없어요. 궁금한 점이나 바라는 점을 첫 쪽지로 남겨 보세요.</div>';
+  return state.fbMine.map(fbThreadHtml).join('');
+}
+
+function fbMineHtml() {
+  const body = state.fbMissing
+    ? fbNoticeHtml()
+    : `${fbComposeHtml()}
+      <div class="fb1-sechead">
+        <h2>보낸 쪽지와 답글</h2>
+        <span class="fb1-sechead__hint">답글이 달리면 여기에서 볼 수 있어요</span>
+      </div>
+      <div class="fb1-threads">${fbThreadsAreaHtml()}</div>`;
+  return `${fbHeadHtml()}
+  ${fbSwitchHtml()}
+  ${body}
+  ${fbMailHtml()}`;
+}
+
+function fbAdminCardHtml(item) {
+  const cat = fbCategoryMeta(item.category);
+  const name = (item.author_nickname || '').trim() || '냠콩 회원';
+  const colors = ['', ' fba-uava--sage', ' fba-uava--sky', ' fba-uava--butter'];
+  const color = colors[fbHash(name) % colors.length];
+  const answered = item.status === 'answered';
+  const editing = state.fbEditing.has(item.id);
+  const draft = state.fbReplies[item.id] !== undefined ? state.fbReplies[item.id] : (item.reply || '');
+  const showEditor = editing || !answered;
+  const replyHtml = (!showEditor && item.reply)
+    ? `<div class="fba-replybox">
+        <img src="${FB_OP_AVATAR}" alt="">
+        <div>
+          <b>${FB_OP_NAME} 님의 답글</b><time datetime="${mpEsc(item.replied_at || item.updated_at || '')}">${fbFmtTime(item.replied_at || item.updated_at)}</time>
+          <p>${mpEsc(item.reply)}</p>
+        </div>
+      </div>`
+    : '';
+  const editorHtml = showEditor
+    ? `<textarea class="fba-reply" rows="2" maxlength="2000" placeholder="답글을 적어 주세요" aria-label="${mpEsc(name)} 님 의견에 답글">${mpEsc(draft)}</textarea>`
+    : '';
+  const btns = editing
+    ? `<button type="button" class="fba-btn" data-fb-cancel>취소</button><button type="button" class="fba-btn fba-btn--primary" data-fb-save>수정 저장</button>`
+    : (answered
+      ? `<button type="button" class="fba-btn" data-fb-edit>답글 수정</button>`
+      : `<button type="button" class="fba-btn fba-btn--primary" data-fb-save>답글 등록</button>`);
+  return `<article class="fba-card${answered ? '' : ' fba-card--wait'}${editing ? ' is-editing' : ''}" data-fb-id="${mpEsc(item.id)}" data-fb-status="${mpEsc(item.status)}">
+    <header class="fba-card__head">
+      <span class="fba-uava${color}" aria-hidden="true">${mpEsc(name.slice(0, 1))}</span>
+      <div class="fba-meta"><b>${mpEsc(name)}</b><span>${cat.label} · ${fbFmtTime(item.created_at)}</span></div>
+      <span class="fba-pill ${answered ? 'fba-pill--done' : 'fba-pill--wait'}">${answered ? '답변완료' : '대기'}</span>
+    </header>
+    <p class="fba-msg">${mpEsc(item.content)}</p>
+    ${replyHtml}${editorHtml}
+    <div class="fba-foot">
+      <div class="fba-seg" role="group" aria-label="답변 상태">
+        <button type="button" class="fba-seg--wait${answered ? '' : ' is-on'}" data-fb-seg="pending" aria-pressed="${answered ? 'false' : 'true'}">대기</button>
+        <button type="button" class="fba-seg--done${answered ? ' is-on' : ''}" data-fb-seg="answered" aria-pressed="${answered ? 'true' : 'false'}">답변완료</button>
+      </div>
+      <div class="fba-foot__btns">${btns}</div>
+    </div>
+  </article>`;
+}
+
+function fbAdminBodyHtml() {
+  if (state.fbLoading && !state.fbLoaded) return '<p class="fb1-loading">의견을 불러오는 중이에요…</p>';
+  if (state.fbError) return `<div class="fb1-notice"><p class="fb1-notice__txt">의견을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p><button type="button" class="btn btn-ghost" data-fb-retry>다시 시도</button></div>`;
+  const all = state.fbAll || [];
+  const counts = { all: all.length, pending: all.filter(r => r.status === 'pending').length, answered: all.filter(r => r.status === 'answered').length };
+  const filter = state.fbFilter;
+  const items = all
+    .filter(r => filter === 'all' ? true : r.status === filter)
+    .slice()
+    .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
+  const filters = [['all', '전체'], ['pending', '대기'], ['answered', '답변완료']].map(([k, l]) =>
+    `<button type="button" class="fba-filter${filter === k ? ' is-on' : ''}" role="tab" aria-selected="${filter === k}" data-fb-filter="${k}">${l} <em>${counts[k]}</em></button>`).join('');
+  const list = items.length
+    ? items.map(fbAdminCardHtml).join('')
+    : `<div class="fb1-empty">${filter === 'pending' ? '대기 중인 의견이 없어요.' : filter === 'answered' ? '답변완료한 의견이 없어요.' : '아직 도착한 의견이 없어요.'}</div>`;
+  return `<div class="fba-filters" role="tablist" aria-label="답변 상태">${filters}</div>
+    <div class="fba-list">${list}</div>`;
+}
+
+function fbAdminHtml() {
+  const body = state.fbMissing ? fbNoticeHtml() : fbAdminBodyHtml();
+  return `<div class="fba-head">
+    <span class="fba-ava"><img src="${FB_OP_AVATAR}" alt=""></span>
+    <div class="fba-head__txt">
+      <h1>의견함 관리 <span class="fba-role">운영자</span></h1>
+      <p class="fba-sub">${FB_OP_NAME} 님 · 모든 의견을 최신순으로 보고 답글을 관리해요</p>
+    </div>
+  </div>
+  ${fbSwitchHtml()}
+  ${body}`;
+}
+
+function renderFeedback() {
+  const root = document.getElementById('fb-root');
+  if (!root) return;
+  const screen = document.getElementById('screen-feedback');
+  const keepY = screen && screen.classList.contains('active') ? window.scrollY : 0;
+  if (!state.user) root.innerHTML = fbGuestHtml();
+  else if (state.isOperator && state.fbView === 'admin') root.innerHTML = fbAdminHtml();
+  else root.innerHTML = fbMineHtml();
+  if (keepY) { try { window.scrollTo(0, keepY); } catch (e) {} }
+}
+
+async function fbLoad(force) {
+  if (!sb || !state.user) { renderFeedback(); return; }
+  if (state.fbLoading) return;
+  if (!force && state.fbMissing) { renderFeedback(); return; }
+  const uid = state.user.id;
+  state.fbLoading = true;
+  state.fbError = false;
+  renderFeedback();
+  try {
+    if (!state.fbOperatorChecked) {
+      const opRes = await sb.rpc('is_app_operator');
+      if (state.user?.id !== uid) return;
+      if (opRes.error) {
+        if (fbIsMissingError(opRes.error)) {
+          state.fbMissing = true;
+          state.isOperator = false;
+          state.fbOperatorChecked = true;
+          return;
+        }
+        state.isOperator = false;
+      } else {
+        state.isOperator = opRes.data === true;
+        state.fbOperatorChecked = true;
+      }
+    }
+    if (!state.isOperator) state.fbView = 'mine';
+    else if (!state.fbViewTouched) state.fbView = 'admin';
+    const mineRes = await sb.from('user_feedback').select(FB_COLS).eq('user_id', uid).order('created_at', { ascending: false });
+    if (state.user?.id !== uid) return;
+    if (mineRes.error) {
+      if (fbIsMissingError(mineRes.error)) { state.fbMissing = true; state.fbMine = []; state.fbAll = []; return; }
+      state.fbError = true;
+    } else {
+      state.fbMissing = false;
+      state.fbMine = mineRes.data || [];
+    }
+    if (state.isOperator) {
+      const allRes = await sb.from('user_feedback').select(FB_COLS).order('created_at', { ascending: false });
+      if (state.user?.id !== uid) return;
+      if (allRes.error) {
+        if (fbIsMissingError(allRes.error)) state.fbMissing = true;
+        else state.fbError = true;
+      } else {
+        state.fbAll = allRes.data || [];
+      }
+    }
+    state.fbLoaded = true;
+  } catch (e) {
+    state.fbError = true;
+  } finally {
+    if (state.user?.id === uid) {
+      state.fbLoading = false;
+      renderFeedback();
+    }
+  }
+}
+
+async function fbSubmit() {
+  if (!state.user) { openAuth('login'); return; }
+  if (!sb) { toast('지금은 쪽지를 보낼 수 없어요. 새로고침 해 주세요.'); return; }
+  if (state.fbBusy) return;
+  const content = (state.fbDraft || '').trim();
+  if (!content) { toast('쪽지 내용을 적어 주세요.'); const ta = document.getElementById('fb-text'); if (ta) ta.focus(); return; }
+  if (content.length > 500) { toast('쪽지는 500자 이내로 적어 주세요.'); return; }
+  const uid = state.user.id;
+  const nickname = (displayNameOf() || nicknameOf() || '').trim().slice(0, 40);
+  state.fbBusy = true;
+  renderFeedback();
+  let msg = '';
+  try {
+    const { data, error } = await sb.from('user_feedback').insert({
+      user_id: uid,
+      author_nickname: nickname,
+      category: state.fbCategory,
+      content,
+      status: 'pending',
+    }).select(FB_COLS).single();
+    if (state.user?.id !== uid) return;
+    if (error) {
+      if (fbIsMissingError(error)) {
+        state.fbMissing = true;
+        state.fbLoaded = true;
+        toast('의견함 준비 중이에요. 잠시 후 다시 시도하거나 메일로 보내주세요.');
+        return;
+      }
+      toast('쪽지를 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    state.fbDraft = '';
+    state.fbMine = [data, ...state.fbMine.filter(r => r.id !== data.id)];
+    if (state.isOperator) state.fbAll = [data, ...state.fbAll.filter(r => r.id !== data.id)];
+    msg = '쪽지를 보냈어요. 답글이 달리면 여기에서 확인해요.';
+  } catch (e) {
+    toast('쪽지를 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+    return;
+  } finally {
+    state.fbBusy = false;
+    if (msg) { renderFeedback(); toast(msg); }
+    else if (state.user?.id === uid) renderFeedback();
+  }
+}
+
+function fbSetSeg(card, status) {
+  card.querySelectorAll('.fba-seg [data-fb-seg]').forEach(b => {
+    const on = b.dataset.fbSeg === status;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+async function fbAdminSave(card, opts) {
+  if (!sb || state.fbBusy || !state.user) return;
+  const id = card.dataset.fbId;
+  const row = state.fbAll.find(r => r.id === id);
+  if (!row) return;
+  const segOn = card.querySelector('.fba-seg button.is-on');
+  const status = opts && opts.status ? opts.status : (segOn ? segOn.dataset.fbSeg : row.status);
+  const wasAnswered = row.status === 'answered';
+  const ta = card.querySelector('.fba-reply');
+  const currentText = ta ? ta.value : (state.fbReplies[id] !== undefined ? state.fbReplies[id] : (row.reply || ''));
+  const replyText = currentText.trim();
+  let patch;
+  if (status === 'answered') {
+    if (!replyText) { toast('답글을 적어 주세요.'); if (ta) ta.focus(); return; }
+    if (replyText.length > 2000) { toast('답글은 2000자 이내로 적어 주세요.'); if (ta) ta.focus(); return; }
+    patch = { status: 'answered', reply: replyText, replied_at: new Date().toISOString(), replied_by: state.user.id };
+  } else {
+    patch = { status: 'pending' };
+    if (ta && replyText !== (row.reply || '').trim()) patch.reply = replyText || null;
+    if (row.status === 'answered') { patch.replied_at = null; patch.replied_by = null; }
+  }
+  state.fbBusy = true;
+  const btn = card.querySelector('[data-fb-save]');
+  if (btn) btn.disabled = true;
+  let msg = '';
+  let missing = false;
+  try {
+    const { data, error } = await sb.from('user_feedback').update(patch).eq('id', id).select(FB_COLS).single();
+    if (error) {
+      if (fbIsMissingError(error)) {
+        state.fbMissing = true;
+        state.fbLoaded = true;
+        missing = true;
+        msg = '의견함 준비 중이에요. 잠시 후 다시 시도해 주세요.';
+      } else {
+        toast('답글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+      return;
+    }
+    fbReplaceRow(data);
+    state.fbEditing.delete(id);
+    delete state.fbReplies[id];
+    msg = status === 'answered'
+      ? (wasAnswered ? '답글을 수정했어요.' : '답글을 등록했어요.')
+      : '대기 상태로 바꿨어요.';
+  } catch (e) {
+    toast('답글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    return;
+  } finally {
+    state.fbBusy = false;
+    if (btn && btn.isConnected) btn.disabled = false;
+    if (msg) { renderFeedback(); toast(msg); }
+    else if (missing) renderFeedback();
+  }
+}
+
+async function fbCopyMail() {
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(FB_MAIL);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = FB_MAIL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, FB_MAIL.length);
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  toast(ok ? '메일 주소를 복사했어요.' : '메일 주소는 ' + FB_MAIL + ' 이에요.');
+}
+
+function bindFeedback() {
+  const root = document.getElementById('screen-feedback');
+  if (!root) return;
+  root.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    if (t.dataset.fbCat) {
+      if (FB_CATS.some(c => c.key === t.dataset.fbCat)) state.fbCategory = t.dataset.fbCat;
+      root.querySelectorAll('[data-fb-cat]').forEach(b => {
+        const on = b.dataset.fbCat === state.fbCategory;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+      return;
+    }
+    if (t.hasAttribute('data-fb-send')) { fbSubmit(); return; }
+    if (t.hasAttribute('data-fb-login')) { openAuth('login'); return; }
+    if (t.hasAttribute('data-fb-copy')) { fbCopyMail(); return; }
+    if (t.hasAttribute('data-fb-retry')) {
+      state.fbMissing = false;
+      state.fbError = false;
+      state.fbLoaded = false;
+      fbLoad(true);
+      return;
+    }
+    if (t.dataset.fbView) {
+      state.fbView = t.dataset.fbView === 'admin' ? 'admin' : 'mine';
+      state.fbViewTouched = true;
+      renderFeedback();
+      const next = root.querySelector('[data-fb-view="' + state.fbView + '"]');
+      if (next) next.focus({ preventScroll: true });
+      return;
+    }
+    if (t.dataset.fbFilter) {
+      state.fbFilter = t.dataset.fbFilter;
+      const y = window.scrollY;
+      renderFeedback();
+      try { window.scrollTo(0, y); } catch (err) {}
+      const next = root.querySelector('[data-fb-filter="' + state.fbFilter + '"]');
+      if (next) next.focus({ preventScroll: true });
+      return;
+    }
+    if (t.dataset.fbSeg) {
+      const card = t.closest('.fba-card');
+      if (!card) return;
+      const want = t.dataset.fbSeg === 'answered' ? 'answered' : 'pending';
+      if (!state.fbEditing.has(card.dataset.fbId) && card.dataset.fbStatus === 'answered' && want === 'pending') {
+        fbAdminSave(card, { status: 'pending' });
+        return;
+      }
+      fbSetSeg(card, want);
+      return;
+    }
+    if (t.hasAttribute('data-fb-edit')) {
+      const card = t.closest('.fba-card');
+      if (!card) return;
+      const id = card.dataset.fbId;
+      const row = state.fbAll.find(r => r.id === id);
+      state.fbEditing.add(id);
+      state.fbReplies[id] = row ? (row.reply || '') : '';
+      renderFeedback();
+      const fresh = root.querySelector('.fba-card[data-fb-id="' + id + '"]');
+      const ta = fresh && fresh.querySelector('.fba-reply');
+      if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (err) {} }
+      return;
+    }
+    if (t.hasAttribute('data-fb-cancel')) {
+      const card = t.closest('.fba-card');
+      if (!card) return;
+      const id = card.dataset.fbId;
+      state.fbEditing.delete(id);
+      delete state.fbReplies[id];
+      renderFeedback();
+      const fresh = root.querySelector('.fba-card[data-fb-id="' + id + '"] [data-fb-edit]');
+      if (fresh) fresh.focus({ preventScroll: true });
+      return;
+    }
+    if (t.hasAttribute('data-fb-save')) {
+      const card = t.closest('.fba-card');
+      if (card) fbAdminSave(card);
+      return;
+    }
+  });
+  root.addEventListener('input', e => {
+    const el = e.target;
+    if (!el) return;
+    if (el.id === 'fb-text') {
+      state.fbDraft = el.value;
+      const count = document.getElementById('fb-count');
+      if (count) count.textContent = el.value.length + ' / 500';
+      return;
+    }
+    if (el.classList && el.classList.contains('fba-reply')) {
+      const card = el.closest('.fba-card');
+      if (!card) return;
+      state.fbReplies[card.dataset.fbId] = el.value;
+      if (card.dataset.fbStatus === 'pending') fbSetSeg(card, el.value.trim() ? 'answered' : 'pending');
+    }
+  });
+  root.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && e.target && e.target.id === 'fb-text') {
+      e.preventDefault();
+      fbSubmit();
+    }
+  });
+}
+
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
   bindMypage();
+  bindFeedback();
+  renderFeedback();
   renderFilters();
   renderList();
   loadStorage().then(renderStorage).catch(() => {
