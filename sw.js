@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v116-round10-ingredient-links';
+const CACHE = 'baby-meal-v117-round10-ingredient-links';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=116-round10-ingredient-links',
+  './app.js?v=117-round10-ingredient-links',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=2',
