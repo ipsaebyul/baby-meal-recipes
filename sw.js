@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v134-tuna-patties-sausage-link';
+const CACHE = 'baby-meal-v135-porridge-naver-stock-link';
 const SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=134-tuna-patties-sausage-link',
+  './app.js?v=135-porridge-naver-stock-link',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',

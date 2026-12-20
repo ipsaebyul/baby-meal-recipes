@@ -1166,6 +1166,9 @@ function shopDisclosure(placement) {
   note.textContent = SHOP_DISCLOSURE;
   return note;
 }
+function externalIngredientRetailUrl(name, recipeId) {
+  return recipeId === 'baby-tuna-vegetable-porridge' && name === '채수' ? "https://naver.me/5B0ycQYR" : null;
+}
 function appendIngredientShopping(detail, ingredients, recipeId) {
   const names = [...new Set(ingredients.flatMap(i => {
     const name = String(i.name || '').trim();
@@ -1180,17 +1183,20 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
   title.id = 'ingredient-shop-title';
   title.textContent = '재료 사러가기';
   const hint = document.createElement('p');
-  hint.textContent = '필요한 재료를 골라 쿠팡에서 확인해요.';
+  hint.textContent = names.some(name => externalIngredientRetailUrl(name, recipeId))
+    ? '필요한 재료를 골라 판매처에서 확인해요.'
+    : '필요한 재료를 골라 쿠팡에서 확인해요.';
   const links = document.createElement('ul');
   for (const name of names) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     const affiliate = ingredientPartnerUrl(name, recipeId);
-    link.href = affiliate || ingredientShoppingUrl(name);
+    const external = externalIngredientRetailUrl(name, recipeId);
+    link.href = external || affiliate || ingredientShoppingUrl(name);
     link.target = '_blank';
-    link.rel = affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-    link.textContent = name;
-    link.setAttribute('aria-label', `${name}, 쿠팡에서 찾기 (새 탭)`);
+    link.rel = affiliate && !external ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+    link.textContent = external ? `${name} (네이버)` : name;
+    link.setAttribute('aria-label', `${name}, ${external ? '네이버에서 상품 보기' : '쿠팡에서 찾기'} (새 탭)`);
     item.append(link);
     links.append(item);
   }
