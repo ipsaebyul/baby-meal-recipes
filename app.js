@@ -1145,6 +1145,8 @@ function ingredientPartnerUrl(name, recipeId) {
   if (key === '표고버섯가루') return "https://link.coupang.com/a/jEaYFmeAY8";
   if (key === '소시지' && recipeId === 'baby-tuna-rice-patties') return "https://link.coupang.com/a/jEb1Ssva20";
   if (key === '깐메추리알') return "https://link.coupang.com/a/jEcDOLC8bI";
+  if (key === '다시마맛간장' && recipeId === 'baby-cabbage-tuna-pot-rice') return "https://link.coupang.com/a/jEaw5AJZQG";
+  if (key === '멸치다시마육수' && recipeId === 'baby-cabbage-tuna-pot-rice') return "https://link.coupang.com/a/jEaAtMQsA8";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
