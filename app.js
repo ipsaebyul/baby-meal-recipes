@@ -1039,6 +1039,8 @@ function ingredientPartnerUrl(name) {
   if (key === '베이킹파우더') return "https://link.coupang.com/a/jCUsSd6FHM";
   if (key === '아기용카레가루') return "https://link.coupang.com/a/jCUvtytGpw";
   if (key === '아기케첩') return "https://link.coupang.com/a/jCUw5wo3ye";
+  if (key === '연근') return "https://link.coupang.com/a/jDrOaFAVR6";
+  if (key === '우엉') return "https://link.coupang.com/a/jDrPJ2s85s";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
