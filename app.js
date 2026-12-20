@@ -1171,6 +1171,36 @@ function externalIngredientRetailUrl(name, recipeId) {
   if (recipeId === 'jidori-udon' && name === '우동면(생면)') return "https://naver.me/5eDfU9Ac";
   return recipeId === 'baby-tuna-vegetable-porridge' && name === '채수' ? "https://naver.me/5B0ycQYR" : null;
 }
+const PLAIN_COUPANG_RECIPE_ITEMS = {
+  "pear-balloonflower-potato-jorim": {
+    "ingredient": "배도라지즙",
+    "href": "https://www.coupang.com/vp/products/6366527830"
+  },
+  "dubu-jorim": {
+    "ingredient": "배도라지즙",
+    "href": "https://www.coupang.com/vp/products/6366527830"
+  },
+  "dwaeji-sukju-bokkeum": {
+    "ingredient": "배도라지즙",
+    "href": "https://www.coupang.com/vp/products/6366527830"
+  },
+  "dangmyeon-egg-mandu": {
+    "ingredient": "전분",
+    "href": "https://www.coupang.com/vp/products/7522733692"
+  },
+  "apple-pie": {
+    "ingredient": "전분가루",
+    "href": "https://www.coupang.com/vp/products/7522733692"
+  },
+  "baby-apple-pork-suyuk": {
+    "ingredient": "마늘",
+    "href": "https://www.coupang.com/vp/products/7548941405"
+  },
+  "sogogi-tomato-stew": {
+    "ingredient": "버터",
+    "href": "https://www.coupang.com/vp/products/5897048498"
+  }
+};
 function appendIngredientShopping(detail, ingredients, recipeId) {
   const names = [...new Set(ingredients.flatMap(i => {
     const name = String(i.name || '').trim();
@@ -1194,17 +1224,19 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
     const link = document.createElement('a');
     const affiliate = ingredientPartnerUrl(name, recipeId);
     const external = externalIngredientRetailUrl(name, recipeId);
-    link.href = external || affiliate || ingredientShoppingUrl(name);
+    const listed = PLAIN_COUPANG_RECIPE_ITEMS[recipeId];
+    const plain = listed?.ingredient === name ? listed.href : null;
+    link.href = external || affiliate || plain || ingredientShoppingUrl(name);
     link.target = '_blank';
     link.rel = affiliate && !external ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-    const label = external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : name);
+    const label = external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : (!affiliate && plain ? `${name} (${name === '배도라지즙' ? '조리용 · ' : ''}쿠팡 일반)` : name));
     link.textContent = label;
-    link.setAttribute('aria-label', `${external && recipeId === 'jidori-udon' ? label : name}, ${external ? '네이버에서 상품 보기' : '쿠팡에서 찾기'} (새 탭)`);
+    link.setAttribute('aria-label', `${(external && recipeId === 'jidori-udon') || (!affiliate && plain) ? label : name}, ${external ? '네이버에서 상품 보기' : (!affiliate && plain ? '쿠팡에서 상품 보기' : '쿠팡에서 찾기')} (새 탭)`);
     item.append(link);
     links.append(item);
   }
   section.append(title, hint);
-  if (names.some(ingredientPartnerUrl)) {
+  if (links.querySelector('a[rel~="sponsored"]')) {
     /* 쿠팡 파트너스 고지는 재료 박스 이 한 곳에만 표시해요. */
     section.append(shopDisclosure());
     const support = document.createElement('p');
