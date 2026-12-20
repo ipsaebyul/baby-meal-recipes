@@ -1031,6 +1031,10 @@ function ingredientPartnerUrl(name) {
   if (key === "돼지등갈비") return "https://link.coupang.com/a/jCQeCUzXcO";
   if (key === "돼지고기앞다리살") return "https://link.coupang.com/a/jCQhIwh6I0";
   if (key === "양지고기") return "https://link.coupang.com/a/jCQkBhpUHY";
+  if (key === '소면') return "https://link.coupang.com/a/jCTMhlSr24";
+  if (key === '당면') return "https://link.coupang.com/a/jCTOjbDfAy";
+  if (key === '파스타건면') return "https://link.coupang.com/a/jCTSEUrmpw";
+  if (key === '밀가루') return "https://link.coupang.com/a/jCTUCWlxE4";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
