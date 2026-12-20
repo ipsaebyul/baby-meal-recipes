@@ -1078,13 +1078,13 @@ function ingredientPartnerUrl(name, recipeId) {
   if (key === '현미유' || (key === '식용유' && recipeId === 'baby-shrimp-tomato-risotto')) return "https://link.coupang.com/a/jB8MKWTJOS";
   if (key === '다진닭고기' || key === '닭고기다짐육') return "https://link.coupang.com/a/jB8VWfB2Xs";
   if (key === '두부') return "https://link.coupang.com/a/jB9s24EJxs";
-  if (key === '감자전분' || (key === '전분' && recipeId === 'baby-eggplant-beef-rice')) return "https://link.coupang.com/a/jB9RgRDLDE";
+  if (key === '감자전분' || (key === '전분' && ['baby-eggplant-beef-rice', 'dangmyeon-egg-mandu'].includes(recipeId)) || (key === '전분가루' && recipeId === 'apple-pie')) return "https://link.coupang.com/a/jB9RgRDLDE";
   if (key === '소고기다짐육' || key === '다진소고기') return "https://link.coupang.com/a/jCaI7Y6L5U";
   if (key === '가지') return "https://link.coupang.com/a/jCa7K7ZXKS";
   if (key === '양파') return "https://link.coupang.com/a/jCa9wi4jo4";
   if (/^(?:(?:계란|달걀)(?:노른자|흰자)?|노른자|흰자)$/.test(key)) return "https://link.coupang.com/a/jCcIiL03d6";
   if (key === '우유') return "https://link.coupang.com/a/jCfPqqQMG4";
-  if (key === '무염버터' || (key === '버터' && recipeId === 'baby-cabbage-tuna-pot-rice')) return "https://link.coupang.com/a/jCfStuTBFA";
+  if (key === '무염버터' || (key === '버터' && ['baby-cabbage-tuna-pot-rice', 'sogogi-tomato-stew'].includes(recipeId))) return "https://link.coupang.com/a/jCfStuTBFA";
   if (key === '다진마늘' || key === '간마늘') return "https://link.coupang.com/a/jCfYIcNWo0";
   if (key === '닭다리살') return "https://link.coupang.com/a/jCgie5BDIy";
   if (key === '대파') return "https://link.coupang.com/a/jCgnJMvH5w";
@@ -1184,21 +1184,9 @@ const PLAIN_COUPANG_RECIPE_ITEMS = {
     "ingredient": "배도라지즙",
     "href": "https://www.coupang.com/vp/products/6366527830"
   },
-  "dangmyeon-egg-mandu": {
-    "ingredient": "전분",
-    "href": "https://www.coupang.com/vp/products/7522733692"
-  },
-  "apple-pie": {
-    "ingredient": "전분가루",
-    "href": "https://www.coupang.com/vp/products/7522733692"
-  },
   "baby-apple-pork-suyuk": {
     "ingredient": "마늘",
     "href": "https://www.coupang.com/vp/products/7548941405"
-  },
-  "sogogi-tomato-stew": {
-    "ingredient": "버터",
-    "href": "https://www.coupang.com/vp/products/5897048498"
   }
 };
 function appendIngredientShopping(detail, ingredients, recipeId) {
