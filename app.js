@@ -1028,6 +1028,9 @@ function ingredientPartnerUrl(name) {
   if (key === "양송이버섯") return "https://link.coupang.com/a/jCOlWM1SKG";
   if (key === "소고기불고기용") return "https://link.coupang.com/a/jCPZkksARE";
   if (key === "소고기사태") return "https://link.coupang.com/a/jCP0WihmPA";
+  if (key === "돼지등갈비") return "https://link.coupang.com/a/jCQeCUzXcO";
+  if (key === "돼지고기앞다리살") return "https://link.coupang.com/a/jCQhIwh6I0";
+  if (key === "양지고기") return "https://link.coupang.com/a/jCQkBhpUHY";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
@@ -1064,6 +1067,7 @@ function appendTitleDisclosure(heading) {
 function appendIngredientShopping(detail, ingredients) {
   const names = [...new Set(ingredients.flatMap(i => {
     const name = String(i.name || '').trim();
+    if (name.replace(/\s+/g, '') === '양지고기(또는다진소고기)') return ['양지고기'];
     return name.replace(/\s+/g, '') === '아기치즈또는모짜렐라' ? ['아기 치즈', '모짜렐라'] : [name];
   }).filter(Boolean))];
   if (!names.length) return;
