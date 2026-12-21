@@ -10,10 +10,9 @@
  *      닿는 순간 합쳐집니다. 120Hz 고정 스텝 · 겹침 보정 8회 · 0.24초 잠들기.
  *    - 데드라인은 판 높이 8.5% — 자리를 잡은(받쳐진 채 거의 멈춘) 경단이 선에 닿은 채
  *      1초 버티면 끝. 떨어지거나 합쳐지며 잠깐 스치는 것은 끝나지 않습니다.
- *  · 경단 11단계(박쥐단 … 백운단)의 그림은 「도깨비의 세계」 인게임 화면에서 오려낸
- *    assets/gyeongdan/tier-1~11.png 를 기준 지름(2r)에 맞춰 그립니다(1~9단계는 고화질 화면에서 새로 뽑음).
+ *  · 경단 11단계(포도 … 수박)의 그림은 냠콩 미니멀 캐릭터 v2(12/22, v151-game-chars)
+ *    assets/gyeongdan/tier-1~11.png 를 SPRITE_BALL·SPRITE_OFF 로 몸통 원을 맞춰 기준 지름(2r)에 그립니다.
  *    그림을 못 받으면 아래 Canvas 코드의 벡터 그림이 대신 나옵니다.
- *    (경단 이미지의 저작권은 「도깨비의 세계」에 있으며, 권리자 요청 시 즉시 삭제됩니다.)
  *  · 도구는 절구공이 하나 — 백운단만 지울 수 있고 무제한입니다.
  *  · 진행 중인 판은 localStorage 에 남겨 두어 창을 닫아도 이어서 할 수 있습니다.
  *
@@ -43,17 +42,17 @@
   var R_BASE = [19.2, 23.6, 25.9, 31, 38.3, 46.4, 49.2, 60.9, 66.1, 77.6, 74.2].map(function (r) { return r * R_SCALE; });
   var TIERS = [
     null,
-    { no: 1,  name: '다람쥐',      r: R_BASE[0],  color: '#d98b4a', dark: '#b06a2f', light: '#f0c294', kind: 'bat' },
-    { no: 2,  name: '병아리',      r: R_BASE[1],  color: '#f2cf62', dark: '#cfab3c', light: '#fbe9a8', kind: 'mantis' },
-    { no: 3,  name: '딸기',        r: R_BASE[2],  color: '#e8546a', dark: '#c33c52', light: '#ffc0cb', kind: 'mouse' },
-    { no: 4,  name: '여우',        r: R_BASE[3],  color: '#ec7f42', dark: '#c05f28', light: '#f7c39a', kind: 'snake' },
-    { no: 5,  name: '토끼',        r: R_BASE[4],  color: '#ece0d2', dark: '#c8b6a2', light: '#fff6ea', kind: 'tiger' },
-    { no: 6,  name: '블루베리',    r: R_BASE[5],  color: '#7b8fd9', dark: '#5a6cb4', light: '#c3cdf3', kind: 'pig' },
-    { no: 7,  name: '진저브레드',  r: R_BASE[6],  color: '#cf8f52', dark: '#a86c33', light: '#f0cba0', kind: 'bear' },
-    { no: 8,  name: '마카롱',      r: R_BASE[7],  color: '#a8d9c0', dark: '#7fb69a', light: '#d8f0e2', kind: 'dokkaebi' },
-    { no: 9,  name: '아기곰',      r: R_BASE[8],  color: '#b47a4e', dark: '#8d5b34', light: '#e2b78e', kind: 'fox' },
-    { no: 10, name: '컵케이크',    r: R_BASE[9],  color: '#f0a8ba', dark: '#cf8296', light: '#ffd8e2', kind: 'tigerking' },
-    { no: 11, name: '수박',        r: R_BASE[10], color: '#7fc06a', dark: '#5b9a48', light: '#bfe4ac', kind: 'cloud' }
+    { no: 1,  name: '포도',        r: R_BASE[0],  color: '#9e82ea', dark: '#7c5fd0', light: '#c9b8fb', kind: 'bat' },
+    { no: 2,  name: '병아리',      r: R_BASE[1],  color: '#ffd84f', dark: '#d9b02e', light: '#fff0a8', kind: 'mantis' },
+    { no: 3,  name: '딸기',        r: R_BASE[2],  color: '#ff6170', dark: '#d94356', light: '#ffb3bc', kind: 'mouse' },
+    { no: 4,  name: '당근',        r: R_BASE[3],  color: '#ff9a3d', dark: '#e0761b', light: '#ffc995', kind: 'snake' },
+    { no: 5,  name: '토끼',        r: R_BASE[4],  color: '#fffcf4', dark: '#dccbb6', light: '#ffffff', kind: 'tiger' },
+    { no: 6,  name: '블루베리',    r: R_BASE[5],  color: '#5d9cff', dark: '#3b75d9', light: '#b5d2ff', kind: 'pig' },
+    { no: 7,  name: '복숭아',      r: R_BASE[6],  color: '#ff97b8', dark: '#e36d93', light: '#ffd0df', kind: 'bear' },
+    { no: 8,  name: '민트 멜론',   r: R_BASE[7],  color: '#66e2c2', dark: '#3dbf9d', light: '#b4f3e3', kind: 'dokkaebi' },
+    { no: 9,  name: '아기곰',      r: R_BASE[8],  color: '#b77c4f', dark: '#8e5b36', light: '#e6bc94', kind: 'fox' },
+    { no: 10, name: '밥그릇 냠콩', r: R_BASE[9],  color: '#ee8a66', dark: '#c4664b', light: '#fff2d6', kind: 'tigerking' },
+    { no: 11, name: '수박',        r: R_BASE[10], color: '#4fcb78', dark: '#2b9e58', light: '#b4edc4', kind: 'cloud' }
   ];
 
   /* 경단의 진짜 모양 — 24방향 반지름 비율(1 = 기준 반지름).
@@ -85,18 +84,20 @@
      오도록 크기와 위치를 맞춥니다. */
   var SPRITE_PATH = 'assets/gyeongdan/tier-';
   var SPRITE_CREDIT = '';
-  /* 그림 정사각 한 변에서 '보이는 몸통(실루엣)' 지름이 차지하는 비율 — PNG를 직접 재어 넣은 값.
+  /* 12/22 v151 미니멀 캐릭터 v2 — viewBox 0 0 200 200 그대로 512 PNG 로 뽑았습니다(시안과 같은 구도).
+     몸통 원(외곽선 바깥)의 지름이 200 중 차지하는 비율 = 2 × (r + 외곽선 반 3.75) ÷ 200.
      이 값으로 그리면 어떤 단계든 보이는 반지름이 정확히 기준 반지름 × SPRITE_FILL 이 되고,
      그 자리가 곧 물리 충돌 경계(SHAPE × 기준 반지름)와 같습니다. */
   var SPRITE_BALL = {
-    1: 0.9070,     2: 0.8888,     3: 0.9070,     4: 0.8769,     5: 0.9070,     6: 0.9070,
-    7: 0.9070,     8: 0.8398,     9: 0.8577,     10: 0.9070,    11: 0.8185
+    1: 0.7475,     2: 0.7575,     3: 0.7475,     4: 0.7575,     5: 0.7375,     6: 0.7575,
+    7: 0.7575,     8: 0.7575,     9: 0.7475,     10: 0.7350,    11: 0.7575
   };
-  /* 그림 속 몸통 중심이 그림 가운데에서 얼마나 벗어났는지 — 회전축을 몸통 가운데로
-     (실루엣에 가장 잘 맞는 원의 중심을 재어 넣었습니다) */
+  /* 그림 속 몸통 중심이 그림 가운데에서 얼마나 벗어났는지 — (cy - 100) ÷ 200 (y 방향만).
+     장식(귀·잎·새싹)이 위로 솟은 만큼 몸통이 그림 가운데보다 아래에 있습니다.
+     10단계 밥그릇 냠콩은 실루엣(그릇+머리)에 가장 잘 맞는 원(IoU 0.81)을 몸통으로 잡았습니다. */
   var SPRITE_OFF = {
-    1: [0, 0],     2: [0, 0],     3: [0, 0],     4: [0, 0],     5: [0, 0],     6: [0, 0],
-    7: [0, 0],     8: [0, 0],     9: [0, 0],     10: [0, 0],    11: [0, 0]
+    1: [0, 0.0500],     2: [0, 0.0450],     3: [0, 0.0500],     4: [0, 0.0500],     5: [0, 0.0600],     6: [0, 0.0500],
+    7: [0, 0.0500],     8: [0, 0.0500],     9: [0, 0.0550],     10: [0, 0.0675],    11: [0, 0.0600]
   };
   /* 기준 반지름 r 에 대한 '보이는 몸통' 반지름 비율 — 예전 그림과 같은 크기로 맞춥니다 */
   var SPRITE_FILL = 0.907;
@@ -120,7 +121,7 @@
           }
         };
         img.onerror = function () { spriteReady[tier] = false; };
-        img.src = SPRITE_PATH + tier + '.png?v=27';
+        img.src = SPRITE_PATH + tier + '.png?v=28';
         sprites[tier] = img;
       }(t));
     }
@@ -2520,8 +2521,9 @@
       }
       var tier = Number(c.getAttribute('data-tier'));
       if (spriteOf(tier)) {
-        /* 도감 원본 그림 — 줄마다 같은 크기로 놓습니다(원본 도감처럼) */
-        drawSpriteArt(g, tier, size / 2, size / 2, size * 0.4535);
+        /* 도감 원본 그림 — 줄마다 같은 크기로 놓습니다(원본 도감처럼).
+           v151 미니멀 그림은 귀·잎·새싹까지 30px 안에 들어오도록 몸통 반지름을 size×0.34 로 잡습니다. */
+        drawSpriteArt(g, tier, size / 2, size / 2, size * 0.34);
         return;
       }
       drawGyeongdan(g, tier, size / 2, size / 2, size * (ICON_RATIO[tier] || 0.28), 1);

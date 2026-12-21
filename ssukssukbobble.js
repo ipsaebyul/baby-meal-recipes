@@ -66,7 +66,8 @@
   var FALL_G = 800;             // 떨어지는 가속(design px/s²)
   var SHOOT_POSE_S = 0.2;       // 발사 자세 유지 시간(초)
   var BG_FILE = 'assets/bobble/bg_pastel.png';   // 12/7 준형 확정 — 안개 낀 듯 흐린 연못 풍경
-  var FALLBACK_COLORS = ['#83b39a', '#a3b670', '#a58cc8', '#c39767', '#bb89ba', '#d9bd5a', '#cf8a5f', '#e8952f'];
+  /* 그림을 못 받았을 때의 대체 색 — BUBBLE_TIERS 순서대로 v2 팔레트 */
+  var FALLBACK_COLORS = ['#4fcb78', '#b77c4f', '#ff97b8', '#5d9cff', '#ff6170', '#ffd84f', '#ee8a66', '#fffcf4', '#66e2c2'];
 
   /* ===================================================================
      2. DOM
@@ -739,7 +740,7 @@
         var img = new Image();
         img.decoding = 'async';
         img.onload = function () { draw(); };
-        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=27';
+        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=28';
         return img;
       });
     });
@@ -1517,7 +1518,7 @@
   }
 
   function guideArt(tier, i) {
-    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=27" alt="">';
+    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=28" alt="">';
     var marks = ['<span>×3</span>', '<span>↓</span>', '<span>9+</span>', '<span>↓</span>', '<span>━</span>'];
     return '<span class="bb-guide-art bb-guide-art--' + i + '" aria-hidden="true">' + art + marks[i] + '</span>';
   }
