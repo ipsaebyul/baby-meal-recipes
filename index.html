@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=146-admin-console">
+<link rel="stylesheet" href="style.css?v=147-guest-recipes">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -284,8 +284,8 @@
       <div id="home-login" class="home-login" hidden>
         <span class="home-login__badge" aria-hidden="true"><svg><use href="#bms-heart"/></svg></span>
         <div class="home-login__text">
-          <p class="home-login__title">로그인하고 레시피를 펼쳐 보세요</p>
-          <p class="home-login__desc">인기 레시피와 신규 레시피를 볼 수 있어요.</p>
+          <p class="home-login__title">레시피는 로그인 없이도 볼 수 있어요</p>
+          <p class="home-login__desc">로그인하면 냉장고 맞춤 추천과 즐겨찾기 저장을 이용할 수 있어요.</p>
         </div>
         <button type="button" class="btn btn-primary" id="home-login-btn">로그인 / 회원가입</button>
       </div>
@@ -351,7 +351,7 @@
       <div id="fridge-gate" class="gate" hidden>
         <img src="icons/fridge.svg" alt="냉장고 일러스트" class="gate-art">
         <p class="gate-title">로그인하고 내 냉장고를 저장해요</p>
-        <p class="gate-desc">로그인하면 재료가 계정에 저장되고<br>레시피도 볼 수 있어요.</p>
+        <p class="gate-desc">로그인하면 재료가 계정에 저장되고<br>냉장고에 맞는 레시피를 추천해 드려요.</p>
         <button type="button" id="gate-login-btn" class="btn btn-primary">로그인 / 회원가입</button>
       </div>
 
@@ -379,14 +379,7 @@
         </button>
       </div>
       <p id="favorites-status" class="recipe-favorites-status" role="status"></p>
-      <!-- 로그인 전 안내 -->
-      <div id="recipes-gate" class="gate" hidden>
-        <img src="icons/bap.svg" alt="밥그릇 일러스트" class="gate-art">
-        <p class="gate-title">로그인하면 레시피를 볼 수 있어요</p>
-        <p class="gate-desc">닉네임과 비밀번호로 간단히 가입하고<br>우리 아이 유아식 레시피를 만나 보세요.</p>
-        <button type="button" id="recipes-gate-login" class="btn btn-primary">로그인 / 회원가입</button>
-      </div>
-      <!-- 로그인 후 레시피 -->
+      <!-- 레시피 목록 (로그인 없이도 누구나 열람, 즐겨찾기 저장만 로그인 필요) -->
       <div id="recipes-content">
         <div class="rc-search">
           <svg class="rc-search__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.2"/><path d="m15.7 15.7 3.5 3.5"/></svg>
@@ -628,7 +621,7 @@
             </button>
           </div>
           <div class="d2-guest" id="mp-guest-box" hidden>
-            <p class="d2-guest__txt">로그인하면 <b>냉장고·레시피·포인트</b>가 내 계정에 저장돼요. 닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
+            <p class="d2-guest__txt">로그인하면 <b>냉장고·즐겨찾기·포인트</b>가 내 계정에 저장돼요. 닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
             <div class="d2-guest__btns">
               <button type="button" class="btn btn-primary" id="mp-login" data-auth="login">로그인</button>
               <button type="button" class="btn btn-ghost" id="mp-signup" data-auth="signup">회원가입</button>
@@ -1237,8 +1230,8 @@
 <script src="ssukssukpang.js?v=8"></script>
 <script src="ssukssukmoa.js?v=4"></script>
 <script src="ssukssukbobble.js?v=7"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v146-admin-console" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v147-guest-recipes" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=146-admin-console"></script>
+<script src="app.js?v=147-guest-recipes"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v146-admin-console';
+const CACHE = 'baby-meal-v147-guest-recipes';
 const SHELL = [
   './',
   './index.html',
-  './style.css?v=146-admin-console',
+  './style.css?v=147-guest-recipes',
   './assets/mascot_baby_spoon.png',
   './assets/dock_icon_fridge.png',
   './assets/dock_icon_baby.png',
@@ -23,7 +23,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=146-admin-console',
+  './app.js?v=147-guest-recipes',
   './update.js?v=1',
   './mamarun.js?v=4',
   './mamarun.css?v=3',
@@ -118,7 +118,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // 레시피 데이터는 로그인한 사람만 보는 내용이라 저장하지 않음 (프라이버시)
+  // 레시피는 Supabase에서 실시간으로 받아오므로 정적 recipes.json 파일은 캐시하지 않음
   if (url.pathname.endsWith('/recipes.json')) {
     e.respondWith(fetch(e.request));
     return;

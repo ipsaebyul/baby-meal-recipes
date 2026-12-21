@@ -84,16 +84,15 @@ const FRIDGE_KEY = 'baby-meal-fridge-v1';        // 로그인 전 기기 저장�
 const MIGRATED_PREFIX = 'baby-meal-migrated-v1:';
 
 /* ---------- 데이터 ---------- */
-/* 레시피는 로그인한 사람만 Supabase에서 받아와요. 로그인 전에는 데이터를 내려받지 않아요. */
+/* 레시피는 누구나(비로그인 게스트 포함) Supabase에서 읽기 전용으로 받아와요.
+   개인화 데이터(냉장고·즐겨찾기)는 로그인한 계정에서만 따로 불러옵니다. */
 async function loadData() {
-  if (!sb || !state.user) return;
-  const userId = state.user.id;
+  if (!sb) { state.recipeStatus = 'error'; return; }
   const fields = 'id,name,category,ingredients,steps,memo,photo,icon,source,source_label,sort';
   let result = await sb.from('recipes').select(fields + ',created_at,view_count').order('sort');
   const rankingReady = !result.error;
   // Keep the existing recipe list usable if ranking columns have not propagated yet.
   if (result.error) result = await sb.from('recipes').select(fields).order('sort');
-  if (state.user?.id !== userId) return;
   state.rankingReady = rankingReady;
   state.recipeStatus = result.error ? 'error' : 'ready';
   if (result.error) { toast('레시피를 불러오지 못했어요. 새로고침 해 주세요.'); return; }
@@ -125,16 +124,18 @@ async function loadFavorites(userId) {
 const FAVORITE_HEART = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.2 4.2 13a4.9 4.9 0 0 1 6.9-7l.9.9.9-.9a4.9 4.9 0 0 1 6.9 7Z"/></svg>';
 
 function favoriteButton(recipeId, label = false) {
-  const pressed = state.favorites.has(recipeId);
-  const inactive = state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId);
-  return `<button type="button" class="recipe-heart${label ? ' recipe-heart-detail' : ''}" data-favorite="${recipeId}" aria-label="레시피 즐겨찾기" aria-pressed="${pressed}"${inactive ? ' aria-disabled="true"' : ''}>
+  const guest = !state.user;
+  const pressed = !guest && state.favorites.has(recipeId);
+  const inactive = !guest && (state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId));
+  return `<button type="button" class="recipe-heart${label ? ' recipe-heart-detail' : ''}" data-favorite="${recipeId}" aria-label="${guest ? '로그인하고 레시피 즐겨찾기' : '레시피 즐겨찾기'}" aria-pressed="${pressed}"${inactive ? ' aria-disabled="true"' : ''}>
     ${FAVORITE_HEART}${label ? `<span>${pressed ? '저장됨' : '저장'}</span>` : ''}
   </button>`;
 }
 
 function syncFavoriteButtons(recipeId) {
-  const pressed = state.favorites.has(recipeId);
-  const inactive = state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId);
+  const guest = !state.user;
+  const pressed = !guest && state.favorites.has(recipeId);
+  const inactive = !guest && (state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId));
   document.querySelectorAll('[data-favorite]').forEach(btn => {
     if (btn.dataset.favorite !== recipeId) return;
     btn.setAttribute('aria-pressed', String(pressed));
@@ -147,7 +148,13 @@ function syncFavoriteButtons(recipeId) {
 
 async function toggleFavorite(recipeId) {
   const userId = state.user?.id;
-  if (!userId || !sb || state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId)) return;
+  if (!userId) {
+    /* 즐겨찾기는 계정에 저장하는 개인 기능이라 게스트에게는 로그인으로 안내해요. */
+    toast('로그인하면 즐겨찾기에 저장할 수 있어요.');
+    openAuth('login');
+    return;
+  }
+  if (!sb || state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId)) return;
   if (!state.recipes.some(recipe => recipe.id === recipeId)) return;
   const pending = state.favoritePending;
   const wasSaved = state.favorites.has(recipeId);
@@ -336,7 +343,7 @@ function validNick(nick) {
 /* 로그인 상태에 맞춰 안내문과 하단 플로팅 바 뱃지를 다시 그립니다. */
 function renderAuth() {
   setAuthNote(state.user
-    ? '냉장고와 레시피가 내 계정에 저장되고 있어요'
+    ? '냉장고와 즐겨찾기가 내 계정에 저장되고 있어요'
     : '로그인하면 냉장고가 계정에 저장돼요');
   renderBottomBar();
   renderMypage();
@@ -461,24 +468,27 @@ async function initAuth() {
   const { data, error } = await sb.auth.getSession();
   if (data && data.session && data.session.user) {
     await onSignedIn(data.session.user);
-  } else { state.recipeStatus = error ? 'error' : 'ready'; renderHome(); }
+  } else {
+    /* 로그인 전에도 공개 레시피 목록·상세를 그대로 볼 수 있도록 바로 불러와요. */
+    if (error) { state.recipeStatus = 'error'; renderHome(); return; }
+    await loadData();
+    renderFilters(); renderRecipeGate(); renderList();
+    renderHome();
+  }
   sb.auth.onAuthStateChange(async (event, session) => {
     if (session && session.user) {
       if (!state.user || state.user.id !== session.user.id) setTimeout(() => onSignedIn(session.user), 0);
     } else if (state.user) {
       state.user = null;
       state.fridge = [];
-      state.recipes = [];
-      state.categories = [];
-      state.recipeStatus = 'ready';
-      state.rankingReady = false;
+      /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
       fbResetState();
       closeAdminSheet(false);
-      renderAuth(); renderFridge(); renderFilters(); renderList(); renderHome();
+      renderAuth(); renderFridge(); renderFilters(); renderRecipeGate(); renderList(); renderHome();
       renderMypage();
       renderFeedback();
-      if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
+      if (state.screen === 'detail') renderDetail();
       else if (state.screen === 'admin') showScreen('mypage');
     }
   });
@@ -506,6 +516,7 @@ async function onSignedIn(user) {
   ensureOperatorStatus();
   if (state.screen === 'feedback') fbLoad(true);
   if (state.screen === 'recipes') renderRecipeGate();
+  if (state.screen === 'detail') renderDetail();
 }
 
 /* 이 기기 localStorage에 남은 재료를 첫 로그인 때 계정으로 이사 */
@@ -606,10 +617,6 @@ window.addEventListener('popstate', (e) => {
 
 /* ---------- 화면 전환 ---------- */
 function showScreen(name, detailId) {
-  if (!state.user && (name === 'recipes' || name === 'detail')) {
-    name = 'recipes';
-    detailId = null;
-  }
   if (name === 'admin' && (!state.user || !state.isOperator)) name = 'mypage';
   if (state.screen === 'admin' && name !== 'admin') closeAdminSheet(false);
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
@@ -640,20 +647,20 @@ function showScreen(name, detailId) {
   window.scrollTo(0, 0);
 }
 
-/* 첫 화면에는 로그인한 계정의 레시피만 표시합니다. */
+/* 첫 화면 인기·신규 레시피는 로그인 여부와 상관없이 보여 줍니다. */
 const registrationDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit',
 });
 function renderHome() {
-  const visible = !!state.user && state.recipeStatus === 'ready' && state.rankingReady;
-  document.getElementById('home-login').hidden = !!state.user || state.recipeStatus === 'loading';
-  /* 게스트에게는 빈 인기·신규 카드 두 장을 보여주지 않고 로그인 안내 한 곳만 보여줍니다. */
+  const visible = state.recipeStatus === 'ready' && state.rankingReady;
+  /* 인기·신규 레시피는 로그인 없이도 보여 주고, 게스트에게는 비차단 로그인 안내만 곁들여요. */
+  const loginBox = document.getElementById('home-login');
+  if (loginBox) loginBox.hidden = !!state.user || state.recipeStatus === 'loading';
   const homeGrid = document.querySelector('.home-grid');
-  if (homeGrid) homeGrid.hidden = !state.user;
+  if (homeGrid) homeGrid.hidden = state.recipeStatus === 'loading';
   const byOrder = (a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.id.localeCompare(b.id);
   const registered = r => r.created_at ? Date.parse(r.created_at) : -Infinity;
   const common = state.recipeStatus === 'loading' ? '불러오는 중이에요.'
-    : !state.user ? '로그인 후 볼 수 있어요.'
     : !visible ? '목록을 불러오지 못했어요.' : '아직 레시피가 없어요.';
   const popular = visible ? [...state.recipes].filter(r => r.view_count > 0).sort((a, b) => b.view_count - a.view_count || byOrder(a, b)) : [];
   const recent = visible ? [...state.recipes].filter(r => r.created_at).sort((a, b) => registered(b) - registered(a) || byOrder(a, b)) : [];
@@ -840,10 +847,11 @@ function renderTodayRecipeCard() {
 }
 
 function openRecipe(id) {
-  const recipe = state.user && state.recipes.find(r => r.id === id);
+  const recipe = state.recipes.find(r => r.id === id);
   if (!recipe) return;
   showScreen('detail', id);
-  if (!sb || !state.rankingReady) return;
+  /* 조회수 기록은 로그인 계정에서만 호출해요 (게스트에게는 실행 권한이 없어 콘솔 오류를 막음). */
+  if (!state.user || !sb || !state.rankingReady) return;
   sb.rpc('record_recipe_view', { recipe_id: id }).then(({ data, error }) => {
     if (!error && data !== null) {
       recipe.view_count = Math.max(Number(recipe.view_count) || 0, Number(data));
@@ -852,16 +860,14 @@ function openRecipe(id) {
   });
 }
 
-/* 레시피 목록/상세는 로그인한 사람만 */
+/* 레시피 목록/상세는 로그인 없이 누구나 볼 수 있어요. 즐겨찾기 필터만 로그인한 사람에게 보여 줍니다. */
 function renderRecipeGate() {
-  const authed = !!state.user;
   const gate = document.getElementById('recipes-gate');
   const content = document.getElementById('recipes-content');
   const fav = document.getElementById('favorites-filter');
-  if (!gate || !content) return;
-  gate.hidden = authed;
-  content.hidden = !authed;
-  if (fav) fav.hidden = !authed;
+  if (gate) gate.hidden = true;
+  if (content) content.hidden = false;
+  if (fav) fav.hidden = !state.user;
 }
 
 /* ---------- 렌더: 냉장고 ---------- */
@@ -1041,6 +1047,17 @@ function renderList() {
   status.textContent = state.user && state.favoriteStatus === 'error'
     ? '즐겨찾기를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : '';
   const fridge = state.user ? fridgeNames() : [];
+  const wrap = document.getElementById('recipe-list');
+  if (state.recipeStatus === 'loading') {
+    wrap.innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
+    renderPager(0);
+    return;
+  }
+  if (state.recipeStatus === 'error') {
+    wrap.innerHTML = '<p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p>';
+    renderPager(0);
+    return;
+  }
   let list = state.recipes.filter(r => {
     if (state.favoriteOnly && !state.favorites.has(r.id)) return false;
     if (state.category !== '전체' && r.category !== state.category) return false;
@@ -1080,7 +1097,6 @@ function renderList() {
   if (state.page < 1) state.page = 1;
   const pageItems = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
 
-  const wrap = document.getElementById('recipe-list');
   if (list.length === 0) {
     const message = state.favoriteOnly && state.favoriteStatus !== 'ready'
       ? (state.favoriteStatus === 'error' ? '' : '즐겨찾기를 불러오는 중이에요.')
@@ -1317,7 +1333,8 @@ function renderDetail() {
   const a = analyzeRecipe(r, fridge);
 
   const ingredientsHtml = r.ingredients.map(i => {
-    const missing = !isFreeIngredient(i) && !fridge.some(s => matches(s, i.name));
+    /* 비로그인 게스트나 빈 냉장고일 때는 보유 여부를 알 수 없으니 '(없음)' 표시를 붙이지 않아요. */
+    const missing = fridge.length > 0 && !isFreeIngredient(i) && !fridge.some(s => matches(s, i.name));
     const cls = missing ? 'ing ing-miss' : 'ing ing-have';
     const tag = missing ? ' <em>(없음)</em>' : '';
     return `<li class="${cls}">${i.name} ${i.amount}${tag}</li>`;
@@ -2325,7 +2342,7 @@ function nxSearchToRecipes() {
   const content = document.getElementById('recipes-content');
   const input = document.getElementById('search');
   if (!input) return;
-  if (!content || content.hidden) { toast('로그인하면 레시피를 검색할 수 있어요.'); return; }
+  if (!content || content.hidden) { toast('레시피를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   window.requestAnimationFrame(function () {
     input.scrollIntoView({ block: 'center', behavior: 'smooth' });
     input.focus({ preventScroll: true });
@@ -2557,7 +2574,6 @@ function bind() {
   });
 
   document.getElementById('goto-recipes').addEventListener('click', () => showScreen('recipes'));
-  document.getElementById('recipes-gate-login').addEventListener('click', () => openAuth('login'));
   document.getElementById('gate-login-btn').addEventListener('click', () => openAuth('login'));
 
   const input = document.getElementById('fridge-input');
@@ -3032,7 +3048,7 @@ function mpProfileAuthedHtml() {
 
 function mpProfileGuestHtml() {
   return `
-    <p class="mp-guest">로그인하면 <b>냉장고·레시피·포인트</b>가 내 계정에 저장돼요. 닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
+    <p class="mp-guest">로그인하면 <b>냉장고·즐겨찾기·포인트</b>가 내 계정에 저장돼요. 닉네임과 비밀번호만 있으면 바로 시작할 수 있어요.</p>
     <div class="mp-guest-actions">
       <button type="button" class="btn btn-primary" id="mp-login">로그인</button>
       <button type="button" class="btn btn-ghost" id="mp-signup">회원가입</button>
@@ -3248,17 +3264,18 @@ async function doLogout() {
   if (sb) await sb.auth.signOut();
   state.user = null;
   state.fridge = [];
-  state.recipes = [];
-  state.rankingReady = false;
-  state.recipeStatus = 'ready';
+  /* 공개 레시피는 그대로 두고 개인화 상태만 비워요. */
+  resetFavorites();
   fbResetState();
   closeAdminSheet(false);
   renderAuth();
   renderFridge();
   renderFilters();
+  renderRecipeGate();
   renderList();
   renderHome();
   renderMypage();
+  if (state.screen === 'detail') renderDetail();
   if (state.screen === 'feedback') renderFeedback();
   if (state.screen === 'admin') showScreen('mypage');
   toast('로그아웃했어요.');
