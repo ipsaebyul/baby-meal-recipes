@@ -28,6 +28,7 @@ const state = {
   /* 1:1 비공개 의견함 (v142) */
   isOperator: false,
   fbOperatorChecked: false,
+  fbOperatorPending: null,
   fbView: 'mine',          // mine | admin
   fbViewTouched: false,
   fbMine: [],
@@ -42,6 +43,28 @@ const state = {
   fbReplies: {},
   fbEditing: new Set(),
   fbBusy: false,
+  /* 운영진 관리 (v146 — 2안 탭 전환 관리형) */
+  adminTab: 'members',     // members | points | feedback
+  adminLoaded: false,
+  adminLoading: false,
+  adminError: false,
+  adminMissing: false,     // admin-console.sql RPC가 아직 없을 때
+  adminOverview: null,
+  adminMembers: [],
+  adminMembersAll: [],
+  adminSearch: '',
+  adminFilter: 'all',      // all | recent7 | points
+  adminLedger: [],
+  adminDetail: null,
+  adminDetailLoading: false,
+  adminDetailError: false,
+  adminSheetOpen: false,
+  adminBusy: false,
+  adminPointAmount: '',
+  adminPointReason: '',
+  adminMembersToken: 0,
+  adminDetailToken: 0,
+  adminReturnFocus: null,
 };
 
 window.nyamAppUpdateBusy = () => state.authBusy || state.favoritePending.size > 0;
@@ -327,7 +350,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #avatar-sheet, #install-sheet, #nx-drawer')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -451,9 +474,12 @@ async function initAuth() {
       state.rankingReady = false;
       resetFavorites();
       fbResetState();
+      closeAdminSheet(false);
       renderAuth(); renderFridge(); renderFilters(); renderList(); renderHome();
+      renderMypage();
       renderFeedback();
       if (state.screen === 'detail' || state.screen === 'recipes') showScreen('recipes');
+      else if (state.screen === 'admin') showScreen('mypage');
     }
   });
 }
@@ -474,9 +500,10 @@ async function onSignedIn(user) {
   renderFridge(); renderFilters(); renderList(); renderHome();
   mpCarryGuestMemo();
   mpCarryGuestAvatar();
-  renderMypage();
   fbResetState();
+  renderMypage();
   renderFeedback();
+  ensureOperatorStatus();
   if (state.screen === 'feedback') fbLoad(true);
   if (state.screen === 'recipes') renderRecipeGate();
 }
@@ -522,6 +549,8 @@ const GAME_EXIT_LAYERS = [
   ['bobble', 'bb-sheet'], ['mamarun', 'mr-sheet']
 ];
 function closeTopOverlay() {
+  const adminSheet = document.getElementById('admin-sheet');
+  if (adminSheet && !adminSheet.hidden) { closeAdminSheet(); return true; }
   if (!document.getElementById('auth-modal').hidden) { closeAuth(); return true; }
   const pwModal = document.getElementById('pw-modal');
   if (pwModal && !pwModal.hidden) { closePwModal(); return true; }
@@ -581,6 +610,8 @@ function showScreen(name, detailId) {
     name = 'recipes';
     detailId = null;
   }
+  if (name === 'admin' && (!state.user || !state.isOperator)) name = 'mypage';
+  if (state.screen === 'admin' && name !== 'admin') closeAdminSheet(false);
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
@@ -604,6 +635,7 @@ function showScreen(name, detailId) {
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
+  if (name === 'admin') { renderAdmin(); adminEnter(); }
   syncTopMenu(name);
   window.scrollTo(0, 0);
 }
@@ -2208,7 +2240,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || onMypage;
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || onMypage || name === 'admin';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -2397,6 +2429,8 @@ function bind() {
       return;
     }
     if (e.key !== 'Tab') return;
+    const adminSheet = document.getElementById('admin-sheet');
+    if (adminSheet && !adminSheet.hidden) { trapFocus(adminSheet, e); return; }
     const authModal = document.getElementById('auth-modal');
     if (authModal && !authModal.hidden) { trapFocus(authModal, e); return; }
     const qnaModalEl = document.getElementById('qna-modal');
@@ -3124,6 +3158,10 @@ function renderMypage() {
   const best = document.getElementById('mp-best-score');
   if (best) best.innerHTML = mpBestScore().toLocaleString('ko-KR') + '<span class="d2-pc-cell__unit">점</span>';
 
+  /* 운영진 관리 진입 카드 — 운영자로 확인된 로그인 계정에만 보여요. */
+  const adminCard = document.getElementById('mp-admin');
+  if (adminCard) adminCard.hidden = !(authed && state.isOperator);
+
   const installDesc = document.getElementById('mp-install-desc');
   if (installDesc) installDesc.textContent = mpIsStandalone()
     ? '지금 홈 화면 앱으로 열고 있어요.'
@@ -3214,12 +3252,15 @@ async function doLogout() {
   state.rankingReady = false;
   state.recipeStatus = 'ready';
   fbResetState();
+  closeAdminSheet(false);
   renderAuth();
   renderFridge();
   renderFilters();
   renderList();
   renderHome();
+  renderMypage();
   if (state.screen === 'feedback') renderFeedback();
+  if (state.screen === 'admin') showScreen('mypage');
   toast('로그아웃했어요.');
 }
 
@@ -3330,6 +3371,7 @@ function bindMypage() {
         case 'mp-memo-open': openMemo(); break;
         case 'mp-memo-cancel': closeMemo(); break;
         case 'mp-feedback': showScreen('feedback'); break;
+        case 'mp-admin': showScreen('admin'); break;
       }
     });
     screen.addEventListener('submit', (e) => {
@@ -3406,6 +3448,47 @@ function fbResetState() {
   state.fbReplies = {};
   state.fbEditing = new Set();
   state.fbBusy = false;
+  state.fbOperatorPending = null;
+  adminResetState();
+}
+
+/* 운영자 여부 확인 — 마이페이지 진입 카드와 의견함 운영자 보기에서 함께 씁니다. */
+async function ensureOperatorStatus() {
+  if (!sb || !state.user) {
+    state.isOperator = false;
+    state.fbOperatorChecked = true;
+    return false;
+  }
+  if (state.fbOperatorChecked) return state.isOperator;
+  if (state.fbOperatorPending) return state.fbOperatorPending;
+  const uid = state.user.id;
+  state.fbOperatorPending = (async () => {
+    try {
+      const opRes = await sb.rpc('is_app_operator');
+      if (state.user?.id !== uid) return false;
+      if (opRes.error) {
+        if (fbIsMissingError(opRes.error)) state.fbMissing = true;
+        state.isOperator = false;
+      } else {
+        state.isOperator = opRes.data === true;
+      }
+      state.fbOperatorChecked = true;
+      renderMypage();
+      if (state.screen === 'feedback') renderFeedback();
+      if (state.screen === 'admin' && !state.isOperator) showScreen('mypage');
+      return state.isOperator;
+    } catch (e) {
+      if (state.user?.id === uid) {
+        state.isOperator = false;
+        state.fbOperatorChecked = true;
+        renderMypage();
+      }
+      return false;
+    } finally {
+      if (state.user?.id === uid) state.fbOperatorPending = null;
+    }
+  })();
+  return state.fbOperatorPending;
 }
 
 /* 테이블·함수가 아직 없을 때(404 · PGRST205 · PGRST202 · 42P01)를 조용히 감지 */
@@ -3655,30 +3738,31 @@ function renderFeedback() {
   if (keepY) { try { window.scrollTo(0, keepY); } catch (e) {} }
 }
 
+/* 의견함 화면과 운영진 관리의 「의견함」 탭을 함께 갱신합니다. */
+function renderFeedbackAll() {
+  renderFeedback();
+  if (state.screen === 'admin' && state.adminTab === 'feedback') {
+    const body = document.getElementById('adm-body');
+    if (body) {
+      body.innerHTML = adminFeedbackBodyHtml();
+      renderAdminTabs();
+    }
+  }
+}
+
 async function fbLoad(force) {
-  if (!sb || !state.user) { renderFeedback(); return; }
+  if (!sb || !state.user) { renderFeedbackAll(); return; }
   if (state.fbLoading) return;
-  if (!force && state.fbMissing) { renderFeedback(); return; }
+  if (!force && state.fbMissing) { renderFeedbackAll(); return; }
   const uid = state.user.id;
   state.fbLoading = true;
   state.fbError = false;
-  renderFeedback();
+  renderFeedbackAll();
   try {
     if (!state.fbOperatorChecked) {
-      const opRes = await sb.rpc('is_app_operator');
+      await ensureOperatorStatus();
       if (state.user?.id !== uid) return;
-      if (opRes.error) {
-        if (fbIsMissingError(opRes.error)) {
-          state.fbMissing = true;
-          state.isOperator = false;
-          state.fbOperatorChecked = true;
-          return;
-        }
-        state.isOperator = false;
-      } else {
-        state.isOperator = opRes.data === true;
-        state.fbOperatorChecked = true;
-      }
+      if (state.fbMissing) return;
     }
     if (!state.isOperator) state.fbView = 'mine';
     else if (!state.fbViewTouched) state.fbView = 'admin';
@@ -3707,7 +3791,7 @@ async function fbLoad(force) {
   } finally {
     if (state.user?.id === uid) {
       state.fbLoading = false;
-      renderFeedback();
+      renderFeedbackAll();
     }
   }
 }
@@ -3722,7 +3806,7 @@ async function fbSubmit() {
   const uid = state.user.id;
   const nickname = (displayNameOf() || nicknameOf() || '').trim().slice(0, 40);
   state.fbBusy = true;
-  renderFeedback();
+  renderFeedbackAll();
   let msg = '';
   try {
     const { data, error } = await sb.from('user_feedback').insert({
@@ -3752,8 +3836,8 @@ async function fbSubmit() {
     return;
   } finally {
     state.fbBusy = false;
-    if (msg) { renderFeedback(); toast(msg); }
-    else if (state.user?.id === uid) renderFeedback();
+    if (msg) { renderFeedbackAll(); toast(msg); }
+    else if (state.user?.id === uid) renderFeedbackAll();
   }
 }
 
@@ -3816,8 +3900,8 @@ async function fbAdminSave(card, opts) {
   } finally {
     state.fbBusy = false;
     if (btn && btn.isConnected) btn.disabled = false;
-    if (msg) { renderFeedback(); toast(msg); }
-    else if (missing) renderFeedback();
+    if (msg) { renderFeedbackAll(); toast(msg); }
+    else if (missing) renderFeedbackAll();
   }
 }
 
@@ -3847,8 +3931,7 @@ async function fbCopyMail() {
   toast(ok ? '메일 주소를 복사했어요.' : '메일 주소는 ' + FB_MAIL + ' 이에요.');
 }
 
-function bindFeedback() {
-  const root = document.getElementById('screen-feedback');
+function bindFeedbackRoot(root) {
   if (!root) return;
   root.addEventListener('click', e => {
     const t = e.target.closest('button, a');
@@ -3875,7 +3958,7 @@ function bindFeedback() {
     if (t.dataset.fbView) {
       state.fbView = t.dataset.fbView === 'admin' ? 'admin' : 'mine';
       state.fbViewTouched = true;
-      renderFeedback();
+      renderFeedbackAll();
       const next = root.querySelector('[data-fb-view="' + state.fbView + '"]');
       if (next) next.focus({ preventScroll: true });
       return;
@@ -3883,7 +3966,7 @@ function bindFeedback() {
     if (t.dataset.fbFilter) {
       state.fbFilter = t.dataset.fbFilter;
       const y = window.scrollY;
-      renderFeedback();
+      renderFeedbackAll();
       try { window.scrollTo(0, y); } catch (err) {}
       const next = root.querySelector('[data-fb-filter="' + state.fbFilter + '"]');
       if (next) next.focus({ preventScroll: true });
@@ -3907,7 +3990,7 @@ function bindFeedback() {
       const row = state.fbAll.find(r => r.id === id);
       state.fbEditing.add(id);
       state.fbReplies[id] = row ? (row.reply || '') : '';
-      renderFeedback();
+      renderFeedbackAll();
       const fresh = root.querySelector('.fba-card[data-fb-id="' + id + '"]');
       const ta = fresh && fresh.querySelector('.fba-reply');
       if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (err) {} }
@@ -3919,7 +4002,7 @@ function bindFeedback() {
       const id = card.dataset.fbId;
       state.fbEditing.delete(id);
       delete state.fbReplies[id];
-      renderFeedback();
+      renderFeedbackAll();
       const fresh = root.querySelector('.fba-card[data-fb-id="' + id + '"] [data-fb-edit]');
       if (fresh) fresh.focus({ preventScroll: true });
       return;
@@ -3954,11 +4037,772 @@ function bindFeedback() {
   });
 }
 
+function bindFeedback() {
+  bindFeedbackRoot(document.getElementById('screen-feedback'));
+}
+
+/* ---------- 운영진 관리 (v146 — 2안 탭 전환 관리형) ---------- */
+const ADMIN_SETUP_MSG = '운영진 DB 설정(admin-console.sql)을 실행하면 회원·포인트 관리가 활성화돼요';
+let adminSearchTimer = null;
+
+function adminResetState() {
+  state.adminTab = 'members';
+  state.adminLoaded = false;
+  state.adminLoading = false;
+  state.adminError = false;
+  state.adminMissing = false;
+  state.adminOverview = null;
+  state.adminMembers = [];
+  state.adminMembersAll = [];
+  state.adminSearch = '';
+  state.adminFilter = 'all';
+  state.adminLedger = [];
+  state.adminDetail = null;
+  state.adminDetailLoading = false;
+  state.adminDetailError = false;
+  state.adminDetailTarget = '';
+  state.adminSheetOpen = false;
+  state.adminBusy = false;
+  state.adminPointAmount = '';
+  state.adminPointReason = '';
+  state.adminMembersToken += 1;
+  state.adminDetailToken += 1;
+  state.adminReturnFocus = null;
+  clearTimeout(adminSearchTimer);
+}
+
+function adminNum(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function adminFmtNum(v) {
+  return adminNum(v).toLocaleString('ko-KR');
+}
+
+function adminNormalizeMember(m) {
+  const row = m || {};
+  return Object.assign({}, row, {
+    is_operator: row.is_operator === true,
+    fridge_count: adminNum(row.fridge_count),
+    favorite_count: adminNum(row.favorite_count),
+    feedback_count: adminNum(row.feedback_count),
+    points: adminNum(row.points),
+  });
+}
+
+function adminNormalizeRows(list) {
+  return (Array.isArray(list) ? list : []).map(adminNormalizeMember);
+}
+
+function adminKstParts(iso) {
+  const d = iso instanceof Date ? iso : new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  const t = new Date(d.getTime() + 9 * 3600 * 1000);
+  return {
+    y: t.getUTCFullYear(),
+    m: String(t.getUTCMonth() + 1).padStart(2, '0'),
+    d: String(t.getUTCDate()).padStart(2, '0'),
+    hh: String(t.getUTCHours()).padStart(2, '0'),
+    mm: String(t.getUTCMinutes()).padStart(2, '0'),
+  };
+}
+
+function adminFmtDate(iso) {
+  const p = adminKstParts(iso);
+  return p ? `${p.y}.${p.m}.${p.d}` : '-';
+}
+
+function adminFmtDay(iso) {
+  const p = adminKstParts(iso);
+  if (!p) return '';
+  const now = adminKstParts(new Date());
+  return p.y === now.y ? `${p.m}.${p.d}` : `${p.y}.${p.m}.${p.d}`;
+}
+
+function adminFmtAccess(iso) {
+  const p = adminKstParts(iso);
+  if (!p) return '아직 없음';
+  const nowDate = new Date();
+  const today = adminKstParts(nowDate);
+  const yesterday = adminKstParts(new Date(nowDate.getTime() - 86400000));
+  const key = `${p.y}-${p.m}-${p.d}`;
+  if (key === `${today.y}-${today.m}-${today.d}`) return `오늘 ${p.hh}:${p.mm}`;
+  if (key === `${yesterday.y}-${yesterday.m}-${yesterday.d}`) return `어제 ${p.hh}:${p.mm}`;
+  if (p.y === today.y) return `${p.m}.${p.d} ${p.hh}:${p.mm}`;
+  return `${p.y}.${p.m}.${p.d}`;
+}
+
+function adminAvatarSrc(avatarId, isOperator) {
+  if (avatarId && mpAvatarById(avatarId)) return `assets/avatars/${avatarId}.webp`;
+  return isOperator ? FB_OP_AVATAR : 'assets/dock_icon_baby.png';
+}
+
+function adminPendingCount() {
+  if (state.fbLoaded) return (state.fbAll || []).filter(r => r.status === 'pending').length;
+  return adminNum(state.adminOverview && state.adminOverview.pending_feedback);
+}
+
+function adminRpcErrorText(err) {
+  const text = (err && err.message) || '';
+  if (/insufficient points/i.test(text)) return '보유 포인트보다 많이 차감할 수 없어요.';
+  if (/cannot remove own operator/i.test(text)) return '본인 계정은 운영자 지정을 해제할 수 없어요.';
+  if (/forbidden/i.test(text)) return '운영자 권한을 확인하지 못했어요.';
+  if (/member not found/i.test(text)) return '회원 정보를 찾을 수 없어요.';
+  if (/invalid point amount/i.test(text)) return '포인트 금액을 확인해 주세요.';
+  if (/invalid reason/i.test(text)) return '사유를 1~200자로 적어 주세요.';
+  return '처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
+function adminParsePointAmount(v) {
+  const digits = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+  const n = parseInt(digits, 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function adminAdjustLabel(kind) {
+  const amt = adminParsePointAmount(state.adminPointAmount);
+  if (!amt) return kind === 'deduct' ? '− 차감' : '+ 지급';
+  return kind === 'deduct'
+    ? `− ${amt.toLocaleString('ko-KR')} P 차감`
+    : `+ ${amt.toLocaleString('ko-KR')} P 지급`;
+}
+
+function updateAdminAdjustUi() {
+  const amt = adminParsePointAmount(state.adminPointAmount);
+  document.querySelectorAll('#admin-sheet [data-admin-adjust]').forEach(btn => {
+    const kind = btn.dataset.adminAdjust === 'deduct' ? 'deduct' : 'grant';
+    btn.textContent = adminAdjustLabel(kind);
+    btn.disabled = state.adminBusy || amt < 1;
+  });
+}
+
+function adminFeedbackBodyHtml() {
+  return state.fbMissing ? fbNoticeHtml() : fbAdminBodyHtml();
+}
+
+function adminMissingHtml() {
+  return `<div class="adm-notice" role="status">
+    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.2 9.2h7.6M8.2 12.2h5.2M8.2 15.2h3.4"/></svg></span>
+    <p class="adm-notice__txt">${ADMIN_SETUP_MSG}</p>
+    <p class="adm-notice__sub">회원·포인트 관리는 설정을 마친 뒤 바로 쓸 수 있고, 의견함은 지금도 그대로 사용할 수 있어요.</p>
+    <div class="adm-notice__btns">
+      <button type="button" class="adm-btn2 adm-btn2--primary" data-admin-tab="feedback">의견함 보기</button>
+      <button type="button" class="adm-btn2" data-admin-retry>다시 확인</button>
+    </div>
+  </div>`;
+}
+
+function adminErrorHtml() {
+  return `<div class="adm-notice" role="status">
+    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></span>
+    <p class="adm-notice__txt">운영진 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+    <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-retry>다시 시도</button></div>
+  </div>`;
+}
+
+function adminMemberRowsHtml() {
+  const list = state.adminMembers || [];
+  if (!list.length) {
+    const filtered = state.adminSearch.trim() || state.adminFilter !== 'all';
+    return `<div class="adm-empty">${filtered ? '조건에 맞는 회원이 없어요.' : '아직 가입한 회원이 없어요.'}</div>`;
+  }
+  return list.map(m => {
+    const name = (m.nickname || '').trim() || '회원';
+    const points = adminNum(m.points);
+    const op = m.is_operator ? '<span class="adm-badge adm-badge--op">운영자</span>' : '';
+    return `<article class="adm-row">
+      <span class="adm-ava"><img src="${adminAvatarSrc(m.avatar_id, m.is_operator)}" alt=""></span>
+      <div class="adm-row__who">
+        <div class="adm-row__nm"><b>${mpEsc(name)}</b>${op}</div>
+        <p class="adm-row__meta">최근 접속 ${mpEsc(adminFmtAccess(m.last_sign_in_at))}</p>
+      </div>
+      <div class="adm-row__pts${points === 0 ? ' is-zero' : ''}"><strong>${adminFmtNum(points)}</strong><small>P</small></div>
+      <button class="adm-row__btn" type="button" data-admin-manage="${mpEsc(m.user_id)}" aria-label="${mpEsc(name)} 님 관리">관리</button>
+    </article>`;
+  }).join('');
+}
+
+function adminMembersHtml() {
+  const ov = state.adminOverview || {};
+  const allList = state.adminMembersAll || [];
+  const total = adminNum(ov.total_members != null ? ov.total_members : allList.length);
+  const today = adminNum(ov.today_new_members);
+  const recent7 = adminNum(ov.active_7d_members);
+  const withPoints = allList.filter(m => adminNum(m.points) > 0).length;
+  const chip = (key, label, count) => `<button type="button" class="adm-chip${state.adminFilter === key ? ' is-on' : ''}" data-admin-filter="${key}" aria-pressed="${state.adminFilter === key}">${label} <em>${adminFmtNum(count)}</em></button>`;
+  return `<section class="adm-duo" aria-label="회원 요약">
+      <div class="adm-duo__cell">
+        <span class="adm-duo__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8.6" r="3.1"/><path d="M3.4 19c.5-3 2.6-4.9 5.6-4.9s5.1 1.9 5.6 4.9"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M15.8 14.5c2.4.2 4 1.8 4.5 4.4"/></svg></span>
+        <div class="adm-duo__txt"><span class="adm-duo__k">전체 회원</span><strong class="adm-duo__v">${adminFmtNum(total)}<small>명</small></strong></div>
+      </div>
+      <span class="adm-duo__sep" aria-hidden="true"></span>
+      <div class="adm-duo__cell">
+        <span class="adm-duo__ico adm-duo__ico--sage" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.8l1.8 4.9 4.9 1.8-4.9 1.8L12 17.2l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></span>
+        <div class="adm-duo__txt"><span class="adm-duo__k">오늘 신규</span><strong class="adm-duo__v">${adminFmtNum(today)}<small>명</small></strong></div>
+      </div>
+    </section>
+    <div class="adm-searchwrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.3"/><path d="m15.7 15.7 3.5 3.5"/></svg>
+      <input class="adm-search" id="adm-search" type="search" placeholder="닉네임 검색..." aria-label="닉네임 검색" autocomplete="off" value="${mpEsc(state.adminSearch)}">
+    </div>
+    <div class="adm-filters" role="group" aria-label="회원 필터">
+      ${chip('all', '전체', total)}
+      ${chip('recent7', '최근 7일', recent7)}
+      ${chip('points', '포인트 보유', withPoints)}
+    </div>
+    <div class="adm-list" id="adm-member-list">${adminMemberRowsHtml()}</div>`;
+}
+
+function adminLedgerRowHtml(row) {
+  const r = row || {};
+  const amt = adminNum(r.amount);
+  const plus = amt > 0;
+  return `<article class="adm-lrow">
+    <div class="adm-lrow__top"><b>${mpEsc((r.nickname || '').trim() || '회원')}</b><strong class="${plus ? 'is-plus' : 'is-minus'}">${plus ? '+' : ''}${adminFmtNum(amt)} P</strong></div>
+    <div class="adm-lrow__sub"><span>${mpEsc(r.reason || '포인트 변동')}</span><time datetime="${mpEsc(r.recorded_at || '')}">${fbFmtTime(r.recorded_at)}</time></div>
+  </article>`;
+}
+
+function adminPointsHtml() {
+  const rows = state.adminLedger || [];
+  return `<div class="adm-sechead"><h2>최근 포인트 내역</h2><span>최근 ${rows.length}건</span></div>
+    <div class="adm-ledgerlist">${rows.length ? rows.map(adminLedgerRowHtml).join('') : '<div class="adm-empty">아직 기록된 포인트 내역이 없어요.</div>'}</div>`;
+}
+
+function renderAdminTabs() {
+  const root = document.getElementById('admin-root');
+  if (!root) return;
+  root.querySelectorAll('.adm-tab').forEach(btn => {
+    const on = btn.dataset.adminTab === state.adminTab;
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+  });
+  const pending = adminPendingCount();
+  const badge = document.getElementById('adm-fb-badge');
+  if (badge) {
+    badge.hidden = pending <= 0;
+    badge.textContent = pending > 99 ? '99+' : String(pending);
+    badge.setAttribute('aria-label', `대기 ${pending}건`);
+  }
+}
+
+function renderAdminBody() {
+  const body = document.getElementById('adm-body');
+  if (!body) return;
+  if (state.adminTab === 'feedback') {
+    body.innerHTML = adminFeedbackBodyHtml();
+    renderAdminTabs();
+    return;
+  }
+  if (state.adminMissing) {
+    body.innerHTML = adminMissingHtml();
+    renderAdminTabs();
+    return;
+  }
+  if (state.adminLoading && !state.adminLoaded) {
+    body.innerHTML = '<p class="adm-loading">운영진 정보를 불러오는 중이에요…</p>';
+    renderAdminTabs();
+    return;
+  }
+  if (state.adminError) {
+    body.innerHTML = adminErrorHtml();
+    renderAdminTabs();
+    return;
+  }
+  if (state.adminTab === 'members') body.innerHTML = adminMembersHtml();
+  else if (state.adminTab === 'points') body.innerHTML = adminPointsHtml();
+  else body.innerHTML = adminFeedbackBodyHtml();
+  renderAdminTabs();
+}
+
+function renderAdmin() {
+  const root = document.getElementById('admin-root');
+  if (!root) return;
+  if (!state.user || !state.isOperator) { root.innerHTML = ''; return; }
+  const pending = adminPendingCount();
+  const who = displayNameOf() || nicknameOf() || '운영자';
+  root.innerHTML = `<header class="adm-top">
+      <div class="adm-top__bar">
+        <button class="adm-back" type="button" data-admin-back><svg class="adm-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 5.8 8.4 12l6.2 6.2"/></svg>마이페이지</button>
+        <span class="adm-opbadge"><span class="adm-opbadge__art"><img src="${FB_OP_AVATAR}" alt=""></span>운영자: ${mpEsc(who)}</span>
+      </div>
+    </header>
+    <div class="adm-page">
+      <div class="adm-headline"><h1>운영진 관리</h1><p>회원·포인트·의견함을 탭에서 오가며 관리해요</p></div>
+      <div class="adm-tabs" role="tablist" aria-label="운영진 관리 메뉴">
+        <button class="adm-tab${state.adminTab === 'members' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'members'}" data-admin-tab="members">회원 목록</button>
+        <button class="adm-tab${state.adminTab === 'points' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'points'}" data-admin-tab="points">포인트 내역</button>
+        <button class="adm-tab${state.adminTab === 'feedback' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'feedback'}" data-admin-tab="feedback">의견함 <em id="adm-fb-badge"${pending <= 0 ? ' hidden' : ''} aria-label="대기 ${pending}건">${pending > 99 ? '99+' : pending}</em></button>
+      </div>
+      <div id="adm-body"></div>
+    </div>
+    <div class="adm-overlay" id="admin-sheet" hidden>
+      <div class="adm-overlay__scrim" data-admin-sheet-close></div>
+      <section class="adm-msheet" role="dialog" aria-modal="true" aria-labelledby="adm-ms-title"></section>
+    </div>`;
+  renderAdminBody();
+}
+
+async function adminLoad(force) {
+  if (!sb || !state.user || !state.isOperator) return;
+  if (state.adminLoading) return;
+  if (!force && state.adminLoaded) {
+    if (state.adminTab === 'feedback' && !state.fbLoaded && !state.fbLoading) fbLoad();
+    return;
+  }
+  const uid = state.user.id;
+  state.adminLoading = true;
+  state.adminError = false;
+  state.adminMissing = false;
+  if (state.screen === 'admin') renderAdminBody();
+  try {
+    const [ovRes, memRes, allRes, ledRes] = await Promise.all([
+      sb.rpc('admin_get_overview'),
+      sb.rpc('admin_list_members', { search_q: state.adminSearch || '', filter_mode: state.adminFilter }),
+      sb.rpc('admin_list_members', { search_q: '', filter_mode: 'all' }),
+      sb.rpc('admin_list_point_ledger', { limit_n: 50 }),
+    ]);
+    if (state.user?.id !== uid) return;
+    const results = [ovRes, memRes, allRes, ledRes];
+    if (results.some(r => r && r.error)) {
+      if (results.some(r => r && r.error && fbIsMissingError(r.error))) {
+        state.adminMissing = true;
+        state.adminLoaded = true;
+        return;
+      }
+      state.adminError = true;
+      return;
+    }
+    const ovRows = Array.isArray(ovRes.data) ? ovRes.data : (ovRes.data ? [ovRes.data] : []);
+    state.adminOverview = ovRows[0] || null;
+    state.adminMembers = adminNormalizeRows(memRes.data);
+    state.adminMembersAll = adminNormalizeRows(allRes.data);
+    state.adminLedger = adminNormalizeRows(ledRes.data);
+    state.adminLoaded = true;
+    state.adminError = false;
+    state.adminMissing = false;
+  } catch (e) {
+    if (state.user?.id === uid) state.adminError = true;
+  } finally {
+    if (state.user?.id === uid) {
+      state.adminLoading = false;
+      if (state.screen === 'admin') {
+        renderAdminBody();
+        if (state.adminSheetOpen) renderAdminSheet();
+      }
+    }
+  }
+}
+
+function adminEnter() {
+  if (!state.user || !state.isOperator) return;
+  if (!state.adminLoaded && !state.adminLoading) adminLoad();
+  else if (state.adminTab === 'feedback' && !state.fbLoaded && !state.fbLoading) fbLoad();
+}
+
+async function adminLoadMembers() {
+  if (!sb || !state.user || !state.isOperator) return false;
+  const uid = state.user.id;
+  const token = ++state.adminMembersToken;
+  const q = (state.adminSearch || '').trim();
+  const filter = state.adminFilter || 'all';
+  try {
+    const res = await sb.rpc('admin_list_members', { search_q: q, filter_mode: filter });
+    if (state.user?.id !== uid || token !== state.adminMembersToken) return false;
+    if (res.error) {
+      if (fbIsMissingError(res.error)) {
+        state.adminMissing = true;
+        if (state.screen === 'admin') renderAdminBody();
+        return false;
+      }
+      toast('회원 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return false;
+    }
+    state.adminMembers = adminNormalizeRows(res.data);
+    if (!q && filter === 'all') state.adminMembersAll = state.adminMembers;
+    return true;
+  } catch (e) {
+    if (state.user?.id === uid && token === state.adminMembersToken) {
+      toast('회원 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
+    return false;
+  }
+}
+
+function renderAdminMembersListOnly() {
+  const list = document.getElementById('adm-member-list');
+  if (!list) {
+    if (state.screen === 'admin' && state.adminTab === 'members') renderAdminBody();
+    return;
+  }
+  list.innerHTML = adminMemberRowsHtml();
+}
+
+function adminSetTab(tab) {
+  if (!['members', 'points', 'feedback'].includes(tab)) return;
+  state.adminTab = tab;
+  renderAdminTabs();
+  renderAdminBody();
+  if (tab === 'feedback' && !state.fbLoaded && !state.fbLoading) fbLoad();
+}
+
+function adminSheetInnerHtml() {
+  const closeBtn = '<button type="button" class="adm-sheet__x" data-admin-sheet-close aria-label="닫기"><svg class="adm-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></svg></button>';
+  if (state.adminDetailLoading && !state.adminDetail) {
+    return `<div class="adm-grabber" aria-hidden="true"></div>
+      <div class="adm-msheet__head"><div class="adm-msheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>잠시만 기다려 주세요</p></div>${closeBtn}</div>
+      <p class="adm-loading">회원 정보를 불러오는 중이에요…</p>`;
+  }
+  if (state.adminDetailError && !state.adminDetail) {
+    return `<div class="adm-grabber" aria-hidden="true"></div>
+      <div class="adm-msheet__head"><div class="adm-msheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>불러오지 못했어요</p></div>${closeBtn}</div>
+      <div class="adm-notice adm-notice--sheet">
+        <p class="adm-notice__txt">회원 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+        <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-detail-retry>다시 시도</button></div>
+      </div>`;
+  }
+  const d = state.adminDetail;
+  if (!d) {
+    return `<div class="adm-grabber" aria-hidden="true"></div>
+      <div class="adm-msheet__head"><div class="adm-msheet__who"><h2 id="adm-ms-title">회원 정보</h2></div>${closeBtn}</div>
+      <div class="adm-empty">회원 정보가 없어요.</div>`;
+  }
+  const name = (d.nickname || '').trim() || '회원';
+  const op = d.is_operator === true;
+  const isSelf = d.user_id === state.user.id;
+  const points = adminNum(d.points);
+  const badge = op ? '<span class="adm-badge adm-badge--op">운영자</span>' : '<span class="adm-badge adm-badge--gen">일반</span>';
+  const ledger = Array.isArray(d.recent_ledger) ? d.recent_ledger : [];
+  const ledgerHtml = ledger.length ? ledger.map(row => {
+    const r = row || {};
+    const amt = adminNum(r.amount);
+    const plus = amt > 0;
+    return `<div class="adm-mlrow"><b class="${plus ? 'is-plus' : 'is-minus'}">${plus ? '+' : ''}${adminFmtNum(amt)} P</b><span>${mpEsc(r.reason || '포인트 변동')}</span><time datetime="${mpEsc(r.recorded_at || '')}">${adminFmtDay(r.recorded_at)}</time></div>`;
+  }).join('') : '<p class="adm-mlrow adm-mlrow--empty">최근 포인트 내역이 없어요.</p>';
+  const reasonEsc = mpEsc(state.adminPointReason || '');
+  const amountEsc = mpEsc(state.adminPointAmount || '');
+  const opNote = isSelf
+    ? '본인 계정은 여기서 운영자 지정을 해제할 수 없어요'
+    : '켜면 이 회원도 운영진 관리 화면에 들어올 수 있어요';
+  return `<div class="adm-grabber" aria-hidden="true"></div>
+    <header class="adm-msheet__head">
+      <span class="adm-ava adm-ava--lg"><img src="${adminAvatarSrc(d.avatar_id, op)}" alt=""></span>
+      <div class="adm-msheet__who"><h2 id="adm-ms-title">${mpEsc(name)} ${badge}</h2><p>가입 ${adminFmtDate(d.created_at)} · 최근 접속 ${mpEsc(adminFmtAccess(d.last_sign_in_at))}</p></div>
+      ${closeBtn}
+    </header>
+    <p class="adm-cap">활동 요약</p>
+    <div class="adm-stats">
+      <div class="adm-stat"><span>냉장고</span><strong>${adminFmtNum(d.fridge_count)}<small>개</small></strong></div>
+      <div class="adm-stat"><span>찜</span><strong>${adminFmtNum(d.favorite_count)}<small>개</small></strong></div>
+      <div class="adm-stat"><span>남긴 의견</span><strong>${adminFmtNum(d.feedback_count)}<small>건</small></strong></div>
+      <div class="adm-stat"><span>보유 포인트</span><strong class="is-rose">${adminFmtNum(points)}<small>P</small></strong></div>
+    </div>
+    <p class="adm-cap">최근 포인트 내역</p>
+    <div class="adm-miniledger">${ledgerHtml}</div>
+    <div class="adm-block">
+      <div class="adm-blockhead"><b>포인트 지급 · 차감</b><span>보유 ${adminFmtNum(points)} P</span></div>
+      <div class="adm-fields">
+        <span class="adm-amt"><input class="adm-field" id="adm-point-amount" inputmode="numeric" pattern="[0-9]*" maxlength="7" value="${amountEsc}" placeholder="0" aria-label="포인트 금액"><i>P</i></span>
+        <input class="adm-field" id="adm-point-reason" maxlength="200" value="${reasonEsc}" placeholder="사유 (예: 이벤트 정산)" aria-label="포인트 사유">
+      </div>
+      <div class="adm-btnrow">
+        <button type="button" class="adm-btn2 adm-btn2--primary" data-admin-adjust="grant"${state.adminBusy ? ' disabled' : ''}>${adminAdjustLabel('grant')}</button>
+        <button type="button" class="adm-btn2" data-admin-adjust="deduct"${state.adminBusy ? ' disabled' : ''}>${adminAdjustLabel('deduct')}</button>
+      </div>
+    </div>
+    <div class="adm-op">
+      <div class="adm-optxt"><b>운영자 지정</b><span>${opNote}</span></div>
+      <button type="button" class="adm-switch${op ? ' is-on' : ''}" role="switch" aria-checked="${op}" aria-label="운영자 지정" data-admin-op-toggle${isSelf || state.adminBusy ? ' disabled' : ''}><span class="adm-switch__track"></span></button>
+    </div>`;
+}
+
+function renderAdminSheet() {
+  const overlay = document.getElementById('admin-sheet');
+  if (!overlay) return;
+  if (!state.adminSheetOpen) { overlay.hidden = true; return; }
+  overlay.hidden = false;
+  const panel = overlay.querySelector('.adm-msheet');
+  if (!panel) return;
+  const prevScroll = panel.scrollTop;
+  panel.innerHTML = adminSheetInnerHtml();
+  panel.scrollTop = prevScroll;
+  updateAdminAdjustUi();
+}
+
+async function adminOpenDetail(userId) {
+  if (!sb || !state.user || !state.isOperator || !userId) return;
+  const uid = state.user.id;
+  const token = ++state.adminDetailToken;
+  state.adminDetail = null;
+  state.adminDetailLoading = true;
+  state.adminDetailError = false;
+  state.adminDetailTarget = userId;
+  state.adminPointAmount = '';
+  state.adminPointReason = '';
+  state.adminSheetOpen = true;
+  state.adminReturnFocus = document.activeElement;
+  renderAdminSheet();
+  syncBodyLock();
+  const firstClose = document.querySelector('#admin-sheet .adm-sheet__x');
+  if (firstClose) firstClose.focus({ preventScroll: true });
+  try {
+    const res = await sb.rpc('admin_get_member_detail', { target_user_id: userId });
+    if (state.user?.id !== uid || token !== state.adminDetailToken) return;
+    if (res.error) {
+      if (fbIsMissingError(res.error)) {
+        state.adminMissing = true;
+        state.adminSheetOpen = false;
+        renderAdminSheet();
+        renderAdminBody();
+        syncBodyLock();
+        return;
+      }
+      state.adminDetailError = true;
+    } else {
+      state.adminDetail = res.data || null;
+      if (!state.adminDetail) state.adminDetailError = true;
+    }
+  } catch (e) {
+    if (state.user?.id === uid && token === state.adminDetailToken) state.adminDetailError = true;
+  } finally {
+    if (state.user?.id === uid && token === state.adminDetailToken) {
+      state.adminDetailLoading = false;
+      renderAdminSheet();
+      syncBodyLock();
+      if (state.adminSheetOpen) {
+        const close = document.querySelector('#admin-sheet .adm-sheet__x');
+        if (close) close.focus({ preventScroll: true });
+      }
+    }
+  }
+}
+
+function closeAdminSheet(restoreFocus) {
+  const overlay = document.getElementById('admin-sheet');
+  const wasOpen = state.adminSheetOpen || !!(overlay && !overlay.hidden);
+  state.adminSheetOpen = false;
+  state.adminDetail = null;
+  state.adminDetailLoading = false;
+  state.adminDetailError = false;
+  state.adminDetailToken += 1;
+  if (overlay) overlay.hidden = true;
+  if (!wasOpen) return;
+  syncBodyLock();
+  if (restoreFocus !== false) {
+    const back = state.adminReturnFocus;
+    state.adminReturnFocus = null;
+    if (back && typeof back.focus === 'function' && document.contains(back)) back.focus({ preventScroll: true });
+  }
+}
+
+async function adminAdjustPoints(action) {
+  if (!sb || !state.user || !state.isOperator || state.adminBusy) return;
+  const d = state.adminDetail;
+  if (!d) return;
+  const kind = action === 'deduct' ? 'deduct' : 'grant';
+  const amount = adminParsePointAmount(state.adminPointAmount);
+  const reason = (state.adminPointReason || '').trim();
+  if (amount < 1) {
+    toast('포인트 금액을 1P 이상 입력해 주세요.');
+    const el = document.getElementById('adm-point-amount');
+    if (el) el.focus();
+    return;
+  }
+  if (amount > 1000000) {
+    toast('한 번에 1,000,000P까지 처리할 수 있어요.');
+    return;
+  }
+  if (!reason) {
+    toast('사유를 적어 주세요.');
+    const el = document.getElementById('adm-point-reason');
+    if (el) el.focus();
+    return;
+  }
+  if (kind === 'deduct' && amount > adminNum(d.points)) {
+    toast('보유 포인트보다 많이 차감할 수 없어요.');
+    return;
+  }
+  const delta = kind === 'deduct' ? -amount : amount;
+  const name = (d.nickname || '').trim() || '회원';
+  const verb = kind === 'deduct' ? '차감' : '지급';
+  if (!window.confirm(`${name} 님에게 ${amount.toLocaleString('ko-KR')}P를 ${verb}할까요?\n사유: ${reason}`)) return;
+  const uid = state.user.id;
+  state.adminBusy = true;
+  updateAdminAdjustUi();
+  try {
+    const res = await sb.rpc('admin_adjust_points', { target_user_id: d.user_id, delta, reason });
+    if (state.user?.id !== uid) return;
+    if (res.error) {
+      if (fbIsMissingError(res.error)) {
+        state.adminMissing = true;
+        state.adminSheetOpen = false;
+        renderAdminSheet();
+        renderAdminBody();
+        syncBodyLock();
+        toast(ADMIN_SETUP_MSG);
+        return;
+      }
+      toast(adminRpcErrorText(res.error));
+      return;
+    }
+    const data = res.data || {};
+    const nextPoints = adminNum(data.points);
+    d.points = data.points != null ? nextPoints : adminNum(d.points) + delta;
+    const labelPrefix = kind === 'deduct' ? '운영진 차감 · ' : '운영진 지급 · ';
+    const entry = {
+      amount: delta,
+      kind,
+      reason: labelPrefix + reason,
+      recorded_at: data.recorded_at || new Date().toISOString(),
+    };
+    d.recent_ledger = [entry, ...(Array.isArray(d.recent_ledger) ? d.recent_ledger : [])].slice(0, 8);
+    state.adminLedger = [Object.assign({ nickname: name }, entry), ...(state.adminLedger || [])].slice(0, 50);
+    [state.adminMembers, state.adminMembersAll].forEach(list => {
+      const row = (list || []).find(r => r.user_id === d.user_id);
+      if (row) row.points = d.points;
+    });
+    state.adminPointAmount = '';
+    state.adminPointReason = '';
+    renderAdminSheet();
+    await adminLoadMembers();
+    if (state.adminTab === 'points') renderAdminBody();
+    else if (state.adminTab === 'members') renderAdminMembersListOnly();
+    if (state.adminSheetOpen) {
+      const close = document.querySelector('#admin-sheet .adm-sheet__x');
+      if (close) close.focus({ preventScroll: true });
+    }
+    toast(kind === 'deduct' ? '포인트를 차감했어요.' : '포인트를 지급했어요.');
+  } catch (e) {
+    toast('포인트를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    state.adminBusy = false;
+    updateAdminAdjustUi();
+    const sw = document.querySelector('#admin-sheet [data-admin-op-toggle]');
+    if (sw && state.adminDetail) sw.disabled = state.adminDetail.user_id === state.user.id;
+  }
+}
+
+async function adminToggleOperator() {
+  const d = state.adminDetail;
+  if (!sb || !state.user || !state.isOperator || !d || state.adminBusy) return;
+  if (d.user_id === state.user.id) {
+    toast('본인 계정은 운영자 지정을 해제할 수 없어요.');
+    return;
+  }
+  const uid = state.user.id;
+  const enabled = !d.is_operator;
+  state.adminBusy = true;
+  renderAdminSheet();
+  try {
+    const res = await sb.rpc('admin_set_operator', { target_user_id: d.user_id, enabled });
+    if (state.user?.id !== uid) return;
+    if (res.error) {
+      if (fbIsMissingError(res.error)) {
+        state.adminMissing = true;
+        state.adminSheetOpen = false;
+        renderAdminSheet();
+        renderAdminBody();
+        syncBodyLock();
+        toast(ADMIN_SETUP_MSG);
+        return;
+      }
+      toast(adminRpcErrorText(res.error));
+      return;
+    }
+    const nowEnabled = res.data && typeof res.data.enabled === 'boolean' ? res.data.enabled : enabled;
+    d.is_operator = nowEnabled;
+    [state.adminMembers, state.adminMembersAll].forEach(list => {
+      const row = (list || []).find(r => r.user_id === d.user_id);
+      if (row) row.is_operator = nowEnabled;
+    });
+    renderAdminMembersListOnly();
+    toast(nowEnabled ? '운영자로 지정했어요.' : '운영자 지정을 해제했어요.');
+  } catch (e) {
+    toast('운영자 지정을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    state.adminBusy = false;
+    if (state.adminSheetOpen) {
+      renderAdminSheet();
+      const sw = document.querySelector('#admin-sheet [data-admin-op-toggle]');
+      if (sw) sw.focus({ preventScroll: true });
+    }
+  }
+}
+
+function bindAdmin() {
+  const root = document.getElementById('screen-admin');
+  if (!root) return;
+  bindFeedbackRoot(root);
+  root.addEventListener('click', e => {
+    const t = e.target.closest('button, [data-admin-sheet-close]');
+    if (!t) return;
+    if (t.hasAttribute('data-admin-back')) { showScreen('mypage'); return; }
+    if (t.dataset.adminTab) {
+      adminSetTab(t.dataset.adminTab);
+      const next = root.querySelector(`.adm-tab[data-admin-tab="${state.adminTab}"]`);
+      if (next) next.focus({ preventScroll: true });
+      return;
+    }
+    if (t.dataset.adminFilter) {
+      const val = t.dataset.adminFilter;
+      if (!['all', 'recent7', 'points'].includes(val)) return;
+      state.adminFilter = val;
+      renderAdminBody();
+      adminLoadMembers().then(ok => { if (ok) renderAdminMembersListOnly(); });
+      const next = root.querySelector(`[data-admin-filter="${val}"]`);
+      if (next) next.focus({ preventScroll: true });
+      return;
+    }
+    if (t.dataset.adminManage) { adminOpenDetail(t.dataset.adminManage); return; }
+    if (t.hasAttribute('data-admin-retry')) { adminLoad(true); return; }
+    if (t.hasAttribute('data-admin-detail-retry')) {
+      if (state.adminDetailTarget) adminOpenDetail(state.adminDetailTarget);
+      return;
+    }
+    if (t.hasAttribute('data-admin-sheet-close')) { closeAdminSheet(); return; }
+    if (t.dataset.adminAdjust) { adminAdjustPoints(t.dataset.adminAdjust); return; }
+    if (t.hasAttribute('data-admin-op-toggle')) { adminToggleOperator(); return; }
+  });
+  root.addEventListener('input', e => {
+    const el = e.target;
+    if (!el) return;
+    if (el.id === 'adm-search') {
+      state.adminSearch = el.value;
+      clearTimeout(adminSearchTimer);
+      adminSearchTimer = setTimeout(() => {
+        adminLoadMembers().then(ok => { if (ok) renderAdminMembersListOnly(); });
+      }, 250);
+      return;
+    }
+    if (el.id === 'adm-point-amount') {
+      const digits = el.value.replace(/[^0-9]/g, '').slice(0, 7);
+      if (el.value !== digits) el.value = digits;
+      state.adminPointAmount = digits;
+      updateAdminAdjustUi();
+      return;
+    }
+    if (el.id === 'adm-point-reason') {
+      state.adminPointReason = el.value;
+      return;
+    }
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target && e.target.id === 'adm-search') {
+      e.preventDefault();
+      clearTimeout(adminSearchTimer);
+      adminLoadMembers().then(ok => { if (ok) renderAdminMembersListOnly(); });
+    }
+  });
+}
+
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
   bindMypage();
   bindFeedback();
+  bindAdmin();
   renderFeedback();
   renderFilters();
   renderList();
