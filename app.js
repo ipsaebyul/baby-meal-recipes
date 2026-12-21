@@ -489,7 +489,7 @@ async function initAuth() {
       renderMypage();
       renderFeedback();
       if (state.screen === 'detail') renderDetail();
-      else if (state.screen === 'admin') showScreen('mypage');
+      else if (state.screen === 'mypage' || state.screen === 'admin') showScreen(HOME_SCREEN);
     }
   });
 }
@@ -618,6 +618,12 @@ window.addEventListener('popstate', (e) => {
 /* ---------- 화면 전환 ---------- */
 function showScreen(name, detailId) {
   if (name === 'admin' && (!state.user || !state.isOperator)) name = 'mypage';
+  /* 마이페이지는 로그인해야만 들어갈 수 있어요. 게스트가 진입하면 화면 대신 로그인 모달로 안내해요. */
+  if (name === 'mypage' && !state.user) {
+    toast('로그인하면 마이페이지를 볼 수 있어요');
+    openAuth('login');
+    return;
+  }
   if (state.screen === 'admin' && name !== 'admin') closeAdminSheet(false);
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
@@ -3277,7 +3283,7 @@ async function doLogout() {
   renderMypage();
   if (state.screen === 'detail') renderDetail();
   if (state.screen === 'feedback') renderFeedback();
-  if (state.screen === 'admin') showScreen('mypage');
+  if (state.screen === 'mypage' || state.screen === 'admin') showScreen(HOME_SCREEN);
   toast('로그아웃했어요.');
 }
 

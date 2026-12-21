@@ -57,6 +57,18 @@ body {
 
 /* 헤더 (앱 머리글은 v57에서 상단 로고 줄로 옮겼습니다) */
 
+/* 미니게임 화면 상단 안내 (v148) — 파스텔 배지 1줄 */
+.games-note {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: fit-content; max-width: 100%; margin: 0.9rem auto 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #FFF9F2; border: 1px solid #F4E6D6;
+  color: #6B584C; font-size: 12px; font-weight: 600; line-height: 1.4;
+  word-break: keep-all; text-align: center;
+}
+.games-note svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
 /* 미니게임 화면 전용 배너 (주방 배너와 한 쌍) */
 .games-hero { text-align: center; padding-top: 1.2rem; margin-bottom: 1.2rem; }
 .games-hero img {
