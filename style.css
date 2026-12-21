@@ -750,22 +750,47 @@ body {
   .rc-go-fill { padding: 4.5px 11px; font-size: 10.5px; }
 }
 
-/* 로그인 안내 */
+/* 로그인 안내 (v149: 홈 맨 아래 배치 · 1안 햇살 버터 크림 파스텔) */
 .home-login {
-  margin: 11px 0; padding: 10px 11px;
-  display: flex; align-items: center; gap: 9px;
-  text-align: left; font-size: 12px; color: #775B51;
-  background: #FFFCF5; border: 1px dashed #EBD3C4; border-radius: 15px;
+  --hl-bg: #FFF6DE;
+  --hl-wash:
+    radial-gradient(130px 110px at 96% 0%, rgba(255,222,158,.55) 0%, rgba(255,222,158,0) 72%),
+    radial-gradient(120px 110px at 0% 100%, rgba(255,231,190,.6) 0%, rgba(255,231,190,0) 72%),
+    linear-gradient(158deg, #FFFCF3 0%, #FFF7E3 52%, #FFF3D3 100%);
+  --hl-border: #F2E0C1;
+  --hl-shadow: rgba(186, 142, 88, 0.5);
+  --hl-badge: #FFEBC2;
+  --hl-title: #6A4A32;
+  --hl-desc: #82624A;
+  --hl-btn-bg: linear-gradient(180deg, #F9D49C 0%, #F4BE7E 100%);
+  --hl-btn-ink: #5C3A20;
+  --hl-btn-border: #FFF3DD;
+  --hl-btn-shadow: rgba(196, 136, 78, 0.55);
+  position: relative; overflow: hidden;
+  margin: 14px 0 0; padding: 15px 14px 14px;
+  display: flex; align-items: center; gap: 10px;
+  text-align: left; font-size: 12px;
+  border: 1px solid var(--hl-border); border-radius: 20px;
+  background-color: var(--hl-bg);
+  background-image: var(--hl-wash);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 8px 18px -16px var(--hl-shadow);
 }
 .home-login__badge {
-  flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center;
-  border-radius: 9px; background: #FBE9EA;
+  flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 12px; background: var(--hl-badge);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
 }
-.home-login__badge svg { width: 14px; height: 14px; }
-.home-login__text { flex: 1 1 auto; min-width: 0; }
-.home-login__title { font-size: 12.5px; font-weight: 800; color: #6B4E45; word-break: keep-all; }
-.home-login__desc { font-size: 11.5px; color: #6B584C; margin-top: 1px; word-break: keep-all; }
-.home-login .btn { flex: 0 0 auto; margin: 0; min-height: 44px; padding: 8px 14px; font-size: 12px; }
+.home-login__badge svg { width: 17px; height: 17px; }
+.home-login__text { flex: 1 1 0; min-width: 0; }
+.home-login__title { font-size: 13.5px; font-weight: 800; color: var(--hl-title); letter-spacing: -0.02em; line-height: 1.4; word-break: keep-all; }
+.home-login__desc { font-size: 12px; color: var(--hl-desc); margin-top: 2px; line-height: 1.5; word-break: keep-all; }
+.home-login .btn {
+  flex: 0 0 auto; margin: 0; min-height: 46px; padding: 10px 16px;
+  font-size: 13px; font-weight: 800; letter-spacing: -0.01em;
+  color: var(--hl-btn-ink); background: var(--hl-btn-bg);
+  border: 1px solid var(--hl-btn-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 14px -10px var(--hl-btn-shadow);
+}
 .home-login[hidden] { display: none; }
 
 .home-grid { margin-top: 11px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
@@ -1051,8 +1076,8 @@ body {
 }
 
 @media (max-width: 460px) {
-  .home-login { flex-wrap: wrap; }
-  .home-login .btn { width: 100%; margin-top: 4px; }
+  .home-login { flex-wrap: wrap; gap: 9px; }
+  .home-login .btn { width: 100%; margin-top: 2px; }
 }
 @media (max-width: 360px) {
   .home-shortcuts { gap: 8px; }

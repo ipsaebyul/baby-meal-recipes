@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="냠콩">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=148-guest-guards">
+<link rel="stylesheet" href="style.css?v=149-home-guest-butter">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -281,14 +281,6 @@
 
       </div>
 
-      <div id="home-login" class="home-login" hidden>
-        <span class="home-login__badge" aria-hidden="true"><svg><use href="#bms-heart"/></svg></span>
-        <div class="home-login__text">
-          <p class="home-login__title">레시피는 로그인 없이도 볼 수 있어요</p>
-          <p class="home-login__desc">로그인하면 냉장고 맞춤 추천과 즐겨찾기 저장을 이용할 수 있어요.</p>
-        </div>
-        <button type="button" class="btn btn-primary" id="home-login-btn">로그인 / 회원가입</button>
-      </div>
       <div class="home-grid" aria-live="polite" hidden>
         <section class="home-card" aria-labelledby="home-popular-title">
           <h2 id="home-popular-title"><span aria-hidden="true">♥</span>인기 레시피</h2><p class="home-order">조회수 높은 순</p>
@@ -329,6 +321,16 @@
           </button>
         </div>
       </section>
+
+      <!-- v149 게스트 로그인 안내 — '이런것도 있어요!' 아래·푸터 위 -->
+      <div id="home-login" class="home-login" hidden>
+        <span class="home-login__badge" aria-hidden="true"><svg><use href="#bms-heart"/></svg></span>
+        <div class="home-login__text">
+          <p class="home-login__title">레시피는 로그인 없이도 볼 수 있어요</p>
+          <p class="home-login__desc">로그인하면 냉장고 맞춤 추천과 즐겨찾기 저장을 이용할 수 있어요.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="home-login-btn">로그인 / 회원가입</button>
+      </div>
 
       <footer class="home-footer">
         <span class="home-footer__props" aria-hidden="true">
@@ -1231,8 +1233,8 @@
 <script src="ssukssukpang.js?v=8"></script>
 <script src="ssukssukmoa.js?v=4"></script>
 <script src="ssukssukbobble.js?v=7"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v148-guest-guards" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v149-home-guest-butter" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=148-guest-guards"></script>
+<script src="app.js?v=149-home-guest-butter"></script>
 </body>
 </html>
