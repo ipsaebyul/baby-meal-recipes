@@ -3118,6 +3118,25 @@ function bind() {
   document.getElementById('goto-recipes').addEventListener('click', () => showScreen('recipes'));
   document.getElementById('gate-login-btn').addEventListener('click', () => openAuth('login'));
 
+  /* v158: 냉장고 제목 아코디언(기본 접힘) + 마이 키친 배너 안내 */
+  const fridgeToggle = document.getElementById('fridge-title-toggle');
+  const fridgePanel = document.getElementById('fridge-desc-panel');
+  if (fridgeToggle && fridgePanel) {
+    fridgeToggle.addEventListener('click', () => {
+      const open = fridgeToggle.getAttribute('aria-expanded') !== 'true';
+      fridgeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const badgeText = fridgeToggle.querySelector('.fridge-title-toggle__badge-text');
+      if (badgeText) badgeText.textContent = open ? '접기' : '안내';
+      fridgePanel.classList.toggle('is-open', open);
+      fridgePanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (open) fridgePanel.removeAttribute('inert'); else fridgePanel.setAttribute('inert', '');
+    });
+  }
+  const fridgeBanner = document.getElementById('fridge-banner');
+  if (fridgeBanner) fridgeBanner.addEventListener('click', () => {
+    toast('마이 키친을 열심히 준비 중이에요! 곧 오픈돼요 🍳');
+  });
+
   const input = document.getElementById('fridge-input');
   document.getElementById('fridge-add-btn').addEventListener('click', () => {
     addStock(input.value); input.value = ''; input.focus();

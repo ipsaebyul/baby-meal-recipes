@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=157-recipe-banner">
+<link rel="stylesheet" href="style.css?v=158-fridge-mykitchen">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -362,8 +362,28 @@
 
     <!-- 화면 1: 냉장고 -->
     <section id="screen-fridge" class="screen">
-      <h2 class="screen-title">우리집 냉장고</h2>
-      <p class="screen-desc">냉장고에 있는 재료를 넣어두면, 지금 만들 수 있는 레시피를 알려드려요. 로그인하면 계정에 저장돼서 폰·컴퓨터 어디서든 똑같이 볼 수 있어요.</p>
+      <!-- v158: 제목 아코디언(기본 접힘) — 제목/안내 배지를 누르면 설명 펼침 -->
+      <div class="fridge-head">
+        <button type="button" id="fridge-title-toggle" class="fridge-title-toggle" aria-expanded="false" aria-controls="fridge-desc-panel">
+          <span class="screen-title fridge-title-toggle__label" role="heading" aria-level="2">우리집 냉장고</span>
+          <span class="fridge-title-toggle__badge">
+            <span class="fridge-title-toggle__badge-text">안내</span>
+            <svg class="fridge-title-toggle__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.2 8 10.2 12 6.2"/></svg>
+          </span>
+        </button>
+        <div id="fridge-desc-panel" class="fridge-desc-panel" aria-hidden="true" inert>
+          <div class="fridge-desc-panel__inner">
+            <p>냉장고에 있는 재료를 넣어두면, 지금 만들 수 있는 레시피를 알려드려요. 로그인하면 계정에 저장돼서 폰·컴퓨터 어디서든 똑같이 볼 수 있어요.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- v158: 세이지 민트 부엌 배너 (로그인 전/후 모두 노출) -->
+      <button type="button" id="fridge-banner" class="fridge-banner" aria-label="마이 키친 — 준비 중이에요">
+        <img src="assets/fridge_kitchen_banner.webp?v=158-fridge-mykitchen" alt="" width="1024" height="439" decoding="async">
+        <span class="fridge-banner__label" aria-hidden="true">우리집 부엌</span>
+        <span class="fridge-banner__cta" aria-hidden="true">마이 키친 ›</span>
+      </button>
 
       <!-- 로그인 전 안내 -->
       <div id="fridge-gate" class="gate" hidden>
@@ -1370,8 +1390,8 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v157-recipe-banner" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v158-fridge-mykitchen" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=157-recipe-banner"></script>
+<script src="app.js?v=158-fridge-mykitchen"></script>
 </body>
 </html>
