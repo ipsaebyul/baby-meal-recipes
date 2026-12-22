@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="접시에 담긴 웃는 두부강정">
+<rect width="400" height="260" rx="28" fill="#fffbef"/><circle cx="200" cy="127" r="115" fill="#fce5cd"/>
+<ellipse cx="200" cy="208" rx="133" ry="28" fill="#eec9a5" opacity=".65"/><ellipse cx="200" cy="186" rx="131" ry="52" fill="#fff6d8" stroke="#9c8559" stroke-width="5"/><ellipse cx="200" cy="185" rx="108" ry="34" fill="#f3dbab"/>
+<g stroke="#944f37" stroke-width="4" stroke-linejoin="round">
+<path d="M144 102l39-16 34 19v41l-37 15-36-17z" fill="#e69952"/><path d="M144 102l39-16 34 19-37 17z" fill="#ffe2a0"/><path d="M180 122v39" fill="none"/>
+<path d="M219 112l36-13 35 18v40l-39 15-32-18z" fill="#e69952"/><path d="M219 112l36-13 35 18-39 16z" fill="#ffe2a0"/><path d="M251 133v39" fill="none"/>
+<path d="M111 153l38-15 36 18v37l-39 15-35-17z" fill="#db8150"/><path d="M111 153l38-15 36 18-39 16z" fill="#ffd494"/><path d="M146 172v36" fill="none"/>
+<path d="M168 149l44-18 41 21v43l-44 18-41-20z" fill="#e68855"/><path d="M168 149l44-18 41 21-44 19z" fill="#ffdb9a"/><path d="M209 171v42" fill="none"/>
+<path d="M237 169l32-14 29 17v29l-34 13-27-14z" fill="#d98450"/><path d="M237 169l32-14 29 17-34 14z" fill="#ffd695"/><path d="M264 186v28" fill="none"/>
+</g>
+<g fill="#694434"><circle cx="219" cy="181" r="2.8"/><circle cx="240" cy="172" r="2.8"/></g><path d="M224 183q6 5 12-5" stroke="#694434" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M164 102l5-2m25-2 5 2m53 10 5-2m11 8 5 1m-132 30 5 2m59 0 5-2m13 4 5 2m37 16 5-1" fill="none" stroke="#fff7d9" stroke-width="4" stroke-linecap="round"/>
+<path d="M159 75q-8-9 0-16t1-15m40 26q-8-10 1-20t1-16m39 40q-8-9 0-16t0-15" fill="none" stroke="#ce9a70" stroke-width="4" stroke-linecap="round"/>
+<path d="M102 106h16m-8-8v16m188-19h14m-7-7v14" stroke="#dba95e" stroke-width="4" stroke-linecap="round"/>
+</svg>
