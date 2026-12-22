@@ -26,11 +26,11 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=153-account-delete">
+<link rel="stylesheet" href="style.css?v=154-babyfood-chars">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
-<link rel="stylesheet" href="ssukssukbobble.css?v=4">
+<link rel="stylesheet" href="ssukssukbobble.css?v=5">
 <link rel="stylesheet" href="mamarun.css?v=3">
 </head>
 <body>
@@ -450,14 +450,14 @@
           <span class="game-card__ico game-card__ico--berry" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-berry"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">쑥쑥 모아</span>
-            <span class="game-card__desc">같은 동화 친구 두 개를 합쳐서 수박 요정까지 키워 보세요</span>
+            <span class="game-card__desc">같은 아기밥·과일 친구 두 개를 합쳐서 황금 별주먹밥까지 키워 보세요</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssukpang">
           <span class="game-card__ico game-card__ico--blueberry" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-blueberry"/></svg></span>
           <span class="game-card__text">
             <span class="game-card__name">쑥쑥팡</span>
-            <span class="game-card__desc">같은 동화 친구 세 개를 맞추는 60초 퍼즐</span>
+            <span class="game-card__desc">같은 아기밥 친구 세 개를 맞추는 60초 퍼즐</span>
           </span>
         </button>
         <button type="button" class="game-card" data-game="ssukssukmoa">
@@ -869,15 +869,16 @@
     <div class="survival__hud" id="bobble-hud">
       <div class="gd-stat"><span class="gd-stat__label">점수</span><strong class="gd-stat__value" id="bb-score">0</strong></div>
       <div class="gd-stat gd-stat--best"><span class="gd-stat__label">최고</span><strong class="gd-stat__value" id="bb-best">0</strong></div>
-      <div class="gd-stat"><span class="gd-stat__label">콤보 (이번/최고)</span><strong class="gd-stat__value" id="bb-combo">0/0</strong></div>
+      <div class="gd-stat"><span class="gd-stat__label">콤보 (이번/최고)</span><strong class="gd-stat__value" id="bb-combo">0/0</strong><span class="gd-stat__sub" id="bb-combo-sub" hidden></span></div>
+    </div>
+
+    <div class="bobble__chips" id="bb-chips" hidden>
+      <span class="bobble__chip" id="bb-chip-turn">0턴째</span>
+      <span class="bobble__chip bobble__chip--warn" id="bb-chip-warn" hidden>⚠ 다음 턴 공격 0개</span>
     </div>
 
     <div class="survival__stage bobble__stage" id="bobble-stage">
       <canvas class="survival__canvas" id="bobble-canvas" aria-label="쑥쑥보글 놀이판"></canvas>
-      <div class="bobble__chips" id="bb-chips" hidden>
-        <span class="bobble__chip" id="bb-chip-turn">0턴째</span>
-        <span class="bobble__chip bobble__chip--warn" id="bb-chip-warn" hidden>⚠ 다음 턴 공격 0개</span>
-      </div>
       <div class="survival__over" id="bb-over" hidden></div>
     </div>
 
@@ -990,7 +991,7 @@
       </div>
 
       <div class="gyeongdan__actions">
-        <button type="button" class="gd-btn" id="gd-chart-btn">동화 친구 도감</button>
+        <button type="button" class="gd-btn" id="gd-chart-btn">냠콩 친구 도감</button>
         <button type="button" class="gd-btn" id="gd-rank-btn"><svg class="gd-btn__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-trophy"/></svg>내 기록</button>
         <button type="button" class="gd-btn gd-btn--accent" id="gd-restart-btn">다시하기</button>
       </div>
@@ -1350,13 +1351,13 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=1"></script>
-<script src="gyeongdan.js?v=11"></script>
+<script src="gyeongdan.js?v=12"></script>
 <script src="mamarun.js?v=4"></script>
-<script src="ssukssukpang.js?v=9"></script>
-<script src="ssukssukmoa.js?v=5"></script>
-<script src="ssukssukbobble.js?v=8"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v153-account-delete" role="status" aria-live="polite" hidden></div>
+<script src="ssukssukpang.js?v=10"></script>
+<script src="ssukssukmoa.js?v=6"></script>
+<script src="ssukssukbobble.js?v=9"></script>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v154-babyfood-chars" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=153-account-delete"></script>
+<script src="app.js?v=154-babyfood-chars"></script>
 </body>
 </html>

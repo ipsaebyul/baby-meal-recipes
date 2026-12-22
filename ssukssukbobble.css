@@ -103,7 +103,19 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
   margin-bottom: 6px;
 }
 .survival__hud .gd-stat { padding: 6px 10px; }
+.survival__hud .gd-stat__label { letter-spacing: .01em; white-space: nowrap; }
 .survival__hud .gd-stat__value { font-size: 20px; font-variant-numeric: tabular-nums; }
+/* v154 — 콤보 칸 보조줄(배틀의 저장·기록). 큰 숫자 아래 한 줄로 슬림하게 */
+.survival__hud .gd-stat__sub {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  color: #8A7262;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.survival__hud .gd-stat__sub[hidden] { display: none; }
 
 /* ---- 놀이판 (정사각) ---- */
 .survival__stage {
@@ -126,10 +138,13 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
 /* 연못보글만 판을 세로 두 줄 분량 더 길게 (12/7 준형) — 구슬 크기·가로는 그대로 */
 .bobble .survival__stage { aspect-ratio: 540 / 625; }
 .bobble__chips {
-  position: absolute; top: 8px; right: 8px; z-index: 3;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  position: relative; z-index: 2;
+  flex: none;
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+  margin: 0 2px 4px;
   pointer-events: none;
 }
+.bobble__chips[hidden] { display: none; }
 .bobble__chip {
   padding: 3px 9px; border-radius: 999px;
   background: rgba(255, 253, 248, .85); color: #76554c;

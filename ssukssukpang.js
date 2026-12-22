@@ -12,14 +12,14 @@
   var FEVER_MS = 8000;           // 피버 지속
   var BEST_KEY = 'ssukssukpang.best';
 
-  /* 신수 여섯 — 경단 그림의 단계와 이름. color 는 그림 아래 은은한 빛(구분 보조) */
+  /* 신수 여섯 — 경단 그림의 단계와 이름(v154 아기밥·채소·과일 캐릭터). color 는 그림 아래 은은한 빛(구분 보조) */
   var TYPES = [
-    { tier: 11, name: '수박', color: '#4fcb78', glow: 'rgba(120,214,153,.55)' },
-    { tier: 9,  name: '아기곰', color: '#b77c4f', glow: 'rgba(214,170,128,.55)' },
-    { tier: 7,  name: '복숭아', color: '#ff97b8', glow: 'rgba(255,170,200,.55)' },
-    { tier: 6,  name: '블루베리', color: '#5d9cff', glow: 'rgba(150,190,255,.55)' },
-    { tier: 3,  name: '딸기', color: '#ff6170', glow: 'rgba(255,146,160,.55)' },
-    { tier: 2,  name: '병아리', color: '#ffd84f', glow: 'rgba(255,226,132,.55)' }
+    { tier: 11, name: '황금 별주먹밥', color: '#f3d68c', glow: 'rgba(243,214,140,.55)' },
+    { tier: 9,  name: '밤·표고버섯볼', color: '#a5714c', glow: 'rgba(214,170,128,.55)' },
+    { tier: 7,  name: '자색 고구마볼', color: '#bfa0d6', glow: 'rgba(196,165,220,.55)' },
+    { tier: 6,  name: '블루베리볼', color: '#7fa9dd', glow: 'rgba(150,190,255,.55)' },
+    { tier: 3,  name: '브로콜리볼', color: '#8ec274', glow: 'rgba(160,210,140,.55)' },
+    { tier: 2,  name: '당근볼', color: '#f5a164', glow: 'rgba(250,175,120,.55)' }
   ];
   var TYPE_COUNT = TYPES.length;
 
@@ -37,7 +37,7 @@
       sprites[type.tier] = ['', '-face1', '-face2'].map(function (suffix) {
         var img = new Image();
         img.decoding = 'async';
-        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=28';
+        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=29';
         return img;
       });
     });

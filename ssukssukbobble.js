@@ -51,7 +51,7 @@
   var ROWS_START = 5;           // 시작 줄 수
   var COLORS = 6;               // 처음 구슬 색(얼굴) 수
   /* 12/7 준형 님 결정 — 한 판에서 천장이 내려온 줄 수가 늘수록 구슬 종류가 늘어 어려워집니다.
-     처음 6종 · 20줄 뒤부터 10단계 · 40줄 뒤부터 호랑이단(5단계) */
+     처음 6종 · 20줄 뒤부터 10단계 · 40줄 뒤부터 밤·표고버섯볼(9단계) */
   var COLOR_STEPS = [{ rows: 20, colors: 7 }, { rows: 40, colors: 8 }];
   var ROW_H = R * 1.732;        // 벌집 격자 줄 높이 (√3·R)
   var SHOT_V = 700;             // 발사 속도 (design px/s)
@@ -66,8 +66,8 @@
   var FALL_G = 800;             // 떨어지는 가속(design px/s²)
   var SHOOT_POSE_S = 0.2;       // 발사 자세 유지 시간(초)
   var BG_FILE = 'assets/bobble/bg_pastel.png';   // 12/7 준형 확정 — 안개 낀 듯 흐린 연못 풍경
-  /* 그림을 못 받았을 때의 대체 색 — BUBBLE_TIERS 순서대로 v2 팔레트 */
-  var FALLBACK_COLORS = ['#4fcb78', '#b77c4f', '#ff97b8', '#5d9cff', '#ff6170', '#ffd84f', '#ee8a66', '#fffcf4', '#66e2c2'];
+  /* 그림을 못 받았을 때의 대체 색 — BUBBLE_TIERS 순서대로 v3 아기밥·채소·과일 팔레트 */
+  var FALLBACK_COLORS = ['#f3d68c', '#a5714c', '#bfa0d6', '#7fa9dd', '#8ec274', '#f5a164', '#e08a68', '#e77767', '#f29ca6'];
 
   /* ===================================================================
      2. DOM
@@ -87,6 +87,7 @@
     el.best = $('#bb-best');
     el.plays = $('#bb-plays');
     el.combo = $('#bb-combo');
+    el.comboSub = $('#bb-combo-sub');
     el.chips = $('#bb-chips');
     el.chipTurn = $('#bb-chip-turn');
     el.chipWarn = $('#bb-chip-warn');
@@ -740,7 +741,7 @@
         var img = new Image();
         img.decoding = 'async';
         img.onload = function () { draw(); };
-        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=28';
+        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=29';
         return img;
       });
     });
@@ -1092,7 +1093,15 @@
   }
   function paintCombo() {
     if (!el.combo) { return; }
-    el.combo.textContent = (S ? (S.maxChain || 0) : 0) + '/' + (S && S.battle ? S.maxChain : localBestCombo()) + (S && S.battle ? ' · 저장 ' + (S.battle.saved || 0) + (S.battle.banked > 0 ? ' + 기록 ' + S.battle.banked : '') : '');
+    var inBattle = !!(S && S.battle);
+    /* v154 — 콤보 칸은 큰 숫자(이번/최고)와, 배틀일 때만 아래 작은 한 줄(저장 N · 기록 N)로 나눔 */
+    el.combo.textContent = (S ? (S.maxChain || 0) : 0) + '/' + (inBattle ? S.maxChain : localBestCombo());
+    if (el.comboSub) {
+      var saved = inBattle ? (S.battle.saved || 0) : 0;
+      var banked = inBattle ? (S.battle.banked || 0) : 0;
+      el.comboSub.hidden = !inBattle;
+      el.comboSub.textContent = inBattle ? ('저장 ' + saved + (banked > 0 ? ' · 기록 ' + banked : '')) : '';
+    }
     paintBattleChips();
   }
 
@@ -1518,7 +1527,7 @@
   }
 
   function guideArt(tier, i) {
-    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=28" alt="">';
+    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=29" alt="">';
     var marks = ['<span>×3</span>', '<span>↓</span>', '<span>9+</span>', '<span>↓</span>', '<span>━</span>'];
     return '<span class="bb-guide-art bb-guide-art--' + i + '" aria-hidden="true">' + art + marks[i] + '</span>';
   }

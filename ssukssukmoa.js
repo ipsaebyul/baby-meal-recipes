@@ -15,11 +15,11 @@
   /* 신수 다섯 — 신수팡의 경단 여섯 중 색이 겹치던 곰단(7)을 빼고 다섯만 씁니다.
      (7×7 에서 '상하좌우 4개 연결'은 6종이면 판이 자주 막혀 5종으로 정했습니다 — docs/sinsumoa-minigame.md) */
   var TYPES = [
-    { tier: 11, name: '수박', color: '#4fcb78', glow: 'rgba(120,214,153,.55)' },
-    { tier: 9,  name: '아기곰', color: '#b77c4f', glow: 'rgba(214,170,128,.55)' },
-    { tier: 6,  name: '블루베리', color: '#5d9cff', glow: 'rgba(150,190,255,.55)' },
-    { tier: 3,  name: '딸기', color: '#ff6170', glow: 'rgba(255,146,160,.55)' },
-    { tier: 2,  name: '병아리', color: '#ffd84f', glow: 'rgba(255,226,132,.55)' }
+    { tier: 11, name: '황금 별주먹밥', color: '#f3d68c', glow: 'rgba(243,214,140,.55)' },
+    { tier: 9,  name: '밤·표고버섯볼', color: '#a5714c', glow: 'rgba(214,170,128,.55)' },
+    { tier: 6,  name: '블루베리볼', color: '#7fa9dd', glow: 'rgba(150,190,255,.55)' },
+    { tier: 3,  name: '브로콜리볼', color: '#8ec274', glow: 'rgba(160,210,140,.55)' },
+    { tier: 2,  name: '당근볼', color: '#f5a164', glow: 'rgba(250,175,120,.55)' }
   ];
   var TYPE_COUNT = TYPES.length;
 
@@ -38,7 +38,7 @@
         var img = new Image();
         img.decoding = 'async';
         img.onload = function () { if (S && S.running) { draw(); } };
-        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=28';
+        img.src = SPRITE_PATH + type.tier + suffix + '.png?v=29';
         return img;
       });
     });

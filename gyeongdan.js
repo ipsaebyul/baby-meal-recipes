@@ -10,7 +10,7 @@
  *      닿는 순간 합쳐집니다. 120Hz 고정 스텝 · 겹침 보정 8회 · 0.24초 잠들기.
  *    - 데드라인은 판 높이 8.5% — 자리를 잡은(받쳐진 채 거의 멈춘) 경단이 선에 닿은 채
  *      1초 버티면 끝. 떨어지거나 합쳐지며 잠깐 스치는 것은 끝나지 않습니다.
- *  · 경단 11단계(포도 … 수박)의 그림은 냠콩 미니멀 캐릭터 v2(12/22, v151-game-chars)
+ *  · 경단 11단계(주먹밥 … 황금 별주먹밥)의 그림은 냠콩 아기밥·채소·과일 색연필 캐릭터 v3(12/22, v154-babyfood-chars)
  *    assets/gyeongdan/tier-1~11.png 를 SPRITE_BALL·SPRITE_OFF 로 몸통 원을 맞춰 기준 지름(2r)에 그립니다.
  *    그림을 못 받으면 아래 Canvas 코드의 벡터 그림이 대신 나옵니다.
  *  · 도구는 절구공이 하나 — 백운단만 지울 수 있고 무제한입니다.
@@ -42,17 +42,17 @@
   var R_BASE = [19.2, 23.6, 25.9, 31, 38.3, 46.4, 49.2, 60.9, 66.1, 77.6, 74.2].map(function (r) { return r * R_SCALE; });
   var TIERS = [
     null,
-    { no: 1,  name: '포도',        r: R_BASE[0],  color: '#9e82ea', dark: '#7c5fd0', light: '#c9b8fb', kind: 'bat' },
-    { no: 2,  name: '병아리',      r: R_BASE[1],  color: '#ffd84f', dark: '#d9b02e', light: '#fff0a8', kind: 'mantis' },
-    { no: 3,  name: '딸기',        r: R_BASE[2],  color: '#ff6170', dark: '#d94356', light: '#ffb3bc', kind: 'mouse' },
-    { no: 4,  name: '당근',        r: R_BASE[3],  color: '#ff9a3d', dark: '#e0761b', light: '#ffc995', kind: 'snake' },
-    { no: 5,  name: '토끼',        r: R_BASE[4],  color: '#fffcf4', dark: '#dccbb6', light: '#ffffff', kind: 'tiger' },
-    { no: 6,  name: '블루베리',    r: R_BASE[5],  color: '#5d9cff', dark: '#3b75d9', light: '#b5d2ff', kind: 'pig' },
-    { no: 7,  name: '복숭아',      r: R_BASE[6],  color: '#ff97b8', dark: '#e36d93', light: '#ffd0df', kind: 'bear' },
-    { no: 8,  name: '민트 멜론',   r: R_BASE[7],  color: '#66e2c2', dark: '#3dbf9d', light: '#b4f3e3', kind: 'dokkaebi' },
-    { no: 9,  name: '아기곰',      r: R_BASE[8],  color: '#b77c4f', dark: '#8e5b36', light: '#e6bc94', kind: 'fox' },
-    { no: 10, name: '밥그릇 냠콩', r: R_BASE[9],  color: '#ee8a66', dark: '#c4664b', light: '#fff2d6', kind: 'tigerking' },
-    { no: 11, name: '수박',        r: R_BASE[10], color: '#4fcb78', dark: '#2b9e58', light: '#b4edc4', kind: 'cloud' }
+    { no: 1,  name: '주먹밥',        r: R_BASE[0],  color: '#f7efdc', dark: '#cfba98', light: '#fffbf0', kind: 'bat' },
+    { no: 2,  name: '당근볼',        r: R_BASE[1],  color: '#f5a164', dark: '#c97538', light: '#ffd2a8', kind: 'mantis' },
+    { no: 3,  name: '브로콜리볼',    r: R_BASE[2],  color: '#8ec274', dark: '#5c8f4f', light: '#c8e3b3', kind: 'mouse' },
+    { no: 4,  name: '단호박볼',      r: R_BASE[3],  color: '#f7c871', dark: '#cf9b3f', light: '#ffe6a8', kind: 'snake' },
+    { no: 5,  name: '사과볼',        r: R_BASE[4],  color: '#e77767', dark: '#bf4d45', light: '#ffb8a8', kind: 'tiger' },
+    { no: 6,  name: '블루베리볼',    r: R_BASE[5],  color: '#7fa9dd', dark: '#557dbb', light: '#bcd6f2', kind: 'pig' },
+    { no: 7,  name: '자색 고구마볼', r: R_BASE[6],  color: '#bfa0d6', dark: '#9276b0', light: '#e5d5f3', kind: 'bear' },
+    { no: 8,  name: '딸기볼',        r: R_BASE[7],  color: '#f29ca6', dark: '#cc6f7d', light: '#ffd3d9', kind: 'dokkaebi' },
+    { no: 9,  name: '밤·표고버섯볼', r: R_BASE[8],  color: '#a5714c', dark: '#7a4e32', light: '#dbb393', kind: 'fox' },
+    { no: 10, name: '밥그릇 냠콩',   r: R_BASE[9],  color: '#e08a68', dark: '#b9614a', light: '#fff2d6', kind: 'tigerking' },
+    { no: 11, name: '황금 별주먹밥', r: R_BASE[10], color: '#f3d68c', dark: '#cfa652', light: '#fff2cf', kind: 'cloud' }
   ];
 
   /* 경단의 진짜 모양 — 24방향 반지름 비율(1 = 기준 반지름).
@@ -84,20 +84,19 @@
      오도록 크기와 위치를 맞춥니다. */
   var SPRITE_PATH = 'assets/gyeongdan/tier-';
   var SPRITE_CREDIT = '';
-  /* 12/22 v151 미니멀 캐릭터 v2 — viewBox 0 0 200 200 그대로 512 PNG 로 뽑았습니다(시안과 같은 구도).
-     몸통 원(외곽선 바깥)의 지름이 200 중 차지하는 비율 = 2 × (r + 외곽선 반 3.75) ÷ 200.
+  /* 12/22 v154 아기밥·채소·과일 캐릭터 v3 — 그림 bbox 를 512 정사각에 94~98% 로 꽉 채워 잘라
+     (투명 여백 2~3% 뿐), 11종 모두 가운데 정렬했습니다.
+     SPRITE_BALL = 그림 한 변(512) 중 실제 그림이 차지하는 비율(가로·세로 평균).
      이 값으로 그리면 어떤 단계든 보이는 반지름이 정확히 기준 반지름 × SPRITE_FILL 이 되고,
      그 자리가 곧 물리 충돌 경계(SHAPE × 기준 반지름)와 같습니다. */
   var SPRITE_BALL = {
-    1: 0.7475,     2: 0.7575,     3: 0.7475,     4: 0.7575,     5: 0.7375,     6: 0.7575,
-    7: 0.7575,     8: 0.7575,     9: 0.7475,     10: 0.7350,    11: 0.7575
+    1: 0.9609,     2: 0.9531,     3: 0.9599,     4: 0.9629,     5: 0.9580,     6: 0.9541,
+    7: 0.9531,     8: 0.9619,     9: 0.9561,     10: 0.9580,    11: 0.9531
   };
-  /* 그림 속 몸통 중심이 그림 가운데에서 얼마나 벗어났는지 — (cy - 100) ÷ 200 (y 방향만).
-     장식(귀·잎·새싹)이 위로 솟은 만큼 몸통이 그림 가운데보다 아래에 있습니다.
-     10단계 밥그릇 냠콩은 실루엣(그릇+머리)에 가장 잘 맞는 원(IoU 0.81)을 몸통으로 잡았습니다. */
+  /* 그림 전체 bbox 가 정사각 캔버스 가운데에 놓여 있어 몸통 중심의 이탈이 없습니다. */
   var SPRITE_OFF = {
-    1: [0, 0.0500],     2: [0, 0.0450],     3: [0, 0.0500],     4: [0, 0.0500],     5: [0, 0.0600],     6: [0, 0.0500],
-    7: [0, 0.0500],     8: [0, 0.0500],     9: [0, 0.0550],     10: [0, 0.0675],    11: [0, 0.0600]
+    1: [0, 0],     2: [0, 0],     3: [0, 0],     4: [0, 0],     5: [0, 0],     6: [0, 0],
+    7: [0, 0],     8: [0, 0],     9: [0, 0],     10: [0, 0],    11: [0, 0]
   };
   /* 기준 반지름 r 에 대한 '보이는 몸통' 반지름 비율 — 예전 그림과 같은 크기로 맞춥니다 */
   var SPRITE_FILL = 0.907;
@@ -121,7 +120,7 @@
           }
         };
         img.onerror = function () { spriteReady[tier] = false; };
-        img.src = SPRITE_PATH + tier + '.png?v=28';
+        img.src = SPRITE_PATH + tier + '.png?v=29';
         sprites[tier] = img;
       }(t));
     }
@@ -760,7 +759,7 @@
     }
     S.warn = hot;
     S.warnT = Math.min(1, most / OVER_TIME);
-    if (most >= OVER_TIME) { gameOver('동화 친구가 데드라인에 닿았어요'); }
+    if (most >= OVER_TIME) { gameOver('냠콩 친구가 데드라인에 닿았어요'); }
   }
 
   /** 한 걸음의 물리 — 중력 · 접촉 · 겹침 보정 · 충격 */
@@ -2162,7 +2161,7 @@
   function gameOver(reason) {
     if (!S || S.over) { return; }
     S.over = true;
-    S.overReason = reason || '동화 친구가 데드라인을 넘었어요';
+    S.overReason = reason || '냠콩 친구가 데드라인을 넘었어요';
     S.tool = null;
     S.picks = [];
     clearSave();
@@ -2424,7 +2423,7 @@
     var isBest = S.score > 0 && Math.round(S.score) >= Math.round(S.best);
     el.over.innerHTML =
       '<div class="gd-over__card">' +
-      '<p class="gd-over__kicker">동화 친구 바구니가 가득 찼어요</p>' +
+      '<p class="gd-over__kicker">냠콩 친구 바구니가 가득 찼어요</p>' +
       '<h3 class="gd-over__title">' + (isBest ? '새 최고 기록! 🍓' : '한 판 마쳤어요') + '</h3>' +
       '<p class="gd-over__score"><strong>' + fmtNum(S.score) + '</strong><span>점</span></p>' +
       '<p class="gd-over__meta">최고 ' + fmtNum(S.best) + '점 · 가장 높은 단계 <b>' + TIERS[S.maxTier].name + '</b></p>' +
@@ -2471,10 +2470,10 @@
   /* ---------- 진화표 ---------- */
 
   function chartMarkup() {
-    var html = '<div class="gd-sheet__head"><h3>📖 동화 친구 도감</h3>' +
+    var html = '<div class="gd-sheet__head"><h3>📖 냠콩 친구 도감</h3>' +
       '<button type="button" class="gd-sheet__close" data-sheet-close="1" aria-label="닫기">×</button></div>' +
-      '<p class="gd-sheet__note">같은 동화 친구 두 개가 닿으면 다음 단계로 합쳐져요 · 위에서 떨어지는 건 1~5단계<br>' +
-      '수박 두 개가 합쳐지면 둘 다 사라지며 <b>+' + fmtNum(CLOUD_BONUS) + '점</b>!</p>' +
+      '<p class="gd-sheet__note">같은 냠콩 친구 두 개가 닿으면 다음 단계로 합쳐져요 · 위에서 떨어지는 건 1~5단계<br>' +
+      '황금 별주먹밥 두 개가 합쳐지면 둘 다 사라지며 <b>+' + fmtNum(CLOUD_BONUS) + '점</b>!</p>' +
       '<ol class="gd-chart">';
     for (var t = 1; t <= LAST_TIER; t++) {
       var T = TIERS[t];
