@@ -3067,3 +3067,80 @@ body.nx-drawer-on { overflow: hidden; }
   .adm-msheet { animation: none; }
   .adm-tab, .adm-switch__track, .adm-switch__track::after, .d2-admin { transition: none; }
 }
+
+/* ---------- v152: 카카오 로그인 · 복구 코드 ---------- */
+.home-footer__links { margin-top: 5px; }
+.home-footer__links a { font-size: 11px; font-weight: 600; color: #96505F; text-decoration: none; border-bottom: 1px solid #E9C6CC; padding-bottom: 1px; }
+
+/* 카카오 공식 버튼 가이드: 노란 배경 #FEE500, 글씨/심볼 rgba(0,0,0,.85), 말풍선 심볼 */
+.kakao-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 46px; padding: 11px 14px;
+  border: 0; border-radius: 12px;
+  background: #FEE500; color: rgba(0, 0, 0, .85);
+  font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em;
+  cursor: pointer;
+  transition: transform 100ms cubic-bezier(.23,1,.32,1), filter 120ms ease;
+}
+.kakao-btn:active { transform: scale(.985); filter: brightness(.97); }
+.kakao-btn__ico { display: inline-grid; place-items: center; width: 20px; height: 20px; }
+.kakao-btn__ico svg { width: 20px; height: 20px; display: block; fill: currentColor; }
+
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 13px 0 10px; color: #9B8A7C; font-size: 11.5px; font-weight: 600; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1 1 auto; height: 1px; background: #EFE2D3; }
+.auth-or span { flex: 0 0 auto; }
+.auth-nick-hint { font-size: 11.5px; line-height: 1.5; color: #7A6A5B; margin: -3px 0 9px; word-break: keep-all; }
+.auth-forgot { text-align: right; margin: -3px 2px 3px; }
+.auth-forgot[hidden] { display: none; }
+.auth-privacy { font-size: 11px; line-height: 1.55; color: #8A7A6C; margin-top: 9px; word-break: keep-all; }
+.auth-privacy a { color: #96505F; font-weight: 700; }
+
+/* 복구 코드 카드 모달 */
+.rec-card {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  margin: 2px 0 10px; padding: 13px 12px 11px;
+  border: 1.5px dashed #E7C9A9; border-radius: 14px;
+  background: linear-gradient(150deg, #FFF9F2 0%, #FFFDF9 60%, #FDF4F5 100%);
+}
+.rec-card__label { font-size: 11px; font-weight: 800; color: #9A7B67; letter-spacing: .01em; }
+.rec-card__code {
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
+  font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: .055em;
+  color: #6E4434; word-break: break-all;
+  -webkit-user-select: all; user-select: all;
+}
+.rec-copy { min-height: 36px; padding: 7px 16px; font-size: 12px; }
+.rec-warn { font-size: 12px; line-height: 1.6; color: #8A6A5C; margin-bottom: 11px; word-break: keep-all; }
+.rec-warn b { color: #96505F; font-weight: 800; }
+
+/* 로그인·재설정·복구 코드 모달: 작은 화면에서 내용이 길면 위아래로 스크롤되게 */
+#auth-modal, #reset-modal, #recovery-modal { overflow-y: auto; align-items: flex-start; }
+#auth-modal .modal-card, #reset-modal .modal-card, #recovery-modal .modal-card { margin: auto; }
+.reset-code-input {
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
+  font-size: 16px; letter-spacing: .06em; text-transform: uppercase;
+}
+.reset-code-input::placeholder {
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: .03em;
+}
+.reset-help { margin-top: 11px; font-size: 11.5px; line-height: 1.65; color: #7A6A5B; word-break: keep-all; }
+.reset-help a { color: #96505F; font-weight: 700; }
+.reset-help .mp-link { margin-top: 2px; font-size: 11px; }
+
+/* 마이페이지 설정 — 복구 코드 줄 */
+.mp-rec {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px; padding: 9px 10px 9px 12px;
+  border: 1.5px solid #F0DEC9; border-radius: 12px; background: #FFFCF6; text-align: left;
+}
+.mp-rec[hidden] { display: none; }
+.mp-rec__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mp-rec__txt b { font-size: 12.5px; font-weight: 800; color: #6B584C; letter-spacing: -.01em; }
+.mp-rec__txt small { font-size: 11px; font-weight: 600; line-height: 1.45; color: #7A6A5B; word-break: keep-all; }
+.mp-rec .mp-mini { flex: 0 0 auto; min-height: 36px; padding: 7px 12px; }
+
+/* hidden 이어야 하는 버튼·안내 (display:flex 등이 hidden 을 덮지 않도록) */
+.d2-setbtn[hidden], .d2-set__note[hidden], .mp-mini[hidden], .mp-link[hidden] { display: none; }
+
+.mp-privacy-link { display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #96505F; text-decoration: underline; text-underline-offset: 2px; }

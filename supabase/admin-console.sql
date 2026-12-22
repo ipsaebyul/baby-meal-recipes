@@ -110,6 +110,10 @@ begin
       coalesce(
         nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''),
         nullif(btrim(u.raw_user_meta_data ->> 'nickname'), ''),
+        nullif(btrim(u.raw_user_meta_data ->> 'full_name'), ''),
+        nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
+        nullif(btrim(u.raw_user_meta_data ->> 'preferred_username'), ''),
+        nullif(btrim(u.raw_user_meta_data ->> 'user_name'), ''),
         '회원'
       ) as nickname,
       nullif(btrim(u.raw_user_meta_data ->> 'avatar_id'), '') as avatar_id,
@@ -179,6 +183,10 @@ begin
     coalesce(
       nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''),
       nullif(btrim(u.raw_user_meta_data ->> 'nickname'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'preferred_username'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'user_name'), ''),
       '회원'
     ) as nickname,
     nullif(btrim(u.raw_user_meta_data ->> 'avatar_id'), '') as avatar_id,
@@ -343,6 +351,10 @@ begin
     coalesce(
       nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''),
       nullif(btrim(u.raw_user_meta_data ->> 'nickname'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'preferred_username'), ''),
+      nullif(btrim(u.raw_user_meta_data ->> 'user_name'), ''),
       '회원'
     ) as nickname,
     l.amount,

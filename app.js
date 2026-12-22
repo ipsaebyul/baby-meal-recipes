@@ -357,7 +357,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -382,6 +382,7 @@ function trapFocus(container, e) {
 function openAuth(mode) {
   const modal = document.getElementById('auth-modal');
   if (!modal) return;
+  state.authBusy = false;
   state.authMode = mode || 'login';
   if (modal.hidden) authReturnFocus = document.activeElement;
   renderAuthModal();
@@ -405,12 +406,18 @@ function renderAuthModal() {
   const login = state.authMode === 'login';
   document.getElementById('auth-title').textContent = login ? '로그인' : '회원가입';
   document.getElementById('auth-desc').textContent = login
-    ? '닉네임과 비밀번호로 로그인해요.'
+    ? '카카오로 1초 만에 시작하거나, 닉네임과 비밀번호로 로그인해요.'
     : '닉네임과 비밀번호만으로 바로 가입돼요.';
   document.getElementById('auth-submit').textContent = login ? '로그인' : '가입하고 시작하기';
   document.getElementById('auth-toggle').textContent = login
     ? '아직 계정이 없어요 · 회원가입'
     : '이미 계정이 있어요 · 로그인';
+  const nickHint = document.getElementById('auth-nick-hint');
+  if (nickHint) nickHint.textContent = login
+    ? '기존 닉네임 회원은 아래에서 로그인해 주세요'
+    : '닉네임으로 가입하면 복구 코드로 비밀번호를 다시 정할 수 있어요';
+  const forgotRow = document.getElementById('auth-forgot-row');
+  if (forgotRow) forgotRow.hidden = !login;
   document.getElementById('auth-password2').hidden = login;
   document.getElementById('auth-password2').value = '';
   document.getElementById('auth-error').textContent = '';
@@ -437,10 +444,12 @@ async function submitAuth() {
     if (password !== password2) { errEl.textContent = '비밀번호가 서로 달라요. 한 번 더 확인해 주세요.'; return; }
   }
   const email = nickToEmail(nickname);
+  const mode = state.authMode;
+  let signupUid = '';
   state.authBusy = true;
   errEl.textContent = '';
   try {
-    if (state.authMode === 'login') {
+    if (mode === 'login') {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) { errEl.textContent = authErrorMessage(error); return; }
     } else {
@@ -453,11 +462,341 @@ async function submitAuth() {
         errEl.textContent = '이미 사용 중인 닉네임이에요. 로그인해 보세요.';
         return;
       }
+      /* 가입과 동시에 로그인된 경우에만 복구 코드를 발급해 보여 줘요. */
+      if (data && data.user && data.session) signupUid = data.user.id;
     }
     closeAuth();
-    toast(state.authMode === 'login' ? '로그인했어요!' : '가입했어요. 환영해요!');
+    toast(mode === 'login' ? '로그인했어요!' : '가입했어요. 환영해요!');
+    if (mode === 'signup' && signupUid) {
+      await generateRecoveryCode('signup', signupUid);
+    }
   } finally {
     state.authBusy = false;
+  }
+}
+
+/* ---------- v152: 카카오 로그인 · 복구 코드 ---------- */
+const recoveryState = { loaded: false, loading: false, available: true, hasCode: false, issuedAt: null };
+let recoveryBusy = false;
+let resetBusy = false;
+let resetCameFromAuth = false;
+let resetReturnFocus = null;
+let recoveryReturnFocus = null;
+
+function resetRecoveryState() {
+  recoveryState.loaded = false;
+  recoveryState.loading = false;
+  recoveryState.available = true;
+  recoveryState.hasCode = false;
+  recoveryState.issuedAt = null;
+  const codeEl = document.getElementById('recovery-code');
+  if (codeEl) codeEl.textContent = '';
+}
+
+/* 카카오 로그인 — Supabase Auth 의 kakao provider 로 넘기고 https://nyamkong.com/ 으로 돌아와요. */
+async function kakaoSignIn() {
+  const errEl = document.getElementById('auth-error');
+  if (!sb) {
+    if (errEl) errEl.textContent = '지금은 카카오 로그인을 할 수 없어요. 새로고침 해 주세요.';
+    return;
+  }
+  if (state.authBusy) return;
+  state.authBusy = true;
+  if (errEl) errEl.textContent = '';
+  try {
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'kakao',
+      options: { redirectTo: window.location.origin + '/' }
+    });
+    if (error) {
+      if (errEl) errEl.textContent = '카카오 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      state.authBusy = false;
+      return;
+    }
+    /* 성공하면 브라우저가 카카오 인증 화면으로 이동해요. 돌아오지 않았을 때를 대비해 잠금을 풀어 둡니다. */
+    setTimeout(() => { state.authBusy = false; }, 5000);
+  } catch (e) {
+    if (errEl) errEl.textContent = '카카오 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    state.authBusy = false;
+  }
+}
+
+async function copyText(text) {
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) { /* 아래 대체 방법을 씁니다 */ }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  return ok;
+}
+
+function recoveryFmtDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(iso));
+  } catch (e) { return ''; }
+}
+
+/* 마이페이지 설정의 복구 코드 줄·비밀번호 변경 버튼 표시를 로그인 방식에 맞춰 바꿔요. */
+function renderRecoveryUi() {
+  const local = !!(state.user && isLocalEmailAccount());
+  const pwBtn = document.getElementById('mp-pw-open');
+  if (pwBtn) pwBtn.hidden = !local;
+  const recBlock = document.getElementById('mp-recovery');
+  if (recBlock) recBlock.hidden = !local || !recoveryState.available;
+  const recBtn = document.getElementById('mp-recovery-open');
+  if (recBtn) recBtn.textContent = recoveryState.hasCode ? '복구 코드 재발급' : '복구 코드 발급';
+  const recSt = document.getElementById('mp-recovery-status');
+  if (recSt) {
+    if (recoveryState.loading && !recoveryState.loaded) recSt.textContent = '확인 중…';
+    else if (recoveryState.hasCode) recSt.textContent = '발급됨 · ' + recoveryFmtDate(recoveryState.issuedAt);
+    else recSt.textContent = '아직 발급 전 · 비밀번호를 잊었을 때 필요해요';
+  }
+  const kakaoNote = document.getElementById('mp-kakao-note');
+  if (kakaoNote) kakaoNote.hidden = !isKakaoUser();
+  const setSub = document.getElementById('mp-settings-sub');
+  if (setSub) setSub.textContent = (state.user && !local)
+    ? '닉네임 · 홈 화면 추가 · 로그아웃'
+    : '닉네임 · 비밀번호 · 계정 복구 · 홈 화면 추가';
+}
+
+async function loadRecoveryStatus(force) {
+  if (!state.user) { renderRecoveryUi(); return; }
+  if (!isLocalEmailAccount()) { resetRecoveryState(); renderRecoveryUi(); return; }
+  if (!sb || recoveryState.loading) { renderRecoveryUi(); return; }
+  if (recoveryState.loaded && !force) { renderRecoveryUi(); return; }
+  const uid = state.user.id;
+  recoveryState.loading = true;
+  renderRecoveryUi();
+  try {
+    const { data, error } = await sb.rpc('has_my_recovery_code');
+    if (!state.user || state.user.id !== uid) return;
+    if (error) {
+      if (fbIsMissingError(error)) recoveryState.available = false;
+      recoveryState.hasCode = false;
+      recoveryState.issuedAt = null;
+    } else {
+      recoveryState.available = true;
+      recoveryState.hasCode = !!(data && data.has_code);
+      recoveryState.issuedAt = (data && data.issued_at) || null;
+    }
+    recoveryState.loaded = true;
+  } catch (e) {
+    recoveryState.available = false;
+    recoveryState.loaded = true;
+  } finally {
+    recoveryState.loading = false;
+    renderRecoveryUi();
+  }
+}
+
+function openRecoveryCard(code, source) {
+  const m = document.getElementById('recovery-modal');
+  if (!m) return;
+  const title = document.getElementById('recovery-title');
+  const desc = document.getElementById('recovery-desc');
+  if (title) title.textContent = source === 'signup' ? '복구 코드가 발급됐어요' : '새 복구 코드가 발급됐어요';
+  if (desc) desc.textContent = source === 'signup'
+    ? '비밀번호를 잊었을 때 이 코드로 새 비밀번호를 정할 수 있어요.'
+    : '이전 복구 코드는 이제 쓸 수 없어요. 비밀번호를 잊었을 때 새 코드로 다시 정할 수 있어요.';
+  const codeEl = document.getElementById('recovery-code');
+  if (codeEl) codeEl.textContent = code;
+  recoveryReturnFocus = document.activeElement;
+  m.hidden = false;
+  syncBodyLock();
+  const copyBtn = document.getElementById('recovery-copy');
+  if (copyBtn) copyBtn.focus();
+}
+
+function closeRecoveryCard(restoreFocus) {
+  const m = document.getElementById('recovery-modal');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  const codeEl = document.getElementById('recovery-code');
+  if (codeEl) codeEl.textContent = '';   // 원본 코드를 화면·메모리에 남기지 않아요
+  syncBodyLock();
+  const back = recoveryReturnFocus;
+  recoveryReturnFocus = null;
+  if (restoreFocus && back && typeof back.focus === 'function' && document.contains(back) && back.getClientRects().length) {
+    back.focus({ preventScroll: true });
+  }
+}
+
+async function generateRecoveryCode(source, uidOverride) {
+  if (recoveryBusy) return;
+  const uid = uidOverride || (state.user && state.user.id);
+  if (!sb || !uid) return;
+  if (state.user && state.user.id === uid && !isLocalEmailAccount(state.user)) {
+    toast('닉네임으로 가입한 계정에서만 복구 코드를 쓸 수 있어요.');
+    return;
+  }
+  recoveryBusy = true;
+  try {
+    const { data, error } = await sb.rpc('generate_my_recovery_code');
+    if (state.user && state.user.id !== uid) return;
+    if (error) {
+      if (fbIsMissingError(error)) {
+        recoveryState.available = false;
+        recoveryState.loaded = true;
+        if (source !== 'signup') toast('복구 코드 기능은 준비 중이에요. 잠시 후 다시 시도해 주세요.');
+      } else if (source !== 'signup') {
+        toast('복구 코드를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+      renderRecoveryUi();
+      return;
+    }
+    const code = data && data.code;
+    if (!code) {
+      if (source !== 'signup') toast('복구 코드를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    recoveryState.loaded = true;
+    recoveryState.available = true;
+    recoveryState.hasCode = true;
+    recoveryState.issuedAt = (data && data.issued_at) || new Date().toISOString();
+    renderRecoveryUi();
+    openRecoveryCard(code, source);
+  } catch (e) {
+    if (source !== 'signup') toast('복구 코드를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    recoveryBusy = false;
+  }
+}
+
+function requestRecoveryIssue() {
+  if (!state.user || !isLocalEmailAccount()) {
+    toast('닉네임으로 가입한 계정에서만 복구 코드를 쓸 수 있어요.');
+    return;
+  }
+  if (recoveryState.hasCode && !window.confirm('새 복구 코드를 발급하면 이전 코드는 더 이상 쓸 수 없어요. 새로 발급할까요?')) return;
+  generateRecoveryCode('reissue');
+}
+
+async function copyRecoveryCode() {
+  const code = (document.getElementById('recovery-code') && document.getElementById('recovery-code').textContent) || '';
+  if (!code) return;
+  const ok = await copyText(code);
+  toast(ok ? '복구 코드를 복사했어요.' : '복구 코드는 ' + code + ' 이에요.');
+}
+
+async function copyRecoveryMail() {
+  const ok = await copyText(FB_MAIL);
+  toast(ok ? '메일 주소를 복사했어요.' : '메일 주소는 ' + FB_MAIL + ' 이에요.');
+}
+
+function openResetModal() {
+  const m = document.getElementById('reset-modal');
+  if (!m) return;
+  const auth = document.getElementById('auth-modal');
+  resetCameFromAuth = !!(auth && !auth.hidden);
+  if (resetCameFromAuth) auth.hidden = true;
+  resetReturnFocus = document.activeElement;
+  ['reset-nick', 'reset-code', 'reset-new', 'reset-new2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const nickEl = document.getElementById('reset-nick');
+  const authId = document.getElementById('auth-id');
+  if (nickEl && authId && authId.value.trim()) nickEl.value = authId.value.trim();
+  const errEl = document.getElementById('reset-error');
+  if (errEl) errEl.textContent = '';
+  m.hidden = false;
+  syncBodyLock();
+  const target = nickEl && !nickEl.value ? nickEl : document.getElementById('reset-code');
+  if (target) target.focus();
+}
+
+function closeResetModal(reopenAuth) {
+  const m = document.getElementById('reset-modal');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  ['reset-code', 'reset-new', 'reset-new2'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const errEl = document.getElementById('reset-error');
+  if (errEl) errEl.textContent = '';
+  const auth = document.getElementById('auth-modal');
+  if (auth && (resetCameFromAuth || reopenAuth)) {
+    auth.hidden = false;
+    if (reopenAuth) { state.authMode = 'login'; renderAuthModal(); }
+    const idEl = document.getElementById('auth-id');
+    if (idEl) idEl.focus();
+  }
+  syncBodyLock();
+  const back = resetReturnFocus;
+  resetReturnFocus = null;
+  resetCameFromAuth = false;
+  if (back && typeof back.focus === 'function' && document.contains(back) && back.getClientRects().length) back.focus({ preventScroll: true });
+}
+
+function resetErrorMessage(res) {
+  if (res && res.ok === false) {
+    if (res.reason === 'locked') {
+      const mins = Math.max(1, Number(res.retry_after_minutes) || 15);
+      return '복구 코드를 여러 번 잘못 입력했어요. ' + mins + '분 뒤에 다시 시도해 주세요.';
+    }
+    if (res.reason === 'weak') return '새 비밀번호는 6자 이상 72바이트 이하로 해 주세요.';
+    if (res.reason === 'invalid') return '닉네임이나 복구 코드가 올바르지 않아요.';
+  }
+  return '비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
+async function submitReset() {
+  if (resetBusy) return;
+  const errEl = document.getElementById('reset-error');
+  const nick = document.getElementById('reset-nick').value.trim();
+  const code = document.getElementById('reset-code').value.trim();
+  const nw = document.getElementById('reset-new').value;
+  const nw2 = document.getElementById('reset-new2').value;
+  if (!nick || !code || !nw) { errEl.textContent = '닉네임, 복구 코드, 새 비밀번호를 모두 넣어 주세요.'; return; }
+  if (!validNick(nick)) { errEl.textContent = '닉네임은 한글·영문·숫자 2~10자로 해 주세요.'; return; }
+  if (nw.length < 6) { errEl.textContent = '새 비밀번호는 6자 이상으로 해 주세요.'; return; }
+  if (nw !== nw2) { errEl.textContent = '새 비밀번호가 서로 달라요. 한 번 더 확인해 주세요.'; return; }
+  if (!sb) { errEl.textContent = '지금은 비밀번호를 바꿀 수 없어요. 새로고침 해 주세요.'; return; }
+  resetBusy = true;
+  errEl.textContent = '';
+  try {
+    const { data, error } = await sb.rpc('reset_password_with_recovery_code', {
+      p_nickname: nick, p_code: code, p_new_password: nw
+    });
+    if (error) {
+      errEl.textContent = fbIsMissingError(error)
+        ? '지금은 온라인 재설정이 준비 중이에요. ' + FB_MAIL + '으로 문의해 주세요.'
+        : '비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    if (!data || data.ok !== true) {
+      errEl.textContent = resetErrorMessage(data);
+      return;
+    }
+    closeResetModal(true);
+    const idEl = document.getElementById('auth-id');
+    if (idEl) idEl.value = nick;
+    const pwEl = document.getElementById('auth-password');
+    if (pwEl) { pwEl.value = ''; pwEl.focus(); }
+    toast('비밀번호를 새로 정했어요. 새 비밀번호로 로그인해 주세요.');
+  } catch (e) {
+    errEl.textContent = '비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.';
+  } finally {
+    resetBusy = false;
   }
 }
 
@@ -484,6 +823,7 @@ async function initAuth() {
       /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
       fbResetState();
+      resetRecoveryState();
       closeAdminSheet(false);
       renderAuth(); renderFridge(); renderFilters(); renderRecipeGate(); renderList(); renderHome();
       renderMypage();
@@ -512,6 +852,7 @@ async function onSignedIn(user) {
   mpCarryGuestAvatar();
   fbResetState();
   renderMypage();
+  loadRecoveryStatus(true);
   renderFeedback();
   ensureOperatorStatus();
   if (state.screen === 'feedback') fbLoad(true);
@@ -2671,6 +3012,7 @@ function bind() {
     if (e.target.id === 'auth-modal') closeAuth();
   });
   document.getElementById('auth-toggle').addEventListener('click', () => {
+    state.authBusy = false;
     state.authMode = state.authMode === 'login' ? 'signup' : 'login';
     renderAuthModal();
   });
@@ -2678,6 +3020,25 @@ function bind() {
   document.getElementById('auth-password').addEventListener('keydown', e => {
     if (e.key === 'Enter') submitAuth();
   });
+  document.getElementById('auth-kakao').addEventListener('click', kakaoSignIn);
+  document.getElementById('auth-forgot').addEventListener('click', openResetModal);
+  /* 비밀번호 재설정 모달 */
+  document.getElementById('reset-close').addEventListener('click', () => closeResetModal(false));
+  document.getElementById('reset-modal').addEventListener('click', e => {
+    if (e.target.id === 'reset-modal') closeResetModal(false);
+  });
+  document.getElementById('reset-submit').addEventListener('click', submitReset);
+  document.getElementById('reset-new2').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitReset();
+  });
+  document.getElementById('reset-copy-mail').addEventListener('click', copyRecoveryMail);
+  /* 복구 코드 카드 모달 */
+  document.getElementById('recovery-close').addEventListener('click', () => closeRecoveryCard(true));
+  document.getElementById('recovery-done').addEventListener('click', () => closeRecoveryCard(true));
+  document.getElementById('recovery-modal').addEventListener('click', e => {
+    if (e.target.id === 'recovery-modal') closeRecoveryCard(true);
+  });
+  document.getElementById('recovery-copy').addEventListener('click', copyRecoveryCode);
 }
 
 /* ---------- 마이페이지 ---------- */
@@ -2836,14 +3197,32 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); mpIn
 function mpEsc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-/* 로그인 아이디로 쓰는 닉네임(계정 메타데이터 nickname) */
+/* 로그인 아이디로 쓰는 닉네임(일반 계정 메타데이터 nickname). 카카오 계정에는 없어요. */
 function nicknameOf() {
   return (state.user && state.user.user_metadata && state.user.user_metadata.nickname) || '';
 }
-/* 화면에 보이는 이름 (바꾼 표시 이름이 있으면 그 이름) */
+/* 내부 로그인 이메일(@baby-meal.local)을 쓰는 일반(닉네임) 계정인지 */
+function isLocalEmailAccount(user) {
+  const u = user || state.user;
+  return !!(u && typeof u.email === 'string' && /@baby-meal\.local$/i.test(u.email));
+}
+/* 카카오 등 외부 로그인으로 들어온 계정인지 */
+function isKakaoUser() {
+  const u = state.user;
+  if (!u || isLocalEmailAccount(u)) return false;
+  const provider = (u.app_metadata && u.app_metadata.provider) || '';
+  if (provider === 'kakao') return true;
+  if (Array.isArray(u.identities) && u.identities.some(i => i && i.provider === 'kakao')) return true;
+  return !provider;
+}
+function pickMetaText(v) {
+  return typeof v === 'string' ? v.trim() : '';
+}
+/* 화면에 보이는 이름 — 카카오 계정은 user_metadata.full_name / name 등으로 이름이 들어와요. */
 function displayNameOf() {
-  const m = state.user && state.user.user_metadata;
-  return (m && (m.display_name || m.nickname)) || '';
+  const m = (state.user && state.user.user_metadata) || {};
+  return pickMetaText(m.display_name) || pickMetaText(m.nickname) || pickMetaText(m.full_name)
+    || pickMetaText(m.name) || pickMetaText(m.preferred_username) || pickMetaText(m.user_name);
 }
 
 function mpHash(str) {
@@ -3188,6 +3567,8 @@ function renderMypage() {
   if (installDesc) installDesc.textContent = mpIsStandalone()
     ? '지금 홈 화면 앱으로 열고 있어요.'
     : '홈 화면에 두면 앱처럼 한 번에 열 수 있어요.';
+
+  renderRecoveryUi();
 }
 
 function openNickForm() {
@@ -3228,6 +3609,10 @@ let pwReturnFocus = null;
 function openPwModal() {
   const m = document.getElementById('pw-modal');
   if (!m) return;
+  if (!isLocalEmailAccount()) {
+    toast('카카오 계정은 냠콩에서 비밀번호를 바꿀 수 없어요.');
+    return;
+  }
   pwReturnFocus = document.activeElement;
   document.getElementById('pw-cur').value = '';
   document.getElementById('pw-new').value = '';
@@ -3254,6 +3639,7 @@ async function savePassword() {
   if (nw.length < 6) { errEl.textContent = '새 비밀번호는 6자 이상으로 해 주세요.'; return; }
   if (nw === cur) { errEl.textContent = '새 비밀번호가 지금 비밀번호와 같아요.'; return; }
   if (!state.user || !sb) { errEl.textContent = '로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.'; return; }
+  if (!isLocalEmailAccount()) { errEl.textContent = '카카오 계정은 냠콩에서 비밀번호를 바꿀 수 없어요.'; return; }
   errEl.textContent = '';
   const email = nickToEmail(nicknameOf());
   const check = await sb.auth.signInWithPassword({ email, password: cur });
@@ -3273,6 +3659,7 @@ async function doLogout() {
   /* 공개 레시피는 그대로 두고 개인화 상태만 비워요. */
   resetFavorites();
   fbResetState();
+  resetRecoveryState();
   closeAdminSheet(false);
   renderAuth();
   renderFridge();
@@ -3390,6 +3777,7 @@ function bindMypage() {
         case 'mp-nick-open': openNickForm(); break;
         case 'mp-nick-cancel': closeNickForm(); break;
         case 'mp-pw-open': openPwModal(); break;
+        case 'mp-recovery-open': requestRecoveryIssue(); break;
         case 'mp-logout': doLogout(); break;
         case 'mp-memo-open': openMemo(); break;
         case 'mp-memo-cancel': closeMemo(); break;

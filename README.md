@@ -47,6 +47,7 @@
 
 ```
 index.html      화면 뼈대 (냉장고/레시피/상세/보관기간 4개 화면 + 하단 탭 + 로그인 모달)
+privacy.html    개인정보처리방침 (공개 페이지)
 style.css       디자인 (테마 D: 차분한 크림)
 app.js          동작 (화면 전환, 검색/필터, 로그인, 냉장고 계정 저장, 보관기간 렌더)
 config.js       Supabase 연결 설정 (공개 가능한 publishable key만)
@@ -60,6 +61,8 @@ icons/          파스텔 SVG 일러스트
 - 테이블: `fridge_items` (user_id, name, created_at; user별 name 유니크), `recipes` (레시피 전체)
 - RLS 정책: `fridge_items`는 본인 행만 select/insert/delete, `recipes`는 게스트(anon)와 로그인 사용자 모두 select만 가능(쓰기 불가). anon key가 공개돼도 남의 냉장고는 못 보고, 레시피는 읽기 전용으로 공개돼요.
 - 이메일 로그인: 이메일 확인(confirm email) 꺼져 있어서 가입 즉시 로그인돼요.
+- **카카오 로그인(v152, 준비 중)**: Supabase Auth `kakao` provider 를 켜고, 로그인 모달의 `카카오로 시작하기` 버튼이 `signInWithOAuth({ provider: 'kakao', options: { redirectTo: origin + '/' } })` 를 호출해요. 기존 닉네임+비밀번호 로그인은 그대로 병행합니다. 카카오 회원은 비밀번호 변경 버튼이 숨겨지고, 랭킹·운영진 표시는 `supabase/kakao-compat.sql` 로 호환해요.
+- **복구 코드(v152, 준비 중)**: 일반(닉네임) 회원이 비밀번호를 잊었을 때 쓰는 `NYAM-XXXX-XXXX` 코드. 발급/재발급·확인·비밀번호 재설정 RPC 는 `supabase/recovery-code.sql` 에 있어요(해시만 저장, 원문은 발급 순간 1회만 표시).
 - **시크릿 키·DB 비밀번호는 절대 커밋하지 마세요.** DB 비밀번호는 인스팅트 금고에 있어요.
 
 ## 배포
