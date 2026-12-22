@@ -63,6 +63,7 @@ icons/          파스텔 SVG 일러스트
 - 이메일 로그인: 이메일 확인(confirm email) 꺼져 있어서 가입 즉시 로그인돼요.
 - **카카오 로그인(v152, 준비 중)**: Supabase Auth `kakao` provider 를 켜고, 로그인 모달의 `카카오로 시작하기` 버튼이 `signInWithOAuth({ provider: 'kakao', options: { redirectTo: origin + '/' } })` 를 호출해요. 기존 닉네임+비밀번호 로그인은 그대로 병행합니다. 카카오 회원은 비밀번호 변경 버튼이 숨겨지고, 랭킹·운영진 표시는 `supabase/kakao-compat.sql` 로 호환해요.
 - **복구 코드(v152, 준비 중)**: 일반(닉네임) 회원이 비밀번호를 잊었을 때 쓰는 `NYAM-XXXX-XXXX` 코드. 발급/재발급·확인·비밀번호 재설정 RPC 는 `supabase/recovery-code.sql` 에 있어요(해시만 저장, 원문은 발급 순간 1회만 표시).
+- **회원 탈퇴 · 운영진 회원 강퇴(v153, 준비 중)**: 마이페이지 > 설정 > 회원 탈퇴(2단계 확인: `탈퇴` 입력)와 운영진 관리 > 회원 상세 > 회원 강퇴(`강퇴` 입력) 를 추가했어요. 삭제 RPC(`delete_my_account`, `admin_delete_member`)와 공용 삭제 도우미는 `supabase/delete-account.sql` 초안에 있고, 운영자 계정은 탈퇴·강퇴 모두 차단돼요. SQL을 적용하기 전에는 탈퇴 버튼이 `winteryuu@naver.com` 문의 안내로 대신해요.
 - **시크릿 키·DB 비밀번호는 절대 커밋하지 마세요.** DB 비밀번호는 인스팅트 금고에 있어요.
 
 ## 배포

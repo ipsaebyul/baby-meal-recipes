@@ -3144,3 +3144,69 @@ body.nx-drawer-on { overflow: hidden; }
 .d2-setbtn[hidden], .d2-set__note[hidden], .mp-mini[hidden], .mp-link[hidden] { display: none; }
 
 .mp-privacy-link { display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #96505F; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- v153: 회원 탈퇴 · 운영진 회원 강퇴 ---------- */
+/* 마이페이지 설정 하단 — 조용한 회원 탈퇴 입구 */
+.d2-out { margin-top: 10px; padding-top: 9px; border-top: 1px dashed #F0DCCB; text-align: center; }
+.d2-out__note { font-size: 11px; line-height: 1.5; color: #9B8A7C; margin-bottom: 1px; word-break: keep-all; }
+.d2-out__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: none; font-family: inherit; font-size: 12.5px; font-weight: 700;
+  color: #A56A74; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.d2-out__btn:active { color: #8D4C59; }
+@media (hover: hover) { .d2-out__btn:hover { color: #8D4C59; } }
+
+/* 탈퇴 · 강퇴 확인 모달 (부드러운 muted red) */
+.del-card { text-align: center; }
+.del-icon {
+  display: inline-grid; place-items: center; width: 46px; height: 46px; margin-bottom: 7px;
+  border-radius: 50%; background: #FBEFF0; color: #B36B77;
+}
+.del-icon svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.del-list {
+  list-style: none; margin: 0 0 10px; padding: 9px 12px; border-radius: 14px;
+  border: 1.5px solid #F0DEC9; background: #FFFCF6; text-align: left;
+}
+.del-list li { position: relative; padding: 3px 0 3px 14px; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: #6B584C; word-break: keep-all; }
+.del-list li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: #D9A6AD; }
+.del-warn { margin-bottom: 9px; font-size: 12px; line-height: 1.6; color: #8A6A5C; word-break: keep-all; }
+.del-warn b { color: #A85B68; font-weight: 800; }
+.del-kakao {
+  margin-bottom: 10px; padding: 9px 11px; border-radius: 12px;
+  background: #FFFBE6; border: 1px solid #F3E5A8;
+  font-size: 11.5px; line-height: 1.55; color: #6B584C; text-align: left; word-break: keep-all;
+}
+.del-kakao[hidden] { display: none; }
+.del-label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #7A6A5B; text-align: left; }
+.del-label b { color: #96505F; }
+.del-input { margin-bottom: 4px; }
+.del-input::placeholder { color: #C9B6A7; font-weight: 500; opacity: 1; }
+.del-error { text-align: left; margin-bottom: 2px; }
+.del-error a { color: #96505F; font-weight: 700; }
+.del-btns { display: flex; gap: 8px; margin-top: 4px; }
+.del-btns .btn { flex: 1 1 0; min-height: 46px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+.del-submit { background: #C9757F; border-color: #C9757F; color: #FFFFFF; }
+.del-submit[disabled] { background: #EAD9D7; border-color: #EAD9D7; color: #FFFFFF; cursor: default; opacity: .85; transform: none; }
+@media (hover: hover) { .del-submit:not([disabled]):hover { background: #B9656F; } }
+#delete-modal, #kick-modal { overflow-y: auto; align-items: flex-start; }
+#delete-modal .modal-card, #kick-modal .modal-card { margin: auto; }
+#kick-modal { z-index: 68; }
+
+/* 운영진 회원 상세 시트 하단 — 회원 강퇴 */
+.adm-kick {
+  display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 10px 10px 12px;
+  border-radius: 18px; border: 1.5px solid #F3DAD6; background: #FFF9F7;
+}
+.adm-kicktxt { flex: 1 1 auto; min-width: 0; }
+.adm-kicktxt b { display: block; font-size: 13px; font-weight: 800; letter-spacing: -.03em; color: #8A4B58; line-height: 1.35; }
+.adm-kicktxt span { display: block; margin-top: 1px; font-size: 11px; font-weight: 600; letter-spacing: -.01em; line-height: 1.45; color: #8A6A6E; word-break: keep-all; }
+.adm-kickbtn {
+  flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid #E3B7BC; background: #FFFFFF; color: #96505F;
+  font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.adm-kickbtn:not([disabled]):active { transform: scale(.97); }
+.adm-kickbtn[disabled] { opacity: .45; cursor: default; }
+@media (hover: hover) { .adm-kickbtn:not([disabled]):hover { background: #FFF1F2; } }

@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=152-kakao-recovery">
+<link rel="stylesheet" href="style.css?v=153-account-delete">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -774,6 +774,10 @@
               </div>
               <p class="d2-set__note" id="mp-kakao-note" hidden>카카오 계정으로 로그인 중이에요. 비밀번호 변경과 복구 코드는 닉네임으로 가입한 계정에서만 쓸 수 있어요.</p>
               <button type="button" class="d2-setbtn d2-setbtn--quit" id="mp-logout">로그아웃</button>
+              <div class="d2-out">
+                <p class="d2-out__note">탈퇴하면 냉장고·즐겨찾기·포인트가 모두 지워져요</p>
+                <button type="button" class="d2-out__btn" id="mp-delete-open">회원 탈퇴</button>
+              </div>
             </div>
             <div class="d2-set" id="mp-settings-guest" hidden>
               <p class="d2-set__note">닉네임과 비밀번호만 있으면 바로 시작해요.</p>
@@ -1091,6 +1095,56 @@
     </div>
   </div>
 
+  <!-- 회원 탈퇴 확인 모달 (v153 — 마이페이지 > 설정 > 회원 탈퇴) -->
+  <div id="delete-modal" class="modal del-modal" hidden>
+    <div class="modal-card del-card" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <button type="button" id="delete-close" class="modal-x" aria-label="닫기">×</button>
+      <span class="del-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.5 7.5h13M9.5 7.5V5.6c0-.6.5-1.1 1.1-1.1h2.8c.6 0 1.1.5 1.1 1.1v1.9M7.4 7.5l.8 10.4c.1 1 .9 1.7 1.9 1.7h3.8c1 0 1.8-.7 1.9-1.7l.8-10.4M10.4 11v5M13.6 11v5"/></svg></span>
+      <h2 id="delete-title" class="modal-title">회원 탈퇴</h2>
+      <p class="modal-desc">지금 탈퇴하면 아래 정보가 모두 지워져요.</p>
+      <ul class="del-list">
+        <li>냉장고 재료</li>
+        <li>즐겨찾기</li>
+        <li>포인트 및 게임 기록</li>
+        <li>복구 코드</li>
+        <li>문의 내역 (1:1 의견함)</li>
+      </ul>
+      <p class="del-warn"><b>복구할 수 없어요</b> · 탈퇴 후에는 같은 계정으로 다시 로그인할 수 없어요.</p>
+      <p class="del-kakao" id="delete-kakao-note" hidden>카카오 계정 자체는 유지되며, 연결 해제는 카카오톡 설정 &gt; 카카오계정 &gt; 연결된 서비스 관리에서 할 수 있어요.</p>
+      <label class="del-label" for="delete-confirm">확인을 위해 <b>탈퇴</b>를 입력해 주세요</label>
+      <input type="text" id="delete-confirm" class="modal-input del-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="탈퇴" aria-describedby="delete-error">
+      <p id="delete-error" class="auth-error del-error" role="alert"></p>
+      <div class="del-btns">
+        <button type="button" id="delete-cancel" class="btn btn-ghost">취소</button>
+        <button type="button" id="delete-submit" class="btn del-submit" disabled>탈퇴하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 운영진 회원 강퇴 확인 모달 (v153 — 운영진 관리 > 회원 상세 > 회원 강퇴) -->
+  <div id="kick-modal" class="modal del-modal" hidden>
+    <div class="modal-card del-card" role="dialog" aria-modal="true" aria-labelledby="kick-title">
+      <button type="button" id="kick-close" class="modal-x" aria-label="닫기">×</button>
+      <span class="del-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.5 7.5h13M9.5 7.5V5.6c0-.6.5-1.1 1.1-1.1h2.8c.6 0 1.1.5 1.1 1.1v1.9M7.4 7.5l.8 10.4c.1 1 .9 1.7 1.9 1.7h3.8c1 0 1.8-.7 1.9-1.7l.8-10.4M10.4 11v5M13.6 11v5"/></svg></span>
+      <h2 id="kick-title" class="modal-title">회원 강퇴</h2>
+      <p class="modal-desc"><b id="kick-name">회원</b> 님을 강퇴할까요?</p>
+      <ul class="del-list">
+        <li>냉장고 재료</li>
+        <li>즐겨찾기</li>
+        <li>포인트 및 게임 기록</li>
+        <li>문의 내역 (1:1 의견함)</li>
+      </ul>
+      <p class="del-warn"><b>삭제된 데이터(냉장고·즐겨찾기·포인트·게임 기록·문의 내역)는 복구할 수 없어요</b></p>
+      <label class="del-label" for="kick-confirm">확인을 위해 <b>강퇴</b>를 입력해 주세요</label>
+      <input type="text" id="kick-confirm" class="modal-input del-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="강퇴" aria-describedby="kick-error">
+      <p id="kick-error" class="auth-error del-error" role="alert"></p>
+      <div class="del-btns">
+        <button type="button" id="kick-cancel" class="btn btn-ghost">취소</button>
+        <button type="button" id="kick-submit" class="btn del-submit" disabled>강퇴하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 이런것도 있어요! 가이드 모달 (목록 + 단계별 안내) -->
   <div id="guide-modal" class="modal guide-modal" hidden>
     <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
@@ -1301,8 +1355,8 @@
 <script src="ssukssukpang.js?v=9"></script>
 <script src="ssukssukmoa.js?v=5"></script>
 <script src="ssukssukbobble.js?v=8"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v152-kakao-recovery" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v153-account-delete" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=152-kakao-recovery"></script>
+<script src="app.js?v=153-account-delete"></script>
 </body>
 </html>

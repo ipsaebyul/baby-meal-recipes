@@ -357,7 +357,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -901,6 +901,10 @@ const GAME_EXIT_LAYERS = [
   ['bobble', 'bb-sheet'], ['mamarun', 'mr-sheet']
 ];
 function closeTopOverlay() {
+  const kickModal = document.getElementById('kick-modal');
+  if (kickModal && !kickModal.hidden) { closeKickModal(); return true; }
+  const deleteModal = document.getElementById('delete-modal');
+  if (deleteModal && !deleteModal.hidden) { closeDeleteModal(); return true; }
   const adminSheet = document.getElementById('admin-sheet');
   if (adminSheet && !adminSheet.hidden) { closeAdminSheet(); return true; }
   if (!document.getElementById('auth-modal').hidden) { closeAuth(); return true; }
@@ -2793,6 +2797,10 @@ function bind() {
       return;
     }
     if (e.key !== 'Tab') return;
+    const kickModalEl = document.getElementById('kick-modal');
+    if (kickModalEl && !kickModalEl.hidden) { trapFocus(kickModalEl, e); return; }
+    const deleteModalEl = document.getElementById('delete-modal');
+    if (deleteModalEl && !deleteModalEl.hidden) { trapFocus(deleteModalEl, e); return; }
     const adminSheet = document.getElementById('admin-sheet');
     if (adminSheet && !adminSheet.hidden) { trapFocus(adminSheet, e); return; }
     const authModal = document.getElementById('auth-modal');
@@ -3652,11 +3660,10 @@ async function savePassword() {
   toast('비밀번호를 바꿨어요.');
 }
 
-async function doLogout() {
-  if (sb) await sb.auth.signOut();
+/* 로그아웃·탈퇴 뒤 공개 레시피는 그대로 두고 개인화 상태만 비워요. */
+function resetSignedOutState() {
   state.user = null;
   state.fridge = [];
-  /* 공개 레시피는 그대로 두고 개인화 상태만 비워요. */
   resetFavorites();
   fbResetState();
   resetRecoveryState();
@@ -3670,8 +3677,132 @@ async function doLogout() {
   renderMypage();
   if (state.screen === 'detail') renderDetail();
   if (state.screen === 'feedback') renderFeedback();
+}
+
+async function doLogout() {
+  if (sb) await sb.auth.signOut();
+  resetSignedOutState();
   if (state.screen === 'mypage' || state.screen === 'admin') showScreen(HOME_SCREEN);
   toast('로그아웃했어요.');
+}
+
+/* ---------- v153: 회원 탈퇴 (마이페이지 > 설정) ---------- */
+let deleteBusy = false;
+let deleteReturnFocus = null;
+
+function isDeleteConfirmWord(v) {
+  return String(v == null ? '' : v).trim() === '탈퇴';
+}
+
+function renderDeleteUi() {
+  const input = document.getElementById('delete-confirm');
+  const btn = document.getElementById('delete-submit');
+  if (!btn) return;
+  btn.disabled = deleteBusy || !input || !isDeleteConfirmWord(input.value);
+  btn.textContent = deleteBusy ? '탈퇴 처리 중…' : '탈퇴하기';
+}
+
+function openDeleteModal() {
+  if (!state.user) return;
+  const m = document.getElementById('delete-modal');
+  if (!m) return;
+  deleteBusy = false;
+  deleteReturnFocus = document.activeElement;
+  const input = document.getElementById('delete-confirm');
+  if (input) input.value = '';
+  const err = document.getElementById('delete-error');
+  if (err) err.textContent = '';
+  const kakaoNote = document.getElementById('delete-kakao-note');
+  if (kakaoNote) kakaoNote.hidden = !isKakaoUser();
+  m.hidden = false;
+  renderDeleteUi();
+  syncBodyLock();
+  if (input) input.focus();
+}
+
+function closeDeleteModal() {
+  const m = document.getElementById('delete-modal');
+  if (!m || m.hidden || deleteBusy) return;
+  m.hidden = true;
+  const input = document.getElementById('delete-confirm');
+  if (input) input.value = '';
+  const err = document.getElementById('delete-error');
+  if (err) err.textContent = '';
+  renderDeleteUi();
+  syncBodyLock();
+  const back = deleteReturnFocus;
+  deleteReturnFocus = null;
+  if (back && typeof back.focus === 'function' && document.contains(back) && back.getClientRects().length) {
+    back.focus({ preventScroll: true });
+  }
+}
+
+/* 이 기기에 남은 이 회원의 데이터를 지워요 (아이 메모·아바타·이사 기록·미니게임 기록·남은 로그인 토큰). */
+function clearAccountLocalData(uid) {
+  try {
+    const keys = [FRIDGE_KEY];
+    if (uid) keys.push(MP_MEMO_PREFIX + ':' + uid, MP_AVATAR_PREFIX + uid, MIGRATED_PREFIX + uid);
+    keys.forEach(k => localStorage.removeItem(k));
+    const extraKeys = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.indexOf('bm.') === 0) extraKeys.push(k);
+      /* signOut 이 실패하는 환경에서도 남은 로그인 토큰은 지워요 (sb-<ref>-auth-token) */
+      else if (k.indexOf('sb-') === 0 && k.indexOf('-auth-token') > 0) extraKeys.push(k);
+    }
+    extraKeys.forEach(k => localStorage.removeItem(k));
+  } catch (e) { /* 사생활 보호 모드 */ }
+}
+
+async function submitDeleteAccount() {
+  if (deleteBusy || !state.user) return;
+  const input = document.getElementById('delete-confirm');
+  if (!input || !isDeleteConfirmWord(input.value)) return;
+  const errEl = document.getElementById('delete-error');
+  if (!sb) {
+    if (errEl) errEl.textContent = '지금은 회원 탈퇴를 처리할 수 없어요. 새로고침 해 주세요.';
+    return;
+  }
+  const uid = state.user.id;
+  deleteBusy = true;
+  if (errEl) errEl.textContent = '';
+  renderDeleteUi();
+  try {
+    const { data, error } = await sb.rpc('delete_my_account');
+    if (error) {
+      if (fbIsMissingError(error)) {
+        /* 아직 delete-account.sql 을 적용하지 않은 상태 — 문의 안내로 안전하게 대신해요. */
+        if (errEl) errEl.innerHTML = '지금은 온라인 탈퇴를 처리할 수 없어요. <a href="mailto:' + FB_MAIL + '">' + FB_MAIL + '</a>으로 문의해 주세요.';
+      } else if (errEl) {
+        errEl.textContent = '회원 탈퇴를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }
+      return;
+    }
+    if (!data || data.ok !== true) {
+      const reason = data && data.reason;
+      if (errEl) errEl.textContent = reason === 'operator'
+        ? '운영자 계정은 여기서 탈퇴할 수 없어요. 운영자 지정을 먼저 해제해 주세요.'
+        : '회원 탈퇴를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    /* 탈퇴 성공: 모달을 닫고, 기기에 남은 내 데이터를 지운 뒤 로그아웃해요. */
+    deleteBusy = false;
+    const m = document.getElementById('delete-modal');
+    if (m) m.hidden = true;
+    deleteReturnFocus = null;
+    clearAccountLocalData(uid);
+    try { await sb.auth.signOut(); } catch (e) { /* 계정이 이미 지워져 로그아웃 요청이 실패해도 아래에서 정리해요 */ }
+    resetSignedOutState();
+    showScreen(HOME_SCREEN);
+    syncBodyLock();
+    toast('회원 탈퇴가 완료됐어요.');
+  } catch (e) {
+    if (errEl) errEl.textContent = '회원 탈퇴를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  } finally {
+    deleteBusy = false;
+    renderDeleteUi();
+  }
 }
 
 function openMemo() {
@@ -3781,6 +3912,7 @@ function bindMypage() {
         case 'mp-logout': doLogout(); break;
         case 'mp-memo-open': openMemo(); break;
         case 'mp-memo-cancel': closeMemo(); break;
+        case 'mp-delete-open': openDeleteModal(); break;
         case 'mp-feedback': showScreen('feedback'); break;
         case 'mp-admin': showScreen('admin'); break;
       }
@@ -3821,6 +3953,25 @@ function bindMypage() {
   if (pwClose) pwClose.addEventListener('click', closePwModal);
   const pwSave = document.getElementById('pw-save');
   if (pwSave) pwSave.addEventListener('click', savePassword);
+
+  /* v153: 회원 탈퇴 확인 모달 */
+  const deleteModal = document.getElementById('delete-modal');
+  if (deleteModal) {
+    deleteModal.addEventListener('click', (e) => { if (e.target.id === 'delete-modal') closeDeleteModal(); });
+    deleteModal.addEventListener('input', (e) => { if (e.target.id === 'delete-confirm') renderDeleteUi(); });
+    deleteModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target && e.target.id === 'delete-confirm' && !deleteBusy) {
+        e.preventDefault();
+        submitDeleteAccount();
+      }
+    });
+  }
+  const deleteClose = document.getElementById('delete-close');
+  if (deleteClose) deleteClose.addEventListener('click', closeDeleteModal);
+  const deleteCancel = document.getElementById('delete-cancel');
+  if (deleteCancel) deleteCancel.addEventListener('click', closeDeleteModal);
+  const deleteSubmit = document.getElementById('delete-submit');
+  if (deleteSubmit) deleteSubmit.addEventListener('click', submitDeleteAccount);
 }
 
 
@@ -4897,6 +5048,12 @@ function adminSheetInnerHtml() {
   const opNote = isSelf
     ? '본인 계정은 여기서 운영자 지정을 해제할 수 없어요'
     : '켜면 이 회원도 운영진 관리 화면에 들어올 수 있어요';
+  const kickBlocked = isSelf || op;
+  const kickNote = isSelf
+    ? '본인 계정은 강퇴할 수 없어요'
+    : op
+      ? '운영자 계정은 강퇴할 수 없어요. 운영자 지정을 먼저 해제해 주세요'
+      : '강퇴하면 냉장고·즐겨찾기·포인트·게임 기록·문의 내역이 지워지고 복구할 수 없어요';
   return `<div class="adm-grabber" aria-hidden="true"></div>
     <header class="adm-msheet__head">
       <span class="adm-ava adm-ava--lg"><img src="${adminAvatarSrc(d.avatar_id, op)}" alt=""></span>
@@ -4926,6 +5083,10 @@ function adminSheetInnerHtml() {
     <div class="adm-op">
       <div class="adm-optxt"><b>운영자 지정</b><span>${opNote}</span></div>
       <button type="button" class="adm-switch${op ? ' is-on' : ''}" role="switch" aria-checked="${op}" aria-label="운영자 지정" data-admin-op-toggle${isSelf || state.adminBusy ? ' disabled' : ''}><span class="adm-switch__track"></span></button>
+    </div>
+    <div class="adm-kick">
+      <div class="adm-kicktxt"><b>회원 강퇴</b><span>${kickNote}</span></div>
+      <button type="button" class="adm-kickbtn" data-admin-kick${kickBlocked || state.adminBusy ? ' disabled' : ''}>강퇴</button>
     </div>`;
 }
 
@@ -5142,6 +5303,139 @@ async function adminToggleOperator() {
   }
 }
 
+/* ---------- v153: 운영진 회원 강퇴 ---------- */
+let kickBusy = false;
+let kickReturnFocus = null;
+
+function kickAdminErrorText(err) {
+  const text = (err && err.message) || '';
+  if (/forbidden/i.test(text)) return '운영자 권한을 확인하지 못했어요.';
+  return '회원을 강퇴하지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
+function isKickConfirmWord(v) {
+  return String(v == null ? '' : v).trim() === '강퇴';
+}
+
+function renderKickUi() {
+  const input = document.getElementById('kick-confirm');
+  const btn = document.getElementById('kick-submit');
+  if (!btn) return;
+  btn.disabled = kickBusy || !input || !isKickConfirmWord(input.value);
+  btn.textContent = kickBusy ? '강퇴 처리 중…' : '강퇴하기';
+}
+
+function openKickModal() {
+  const d = state.adminDetail;
+  if (!d || !state.user || !state.isOperator) return;
+  if (d.user_id === state.user.id) { toast('본인 계정은 강퇴할 수 없어요.'); return; }
+  if (d.is_operator === true) { toast('운영자 계정은 강퇴할 수 없어요. 운영자 지정을 먼저 해제해 주세요.'); return; }
+  const m = document.getElementById('kick-modal');
+  if (!m) return;
+  kickBusy = false;
+  kickReturnFocus = document.activeElement;
+  const nameEl = document.getElementById('kick-name');
+  if (nameEl) nameEl.textContent = (d.nickname || '').trim() || '회원';
+  const input = document.getElementById('kick-confirm');
+  if (input) input.value = '';
+  const err = document.getElementById('kick-error');
+  if (err) err.textContent = '';
+  m.hidden = false;
+  renderKickUi();
+  syncBodyLock();
+  if (input) input.focus();
+}
+
+function closeKickModal(restoreFocus) {
+  const m = document.getElementById('kick-modal');
+  if (!m || m.hidden || kickBusy) return;
+  m.hidden = true;
+  const input = document.getElementById('kick-confirm');
+  if (input) input.value = '';
+  const err = document.getElementById('kick-error');
+  if (err) err.textContent = '';
+  renderKickUi();
+  syncBodyLock();
+  const back = kickReturnFocus;
+  kickReturnFocus = null;
+  if (restoreFocus !== false && back && typeof back.focus === 'function' && document.contains(back) && back.getClientRects().length) {
+    back.focus({ preventScroll: true });
+  }
+}
+
+/* 강퇴 직후: 목록·요약에서 즉시 빼고 서버 값으로 다시 불러와요. */
+async function refreshAdminAfterKick(removedId) {
+  if (removedId) {
+    const had = (state.adminMembers || []).some(m => m.user_id === removedId) ||
+      (state.adminMembersAll || []).some(m => m.user_id === removedId);
+    state.adminMembers = (state.adminMembers || []).filter(m => m.user_id !== removedId);
+    state.adminMembersAll = (state.adminMembersAll || []).filter(m => m.user_id !== removedId);
+    if (state.adminOverview && had) {
+      state.adminOverview = Object.assign({}, state.adminOverview, {
+        total_members: Math.max(0, adminNum(state.adminOverview.total_members) - 1),
+      });
+    }
+    if (state.screen === 'admin' && state.adminTab === 'members') renderAdminBody();
+  }
+  await adminLoad(true);
+}
+
+async function submitKickMember() {
+  if (kickBusy || !sb || !state.user || !state.isOperator) return;
+  const d = state.adminDetail;
+  if (!d || d.user_id === state.user.id || d.is_operator === true) return;
+  const input = document.getElementById('kick-confirm');
+  if (!input || !isKickConfirmWord(input.value)) return;
+  const errEl = document.getElementById('kick-error');
+  const name = (d.nickname || '').trim() || '회원';
+  const targetId = d.user_id;
+  const adminUid = state.user.id;
+  kickBusy = true;
+  if (errEl) errEl.textContent = '';
+  renderKickUi();
+  try {
+    const res = await sb.rpc('admin_delete_member', { target_user_id: targetId });
+    if (state.user?.id !== adminUid) return;
+    if (res.error) {
+      if (errEl) {
+        errEl.textContent = fbIsMissingError(res.error)
+          ? '회원 강퇴 기능은 준비 중이에요. delete-account.sql 을 적용하면 쓸 수 있어요.'
+          : kickAdminErrorText(res.error);
+      }
+      return;
+    }
+    const data = res.data || {};
+    if (data.ok !== true) {
+      const reason = data.reason || '';
+      if (reason === 'not_found') {
+        kickBusy = false;
+        closeKickModal(false);
+        closeAdminSheet(false);
+        await refreshAdminAfterKick(targetId);
+        toast('이미 탈퇴했거나 찾을 수 없는 회원이에요.');
+        return;
+      }
+      if (errEl) errEl.textContent = reason === 'self'
+        ? '본인 계정은 강퇴할 수 없어요.'
+        : reason === 'operator'
+          ? '운영자 계정은 강퇴할 수 없어요. 운영자 지정을 먼저 해제해 주세요.'
+          : '회원을 강퇴하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    /* 강퇴 성공: 확인 모달과 상세 시트를 닫고 회원 목록·요약을 새로 고쳐요. */
+    kickBusy = false;
+    closeKickModal(false);
+    closeAdminSheet(false);
+    await refreshAdminAfterKick(targetId);
+    toast(name + ' 님을 강퇴했어요.');
+  } catch (e) {
+    if (errEl) errEl.textContent = '회원을 강퇴하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  } finally {
+    kickBusy = false;
+    renderKickUi();
+  }
+}
+
 function bindAdmin() {
   const root = document.getElementById('screen-admin');
   if (!root) return;
@@ -5175,6 +5469,7 @@ function bindAdmin() {
     if (t.hasAttribute('data-admin-sheet-close')) { closeAdminSheet(); return; }
     if (t.dataset.adminAdjust) { adminAdjustPoints(t.dataset.adminAdjust); return; }
     if (t.hasAttribute('data-admin-op-toggle')) { adminToggleOperator(); return; }
+    if (t.hasAttribute('data-admin-kick')) { openKickModal(); return; }
   });
   root.addEventListener('input', e => {
     const el = e.target;
@@ -5206,6 +5501,25 @@ function bindAdmin() {
       adminLoadMembers().then(ok => { if (ok) renderAdminMembersListOnly(); });
     }
   });
+
+  /* v153: 회원 강퇴 확인 모달 */
+  const kickModal = document.getElementById('kick-modal');
+  if (kickModal) {
+    kickModal.addEventListener('click', (e) => { if (e.target.id === 'kick-modal') closeKickModal(); });
+    kickModal.addEventListener('input', (e) => { if (e.target.id === 'kick-confirm') renderKickUi(); });
+    kickModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target && e.target.id === 'kick-confirm' && !kickBusy) {
+        e.preventDefault();
+        submitKickMember();
+      }
+    });
+  }
+  const kickClose = document.getElementById('kick-close');
+  if (kickClose) kickClose.addEventListener('click', () => closeKickModal());
+  const kickCancel = document.getElementById('kick-cancel');
+  if (kickCancel) kickCancel.addEventListener('click', () => closeKickModal());
+  const kickSubmit = document.getElementById('kick-submit');
+  if (kickSubmit) kickSubmit.addEventListener('click', submitKickMember);
 }
 
 /* ---------- 시작 ---------- */
