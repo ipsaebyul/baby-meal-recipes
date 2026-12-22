@@ -649,6 +649,9 @@ body {
   transition: transform 100ms cubic-bezier(.23,1,.32,1);
 }
 .shortcut-card:active { transform: scale(.97); }
+/* v159: Safari는 <button> 플렉스 컬럼의 자식을 내용 폭만큼만 늘려서 카드 오른쪽에 흰 빈 띠가 생겨요.
+   머리띠·안쪽 패널이 항상 카드 전체 폭을 채우도록 너비를 못 박습니다. */
+.shortcut-card > * { width: 100%; max-width: 100%; align-self: stretch; }
 .shortcut-card__head {
   position: relative; display: flex; align-items: center; gap: 6px;
   padding: 9px 12px; background: #DCF2E2;
@@ -3381,3 +3384,218 @@ body.guest-gate-open #auth-modal,
 body.guest-gate-open #reset-modal,
 body.guest-gate-open #recovery-modal { z-index: 92; }
 body.guest-gate-open #toast { z-index: 95; }
+
+/* ══════════ v159 PC 데스크탑(1000px 이상) 반응형 ══════════
+   · 1000px 미만(폰·태블릿)은 위의 모바일 레이아웃을 글자 하나 바꾸지 않고 그대로 씁니다.
+   · 1000px 이상은 가운데 560px 띠 대신 1120px 컬럼으로 넓히고, 카드 그리드·여백·줄바꿈을 PC 기준으로 맞춥니다. */
+@media (min-width: 1000px) {
+  /* ── 공통 틀 ── */
+  #app { max-width: 1120px; padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+  .screen { padding-left: 24px; padding-right: 24px; }
+  #screen-home { padding-left: 24px; padding-right: 24px; }
+  .page-deco { display: none; }
+  .fbar { width: min(calc(100% - 48px), 480px); }
+
+  /* ── 상단 헤더·탭바 ── */
+  .nx-head { --nx-art-h: 176px; margin: 10px calc(50% - 50vw) 12px; }
+  .nx-art { width: min(calc(100% - 48px), 1120px); border-radius: 26px; background-position: center 76%; }
+  .nx-top { top: 18px; left: 30px; right: 30px; }
+  .nx-circle { width: 46px; height: 46px; }
+  .nx-circle svg { width: 21px; height: 21px; }
+  .nx-logo img { height: 62px; }
+  .nx-tabs { bottom: 14px; width: min(calc(100% - 140px), 640px); padding: 6px 16px 5px; border-radius: 22px; }
+  .nx-tab { font-size: 13px; padding: 2px 2px 8px; }
+  .nx-tab__ico { width: 22px; height: 22px; }
+  .nx-tab.is-active::after { width: 26px; height: 3px; }
+  .nx-sep { height: 24px; margin: 0 4px; }
+  .nx-sub { margin-bottom: 14px; padding: 4px 8px; }
+  .nx-sub .tab { height: 44px; padding: 0 18px; font-size: 13px; }
+  .nx-sub .tab-icon { width: 15px; height: 15px; }
+
+  /* ── 홈: 히어로 ── */
+  .home-hero { aspect-ratio: auto; height: 450px; min-height: 0; border-radius: 24px; background-position: center 52%; }
+  .home-hero__panel { width: 44%; margin-right: 3%; padding: 26px 28px; border-radius: 20px; }
+  .home-hero__eyebrow { font-size: 14px; }
+  .home-hero__title { margin-top: 8px; font-size: 30px; line-height: 1.26; }
+  .home-hero__sub { margin-top: 9px; font-size: 14.5px; }
+
+  /* ── 홈: 오늘의 이유식 레시피 · 오늘의 미니게임 ── */
+  .home-shortcuts { margin-top: 16px; gap: 16px; }
+  .shortcut-card { border-radius: 22px; }
+  .shortcut-card__head { padding: 11px 16px; gap: 8px; }
+  .shortcut-card--game .shortcut-card__head { padding-right: 16px; }
+  .shortcut-card__headicon, .shortcut-card__headicon svg { width: 17px; height: 17px; }
+  .shortcut-card__headtext { font-size: 13.5px; }
+
+  .recipe-panel { gap: 16px; padding: 15px; }
+  .recipe-panel__photo { flex: 0 0 196px; width: 196px; height: 196px; aspect-ratio: auto; align-self: center; }
+  .recipe-panel__photo .thumb__art > img { border-radius: 16px; }
+  .recipe-panel__photo.is-icon .thumb__bg { border-radius: 16px; }
+  .recipe-sample { top: -9px; left: -3px; padding: 4px 11px; font-size: 12px; }
+  .recipe-panel__info { gap: 9px; padding-top: 0; justify-content: space-between; }
+  .rc-head { align-items: center; gap: 8px; }
+  .rc-title { display: block; font-size: 17px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-cat { margin-top: 0; padding: 3px 9px; border-radius: 7px; font-size: 11px; }
+  .rc-check { margin-top: 0; gap: 6px; padding: 10px 12px; border-radius: 12px; }
+  .rc-key { padding: 2px 7px 2px 5px; gap: 4px; border-radius: 6px; font-size: 11px; }
+  .rc-key svg { width: 9px; height: 9px; }
+  .rc-val { font-size: 12.5px; line-height: 1.4; }
+  .rc-note { margin-top: 0; gap: 4px; padding: 10px 12px; border-radius: 12px; }
+  .rc-note__desc { font-size: 13px; line-height: 1.5; }
+  .rc-note__ing { font-size: 12.5px; line-height: 1.45; white-space: normal; word-break: keep-all; }
+  .rc-go-fill { padding: 8px 18px; font-size: 12.5px; }
+
+  .game-panel { min-height: 0; padding: 20px 20px 20px 46%; }
+  .game-panel__title { font-size: 22px; }
+  .game-panel__sub { font-size: 13px; }
+  .game-panel__btn { margin-top: 12px; padding: 8px 18px; border-width: 2px; font-size: 13px; }
+
+  /* ── 홈: 인기/신규 레시피 ── */
+  .home-grid { margin-top: 16px; gap: 16px; }
+  .home-card { padding: 16px 16px 8px; border-radius: 20px; }
+  .home-card h2 { font-size: 17px; }
+  .home-card h2 span { width: 22px; height: 22px; font-size: 13px; }
+  .home-order { margin: 2px 0 6px 27px; font-size: 12px; }
+  .home-row { grid-template-columns: 22px minmax(0, 1fr); gap: 1px 6px; min-height: 62px; padding: 8px 0; font-size: 13.5px; }
+  .home-row small { font-size: 12px; }
+  .home-tag { font-size: 11px; }
+
+  /* ── 홈: 엄마밥 배너 · 안내서 · 로그인 안내 · 푸터 ── */
+  .home-mom { min-height: 0; aspect-ratio: 2400 / 420; margin-top: 16px; border-radius: 18px; background-position: left center; }
+  .home-mom__text { width: 46%; padding: 0 32px 0 0; }
+  .home-mom__title { font-size: 22px; }
+  .home-mom__sub { margin-top: 5px; font-size: 14px; }
+  .home-guides { margin-top: 16px; padding: 14px 16px 16px; border-radius: 22px; }
+  .guides-head { min-height: 48px; padding: 2px 4px 10px; gap: 8px; }
+  .guides-head__mark { width: 27px; height: 27px; }
+  .guides-head__title { font-size: 17px; }
+  .guide-row { gap: 12px; }
+  .guide-card { gap: 6px; padding: 12px 8px 14px; border-radius: 16px; }
+  .guide-card__art { height: 84px; }
+  .guide-card__art img { width: 84px; height: 84px; }
+  .guide-card__name { font-size: 13.5px; line-height: 1.4; }
+  .home-login { margin-top: 16px; padding: 18px 20px; gap: 14px; border-radius: 22px; }
+  .home-login__badge { width: 42px; height: 42px; border-radius: 14px; }
+  .home-login__badge svg { width: 21px; height: 21px; }
+  .home-login__title { font-size: 15.5px; }
+  .home-login__desc { margin-top: 3px; font-size: 13.5px; }
+  .home-login .btn { min-height: 48px; padding: 12px 22px; font-size: 14px; }
+  .home-footer { margin-top: 18px; }
+  .home-footer__props svg { width: 20px; height: 20px; }
+  .home-footer p { font-size: 12.5px; }
+
+  /* ── 레시피 목록 ── */
+  .rc-head { margin: 6px 0 12px; }
+  .rc-head__title { font-size: 1.5rem; }
+  .rc-search { margin-bottom: 14px; max-width: 520px; }
+  .rc-hero { margin-bottom: 14px; border-radius: 20px; }
+  #screen-recipes .filters--main { flex-wrap: wrap; overflow: visible; gap: 8px; margin-bottom: 10px; }
+  #screen-recipes .filters--main .chip-filter { padding: 8px 17px; font-size: 13.5px; }
+  .fridge-hint { font-size: 0.9rem; margin-bottom: 12px; }
+  .recipe-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .recipe-list .card { height: 100%; padding: 14px; gap: 14px; border-radius: 20px; }
+  .recipe-list .card-art { flex-basis: 92px; }
+  .recipe-list .card-art img { width: 92px; height: 92px; border-radius: 16px; }
+  .recipe-list .card-body h3 { font-size: 17px; }
+  .recipe-list .badges { margin-bottom: 0.4rem; }
+  .recipe-list .badge { font-size: 12px; padding: 0.18rem 0.65rem; }
+  .recipe-list .note { font-size: 13px; }
+  .recipe-list .recipe-heart { min-width: 46px; min-height: 46px; }
+  .pager { margin: 1.2rem auto 0.6rem; gap: 6px; }
+  .pager-btn { width: 38px; height: 38px; min-width: 38px; min-height: 38px; font-size: 0.9rem; }
+
+  /* ── 궁금해요 ── */
+  .q-hero { aspect-ratio: auto; height: 450px; min-height: 0; border-radius: 24px; background-position: center 55%; }
+  .q-hero__panel { width: 44%; margin-right: 3%; padding: 26px 28px; border-radius: 20px; }
+  .q-hero__eyebrow { font-size: 14px; }
+  .q-hero__title { margin-top: 8px; font-size: 32px; }
+  .q-hero__sub { margin-top: 8px; font-size: 15px; }
+  .q3-sec { margin: 22px 4px 12px; gap: 8px; }
+  .q3-sec__sprout { width: 24px; height: 24px; }
+  .q3-sec h2 { font-size: 20px; }
+  .q3-sec__count { font-size: 15px; }
+  .q3-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .q3-card { height: 100%; padding: 14px 10px 14px 20px; gap: 8px; border-radius: 22px; }
+  .q3-card__title { font-size: 17px; }
+  .q3-comfort { font-size: 13px; }
+  .q3-art { flex-basis: 84px; width: 84px; height: 84px; }
+  .q3-art svg { width: 70px; height: 70px; }
+  .q3-chevron svg { width: 18px; height: 18px; }
+  .q3-note { margin-top: 14px; padding: 14px 16px; }
+  .q3-note__txt b { font-size: 14.5px; }
+  .q3-note__txt small { font-size: 12.5px; }
+  .q3-foot { margin-top: 14px; font-size: 12.5px; }
+  /* 궁금해요 상세: 모바일 하단 시트 → PC는 가운데 모달 */
+  .qna-modal { align-items: center; padding: 1.2rem; }
+  .qna-sheet { border-radius: 22px; max-height: 84vh; max-height: 84dvh; }
+  .qna-sheet__head { padding-top: 15px; }
+  .qna-sheet::before { display: none; }
+
+  /* ── 우리집 냉장고: 부엌 배너(2.33:1)가 과하게 커지지 않는 760px 컬럼 ── */
+  #screen-fridge { max-width: 808px; margin-left: auto; margin-right: auto; }
+  .fridge-title-toggle .screen-title { font-size: 1.4rem; }
+  .fridge-desc-panel p { font-size: 0.92rem; }
+  .fridge-banner { margin: 0.7rem 0 1.1rem; border-radius: 22px; }
+  .fridge-banner__label { top: 14px; left: 14px; padding: 5px 13px; font-size: 12.5px; }
+  .fridge-banner__cta { right: 14px; bottom: 14px; min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .gate { padding: 2.4rem 2rem; }
+  .gate-art { width: 112px; }
+  .gate-title { font-size: 1.25rem; }
+  .gate-desc { font-size: 0.95rem; }
+
+  /* ── 보관기간 · 레시피 상세 · 의견함 · 운영진: 읽기 편한 컬럼 ── */
+  #screen-storage { max-width: 808px; margin-left: auto; margin-right: auto; }
+  #screen-detail { max-width: 832px; margin-left: auto; margin-right: auto; }
+  #screen-detail .detail-art img { width: auto; max-width: 100%; max-height: 360px; margin-left: auto; margin-right: auto; object-fit: contain; }
+  #screen-feedback { max-width: 768px; margin-left: auto; margin-right: auto; }
+  #screen-admin { max-width: 1000px; margin-left: auto; margin-right: auto; }
+
+  /* ── 미니게임 목록 ── */
+  .games-hero { padding-top: 1rem; margin-bottom: 1.4rem; }
+  .games-hero h2 { font-size: 1.8rem; }
+  .game-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .game-card { padding: 16px 18px; gap: 16px; border-radius: 20px; }
+  .game-card__name { font-size: 17px; }
+  .game-card__desc { font-size: 13.5px; line-height: 1.5; }
+
+  /* ── 마이페이지 ── */
+  #screen-mypage { max-width: 808px; margin-left: auto; margin-right: auto; }
+  .d2-living { border-radius: 26px; }
+  .d2-living__art { height: 236px; }
+  .d2-living__panel { padding: 18px 18px 16px; border-radius: 24px 24px 0 0; }
+  .d2-who__hi { font-size: 17px; }
+  .d2-who__sub { font-size: 12.5px; }
+  .d2-guest__txt { font-size: 13px; }
+  .d2-guest__btns .btn { font-size: 13.5px; padding: 10px 12px; }
+  .d2-tiles { gap: 14px; margin-top: 14px; }
+  .d2-tile { min-height: 158px; padding: 16px 16px 14px; border-radius: 22px; }
+  .d2-tile__title { font-size: 16px; }
+  .d2-tile__desc, .d2-tile__go, .d2-tile__k { font-size: 12.5px; }
+  .d2-pointcard { margin-top: 14px; padding: 18px 18px 15px; border-radius: 22px; }
+  .d2-pointcard__title { font-size: 17px; }
+  .d2-pc-cell { padding: 16px 6px; }
+  .d2-pc-cell__value { font-size: 19px; }
+  .d2-pc-cell__value--soon { font-size: 16px; }
+  .d2-pc-cell__value--time { font-size: 14px; }
+  .d2-note { margin-top: 14px; padding: 14px 16px; }
+  .d2-note__txt b { font-size: 15px; }
+  .d2-note__txt small { font-size: 12.5px; }
+  .d2-note__go { font-size: 12px; }
+  .d2-acc { margin-top: 14px; border-radius: 22px; }
+  .d2-acc__row { padding: 14px 16px; }
+  .d2-acc__txt b { font-size: 14.5px; }
+  .d2-acc__txt small { font-size: 12.5px; }
+  .d2-acc__panel { padding: 4px 16px 18px; }
+  .d2-set__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .d2-setbtn { min-height: 54px; font-size: 13.5px; }
+  .mp-note { font-size: 12.5px; }
+}
+
+@media (min-width: 1200px) {
+  .recipe-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1300px) {
+  .page-deco { display: block; }
+  .page-deco--l { left: calc(50% - 638px); top: 200px; }
+  .page-deco--r { right: calc(50% - 636px); top: 178px; }
+}
