@@ -2020,6 +2020,8 @@
     close: closeGame,
     isOpen: function () { return !!opened && el.root && !el.root.hidden; },
     localBest: localBest,
+    /* v155 — 비로그인 체험 게이트가 잠글 때 멈추고, 풀릴 때 이어 갑니다 */
+    setPaused: function (on) { if (on) { pause(); } else { resume(); } },
     /* 테스트용 — 화면에는 나오지 않습니다. */
     _debug: {
       state: function () {

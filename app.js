@@ -820,6 +820,7 @@ async function initAuth() {
     } else if (state.user) {
       state.user = null;
       state.fridge = [];
+      guestGateApply();   // 로그아웃하면 게스트 체험이 이미 끝난 세션이라 게임을 다시 잠가요
       /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
       fbResetState();
@@ -837,6 +838,7 @@ async function initAuth() {
 async function onSignedIn(user) {
   resetFavorites();
   state.user = user;
+  guestGateApply();   // 비로그인 체험 게이트에 막혀 있었다면 로그인 즉시 풀어요
   state.recipes = [];
   state.rankingReady = false;
   state.recipeStatus = 'loading';
@@ -2728,6 +2730,7 @@ function openSsukssuk() {
   if (!window.YM_GYEONGDAN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
   window.YM_GYEONGDAN.open(spoonGameOptions('merge'));
   focusGameClose('gyeongdan');
+  guestGateKick();
 }
 
 function openBobbleBattle() {
@@ -2750,7 +2753,187 @@ function openBobbleBattle() {
   }
   window.YM_BOBBLE.open(options);
   focusGameClose('bobble');
+  guestGateKick();
 }
+
+/* ---------- 비로그인 미니게임 30초 체험 게이트 (v155) ----------
+   비로그인(게스트)은 모든 미니게임을 합쳐 이 세션에서 30초까지 체험할 수 있어요.
+   30초를 쓰면 게임 화면 위에 안내를 덮고 조작·진행을 멈춰요. 로그인하면 바로 풀려요.
+   게임을 닫았다 다시 열어도 sessionStorage에 남은 시간이 이어집니다. */
+const GUEST_GATE_LIMIT_MS = 30000;
+const GUEST_GATE_KEY = 'nyam-guest-game-ms-v1';
+const GUEST_GAME_ROOTS = ['gyeongdan', 'mamarun', 'sinsupang', 'sinsumoa', 'bobble'];
+const GUEST_GAME_APIS = {
+  gyeongdan: 'YM_GYEONGDAN', mamarun: 'YM_MAMARUN', sinsupang: 'YM_SINSUPANG', sinsumoa: 'YM_SINSUMOA', bobble: 'YM_BOBBLE',
+};
+const guestGate = {
+  elapsed: 0,       // 이 세션에서 비로그인으로 미니게임을 하며 보낸 누적 시간(ms)
+  active: null,     // 지금 열려 있는 미니게임 root id
+  pausedFor: null,  // 게이트 때문에 멈춰 둔 게임 id
+  timer: 0,
+  last: 0,
+  savedAt: 0,
+};
+
+function guestGateLoad() {
+  try {
+    const v = Number(sessionStorage.getItem(GUEST_GATE_KEY));
+    if (Number.isFinite(v) && v > 0) guestGate.elapsed = Math.min(v, GUEST_GATE_LIMIT_MS);
+  } catch (e) { /* 저장소를 쓸 수 없는 환경 */ }
+}
+
+function guestGateSave() {
+  try { sessionStorage.setItem(GUEST_GATE_KEY, String(Math.round(guestGate.elapsed))); } catch (e) {}
+  guestGate.savedAt = performance.now();
+}
+
+function guestGateIsLocked() {
+  return guestGate.elapsed >= GUEST_GATE_LIMIT_MS;
+}
+
+function guestGateVisibleRoot() {
+  for (const id of GUEST_GAME_ROOTS) {
+    const root = document.getElementById(id);
+    if (root && !root.hidden) return id;
+  }
+  return null;
+}
+
+function guestGateSetPaused(id, paused) {
+  const api = window[GUEST_GAME_APIS[id]];
+  if (api && typeof api.setPaused === 'function') {
+    try { api.setPaused(paused); } catch (e) {}
+  }
+}
+
+/* 잠겨야 할 때면 오버레이를 덮고 게임을 멈춰요. 풀리면(로그인·게임 닫기) 오버레이를 걷고 게임을 이어요. */
+function guestGateApply() {
+  const overlay = document.getElementById('guest-gate');
+  if (!overlay) return;
+  const rootId = guestGate.active;
+  const lock = !!rootId && !state.user && guestGateIsLocked();
+  if (lock) {
+    if (overlay.hidden) {
+      overlay.hidden = false;
+      document.body.classList.add('guest-gate-open');
+      const loginBtn = document.getElementById('guest-gate-login');
+      if (loginBtn) { try { loginBtn.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    const root = document.getElementById(rootId);
+    if (root && !root.inert) root.inert = true;
+    guestGateSetPaused(rootId, true);
+    guestGate.pausedFor = rootId;
+    return;
+  }
+  if (!overlay.hidden) {
+    overlay.hidden = true;
+    document.body.classList.remove('guest-gate-open');
+  }
+  if (guestGate.pausedFor) {
+    const resumeId = guestGate.pausedFor;
+    guestGate.pausedFor = null;
+    guestGateSetPaused(resumeId, false);
+  }
+  for (const id of GUEST_GAME_ROOTS) {
+    const root = document.getElementById(id);
+    if (root && root.inert) root.inert = false;
+  }
+}
+
+function guestGateLoop() {
+  const now = performance.now();
+  const rootId = guestGateVisibleRoot();
+  if (rootId !== guestGate.active) {
+    if (guestGate.active) guestGateSave();   // 게임을 닫는 순간까지 남은 시간을 기록해 둬요
+    guestGate.active = rootId;
+    guestGate.last = now;
+  }
+  const dt = Math.min(Math.max(0, now - guestGate.last), 500);
+  guestGate.last = now;
+  if (rootId && !state.user && !guestGateIsLocked()) {
+    const authModal = document.getElementById('auth-modal');
+    const paused = document.hidden || (authModal && !authModal.hidden);
+    if (!paused) {
+      guestGate.elapsed += dt;
+      if (guestGate.elapsed >= GUEST_GATE_LIMIT_MS) {
+        guestGate.elapsed = GUEST_GATE_LIMIT_MS;
+        guestGateSave();
+        guestGateApply();
+        return;
+      }
+      if (now - guestGate.savedAt >= 500) guestGateSave();
+    }
+  }
+  guestGateApply();
+}
+
+/* 게임을 연 직후 한 번 불러요 — 이미 30초를 다 썼으면 여는 즉시 잠겨요. */
+function guestGateKick() {
+  guestGate.active = guestGateVisibleRoot();
+  guestGate.last = performance.now();
+  guestGateApply();
+}
+
+function initGuestGate() {
+  const overlay = document.getElementById('guest-gate');
+  if (!overlay) return;
+  guestGateLoad();
+  const loginBtn = document.getElementById('guest-gate-login');
+  const closeBtn = document.getElementById('guest-gate-close');
+  if (loginBtn) loginBtn.addEventListener('click', () => openAuth('login'));
+  if (closeBtn) closeBtn.addEventListener('click', () => {
+    const id = guestGate.active;
+    if (!id) return;
+    const root = document.getElementById(id);
+    if (root) root.inert = false;   // 잠금(inert) 안에서도 닫기 버튼이 눌리도록 먼저 풀어요
+    const x = document.getElementById(id + '-close');
+    if (x) x.click();
+  });
+  /* 잠긴 동안 키 입력이 게임의 창·문서 리스너까지 닿지 않게 막아요.
+     로그인 모달이 위에 열려 있을 때는 모달 입력을 그대로 허용하고, 게이트 안 버튼 키는 아래 핸들러가 다뤄요. */
+  const blockKeys = e => {
+    if (overlay.hidden) return;
+    const authModal = document.getElementById('auth-modal');
+    if (authModal && !authModal.hidden) return;
+    if (overlay.contains(e.target)) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  };
+  window.addEventListener('keydown', blockKeys, true);
+  window.addEventListener('keyup', blockKeys, true);
+  window.addEventListener('keypress', blockKeys, true);
+  /* 게이트 안에서 난 키 이벤트는 여기서 전파를 끊어요(Esc·조작 키가 게임에 닿지 않게).
+     Tab은 열린 두 버튼 안에서만 돌고, Enter·Space는 버튼 기본 동작 그대로 눌려요. */
+  overlay.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      const items = [loginBtn, closeBtn].filter(Boolean);
+      if (items.length) {
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+    }
+    e.stopPropagation();
+  });
+  overlay.addEventListener('keyup', e => e.stopPropagation());
+  overlay.addEventListener('keypress', e => e.stopPropagation());
+  guestGate.timer = window.setInterval(guestGateLoop, 100);
+  window.addEventListener('pagehide', guestGateSave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guestGateSave(); });
+  guestGateApply();
+}
+
+/* 시험·확인용 읽기 전용 상태 */
+window.YM_GUEST_GATE = {
+  limit: GUEST_GATE_LIMIT_MS,
+  elapsed: () => guestGate.elapsed,
+  remaining: () => Math.max(0, GUEST_GATE_LIMIT_MS - guestGate.elapsed),
+  locked: () => guestGateIsLocked(),
+  active: () => guestGate.active,
+  pausedFor: () => guestGate.pausedFor,
+};
 
 /* ---------- 이벤트 ---------- */
 function bind() {
@@ -2846,6 +3029,7 @@ function bind() {
     if (!window.YM_MAMARUN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_MAMARUN.open({ onToast: toast });
     focusGameClose('mamarun');
+    guestGateKick();
   });
   const ssukCard = document.querySelector('[data-game="ssukssuk"]');
   if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
@@ -2854,12 +3038,14 @@ function bind() {
     if (!window.YM_SINSUPANG) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_SINSUPANG.open(spoonGameOptions('pang'));
     focusGameClose('sinsupang');
+    guestGateKick();
   });
   const moaCard = document.querySelector('[data-game="ssukssukmoa"]');
   if (moaCard) moaCard.addEventListener('click', () => {
     if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_SINSUMOA.open(spoonGameOptions('bangbang'));
     focusGameClose('sinsumoa');
+    guestGateKick();
   });
   const battleCard = document.querySelector('[data-game="ssukssukbattle"]');
   if (battleCard) battleCard.addEventListener('click', openBobbleBattle);
@@ -2868,6 +3054,7 @@ function bind() {
     if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_BOBBLE.open(spoonGameOptions('bobble'));
     focusGameClose('bobble');
+    guestGateKick();
   });
 
   /* 이런것도 있어요! */
@@ -5525,6 +5712,7 @@ function bindAdmin() {
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
+  initGuestGate();
   bindMypage();
   bindFeedback();
   bindAdmin();

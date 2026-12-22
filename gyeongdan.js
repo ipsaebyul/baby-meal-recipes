@@ -2853,6 +2853,16 @@
     close: closeGame,
     isOpen: function () { return !!opened && el.root && !el.root.hidden; },
     localBest: localBest,
+    /* v155 — 비로그인 체험 게이트가 잠글 때 멈추고, 풀릴 때 이어 갑니다 */
+    setPaused: function (on) {
+      if (!opened) { return; }
+      if (on) { pause(); return; }
+      if (S && S.running && !S.over && (!el.sheet || el.sheet.hidden)) {
+        if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+        lastT = 0;
+        raf = window.requestAnimationFrame(frame);
+      }
+    },
     /* 테스트용 — 화면에는 나오지 않습니다. */
     _debug: {
       /* 시험·스크린샷용 — 한 단계를 큰 캔버스에 그려 data URL 로 돌려줍니다 */

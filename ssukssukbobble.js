@@ -226,6 +226,7 @@
 
   var opts = {};
   var S = null;
+  var gatePaused = false;   /* v155 — 비로그인 체험 게이트가 잠근 동안 판을 멈춥니다 */
 
   /** 지금 판에서 나올 수 있는 구슬 종류 수 — 내려온 줄 수(쏜 발 수 ÷ 줄 간격)로 정합니다 */
   /** 내려오기 바로 한 발 전인가 */
@@ -1041,6 +1042,7 @@
 
   function tick(ts) {
     if (!S.running) { return; }
+    if (gatePaused) { S.lastTs = 0; S.raf = requestAnimationFrame(tick); return; }
     if (opts.autoLobby && el.sheet && !el.sheet.hidden) { S.lastTs = 0; S.raf = requestAnimationFrame(tick); return; }
     if (!S.lastTs) { S.lastTs = ts; }
     var dt = Math.min(0.05, (ts - S.lastTs) / 1000);
@@ -1681,6 +1683,7 @@
   }
 
   window.YM_BOBBLE = { open: open, close: close,
+    setPaused: function (on) { gatePaused = !!on; if (S) { S.lastTs = 0; } },   /* v155 — 비로그인 체험 게이트 */
     isBattle: function () { return !!(S && S.battle); },
     openBattle: function () { loadBattle(true); } };
 })();

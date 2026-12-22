@@ -3210,3 +3210,86 @@ body.nx-drawer-on { overflow: hidden; }
 .adm-kickbtn:not([disabled]):active { transform: scale(.97); }
 .adm-kickbtn[disabled] { opacity: .45; cursor: default; }
 @media (hover: hover) { .adm-kickbtn:not([disabled]):hover { background: #FFF1F2; } }
+
+/* ---------- v155: 비로그인 미니게임 30초 체험 게이트 ---------- */
+.g-gate {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(250, 244, 238, .86);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.g-gate[hidden] { display: none; }
+.g-gate__card {
+  margin: auto;
+  width: min(100%, 320px);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 26px 22px 18px;
+  border-radius: 26px;
+  border: 1px solid #EFE0D1;
+  background: linear-gradient(170deg, #FFFDF9 0%, #FAF4EE 100%);
+  box-shadow: 0 22px 48px -16px rgba(120, 84, 66, .32), inset 0 1px 0 rgba(255, 255, 255, .9);
+  text-align: center;
+  animation: g-gate-pop .24s cubic-bezier(.2, .8, .3, 1) both;
+}
+@keyframes g-gate-pop {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+.g-gate__badge {
+  display: grid; place-items: center;
+  width: 56px; height: 56px; margin-bottom: 12px;
+  border-radius: 20px;
+  background: #FBEDE8;
+  box-shadow: inset 0 0 0 1px rgba(201, 117, 127, .18);
+}
+.g-gate__badge svg { width: 30px; height: 30px; display: block; }
+.g-gate__eyebrow {
+  display: inline-block; margin: 0 0 9px;
+  padding: 4px 11px; border-radius: 999px;
+  background: #FBEDE8; color: #B26B76;
+  font-size: 11.5px; font-weight: 700; line-height: 1.4; letter-spacing: -.01em;
+}
+.g-gate__title {
+  margin: 0 0 8px;
+  font-size: 19px; font-weight: 800; line-height: 1.42; letter-spacing: -.025em;
+  color: #5B3F36; word-break: keep-all;
+}
+.g-gate__desc {
+  margin: 0 0 18px;
+  font-size: 13px; font-weight: 500; line-height: 1.62; letter-spacing: -.01em;
+  color: #8B6F62; word-break: keep-all;
+}
+.g-gate__login, .g-gate__close {
+  width: 100%; min-height: 48px; padding: 0 16px;
+  border-radius: 14px;
+  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background-color .18s ease, border-color .18s ease;
+}
+.g-gate__login {
+  margin-bottom: 8px;
+  border: 0;
+  background: #C9757F; color: #FFFFFF;
+  box-shadow: 0 12px 22px -14px rgba(201, 117, 127, .95);
+}
+.g-gate__login:active { background: #9E626C; transform: scale(.985); }
+.g-gate__close {
+  border: 1px solid #EAD4C6;
+  background: #FFF8F2; color: #9E626C;
+}
+.g-gate__close:active { background: #F7EAE0; transform: scale(.985); }
+.g-gate__login:focus-visible, .g-gate__close:focus-visible { outline: 2px solid #C9757F; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .g-gate__login:hover { background: #BE6A75; }
+  .g-gate__close:hover { background: #F9EEE5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-gate__card { animation: none; }
+}
+/* 게이트가 떠 있을 때 그 위에 뜨는 로그인·재설정 모달과 토스트는 게임(z 80)·게이트(z 90)보다 위로 */
+body.guest-gate-open #auth-modal,
+body.guest-gate-open #reset-modal,
+body.guest-gate-open #recovery-modal { z-index: 92; }
+body.guest-gate-open #toast { z-index: 95; }

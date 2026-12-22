@@ -146,6 +146,7 @@
   var spritesAsked = false;
 
   var S = null;
+  var gatePaused = false;   /* v155 — 비로그인 체험 게이트가 잠근 동안 판을 멈춥니다 */
 
   /* 세계 좌표 — x: -1(왼쪽 끝)~1(오른쪽 끝), z: 엄마 앞으로의 거리(0이 엄마),
      y: 땅 위 높이. 화면에는 원근으로 옮겨 그립니다. */
@@ -409,6 +410,7 @@
 
   function tick(ts) {
     if (!S.running) { return; }
+    if (gatePaused) { S.lastTs = 0; S.raf = requestAnimationFrame(tick); return; }
     if (!S.lastTs) { S.lastTs = ts; }
     var dt = Math.min(0.05, (ts - S.lastTs) / 1000);
     S.lastTs = ts;
@@ -788,7 +790,9 @@
     open: open,
     close: close,
     localBest: localBest,
-    isOpen: function () { return !!el.root && !el.root.hidden; }
+    isOpen: function () { return !!el.root && !el.root.hidden; },
+    /* v155 — 비로그인 체험 게이트가 잠글 때 멈추고, 풀릴 때 이어 갑니다 */
+    setPaused: function (on) { gatePaused = !!on; if (S) { S.lastTs = 0; } }
   };
 
   /* 검증용 — 로컬 시험에서만 씁니다 (화면에는 나오지 않음) */
