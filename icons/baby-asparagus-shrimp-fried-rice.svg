@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="새우와 아스파라거스가 올려진 볶음밥">
+<rect width="400" height="260" rx="28" fill="#fffbf0"/><circle cx="200" cy="129" r="117" fill="#e8eed0"/>
+<ellipse cx="200" cy="217" rx="133" ry="21" fill="#cdd5aa"/><ellipse cx="200" cy="192" rx="132" ry="45" fill="#fff5d7" stroke="#9d936b" stroke-width="5"/><ellipse cx="200" cy="193" rx="105" ry="30" fill="#efe4b7"/>
+<path d="M113 173q9-30 26-36 9-33 37-36 10-16 30-15 30 1 38 23 26 6 33 37 22 7 23 31-75 49-187-4z" fill="#f6d991" stroke="#b9955d" stroke-width="5"/>
+<path d="M137 167l10 3m13-27 13 2m-10 35 14 1m32-53 10 5m19 41 12-1m14-11 10 5m-65 21 11-2m-30-67 8-4" fill="none" stroke="#ffefd2" stroke-width="5" stroke-linecap="round"/>
+<g fill="#e78567"><rect x="159" y="153" width="12" height="9" rx="3" transform="rotate(-13 165 156)"/><rect x="217" y="154" width="12" height="9" rx="3" transform="rotate(14 224 158)"/><rect x="253" y="182" width="10" height="7" rx="3"/></g>
+<path d="M171 140q-5-26 19-38 24-10 43 12 10 13 6 22-10 15-22 7-5-3-7-11-5-8-14-4-5 3-7 11-8 8-18 1z" fill="#ee997e" stroke="#a75e4d" stroke-width="4"/><path d="M183 112l9 14m9-24 2 24m15-17-8 20m20-13-15 17m23-3-15 5" stroke="#f8c2a7" stroke-width="3" stroke-linecap="round"/><path d="M177 134l-15 4 4 12 19-10" fill="#ea8c74" stroke="#a75e4d" stroke-width="3" stroke-linejoin="round"/>
+<g stroke="#5f9157" stroke-width="8" stroke-linecap="round"><path d="M243 157l22-25"/><path d="M146 184l18-11"/></g><path d="M261 138l6-14 6 1-5 13m-113 39 11-9 5 3-12 10" fill="#79ab61"/>
+<g fill="#6b5238"><circle cx="186" cy="172" r="3"/><circle cx="207" cy="172" r="3"/></g><path d="M192 177q5 6 10 0" fill="none" stroke="#6b5238" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M163 84q-8-9 1-20t0-15m42 26q-9-10 0-20t1-15m33 46q-8-9 0-19t0-15" fill="none" stroke="#a8ab7d" stroke-width="4" stroke-linecap="round"/><path d="M91 111h15m-8-8v16m201-6h15m-7-8v16" stroke="#d5a55f" stroke-width="4" stroke-linecap="round"/>
+</svg>
