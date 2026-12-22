@@ -200,7 +200,7 @@ body {
 .badge-cat { background: #F0D5D7; color: #7C434C; }
 .badge-ex { background: var(--chip-bg); color: var(--chip-ink); }
 
-.note { font-size: 0.83rem; font-weight: 600; }
+.note { font-size: 0.83rem; font-weight: 600; word-break: keep-all; overflow-wrap: break-word; }
 .note-ok { color: var(--ok-ink); }
 .note-almost { color: var(--almost-ink); }
 .note-miss { color: var(--miss-ink); font-weight: 500; }
@@ -210,23 +210,43 @@ body {
 .fridge-recipes .card-art { flex-basis: 64px; }
 .fridge-recipes .card-art img { width: 64px; height: 64px; }
 
-/* 페이지 이동 */
-.pager { display: flex; align-items: center; justify-content: center; gap: 0.35rem; margin: 0.9rem 0 0.4rem; }
+/* 페이지 이동 — 390px·360px 폭에서도 좌우 여백 안에 들어오도록 원형 버튼 지름·간격 조정 (v156) */
+.pager {
+  display: flex; align-items: center; justify-content: center; flex-wrap: nowrap;
+  gap: 4px; max-width: 100%; margin: 0.9rem auto 0.4rem; padding: 0 2px;
+}
 .pager:empty { display: none; }
 .pager-btn {
-  min-width: 44px; min-height: 44px;
+  position: relative; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; min-width: 34px; min-height: 34px;
+  padding: 0;
   border: 1.5px solid var(--border);
   border-radius: 999px;
   background: var(--card);
   color: var(--ink);
-  font-size: 0.88rem; font-weight: 700;
+  font-size: 0.86rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: transform 100ms cubic-bezier(.23,1,.32,1);
+}
+/* 보이는 원은 작아도 손가락으로 누르기 편하게 세로 터치 영역만 44px 로 확장 */
+.pager-btn::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 44px;
 }
 .pager-btn:active { transform: scale(.97); }
 .pager-btn.cur { background: var(--btn-bg); border-color: var(--btn-bg); color: #fff; }
 .pager-btn:disabled { opacity: 0.35; cursor: default; }
-.pager-dots { color: var(--ink-soft); padding: 0 0.15rem; }
+.pager-dots { flex: 0 0 auto; color: var(--ink-soft); padding: 0; font-size: 0.88rem; line-height: 1; }
+@media (max-width: 360px) {
+  .pager { gap: 4px; padding: 0; }
+  .pager-btn { width: 29px; height: 29px; min-width: 29px; min-height: 29px; font-size: 0.78rem; }
+  .pager-dots { font-size: 0.8rem; }
+}
+@media (max-width: 320px) {
+  .pager { gap: 3px; }
+  .pager-btn { width: 26px; height: 26px; min-width: 26px; min-height: 26px; font-size: 0.74rem; }
+  .pager-dots { font-size: 0.76rem; }
+}
 
 .empty { color: var(--ink-soft); font-size: 0.9rem; padding: 1rem 0; }
 
@@ -275,7 +295,7 @@ body {
   background: var(--almost-bg);
 }
 .cookbox-ok { border-color: #BFDCCB; background: var(--ok-bg); }
-.cookbox p { font-size: 0.9rem; margin-bottom: 0.55rem; }
+.cookbox p { font-size: 0.9rem; margin-bottom: 0.55rem; word-break: keep-all; overflow-wrap: break-word; }
 
 /* 토스트 */
 #toast {
