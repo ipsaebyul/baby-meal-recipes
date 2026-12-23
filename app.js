@@ -65,6 +65,13 @@ const state = {
   adminMembersToken: 0,
   adminDetailToken: 0,
   adminReturnFocus: null,
+  /* 일일 방문자 카드 (v160 — 익명 방문 집계, visit-stats.sql) */
+  adminVisits: null,
+  adminVisitsLoading: false,
+  adminVisitsError: false,
+  adminVisitsMissing: false,
+  adminVisitsRange: 7,     // 7 | 14
+  adminVisitsToken: 0,
 };
 
 window.nyamAppUpdateBusy = () => state.authBusy || state.favoritePending.size > 0;
@@ -4836,6 +4843,12 @@ function adminResetState() {
   state.adminMembersToken += 1;
   state.adminDetailToken += 1;
   state.adminReturnFocus = null;
+  state.adminVisits = null;
+  state.adminVisitsLoading = false;
+  state.adminVisitsError = false;
+  state.adminVisitsMissing = false;
+  state.adminVisitsRange = 7;
+  state.adminVisitsToken += 1;
   clearTimeout(adminSearchTimer);
 }
 
@@ -4969,6 +4982,223 @@ function adminErrorHtml() {
   </div>`;
 }
 
+/* ---------- v160: 📊 일일 방문자 카드 (운영진 관리 상단 · 익명 집계) ---------- */
+const ADMIN_VISIT_SOURCE_META = {
+  threads: { label: '스레드', dot: '#C98F7A' },
+  instagram: { label: '인스타그램', dot: '#D98E9F' },
+  naver_blog: { label: '네이버 블로그', dot: '#8FC3A6' },
+  naver: { label: '네이버', dot: '#9BC4B4' },
+  kakao: { label: '카카오', dot: '#F1CE86' },
+  google: { label: '구글', dot: '#A9C3E3' },
+  direct: { label: '직접 유입', dot: '#D8BF9F' },
+  other: { label: '기타', dot: '#C9BFB5' },
+};
+
+function adminVisitTodayKey() {
+  const p = adminKstParts(new Date());
+  return p ? `${p.y}-${p.m}-${p.d}` : '';
+}
+
+function adminVisitDateParts(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ''));
+  if (!m) return { mmdd: String(dateStr || ''), day: '', dow: '' };
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return { mmdd: `${m[2]}.${m[3]}`, day: m[3], dow: '일월화수목금토'[d.getUTCDay()] || '' };
+}
+
+function adminVisitChartNum(n) {
+  const v = adminNum(n);
+  if (v < 1000) return String(v);
+  if (v < 10000) return `${Math.round(v / 100) / 10}k`;
+  return `${Math.round(v / 1000)}k`;
+}
+
+function adminVisitsMissingHtml() {
+  return `<div class="adm-notice adm-visits__notice" role="status">
+    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.5 19.5v-5.2M12 19.5V9.2M18.5 19.5V4.5"/></svg></span>
+    <p class="adm-notice__txt">📊 SQL 적용 대기 중 — Supabase에서 SQL을 실행하면 집계가 시작됩니다.</p>
+    <p class="adm-notice__sub">supabase/visit-stats.sql 파일을 SQL Editor에 붙여 넣고 실행해 주세요.</p>
+    <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-visits-refresh>다시 확인</button></div>
+  </div>`;
+}
+
+function adminVisitsErrorHtml() {
+  return `<div class="adm-notice adm-visits__notice" role="status">
+    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></span>
+    <p class="adm-notice__txt">방문자 집계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+    <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-visits-refresh>다시 시도</button></div>
+  </div>`;
+}
+
+function adminVisitsChartHtml(v, range) {
+  const daily = Array.isArray(v.daily) ? v.daily : [];
+  const list = range === 14 ? daily.slice(-14) : daily.slice(-7);
+  if (!list.length) return '<p class="adm-vempty">아직 그릴 방문 기록이 없어요.</p>';
+  const max = Math.max(1, ...list.map(d => adminNum(d.count)));
+  const todayKey = adminVisitTodayKey();
+  const summary = list.map(d => `${adminVisitDateParts(d.date).mmdd} ${adminNum(d.count)}명`).join(', ');
+  const cols = list.map(d => {
+    const c = adminNum(d.count);
+    const p = adminVisitDateParts(d.date);
+    const isToday = !!todayKey && d.date === todayKey;
+    const pct = c > 0 ? Math.max(6, Math.round((c / max) * 100)) : 0;
+    const showNum = range === 7 || c > 0;
+    const tip = `${p.mmdd}${p.dow ? ` (${p.dow})` : ''} · ${adminFmtNum(c)}명${isToday ? ' · 오늘' : ''}`;
+    return `<div class="adm-vcol${isToday ? ' is-today' : ''}${c === 0 ? ' is-zero' : ''}" title="${mpEsc(tip)}">
+        <span class="adm-vcol__n"${showNum ? '' : ' aria-hidden="true"'}>${showNum ? mpEsc(adminVisitChartNum(c)) : ''}</span>
+        <span class="adm-vcol__track"><span class="adm-vcol__bar" style="height:${pct}%"></span></span>
+        <span class="adm-vcol__d">${mpEsc(isToday ? '오늘' : (range === 14 ? (p.day || p.mmdd) : p.mmdd))}</span>
+      </div>`;
+  }).join('');
+  return `<div class="adm-vchart adm-vchart--${range}" role="img" aria-label="${mpEsc(`최근 ${list.length}일 일일 방문자 막대그래프. ${summary}`)}">${cols}</div>`;
+}
+
+function adminVisitsSourcesHtml(list) {
+  const rows = (Array.isArray(list) ? list : []).filter(r => r && r.source);
+  if (!rows.length) return '<p class="adm-vempty">최근 7일 동안 기록된 유입 경로가 없어요.</p>';
+  const chips = rows.map(r => {
+    const meta = ADMIN_VISIT_SOURCE_META[r.source] || ADMIN_VISIT_SOURCE_META.other;
+    return `<span class="adm-vsrc" role="listitem"><i class="adm-vsrc__dot" style="background:${meta.dot}" aria-hidden="true"></i>${mpEsc(meta.label)}<em>${adminFmtNum(r.count)}</em></span>`;
+  }).join('');
+  return `<div class="adm-vsources" role="list" aria-label="최근 7일 유입 경로">${chips}</div>`;
+}
+
+function adminVisitsBodyHtml(v) {
+  const today = adminNum(v.today);
+  const yest = adminNum(v.yesterday);
+  const diff = today - yest;
+  let deltaCls = 'is-same';
+  let deltaTxt = '어제와 같아요';
+  if (diff > 0) { deltaCls = 'is-up'; deltaTxt = `어제 대비 +${adminFmtNum(diff)}`; }
+  else if (diff < 0) { deltaCls = 'is-down'; deltaTxt = `어제 대비 −${adminFmtNum(Math.abs(diff))}`; }
+  const last7 = adminNum(v.last_7_total);
+  const avg = Math.round((last7 / 7) * 10) / 10;
+  const avgTxt = `하루 평균 ${Number.isInteger(avg) ? avg : avg.toFixed(1)}명`;
+  const range = state.adminVisitsRange === 14 ? 14 : 7;
+  const daily = Array.isArray(v.daily) ? v.daily : [];
+  const shown = range === 14 ? daily.slice(-14) : daily.slice(-7);
+  let peak = null;
+  shown.forEach(d => { if (adminNum(d.count) > (peak ? adminNum(peak.count) : 0)) peak = d; });
+  let peakNote = '';
+  if (range === 14 && peak) {
+    const pp = adminVisitDateParts(peak.date);
+    peakNote = `<p class="adm-vnote">가장 많았던 날은 <b>${mpEsc(pp.mmdd)}${pp.dow ? ` (${mpEsc(pp.dow)})` : ''}</b> · ${adminFmtNum(peak.count)}명이에요.</p>`;
+  }
+  return `<div class="adm-vstats">
+      <div class="adm-vstat">
+        <span class="adm-vstat__k">오늘 방문자</span>
+        <strong class="adm-vstat__v">${adminFmtNum(today)}<small>명</small></strong>
+        <span class="adm-vstat__sub ${deltaCls}" title="어제 ${adminFmtNum(yest)}명">${deltaTxt}</span>
+      </div>
+      <div class="adm-vstat">
+        <span class="adm-vstat__k">최근 7일 합계</span>
+        <strong class="adm-vstat__v">${adminFmtNum(last7)}<small>명</small></strong>
+        <span class="adm-vstat__sub">${avgTxt}</span>
+      </div>
+      <div class="adm-vstat">
+        <span class="adm-vstat__k">누적 방문</span>
+        <strong class="adm-vstat__v">${adminFmtNum(v.total_all)}<small>명</small></strong>
+        <span class="adm-vstat__sub">일 기준 · 하루 1번</span>
+      </div>
+    </div>
+    <div class="adm-vgrid">
+      <div class="adm-vblock">
+        <div class="adm-vblock__head">
+          <b>최근 ${range}일 방문 추이</b>
+          <div class="adm-vseg" role="group" aria-label="그래프 기간">
+            <button type="button" class="adm-vseg__btn${range === 7 ? ' is-on' : ''}" data-admin-visits-range="7" aria-pressed="${range === 7}">7일</button>
+            <button type="button" class="adm-vseg__btn${range === 14 ? ' is-on' : ''}" data-admin-visits-range="14" aria-pressed="${range === 14}">14일</button>
+          </div>
+        </div>
+        ${adminVisitsChartHtml(v, range)}
+        ${peakNote}
+      </div>
+      <div class="adm-vblock">
+        <div class="adm-vblock__head"><b>유입 경로</b><span>최근 7일</span></div>
+        ${adminVisitsSourcesHtml(v.sources_7d)}
+      </div>
+    </div>
+    <p class="adm-vfoot">같은 브라우저는 하루 1번만 세요. IP 주소·이름·이메일은 저장하지 않아요.</p>`;
+}
+
+function adminVisitsCardHtml() {
+  const loading = state.adminVisitsLoading;
+  let body;
+  if (state.adminVisitsMissing) body = adminVisitsMissingHtml();
+  else if (!state.adminVisits) body = state.adminVisitsError ? adminVisitsErrorHtml() : '<p class="adm-loading">방문자 집계를 불러오는 중이에요…</p>';
+  else body = adminVisitsBodyHtml(state.adminVisits) + (state.adminVisitsError ? adminVisitsErrorHtml() : '');
+  return `<section class="adm-visits" aria-labelledby="adm-visits-title"${loading ? ' aria-busy="true"' : ''}>
+    <header class="adm-visits__head">
+      <div class="adm-visits__title">
+        <h2 id="adm-visits-title">📊 일일 방문자</h2>
+        <p>쿠키·개인정보 없이 하루 1번, 익명으로 세어요</p>
+      </div>
+      <button type="button" class="adm-visits__refresh${loading ? ' is-busy' : ''}" data-admin-visits-refresh aria-label="방문자 새로고침"${loading ? ' disabled' : ''}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/><path d="M19.4 4.4v4.4h-4.4"/></svg>
+      </button>
+    </header>
+    ${body}
+  </section>`;
+}
+
+function renderAdminVisits() {
+  const host = document.getElementById('adm-visits');
+  if (!host) return;
+  host.innerHTML = adminVisitsCardHtml();
+}
+
+function adminNormalizeVisits(raw) {
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  return {
+    today: adminNum(o.today),
+    yesterday: adminNum(o.yesterday),
+    last_7_total: adminNum(o.last_7_total),
+    total_all: adminNum(o.total_all),
+    daily: (Array.isArray(o.daily) ? o.daily : []).map(d => ({
+      date: String((d && d.date) || ''),
+      count: adminNum(d && d.count),
+    })).filter(d => d.date),
+    sources_7d: (Array.isArray(o.sources_7d) ? o.sources_7d : []).map(s => ({
+      source: String((s && s.source) || 'other'),
+      count: adminNum(s && s.count),
+    })),
+  };
+}
+
+async function adminLoadVisits(force) {
+  if (!sb || !state.user || !state.isOperator) return;
+  if (state.adminVisitsLoading) return;
+  if (!force && state.adminVisits) return;
+  const uid = state.user.id;
+  const token = ++state.adminVisitsToken;
+  state.adminVisitsLoading = true;
+  state.adminVisitsError = false;
+  if (state.screen === 'admin') renderAdminVisits();
+  try {
+    const res = await sb.rpc('admin_get_visit_stats', { p_days: 14 });
+    if (state.user?.id !== uid || token !== state.adminVisitsToken) return;
+    if (res && res.error) {
+      if (fbIsMissingError(res.error)) {
+        state.adminVisitsMissing = true;
+        state.adminVisits = null;
+      } else {
+        state.adminVisitsError = true;
+      }
+      return;
+    }
+    state.adminVisits = adminNormalizeVisits(res && res.data);
+    state.adminVisitsMissing = false;
+    state.adminVisitsError = false;
+  } catch (e) {
+    if (state.user?.id === uid && token === state.adminVisitsToken) state.adminVisitsError = true;
+  } finally {
+    if (state.user?.id === uid && token === state.adminVisitsToken) {
+      state.adminVisitsLoading = false;
+      if (state.screen === 'admin') renderAdminVisits();
+    }
+  }
+}
+
 function adminMemberRowsHtml() {
   const list = state.adminMembers || [];
   if (!list.length) {
@@ -5099,6 +5329,7 @@ function renderAdmin() {
     </header>
     <div class="adm-page">
       <div class="adm-headline"><h1>운영진 관리</h1><p>회원·포인트·의견함을 탭에서 오가며 관리해요</p></div>
+      <div id="adm-visits"></div>
       <div class="adm-tabs" role="tablist" aria-label="운영진 관리 메뉴">
         <button class="adm-tab${state.adminTab === 'members' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'members'}" data-admin-tab="members">회원 목록</button>
         <button class="adm-tab${state.adminTab === 'points' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'points'}" data-admin-tab="points">포인트 내역</button>
@@ -5111,6 +5342,7 @@ function renderAdmin() {
       <section class="adm-msheet" role="dialog" aria-modal="true" aria-labelledby="adm-ms-title"></section>
     </div>`;
   renderAdminBody();
+  renderAdminVisits();
 }
 
 async function adminLoad(force) {
@@ -5168,6 +5400,7 @@ function adminEnter() {
   if (!state.user || !state.isOperator) return;
   if (!state.adminLoaded && !state.adminLoading) adminLoad();
   else if (state.adminTab === 'feedback' && !state.fbLoaded && !state.fbLoading) fbLoad();
+  adminLoadVisits(true);
 }
 
 async function adminLoadMembers() {
@@ -5667,6 +5900,17 @@ function bindAdmin() {
       return;
     }
     if (t.dataset.adminManage) { adminOpenDetail(t.dataset.adminManage); return; }
+    if (t.hasAttribute('data-admin-visits-refresh')) { adminLoadVisits(true); return; }
+    if (t.dataset.adminVisitsRange) {
+      const range = t.dataset.adminVisitsRange === '14' ? 14 : 7;
+      if (state.adminVisitsRange !== range) {
+        state.adminVisitsRange = range;
+        renderAdminVisits();
+        const next = root.querySelector(`.adm-vseg__btn[data-admin-visits-range="${range}"]`);
+        if (next) next.focus({ preventScroll: true });
+      }
+      return;
+    }
     if (t.hasAttribute('data-admin-retry')) { adminLoad(true); return; }
     if (t.hasAttribute('data-admin-detail-retry')) {
       if (state.adminDetailTarget) adminOpenDetail(state.adminDetailTarget);
@@ -5728,6 +5972,58 @@ function bindAdmin() {
   if (kickSubmit) kickSubmit.addEventListener('click', submitKickMember);
 }
 
+/* ---------- v160: 익명 방문 기록 (IP·이메일·이름·쿠키 0) ---------- */
+const VISIT_KEY_STORAGE = 'nyam-visitor-key-v1';   // 기기에만 저장하는 익명 랜덤 번호
+const VISIT_LOG_FLAG = 'nyam-visit-logged-v1';     // 탭당 1번만 호출하기 위한 sessionStorage 표시
+
+function visitNewKey() {
+  try {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+  } catch (e) {}
+  const rnd = () => Math.random().toString(36).slice(2, 12);
+  return `nyam-${Date.now().toString(36)}-${rnd()}${rnd()}`;
+}
+
+function visitGetKey() {
+  let key = '';
+  try { key = localStorage.getItem(VISIT_KEY_STORAGE) || ''; } catch (e) {}
+  if (/^[A-Za-z0-9_-]{8,64}$/.test(key)) return key;
+  key = visitNewKey();
+  try { localStorage.setItem(VISIT_KEY_STORAGE, key); } catch (e) {}
+  return key;
+}
+
+/* 유입 도메인 분류 — SQL의 source 값과 같은 8가지 */
+function visitClassifyReferrer(ref) {
+  let host = '';
+  try { host = new URL(ref).hostname.toLowerCase(); } catch (e) { return 'direct'; }
+  if (!host) return 'direct';
+  if (/^(www\.)?nyamkong\.com$/.test(host) || host === 'nyamkong.pages.dev' || host === 'ipsaebyul.github.io' ||
+      host === 'localhost' || host === '127.0.0.1') return 'direct';
+  if (/(^|\.)threads\.(net|com)$/.test(host)) return 'threads';
+  if (/(^|\.)instagram\.com$/.test(host)) return 'instagram';
+  if (/(^|\.)blog\.naver\.com$/.test(host)) return 'naver_blog';
+  if (/(^|\.)naver\.(com|me)$/.test(host)) return 'naver';
+  if (/(^|\.)kakao\.com$/.test(host) || /(^|\.)kakaocorp\.com$/.test(host)) return 'kakao';
+  if (/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host) || host === 'google.com') return 'google';
+  return 'other';
+}
+
+/* 페이지 로드 때 1번(탭당 1번) 호출하고, 실패해도 화면에는 아무 영향이 없어요. */
+function logSiteVisit() {
+  if (!sb) return;
+  try {
+    if (navigator.globalPrivacyControl === true) return;  // 추적 거부 신호는 존중해요
+    if (sessionStorage.getItem(VISIT_LOG_FLAG) === '1') return;
+    sessionStorage.setItem(VISIT_LOG_FLAG, '1');
+  } catch (e) { /* 저장소를 못 쓰면 이번 로드에서 한 번만 기록해요 */ }
+  try {
+    const key = visitGetKey();
+    const source = visitClassifyReferrer(document.referrer || '');
+    Promise.resolve(sb.rpc('log_site_visit', { p_visitor_key: key, p_source: source })).catch(() => {});
+  } catch (e) { /* visit-stats.sql 적용 전·오프라인에서도 콘솔 오류 없이 조용히 넘어가요 */ }
+}
+
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
@@ -5735,6 +6031,7 @@ Promise.resolve().then(() => {
   bindMypage();
   bindFeedback();
   bindAdmin();
+  logSiteVisit();
   renderFeedback();
   renderFilters();
   renderList();
