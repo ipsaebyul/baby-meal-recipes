@@ -5973,8 +5973,10 @@ function bindAdmin() {
 }
 
 /* ---------- v160: 익명 방문 기록 (IP·이메일·이름·쿠키 0) ---------- */
-const VISIT_KEY_STORAGE = 'nyam-visitor-key-v1';   // 기기에만 저장하는 익명 랜덤 번호
-const VISIT_LOG_FLAG = 'nyam-visit-logged-v1';     // 탭당 1번만 호출하기 위한 sessionStorage 표시
+const VISIT_KEY_STORAGE = 'nyam-visitor-key-v1';        // 기기에만 저장하는 익명 랜덤 번호
+const VISIT_LOG_FLAG = 'nyam-visit-logged-v1';          // 탭당 1번만 호출하기 위한 sessionStorage 표시
+const VISIT_MISSING_STORAGE = 'nyam-visit-rpc-missing-v1'; // SQL 적용 전(404) 확인 시 30분 동안 재시도 건너뛰기
+const VISIT_MISSING_COOLDOWN = 30 * 60 * 1000;
 
 function visitNewKey() {
   try {
@@ -6009,18 +6011,33 @@ function visitClassifyReferrer(ref) {
   return 'other';
 }
 
+/* 방문 기록 RPC 결과 반영 — SQL 적용 전(미존재)이면 30분간 재시도하지 않아요. */
+function visitMarkRpcState(res) {
+  try {
+    if (res && res.error && fbIsMissingError(res.error)) {
+      localStorage.setItem(VISIT_MISSING_STORAGE, String(Date.now()));
+    } else if (res && !res.error) {
+      localStorage.removeItem(VISIT_MISSING_STORAGE);
+    }
+  } catch (e) {}
+}
+
 /* 페이지 로드 때 1번(탭당 1번) 호출하고, 실패해도 화면에는 아무 영향이 없어요. */
 function logSiteVisit() {
   if (!sb) return;
   try {
     if (navigator.globalPrivacyControl === true) return;  // 추적 거부 신호는 존중해요
+    const missingAt = Number(localStorage.getItem(VISIT_MISSING_STORAGE) || 0);
+    if (missingAt && Date.now() - missingAt < VISIT_MISSING_COOLDOWN) return;
     if (sessionStorage.getItem(VISIT_LOG_FLAG) === '1') return;
     sessionStorage.setItem(VISIT_LOG_FLAG, '1');
   } catch (e) { /* 저장소를 못 쓰면 이번 로드에서 한 번만 기록해요 */ }
   try {
     const key = visitGetKey();
     const source = visitClassifyReferrer(document.referrer || '');
-    Promise.resolve(sb.rpc('log_site_visit', { p_visitor_key: key, p_source: source })).catch(() => {});
+    Promise.resolve(sb.rpc('log_site_visit', { p_visitor_key: key, p_source: source }))
+      .then(visitMarkRpcState)
+      .catch(() => {});
   } catch (e) { /* visit-stats.sql 적용 전·오프라인에서도 콘솔 오류 없이 조용히 넘어가요 */ }
 }
 
