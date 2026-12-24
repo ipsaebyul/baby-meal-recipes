@@ -2198,6 +2198,8 @@ body.nx-drawer-on { overflow: hidden; }
   .home-mom__text { width: 50%; padding-right: 20px; }
   .home-mom__title { font-size: 17px; }
   .home-mom__sub { font-size: 12px; }
+  /* v168: 모바일(≤560px)에서만 "아이 한 숟가락," 뒤에 줄바꿈 — 561px 이상은 한 줄 유지 */
+  .home-mom__br { display: none; }
 }
 @media (max-width: 360px) {
   .home-hero { min-height: 174px; }

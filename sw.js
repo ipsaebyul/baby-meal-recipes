@@ -1,10 +1,10 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v167-mom-meal-banner';
+const CACHE = 'baby-meal-v168-mom-banner-linebreak';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
-  './style.css?v=167-mom-meal-banner',
+  './style.css?v=168-mom-banner-linebreak',
   './mykitchen.css?v=166-my-kitchen-fridge-back',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
