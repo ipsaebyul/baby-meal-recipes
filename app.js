@@ -1582,6 +1582,24 @@ function ingredientPartnerUrl(name, recipeId) {
   if (key === '깐메추리알') return "https://link.coupang.com/a/jEcDOLC8bI";
   if (key === '다시마맛간장' && recipeId === 'baby-cabbage-tuna-pot-rice') return "https://link.coupang.com/a/jEaw5AJZQG";
   if (key === '멸치다시마육수' && recipeId === 'baby-cabbage-tuna-pot-rice') return "https://link.coupang.com/a/jEaAtMQsA8";
+  if (key === "건대추") return "https://link.coupang.com/a/jJR15GVoR2";
+  if (key === "파프리카") return "https://link.coupang.com/a/jJR4wqIs1Y";
+  if (key === "옥수수콘") return "https://link.coupang.com/a/jJR7JwLzFc";
+  if (key === "딸기") return "https://link.coupang.com/a/jJR8U75DS8";
+  if (key === "샤인머스캣") return "https://link.coupang.com/a/jJSbTzhcPs";
+  if (key === "그릭요거트") return "https://link.coupang.com/a/jJSdD2jGvY";
+  if (key === "식빵") return "https://link.coupang.com/a/jJSjHnQgnI";
+  if (key === "토마토소스") return "https://link.coupang.com/a/jJSlufR6yq";
+  if (key === "올리브") return "https://link.coupang.com/a/jJSmEROgjl";
+  if (key === "대게살" && recipeId === "baby-crab-rice-porridge") return "https://link.coupang.com/a/jJSu9MufSK";
+  if (key === "크래미") return "https://link.coupang.com/a/jJSrf5yoIC";
+  if (key === "팽이버섯") return "https://link.coupang.com/a/jJSwmtapBk";
+  if (key === "올리고당") return "https://link.coupang.com/a/jJSxowRSnI";
+  if (key === "봄동") return "https://link.coupang.com/a/jJSykF26Ds";
+  if (key === "아스파라거스") return "https://link.coupang.com/a/jJSBEqcFgG";
+  if (key === "매실청") return "https://link.coupang.com/a/jJSCZY1tRY";
+  if (key === "백간장") return "https://link.coupang.com/a/jJSKNHx7cG";
+  if (key === "통후추") return "https://link.coupang.com/a/jJSMgXwDsr";
   if (key === '쌀가루') return "https://link.coupang.com/a/jCcLtIZMaa";
   if (key === '애호박') return 'https://link.coupang.com/a/jsUXededP2';
   if (key === '새우' || key === '새우살') return 'https://link.coupang.com/a/jsUZ9XbwwS';
@@ -1654,9 +1672,10 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
     link.href = external || affiliate || plain || ingredientShoppingUrl(name);
     link.target = '_blank';
     link.rel = affiliate && !external ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-    const label = external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : (!affiliate && plain ? `${name} (${name === '배도라지즙' ? '조리용 · ' : ''}쿠팡 일반)` : name));
+    const isCrabSubstitute = recipeId === "baby-crab-rice-porridge" && name === "대게살" && !!affiliate;
+    const label = isCrabSubstitute ? "붉은대게살(홍게) · 대체 재료" : external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : (!affiliate && plain ? `${name} (${name === '배도라지즙' ? '조리용 · ' : ''}쿠팡 일반)` : name));
     link.textContent = label;
-    link.setAttribute('aria-label', `${(external && recipeId === 'jidori-udon') || (!affiliate && plain) ? label : name}, ${external ? '네이버에서 상품 보기' : (!affiliate && plain ? '쿠팡에서 상품 보기' : '쿠팡에서 찾기')} (새 탭)`);
+    link.setAttribute('aria-label', `${isCrabSubstitute || (external && recipeId === 'jidori-udon') || (!affiliate && plain) ? label : name}, ${external ? '네이버에서 상품 보기' : (!affiliate && plain ? '쿠팡에서 상품 보기' : '쿠팡에서 찾기')} (새 탭)`);
     item.append(link);
     links.append(item);
   }

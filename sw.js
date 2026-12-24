@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v163-my-kitchen-prices';
+const CACHE = 'baby-meal-v164-recipe-partners';
 const SHELL = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=163-my-kitchen-prices',
+  './app.js?v=164-recipe-partners',
   './mykitchen.js?v=163-my-kitchen-prices',
   './update.js?v=1',
   './mamarun.js?v=5',
