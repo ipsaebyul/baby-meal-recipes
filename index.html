@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css?v=163-my-kitchen-prices">
-<link rel="stylesheet" href="mykitchen.css?v=163-my-kitchen-prices">
+<link rel="stylesheet" href="mykitchen.css?v=166-my-kitchen-fridge-back">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -454,18 +454,18 @@
       </div>
     </section>
 
-    <!-- 화면 1-2: 마이 키친 (v162 — 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔) -->
+    <!-- 화면 1-2: 마이 키친 (v166 — 상단 「← 냉장고」 버튼 · 꾸미기 · 옷장 · 아이템샵) -->
     <section id="screen-mykitchen" class="screen screen--mk" aria-label="마이 키친">
       <div class="mk-head">
-        <div class="mk-head__col">
-          <button type="button" class="mk-crumb" id="mk-back">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg>우리집 냉장고
+        <div class="mk-head__bar">
+          <button type="button" class="mk-back" id="mk-back" aria-label="우리집 냉장고로 돌아가기">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg><span>냉장고</span>
           </button>
-          <h2 class="mk-title">마이 키친
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-kitchen"/></svg>
-          </h2>
+          <span class="mk-pt" id="mk-points" aria-label="보유 포인트"><svg aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg><b id="mk-points-num">1,240</b>P</span>
         </div>
-        <span class="mk-pt" id="mk-points" aria-label="보유 포인트"><svg aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg><b id="mk-points-num">1,240</b>P</span>
+        <h2 class="mk-title">마이 키친
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-kitchen"/></svg>
+        </h2>
       </div>
 
       <!-- 마이 키친 | 아이템샵 전환 탭 -->
@@ -1484,9 +1484,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v165-banana-partner" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v166-my-kitchen-fridge-back" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=163-my-kitchen-prices"></script>
+<script src="mykitchen.js?v=166-my-kitchen-fridge-back"></script>
 <script src="app.js?v=165-banana-partner"></script>
 </body>
 </html>
