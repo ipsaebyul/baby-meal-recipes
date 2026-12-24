@@ -26,7 +26,8 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=160-admin-visit-stats">
+<link rel="stylesheet" href="style.css?v=161-my-kitchen">
+<link rel="stylesheet" href="mykitchen.css?v=161-my-kitchen">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -147,6 +148,38 @@
   <symbol id="bms-ico-book" viewBox="0 0 24 24">
     <path d="M4.8 5.6c2.6-.8 5-.6 7.2.6 2.2-1.2 4.6-1.4 7.2-.6v12.4c-2.6-.8-5-.6-7.2.6-2.2-1.2-4.6-1.4-7.2-.6z" fill="#EAF1FB" stroke="#8FA6CC" stroke-width="1.2" stroke-linejoin="round"/>
     <path d="M12 6.2v12.4" stroke="#8FA6CC" stroke-width="1.2"/>
+  </symbol>
+</svg>
+<!-- 「마이 키친」 아이콘 심볼 (v161 — 시안 01~04 그대로) -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mk-ic-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.4v-8.6" fill="none" stroke="#3F7760" stroke-width="2" stroke-linecap="round"/>
+    <path d="M12 13.2c-.2-4.4-3.4-6.4-7.2-6.2.2 4 2.8 6.6 7.2 6.2z" fill="#9CCB8B"/>
+    <path d="M12 15c0-3.8 2.8-5.6 6.2-5.4-.2 3.4-2.4 5.7-6.2 5.4z" fill="#7DB98A"/>
+  </symbol>
+  <symbol id="mk-ic-check" viewBox="0 0 12 12">
+    <path d="M2.4 6.4 5 9l4.6-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="mk-ic-kitchen" viewBox="0 0 24 24">
+    <path d="M5.6 11h12.8v4.1a4.9 4.9 0 0 1-4.9 4.9H10.5a4.9 4.9 0 0 1-4.9-4.9z"/>
+    <path d="M4.3 11h15.4"/>
+    <path d="M9.5 11v-.5a2.5 2.5 0 0 1 5 0v.5"/>
+    <path d="M12 5.6v1.3"/>
+    <path d="M4.3 13.2H5.6M18.4 13.2h1.3"/>
+  </symbol>
+  <symbol id="mk-ic-bag" viewBox="0 0 24 24">
+    <path d="M6 8.5h12l-1 10.2a1.8 1.8 0 0 1-1.8 1.6H8.8A1.8 1.8 0 0 1 7 18.7z"/>
+    <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>
+  </symbol>
+  <symbol id="mk-ic-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4c-.9-.8-7.4-5.3-7.4-10 0-2.5 1.9-4.2 4.1-4.2 1.4 0 2.6.7 3.3 1.8.7-1.1 1.9-1.8 3.3-1.8 2.2 0 4.1 1.7 4.1 4.2 0 4.7-6.5 9.2-7.4 10z" fill="#EE9AA8" stroke="#C9657A" stroke-width="1.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="mk-ic-sparkle" viewBox="0 0 24 24">
+    <path d="M12 4.2c.7 4.3 2.3 5.9 6.6 6.6-4.3.7-5.9 2.3-6.6 6.6-.7-4.3-2.3-5.9-6.6-6.6 4.3-.7 5.9-2.3 6.6-6.6z"/>
+    <path d="M18.4 15.2c.3 1.7 1 2.4 2.7 2.7-1.7.3-2.4 1-2.7 2.7-.3-1.7-1-2.4-2.7-2.7 1.7-.3 2.4-1 2.7-2.7z"/>
+  </symbol>
+  <symbol id="mk-ic-move" viewBox="0 0 24 24">
+    <path d="M12 3.5v17M3.5 12h17M12 3.5 9.8 5.7M12 3.5l2.2 2.2M12 20.5l-2.2-2.2M12 20.5l2.2-2.2M3.5 12l2.2-2.2M3.5 12l2.2 2.2M20.5 12l-2.2-2.2M20.5 12l-2.2 2.2"/>
   </symbol>
 </svg>
 <div id="app">
@@ -364,13 +397,17 @@
     <section id="screen-fridge" class="screen">
       <!-- v158: 제목 아코디언(기본 접힘) — 제목/안내 배지를 누르면 설명 펼침 -->
       <div class="fridge-head">
-        <button type="button" id="fridge-title-toggle" class="fridge-title-toggle" aria-expanded="false" aria-controls="fridge-desc-panel">
-          <span class="screen-title fridge-title-toggle__label" role="heading" aria-level="2">우리집 냉장고</span>
-          <span class="fridge-title-toggle__badge">
-            <span class="fridge-title-toggle__badge-text">안내</span>
-            <svg class="fridge-title-toggle__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.2 8 10.2 12 6.2"/></svg>
-          </span>
-        </button>
+        <div class="fridge-head__row">
+          <button type="button" id="fridge-title-toggle" class="fridge-title-toggle" aria-expanded="false" aria-controls="fridge-desc-panel">
+            <span class="screen-title fridge-title-toggle__label" role="heading" aria-level="2">우리집 냉장고</span>
+            <span class="fridge-title-toggle__badge">
+              <span class="fridge-title-toggle__badge-text">안내</span>
+              <svg class="fridge-title-toggle__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.2 8 10.2 12 6.2"/></svg>
+            </span>
+          </button>
+          <span class="mk-pt" id="mk-fridge-points" aria-label="마이 키친 포인트"><svg aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg><b id="mk-fridge-points-num">1,240</b>P</span>
+        </div>
+        <p class="fridge-sub">포인트로 꾸민 우리 아기 냉장고</p>
         <div id="fridge-desc-panel" class="fridge-desc-panel" aria-hidden="true" inert>
           <div class="fridge-desc-panel__inner">
             <p>냉장고에 있는 재료를 넣어두면, 지금 만들 수 있는 레시피를 알려드려요. 로그인하면 계정에 저장돼서 폰·컴퓨터 어디서든 똑같이 볼 수 있어요.</p>
@@ -378,11 +415,21 @@
         </div>
       </div>
 
-      <!-- v158: 세이지 민트 부엌 배너 (로그인 전/후 모두 노출) -->
-      <button type="button" id="fridge-banner" class="fridge-banner" aria-label="마이 키친 — 준비 중이에요">
-        <img src="assets/fridge_kitchen_banner.webp?v=158-fridge-mykitchen" alt="" width="1024" height="439" decoding="async">
-        <span class="fridge-banner__label" aria-hidden="true">우리집 부엌</span>
-        <span class="fridge-banner__cta" aria-hidden="true">마이 키친 ›</span>
+      <!-- v161: 「마이 키친」 미니 프리뷰 배너 (2.33:1) — 실제 아바타가 보이고 누르면 마이 키친으로 -->
+      <button type="button" id="fridge-banner" class="mk-banner" aria-label="우리 아기 마이 키친 꾸미기 — 마이 키친으로 이동">
+        <img class="mk-banner__scene" id="mk-banner-scene" src="assets/mykitchen/banner/bg_greenhouse.webp" alt="" decoding="async">
+        <span class="mk-banner__ava mk-ava is-sit" id="mk-banner-ava" aria-hidden="true">
+          <span class="mk-ava__shadow"></span>
+          <img class="mk-ava__layer mk-ava__body" data-layer="body" src="assets/mykitchen/parts/outfit_10_ivory_knit_set_sit.webp" alt="">
+          <img class="mk-ava__layer mk-ava__hair" data-layer="hair" src="assets/mykitchen/parts/hair_00_basic_short.webp" alt="">
+          <img class="mk-ava__layer mk-ava__face" data-layer="face" src="assets/mykitchen/parts/face_01_smile.webp" alt="">
+        </span>
+        <span class="mk-banner__name" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mk-ic-heart"/></svg>우리 아기</span>
+        <span class="mk-banner__chip" aria-hidden="true">
+          <svg class="mk-house" viewBox="0 0 24 24"><path d="M4.2 11.2 12 5l7.8 6.2"/><path d="M6.4 10.4V19h11.2v-8.6"/><path d="M10.2 19v-4.6h3.6V19"/></svg>
+          마이 키친 꾸미기
+          <svg class="mk-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
       </button>
 
       <!-- 로그인 전 안내 -->
@@ -404,6 +451,52 @@
         <div id="fridge-summary" class="fridge-summary"></div>
         <div id="fridge-recipes" class="recipe-list fridge-recipes"></div>
         <button type="button" id="goto-recipes" class="btn btn-ghost">전체 레시피 보러 가기 →</button>
+      </div>
+    </section>
+
+    <!-- 화면 1-2: 마이 키친 (v161 — 꾸미기 · 옷장 · 아이템샵) -->
+    <section id="screen-mykitchen" class="screen screen--mk" aria-label="마이 키친">
+      <div class="mk-head">
+        <div class="mk-head__col">
+          <button type="button" class="mk-crumb" id="mk-back">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg>우리집 냉장고
+          </button>
+          <h2 class="mk-title">마이 키친
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-kitchen"/></svg>
+          </h2>
+        </div>
+        <span class="mk-pt" id="mk-points" aria-label="보유 포인트"><svg aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg><b id="mk-points-num">1,240</b>P</span>
+      </div>
+
+      <!-- 마이 키친 | 아이템샵 전환 탭 -->
+      <nav class="mk-tabs" role="tablist" aria-label="마이 키친 페이지 탭">
+        <button type="button" class="mk-tab is-on" data-mk-tab="kitchen" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-kitchen"/></svg>마이 키친</button>
+        <button type="button" class="mk-tab" data-mk-tab="shop" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-bag"/></svg>아이템샵</button>
+      </nav>
+
+      <!-- 꾸미기 패널: 4:3 주방 캔버스 + 하단 서랍 -->
+      <div class="mk-panel" id="mk-panel-kitchen" role="tabpanel">
+        <section class="mk-room" id="mk-room" aria-label="마이 키친 꾸미기 캔버스">
+          <img class="mk-room__scene" id="mk-scene" src="assets/mykitchen/bg/bg_greenhouse.webp" alt="">
+          <span class="mk-room__ava mk-ava" id="mk-ava" role="img" aria-label="우리 아기 아바타 — 끌어서 옮길 수 있어요">
+            <span class="mk-ava__shadow"></span>
+            <img class="mk-ava__layer mk-ava__body" data-layer="body" src="assets/mykitchen/parts/outfit_10_ivory_knit_set_stand.webp" alt="">
+            <img class="mk-ava__layer mk-ava__hair" data-layer="hair" src="assets/mykitchen/parts/hair_00_basic_short.webp" alt="">
+            <img class="mk-ava__layer mk-ava__face" data-layer="face" src="assets/mykitchen/parts/face_01_smile.webp" alt="">
+          </span>
+          <span class="mk-chip mk-chip--hint" id="mk-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-ic-move"/></svg><b>끌어서</b> 자유롭게 배치</span>
+          <span class="mk-pose" role="tablist" aria-label="아바타 자세">
+            <button type="button" class="mk-pose__btn is-on" data-mk-pose="stand" role="tab" aria-selected="true">서기</button>
+            <button type="button" class="mk-pose__btn" data-mk-pose="sit" role="tab" aria-selected="false">앉기</button>
+          </span>
+        </section>
+        <section class="mk-drawer" id="mk-drawer" aria-label="꾸미기 서랍"></section>
+      </div>
+
+      <!-- 아이템샵 패널 -->
+      <div class="mk-panel" id="mk-panel-shop" role="tabpanel" hidden>
+        <div class="mk-cats" id="mk-shop-cats" role="tablist" aria-label="아이템 카테고리"></div>
+        <section class="mk-shop" id="mk-shop-grid" aria-label="아이템 목록"></section>
       </div>
     </section>
 
@@ -1390,8 +1483,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v160-admin-visit-stats" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v161-my-kitchen" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="app.js?v=160-admin-visit-stats"></script>
+<script src="mykitchen.js?v=161-my-kitchen"></script>
+<script src="app.js?v=161-my-kitchen"></script>
 </body>
 </html>

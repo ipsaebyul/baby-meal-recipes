@@ -827,6 +827,7 @@ async function initAuth() {
     } else if (state.user) {
       state.user = null;
       state.fridge = [];
+      if (window.MK) window.MK.setUser(null);
       guestGateApply();   // 로그아웃하면 게스트 체험이 이미 끝난 세션이라 게임을 다시 잠가요
       /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
@@ -845,6 +846,7 @@ async function initAuth() {
 async function onSignedIn(user) {
   resetFavorites();
   state.user = user;
+  if (window.MK) window.MK.setUser(user);
   guestGateApply();   // 비로그인 체험 게이트에 막혀 있었다면 로그인 즉시 풀어요
   state.recipes = [];
   state.rankingReady = false;
@@ -1001,6 +1003,8 @@ function showScreen(name, detailId) {
   if (name === HOME_SCREEN) renderHome();
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
+  if (name === 'mykitchen' && window.MK) window.MK.enter();
+  if (name === 'fridge' && window.MK) window.MK.renderBanner();
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
   if (name === 'admin') { renderAdmin(); adminEnter(); }
   syncTopMenu(name);
@@ -2597,7 +2601,7 @@ window.YM_GAME_KEY_PREFIX = 'bm.';
 var GAME_SCREENS = { games: true };
 function syncTopMenu(name) {
   var inGames = !!GAME_SCREENS[name];
-  var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'detail', 'storage'].indexOf(name) !== -1;
+  var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'mykitchen', 'detail', 'storage'].indexOf(name) !== -1;
   document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
     const key = b.dataset.nx;
     const active = key === 'qna' ? (name === 'qna' || name === 'feedback')
@@ -2606,8 +2610,8 @@ function syncTopMenu(name) {
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   var onMypage = name === 'mypage';
-  /* 하단 플로팅 바 — 냉장고·보관기간이면 왼쪽, 마이페이지면 오른쪽 카드를 강조합니다. */
-  var onFridge = name === 'fridge' || name === 'storage';
+  /* 하단 플로팅 바 — 냉장고·보관기간·마이 키친이면 왼쪽, 마이페이지면 오른쪽 카드를 강조합니다. */
+  var onFridge = name === 'fridge' || name === 'storage' || name === 'mykitchen';
   [[document.getElementById('fridge-shortcut'), onFridge],
    [document.getElementById('mypage-btn'), onMypage]].forEach(function (pair) {
     var btn = pair[0];
@@ -2617,7 +2621,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || onMypage || name === 'admin';
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || onMypage || name === 'admin' || name === 'mykitchen';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -3139,10 +3143,7 @@ function bind() {
       if (open) fridgePanel.removeAttribute('inert'); else fridgePanel.setAttribute('inert', '');
     });
   }
-  const fridgeBanner = document.getElementById('fridge-banner');
-  if (fridgeBanner) fridgeBanner.addEventListener('click', () => {
-    toast('마이 키친을 열심히 준비 중이에요! 곧 오픈돼요 🍳');
-  });
+  /* v158: 냉장고 제목 아코디언(기본 접힘) — v161 부터 「마이 키친」 배너 클릭은 MK(fridge-banner)가 마이 키친 화면으로 이어요. */
 
   const input = document.getElementById('fridge-input');
   document.getElementById('fridge-add-btn').addEventListener('click', () => {
@@ -3877,6 +3878,7 @@ async function savePassword() {
 function resetSignedOutState() {
   state.user = null;
   state.fridge = [];
+  if (window.MK) window.MK.setUser(null);
   resetFavorites();
   fbResetState();
   resetRecoveryState();
@@ -3954,7 +3956,8 @@ function closeDeleteModal() {
 function clearAccountLocalData(uid) {
   try {
     const keys = [FRIDGE_KEY];
-    if (uid) keys.push(MP_MEMO_PREFIX + ':' + uid, MP_AVATAR_PREFIX + uid, MIGRATED_PREFIX + uid);
+    if (uid) keys.push(MP_MEMO_PREFIX + ':' + uid, MP_AVATAR_PREFIX + uid, MIGRATED_PREFIX + uid,
+      'nyam.mykitchen.v1:' + uid, 'nyam.mykitchen.wallet.v1:' + uid);
     keys.forEach(k => localStorage.removeItem(k));
     const extraKeys = [];
     for (let i = 0; i < localStorage.length; i += 1) {
@@ -6044,6 +6047,7 @@ function logSiteVisit() {
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
+  if (window.MK) window.MK.init();
   initGuestGate();
   bindMypage();
   bindFeedback();
