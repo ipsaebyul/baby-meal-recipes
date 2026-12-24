@@ -1,4 +1,4 @@
-/* 냠콩 「마이 키친」 (v161) — 아바타 꾸미기 · 옷장 · 아이템샵
+/* 냠콩 「마이 키친」 (v162) — 아바타 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요.
    - 포인트도 이 기기의 '새싹 포인트' 지갑을 써요(처음 1,240P 선물). 실제 계정 포인트(spoon_private.point_ledger)와의
      동기화 초안은 supabase/my-kitchen.sql 에 있어요(아직 실행 전). */
@@ -70,10 +70,13 @@
   const WARD_CATS = [['all', '전체'], ['hair', '머리'], ['face', '표정'], ['outfit', '아기옷'], ['bg', '주방']];
   const SHOP_CATS = [['all', '전체'], ['outfit', '아기옷'], ['hair', '머리'], ['face', '표정'], ['bg', '주방 스킨'], ['prop', '소품']];
 
+  /* v162: 옷장·보유함·아이템샵 목록은 한 페이지에 6개씩 */
+  const PAGE_SIZE = 6;
+
   let owner = 'guest';
   let state = null;
   let wallet = null;
-  const ui = { tab: 'kitchen', drawer: 'placed', catW: 'all', catS: 'all' };
+  const ui = { tab: 'kitchen', drawer: 'placed', catW: 'all', catS: 'all', pageW: 1, pageS: 1, pageH: 1 };
   let inited = false;
 
   /* ---------- 작은 도우미 ---------- */
@@ -257,6 +260,64 @@
     return CATALOG.filter(i => i.type !== 'prop' && state.owned.indexOf(i.id) !== -1 && eqIds.indexOf(i.id) === -1);
   }
 
+  /* ---------- 페이지 나눔 (한 페이지 6개) ---------- */
+  function pageInfo(total, page) {
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const cur = clamp(Math.floor(Number(page)) || 1, 1, pages);
+    const start = (cur - 1) * PAGE_SIZE;
+    return { pages: pages, cur: cur, start: start, end: start + PAGE_SIZE, total: total };
+  }
+
+  /* 1페이지뿐이면 아예 그리지 않아요. */
+  function pagerHtml(scope, info, label) {
+    if (info.pages <= 1) return '';
+    const prevOff = info.cur <= 1;
+    const nextOff = info.cur >= info.pages;
+    return '<nav class="mk-pager" data-mk-pager="' + scope + '" aria-label="' + label + ' 페이지">' +
+      '<button type="button" class="mk-pager__btn" data-mk-page="' + scope + ':prev" aria-label="이전 페이지"' + (prevOff ? ' disabled' : '') + '>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg>이전</button>' +
+      '<span class="mk-pager__info" role="status" aria-live="polite" aria-label="' + label + ' ' + info.pages + '페이지 중 ' + info.cur + '페이지"><b>' + info.cur + '</b><span class="mk-pager__sep" aria-hidden="true">/</span>' + info.pages + '</span>' +
+      '<button type="button" class="mk-pager__btn" data-mk-page="' + scope + ':next" aria-label="다음 페이지"' + (nextOff ? ' disabled' : '') + '>' +
+        '다음<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></button>' +
+      '</nav>';
+  }
+
+  function countFor(scope) {
+    if (scope === 'shop') return shopItems(ui.catS).length;
+    if (scope === 'wardrobe') return ownedItems(ui.catW).length;
+    if (scope === 'hold') return heldItems().length;
+    return 0;
+  }
+
+  function scrollListIntoView(el) {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* 기본 동작 */ }
+    try { el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { /* 아주 오래된 브라우저 */ }
+  }
+
+  function turnPage(spec) {
+    const bits = String(spec || '').split(':');
+    const scope = bits[0];
+    const dir = bits[1];
+    if (['shop', 'wardrobe', 'hold'].indexOf(scope) === -1) return;
+    const key = scope === 'shop' ? 'pageS' : (scope === 'wardrobe' ? 'pageW' : 'pageH');
+    const info = pageInfo(countFor(scope), ui[key]);
+    if (dir === 'prev') ui[key] = Math.max(1, info.cur - 1);
+    else if (dir === 'next') ui[key] = Math.min(info.pages, info.cur + 1);
+    else return;
+    if (ui[key] === info.cur) return;
+    let target = null;
+    if (scope === 'shop') {
+      renderShop();
+      target = document.getElementById('mk-shop-grid');
+    } else {
+      renderDrawer();
+      target = document.querySelector('#mk-drawer .mk-parts');
+    }
+    scrollListIntoView(target);
+  }
+
   function segHtml() {
     const tabs = [['placed', '배치 중'], ['wardrobe', '옷장'], ['hold', '보유함']];
     return '<div class="mk-seg" role="tablist" aria-label="꾸미기 서랍 탭">' + tabs.map(([key, label]) =>
@@ -272,17 +333,23 @@
     let body = '';
     if (ui.drawer === 'wardrobe') {
       const items = ownedItems(ui.catW);
+      const info = pageInfo(items.length, ui.pageW);
+      ui.pageW = info.cur;
       body = '<div class="mk-cats" role="tablist" aria-label="옷장 카테고리">' + WARD_CATS.map(([key, label]) =>
         '<button type="button" class="mk-cat' + (ui.catW === key ? ' is-on' : '') + '" data-mk-cat-w="' + key + '" role="tab" aria-selected="' + (ui.catW === key ? 'true' : 'false') + '">' + label + '</button>'
       ).join('') + '</div>' +
-        '<div class="mk-parts">' + items.map(partHtml).join('') + '</div>' +
+        '<div class="mk-parts">' + items.slice(info.start, info.end).map(partHtml).join('') + '</div>' +
+        pagerHtml('wardrobe', info, '옷장') +
         '<p class="mk-drawer__hint"><b>고르면 바로</b> 아바타에 입혀져요</p>';
     } else if (ui.drawer === 'hold') {
       const items = heldItems();
+      const info = pageInfo(items.length, ui.pageH);
+      ui.pageH = info.cur;
       body = '<div class="mk-parts">' + (items.length
-        ? items.map(partHtml).join('')
+        ? items.slice(info.start, info.end).map(partHtml).join('')
         : '<p class="mk-empty"><b>모든 보유 아이템을 꾸미고 있어요</b>아이템샵에서 새 아기옷·머리를 포인트로 살 수 있어요</p>') +
         '</div>' +
+        pagerHtml('hold', info, '보유함') +
         '<p class="mk-drawer__hint">보유 아이템 <b>' + state.owned.length + '개</b> · 지금 꾸민 아이템 <b>4개</b></p>';
     } else {
       body = '<div class="mk-items">' + placedHtml() + '</div>' +
@@ -349,14 +416,18 @@
   function renderShop() {
     const cats = document.getElementById('mk-shop-cats');
     const grid = document.getElementById('mk-shop-grid');
+    const pager = document.getElementById('mk-shop-pager');
     if (!cats || !grid) return;
     cats.innerHTML = SHOP_CATS.map(([key, label]) =>
       '<button type="button" class="mk-cat' + (ui.catS === key ? ' is-on' : '') + '" data-mk-cat-s="' + key + '" role="tab" aria-selected="' + (ui.catS === key ? 'true' : 'false') + '">' + label + '</button>'
     ).join('');
     const items = shopItems(ui.catS);
+    const info = pageInfo(items.length, ui.pageS);
+    ui.pageS = info.cur;
     grid.innerHTML = items.length
-      ? items.map(shopCardHtml).join('')
+      ? items.slice(info.start, info.end).map(shopCardHtml).join('')
       : '<p class="mk-empty"><b>소품은 곧 만나요</b>아기자기한 소품을 준비하고 있어요. 조금만 기다려 주세요!</p>';
+    if (pager) pager.innerHTML = pagerHtml('shop', info, '아이템샵');
   }
 
   function renderMykitchen() {
@@ -386,6 +457,9 @@
   function setDrawer(key) {
     if (['placed', 'wardrobe', 'hold'].indexOf(key) === -1) return;
     ui.drawer = key;
+    /* 서랍 탭을 바꾸면 그 목록은 첫 페이지부터 보여줘요. */
+    if (key === 'wardrobe') ui.pageW = 1;
+    else if (key === 'hold') ui.pageH = 1;
     renderDrawer();
     renderHint();
   }
@@ -491,8 +565,9 @@
     if (t.hasAttribute('data-mk-pose')) { setPose(t.getAttribute('data-mk-pose')); return; }
     if (t.hasAttribute('data-mk-equip')) { equip(t.getAttribute('data-mk-equip')); return; }
     if (t.hasAttribute('data-mk-buy')) { buy(t.getAttribute('data-mk-buy')); return; }
-    if (t.hasAttribute('data-mk-cat-w')) { ui.catW = t.getAttribute('data-mk-cat-w'); renderDrawer(); return; }
-    if (t.hasAttribute('data-mk-cat-s')) { ui.catS = t.getAttribute('data-mk-cat-s'); renderShop(); return; }
+    if (t.hasAttribute('data-mk-page')) { turnPage(t.getAttribute('data-mk-page')); return; }
+    if (t.hasAttribute('data-mk-cat-w')) { ui.catW = t.getAttribute('data-mk-cat-w'); ui.pageW = 1; renderDrawer(); return; }
+    if (t.hasAttribute('data-mk-cat-s')) { ui.catS = t.getAttribute('data-mk-cat-s'); ui.pageS = 1; renderShop(); return; }
   }
 
   function init() {

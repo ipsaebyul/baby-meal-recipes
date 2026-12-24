@@ -1,5 +1,6 @@
-/* ══════════ v161: 「마이 키친」 — 냉장고 미니 배너 + 꾸미기·옷장·아이템샵 ══════════
-   승인 시안(2026-12-24) 4장의 치수·색·자간을 그대로 옮기고, 클래스는 모두 mk- / #screen-mykitchen 아래로 좁혔습니다. */
+/* ══════════ v162: 「마이 키친」 — 냉장고 미니 배너 + 꾸미기·옷장·아이템샵 (6개씩 페이지 나눔) ══════════
+   승인 시안(2026-12-24) 4장의 치수·색·자간을 그대로 옮기고, 클래스는 모두 mk- / #screen-mykitchen 아래로 좁혔습니다.
+   v162에서 옷장·보유함·아이템샵 목록을 한 페이지 6개(옷장·보유함은 3열 × 2행)로 나누고 ‹ 이전 · 1 / N · 다음 › 바를 더했습니다. */
 
 @font-face {
   font-family: "NyamKyobo";
@@ -217,24 +218,57 @@
 }
 .mk-cat.is-on { color: #FFFFFF; background: #A85B68; border-color: #A85B68; box-shadow: 0 3px 7px -5px rgba(150, 80, 100, .8); }
 
-/* 옷장 파츠 카드 (4열) */
-.mk-parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+/* 옷장 파츠 카드 (3열 × 2행 = 한 페이지 6개, v162) */
+.mk-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .mk-part {
-  min-width: 0; padding: 4px 2px 4px; border-radius: 13px; border: 1.5px solid #F3E6D6; background: #FFFBF5;
-  display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; cursor: pointer;
+  min-width: 0; padding: 5px 4px 5px; border-radius: 13px; border: 1.5px solid #F3E6D6; background: #FFFBF5;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .mk-part.is-on { border-color: #E7B5BE; background: #FFF7F6; box-shadow: 0 2px 6px -4px rgba(170, 90, 110, .55); }
 .mk-part__art {
-  position: relative; width: 100%; height: 46px; border-radius: 10px; overflow: hidden; display: block;
+  position: relative; width: 100%; aspect-ratio: 5 / 3; height: auto; border-radius: 10px; overflow: hidden; display: block;
   background: linear-gradient(160deg, #FFFDF8 0%, #FBF1E2 100%); border: 1px solid rgba(140, 108, 85, .10);
 }
 .mk-part__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .mk-part__art.is-cover img { object-fit: cover; }
 .mk-part__nm {
-  max-width: 100%; font-size: 10px; font-weight: 700; letter-spacing: -.04em; line-height: 1.25;
+  max-width: 100%; font-size: 11px; font-weight: 700; letter-spacing: -.04em; line-height: 1.25;
   color: #5E4A3E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* 페이지 나눔 바 (v162 — 2페이지 이상일 때만 보이고, 1페이지면 그리지 않아요) */
+.mk-pager-slot:empty { display: none; }
+.mk-pager {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 11px 0 1px; padding: 0;
+}
+.mk-pager__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+  min-width: 78px; height: 36px; padding: 0 12px;
+  border: 1.5px solid #E8D4BC; border-radius: 999px; background: #FFFBF5;
+  color: #755C4A; font-family: inherit; font-size: 12.5px; font-weight: 700;
+  letter-spacing: -.02em; line-height: 1; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms cubic-bezier(.23,1,.32,1), background-color 120ms ease;
+}
+.mk-pager__btn svg {
+  width: 14px; height: 14px; flex: 0 0 auto; display: block;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+@media (hover: hover) { .mk-pager__btn:hover:not(:disabled) { background: #FBF1E6; } }
+.mk-pager__btn:active:not(:disabled) { transform: scale(.96); background: #F7E7D8; }
+.mk-pager__btn:disabled { opacity: .38; cursor: default; }
+.mk-pager__btn:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.mk-pager__info {
+  display: inline-flex; align-items: baseline; justify-content: center; gap: 4px;
+  min-width: 52px; padding: 0 6px; font-size: 12px; font-weight: 600;
+  letter-spacing: -.01em; line-height: 1; color: #9A8574;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.mk-pager__info b { font-size: 14px; font-weight: 700; color: #96505F; }
+.mk-pager__sep { color: #D9C6B1; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .mk-pager__btn { transition: none; } }
 
 /* 아이템샵 */
 .mk-shop { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -315,13 +349,18 @@
   .mk-pt { height: 36px; font-size: 14px; }
   .mk-room { border-radius: 26px; }
   .mk-shop-art { height: 112px; }
-  .mk-part__art { height: 62px; }
   .mk-item__ico { max-width: 86px; }
+  .mk-parts { gap: 8px; }
+  .mk-part { padding: 6px 6px 6px; gap: 4px; border-radius: 15px; }
+  .mk-pager { margin-top: 14px; gap: 8px; }
+  .mk-pager__btn { min-width: 88px; height: 38px; font-size: 13px; }
+  .mk-pager__info { font-size: 13px; }
+  .mk-pager__info b { font-size: 15px; }
   .mk-shop-nm { font-size: 14px; }
   .mk-cat { height: 40px; padding: 0 14px; font-size: 13px; }
   .mk-drawer { padding: 14px 14px; }
   .mk-seg__btn { height: 30px; padding: 0 16px; font-size: 12.5px; }
   .mk-done { height: 34px; padding: 0 14px; font-size: 12.5px; }
-  .mk-part__nm { font-size: 11px; }
+  .mk-part__nm { font-size: 12px; }
   .mk-item__nm { font-size: 11.5px; }
 }
