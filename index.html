@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=176-home-slim-strips">
+<link rel="stylesheet" href="style.css?v=180-admin-temp-password">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -1292,6 +1292,39 @@
     </div>
   </div>
 
+  <!-- 운영진 임시 비번 확인 모달 (v178 — 운영진 관리 > 회원 상세 > 임시 비번) -->
+  <div id="tpw-confirm-modal" class="modal del-modal" hidden>
+    <div class="modal-card del-card" role="dialog" aria-modal="true" aria-labelledby="tpw-confirm-title">
+      <button type="button" id="tpw-confirm-close" class="modal-x" aria-label="닫기">×</button>
+      <span class="del-icon tpw-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="8.2" cy="12" r="3.2"/><path d="M11.4 12h8.1M16.6 12v3M19.5 12v2"/></svg></span>
+      <h2 id="tpw-confirm-title" class="modal-title">임시 비번으로 바꿀까요?</h2>
+      <p class="modal-desc"><b id="tpw-confirm-name">회원</b> 님의 비밀번호를 임시 비번으로 바꿀까요?</p>
+      <p class="del-warn"><b>기존 비번은 즉시 해제돼요</b> · 로그인되어 있던 기기의 세션도 끊겨요.</p>
+      <p class="tpw-note">임시 비번은 다음 화면에서 <b>딱 1번만</b> 보여 드려요. 회원께 전달한 뒤 로그인 후 새 비번으로 바꾸도록 안내해 주세요.</p>
+      <p id="tpw-confirm-error" class="auth-error del-error" role="alert"></p>
+      <div class="del-btns">
+        <button type="button" id="tpw-confirm-cancel" class="btn btn-ghost">취소</button>
+        <button type="button" id="tpw-confirm-submit" class="btn del-submit">임시 비번 만들기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 운영진 임시 비번 1회 표시 모달 (v178 — 닫으면 다시 볼 수 없어요) -->
+  <div id="temp-pw-modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="temp-pw-title">
+      <button type="button" id="temp-pw-close" class="modal-x" aria-label="닫기">×</button>
+      <h2 id="temp-pw-title" class="modal-title">임시 비번이 발급됐어요</h2>
+      <p class="modal-desc"><b id="temp-pw-name">회원</b> 님께 전달해 주세요.</p>
+      <div class="rec-card tpw-card">
+        <span class="rec-card__label">임시 비밀번호</span>
+        <strong class="rec-card__code tpw-code" id="temp-pw-code" aria-live="polite"></strong>
+        <button type="button" class="mp-mini rec-copy" id="temp-pw-copy">복사</button>
+      </div>
+      <p class="rec-warn">한 번 닫으면 다시 볼 수 없어요. 회원께 전달한 뒤 <b>로그인 후 변경</b>하도록 안내해 주세요.</p>
+      <button type="button" id="temp-pw-done" class="btn btn-primary btn-block">다 적어 두었어요</button>
+    </div>
+  </div>
+
   <!-- 이런것도 있어요! 가이드 모달 (목록 + 단계별 안내) -->
   <div id="guide-modal" class="modal guide-modal" hidden>
     <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
@@ -1502,9 +1535,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v177-visit-filter-utm" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v180-admin-temp-password" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=172-mykitchen-new15"></script>
-<script src="app.js?v=179-recipe-partners"></script>
+<script src="app.js?v=180-admin-temp-password"></script>
 </body>
 </html>

@@ -72,6 +72,9 @@ const state = {
   adminVisitsMissing: false,
   adminVisitsRange: 7,     // 7 | 14
   adminVisitsToken: 0,
+  /* 운영진 임시 비번 초기화 (v178 — admin-reset-password.sql) */
+  adminTempPwMissing: false,
+  adminTempPwBusy: false,
 };
 
 window.nyamAppUpdateBusy = () => state.authBusy || state.favoritePending.size > 0;
@@ -364,7 +367,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #tpw-confirm-modal, #temp-pw-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -914,6 +917,10 @@ const GAME_EXIT_LAYERS = [
   ['bobble', 'bb-sheet'], ['mamarun', 'mr-sheet']
 ];
 function closeTopOverlay() {
+  const tpwCardModal = document.getElementById('temp-pw-modal');
+  if (tpwCardModal && !tpwCardModal.hidden) { closeTempPwCard(true); return true; }
+  const tpwConfirmModal = document.getElementById('tpw-confirm-modal');
+  if (tpwConfirmModal && !tpwConfirmModal.hidden) { closeTempPwConfirm(); return true; }
   const kickModal = document.getElementById('kick-modal');
   if (kickModal && !kickModal.hidden) { closeKickModal(); return true; }
   const deleteModal = document.getElementById('delete-modal');
@@ -3023,6 +3030,10 @@ function bind() {
       return;
     }
     if (e.key !== 'Tab') return;
+    const tpwCardEl = document.getElementById('temp-pw-modal');
+    if (tpwCardEl && !tpwCardEl.hidden) { trapFocus(tpwCardEl, e); return; }
+    const tpwConfirmEl = document.getElementById('tpw-confirm-modal');
+    if (tpwConfirmEl && !tpwConfirmEl.hidden) { trapFocus(tpwConfirmEl, e); return; }
     const kickModalEl = document.getElementById('kick-modal');
     if (kickModalEl && !kickModalEl.hidden) { trapFocus(kickModalEl, e); return; }
     const deleteModalEl = document.getElementById('delete-modal');
@@ -4889,6 +4900,8 @@ function adminResetState() {
   state.adminVisitsMissing = false;
   state.adminVisitsRange = 7;
   state.adminVisitsToken += 1;
+  state.adminTempPwMissing = false;
+  state.adminTempPwBusy = false;
   clearTimeout(adminSearchTimer);
 }
 
@@ -5527,6 +5540,11 @@ function adminSheetInnerHtml() {
   const opNote = isSelf
     ? '본인 계정은 여기서 운영자 지정을 해제할 수 없어요'
     : '켜면 이 회원도 운영진 관리 화면에 들어올 수 있어요';
+  const pwNote = isSelf
+    ? '본인 계정은 임시 비번으로 바꿀 수 없어요'
+    : state.adminTempPwMissing
+      ? 'SQL 적용 대기 중 (supabase/admin-reset-password.sql)'
+      : '비밀번호를 잊은 회원에게 8자리 임시 비번을 만들어 1회 보여 줘요';
   const kickBlocked = isSelf || op;
   const kickNote = isSelf
     ? '본인 계정은 강퇴할 수 없어요'
@@ -5562,6 +5580,10 @@ function adminSheetInnerHtml() {
     <div class="adm-op">
       <div class="adm-optxt"><b>운영자 지정</b><span>${opNote}</span></div>
       <button type="button" class="adm-switch${op ? ' is-on' : ''}" role="switch" aria-checked="${op}" aria-label="운영자 지정" data-admin-op-toggle${isSelf || state.adminBusy ? ' disabled' : ''}><span class="adm-switch__track"></span></button>
+    </div>
+    <div class="adm-pw">
+      <div class="adm-pwtxt"><b>임시 비밀번호</b><span>${pwNote}</span></div>
+      <button type="button" class="adm-pwbtn" data-admin-temp-pw${isSelf || state.adminBusy || state.adminTempPwBusy ? ' disabled' : ''}>임시 비번</button>
     </div>
     <div class="adm-kick">
       <div class="adm-kicktxt"><b>회원 강퇴</b><span>${kickNote}</span></div>
@@ -5915,6 +5937,143 @@ async function submitKickMember() {
   }
 }
 
+/* ---------- v178: 운영진 임시 비번 초기화 ---------- */
+let tpwReturnFocus = null;
+
+function tempPwErrorText(err) {
+  const text = (err && err.message) || '';
+  if (/forbidden/i.test(text)) return '운영자 권한을 확인하지 못했어요.';
+  if (/cannot reset self/i.test(text)) return '본인 계정은 임시 비번으로 바꿀 수 없어요.';
+  if (/not a local account/i.test(text)) return '카카오 등 외부 로그인 계정은 임시 비번을 만들 수 없어요.';
+  if (/user not found/i.test(text)) return '찾을 수 없는 회원이에요.';
+  return '임시 비번을 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
+
+function renderTempPwConfirmUi() {
+  const btn = document.getElementById('tpw-confirm-submit');
+  if (!btn) return;
+  btn.disabled = state.adminTempPwBusy;
+  btn.textContent = state.adminTempPwBusy ? '임시 비번 만드는 중…' : '임시 비번 만들기';
+}
+
+function openTempPwConfirm() {
+  const d = state.adminDetail;
+  if (!d || !state.user || !state.isOperator) return;
+  if (d.user_id === state.user.id) { toast('본인 계정은 임시 비번으로 바꿀 수 없어요.'); return; }
+  const m = document.getElementById('tpw-confirm-modal');
+  if (!m) return;
+  state.adminTempPwBusy = false;
+  tpwReturnFocus = document.activeElement;
+  const nameEl = document.getElementById('tpw-confirm-name');
+  if (nameEl) nameEl.textContent = (d.nickname || '').trim() || '회원';
+  const err = document.getElementById('tpw-confirm-error');
+  if (err) err.textContent = '';
+  m.hidden = false;
+  renderTempPwConfirmUi();
+  syncBodyLock();
+  const cancel = document.getElementById('tpw-confirm-cancel');
+  if (cancel) cancel.focus({ preventScroll: true });
+}
+
+function closeTempPwConfirm(restoreFocus) {
+  const m = document.getElementById('tpw-confirm-modal');
+  if (!m || m.hidden || state.adminTempPwBusy) return;
+  m.hidden = true;
+  const err = document.getElementById('tpw-confirm-error');
+  if (err) err.textContent = '';
+  renderTempPwConfirmUi();
+  syncBodyLock();
+  const back = tpwReturnFocus;
+  tpwReturnFocus = null;
+  if (restoreFocus !== false && back && typeof back.focus === 'function' && document.contains(back) && back.getClientRects().length) {
+    back.focus({ preventScroll: true });
+  }
+}
+
+async function submitTempPwReset() {
+  if (state.adminTempPwBusy || !sb || !state.user || !state.isOperator) return;
+  const d = state.adminDetail;
+  if (!d || d.user_id === state.user.id) return;
+  const errEl = document.getElementById('tpw-confirm-error');
+  const targetId = d.user_id;
+  const adminUid = state.user.id;
+  state.adminTempPwBusy = true;
+  if (errEl) errEl.textContent = '';
+  renderTempPwConfirmUi();
+  try {
+    const res = await sb.rpc('admin_reset_user_password', { p_target_user_id: targetId });
+    if (state.user?.id !== adminUid) return;
+    if (res.error) {
+      if (fbIsMissingError(res.error)) {
+        state.adminTempPwMissing = true;
+        state.adminTempPwBusy = false;
+        closeTempPwConfirm(false);
+        if (state.adminSheetOpen) renderAdminSheet();
+        toast('SQL 적용 대기 중 (supabase/admin-reset-password.sql)');
+        return;
+      }
+      if (errEl) errEl.textContent = tempPwErrorText(res.error);
+      return;
+    }
+    const data = res.data || {};
+    const temp = data.temp_password || '';
+    if (!temp) {
+      if (errEl) errEl.textContent = '임시 비번을 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    state.adminTempPwMissing = false;
+    state.adminTempPwBusy = false;
+    closeTempPwConfirm(false);
+    openTempPwCard(temp, data.nickname || d.nickname || '');
+  } catch (e) {
+    if (errEl) errEl.textContent = '임시 비번을 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+  } finally {
+    state.adminTempPwBusy = false;
+    renderTempPwConfirmUi();
+  }
+}
+
+function openTempPwCard(temp, nickname) {
+  const m = document.getElementById('temp-pw-modal');
+  if (!m) return;
+  const nameEl = document.getElementById('temp-pw-name');
+  if (nameEl) nameEl.textContent = (nickname || '').trim() || '회원';
+  const codeEl = document.getElementById('temp-pw-code');
+  if (codeEl) codeEl.textContent = temp;
+  const copyBtn = document.getElementById('temp-pw-copy');
+  if (copyBtn) copyBtn.textContent = '복사';
+  m.hidden = false;
+  syncBodyLock();
+  const focusBtn = copyBtn || document.getElementById('temp-pw-done');
+  if (focusBtn) focusBtn.focus({ preventScroll: true });
+}
+
+function closeTempPwCard(restoreFocus) {
+  const m = document.getElementById('temp-pw-modal');
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  const codeEl = document.getElementById('temp-pw-code');
+  if (codeEl) codeEl.textContent = '';   // 임시 비번 원문을 화면·메모리에 남기지 않아요
+  const copyBtn = document.getElementById('temp-pw-copy');
+  if (copyBtn) copyBtn.textContent = '복사';
+  syncBodyLock();
+  const back = document.querySelector('#admin-sheet [data-admin-temp-pw]');
+  if (restoreFocus !== false && back && document.contains(back) && back.getClientRects().length) {
+    back.focus({ preventScroll: true });
+  }
+}
+
+async function copyTempPw() {
+  const code = (document.getElementById('temp-pw-code') && document.getElementById('temp-pw-code').textContent) || '';
+  if (!code) return;
+  const ok = await copyText(code);
+  if (ok) {
+    const btn = document.getElementById('temp-pw-copy');
+    if (btn) btn.textContent = '복사됨 ✓';
+  }
+  toast(ok ? '임시 비번을 복사했어요.' : '임시 비번은 ' + code + ' 이에요.');
+}
+
 function bindAdmin() {
   const root = document.getElementById('screen-admin');
   if (!root) return;
@@ -5959,6 +6118,7 @@ function bindAdmin() {
     if (t.hasAttribute('data-admin-sheet-close')) { closeAdminSheet(); return; }
     if (t.dataset.adminAdjust) { adminAdjustPoints(t.dataset.adminAdjust); return; }
     if (t.hasAttribute('data-admin-op-toggle')) { adminToggleOperator(); return; }
+    if (t.hasAttribute('data-admin-temp-pw')) { openTempPwConfirm(); return; }
     if (t.hasAttribute('data-admin-kick')) { openKickModal(); return; }
   });
   root.addEventListener('input', e => {
@@ -6010,6 +6170,28 @@ function bindAdmin() {
   if (kickCancel) kickCancel.addEventListener('click', () => closeKickModal());
   const kickSubmit = document.getElementById('kick-submit');
   if (kickSubmit) kickSubmit.addEventListener('click', submitKickMember);
+
+  /* v178: 임시 비번 확인 모달 · 1회 표시 모달 */
+  const tpwConfirm = document.getElementById('tpw-confirm-modal');
+  if (tpwConfirm) {
+    tpwConfirm.addEventListener('click', (e) => { if (e.target.id === 'tpw-confirm-modal') closeTempPwConfirm(); });
+  }
+  const tpwConfirmClose = document.getElementById('tpw-confirm-close');
+  if (tpwConfirmClose) tpwConfirmClose.addEventListener('click', () => closeTempPwConfirm());
+  const tpwConfirmCancel = document.getElementById('tpw-confirm-cancel');
+  if (tpwConfirmCancel) tpwConfirmCancel.addEventListener('click', () => closeTempPwConfirm());
+  const tpwConfirmSubmit = document.getElementById('tpw-confirm-submit');
+  if (tpwConfirmSubmit) tpwConfirmSubmit.addEventListener('click', submitTempPwReset);
+  const tpwCard = document.getElementById('temp-pw-modal');
+  if (tpwCard) {
+    tpwCard.addEventListener('click', (e) => { if (e.target.id === 'temp-pw-modal') closeTempPwCard(true); });
+  }
+  const tpwCardClose = document.getElementById('temp-pw-close');
+  if (tpwCardClose) tpwCardClose.addEventListener('click', () => closeTempPwCard(true));
+  const tpwCardDone = document.getElementById('temp-pw-done');
+  if (tpwCardDone) tpwCardDone.addEventListener('click', () => closeTempPwCard(true));
+  const tpwCopy = document.getElementById('temp-pw-copy');
+  if (tpwCopy) tpwCopy.addEventListener('click', copyTempPw);
 }
 
 /* ---------- v160: 익명 방문 기록 (IP·이메일·이름·쿠키 0) ---------- */
