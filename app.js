@@ -1752,7 +1752,9 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
     const affiliate = ingredientPartnerUrl(name, recipeId);
     const external = externalIngredientRetailUrl(name, recipeId);
     const listed = PLAIN_COUPANG_RECIPE_ITEMS[recipeId];
-    const plain = listed?.ingredient === name ? listed.href : null;
+    const plain = listed?.ingredient === name ? listed.href : name.replace(/\([^)]*\)/g, "").replace(/\s+/g, "") === "닭육수"
+      ? "https://www.coupang.com/vp/products/1328591503"
+      : null;
     link.href = external || affiliate || plain || ingredientShoppingUrl(name);
     link.target = '_blank';
     link.rel = affiliate && !external ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
