@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=168-mom-banner-linebreak">
+<link rel="stylesheet" href="style.css?v=169-observation-note">
 <link rel="stylesheet" href="mykitchen.css?v=166-my-kitchen-fridge-back">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -598,6 +598,12 @@
 
     <!-- 화면 5-1: 궁금해요 (v145 — 냠콩 매거진 · 고민 나눔 · 8편 일러스트 파스텔 라인 SVG 통일) -->
     <section id="screen-qna" class="screen screen--qna" aria-label="궁금해요">
+      <!-- v169: 「궁금해요」 서브탭 토글 — 전체 글 | 우리 아이 관찰 노트 -->
+      <div class="q-subswitch" role="tablist" aria-label="궁금해요 메뉴">
+        <button type="button" class="q-subswitch__btn is-active" id="qna-sub-all" role="tab" aria-selected="true" aria-controls="qna-all" data-qna-sub="all">전체 글</button>
+        <button type="button" class="q-subswitch__btn" id="qna-sub-note" role="tab" aria-selected="false" aria-controls="qna-note" data-qna-sub="note" tabindex="-1">우리 아이 관찰 노트</button>
+      </div>
+      <div id="qna-all" role="tabpanel" aria-labelledby="qna-sub-all">
       <section class="q-hero" aria-labelledby="qna-hero-title">
         <div class="q-hero__panel">
           <p class="q-hero__eyebrow">냠콩 매거진 · 고민 나눔</p>
@@ -714,6 +720,11 @@
         <span class="q3-note__chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
       </button>
       <p class="q3-foot">내용은 참고용이에요. 성장과 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.</p>
+      </div>
+      <!-- v169: 우리 아이 관찰 노트 (A안 · 접힘 아코디언) — 내용은 app.js OBS.init()이 채워요 -->
+      <div id="qna-note" role="tabpanel" aria-labelledby="qna-sub-note" hidden>
+        <div id="obs-root"></div>
+      </div>
     </section>
 
     <!-- 화면 5-2: 1:1 비공개 의견함 (v142 — 1안 피치·로즈 '새 쪽지' 대화 카드형 · 운영자 관리 포함) -->
@@ -1484,9 +1495,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v168-mom-banner-linebreak" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v169-observation-note" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=166-my-kitchen-fridge-back"></script>
-<script src="app.js?v=165-banana-partner"></script>
+<script src="app.js?v=169-observation-note"></script>
 </body>
 </html>

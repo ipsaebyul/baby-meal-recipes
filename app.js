@@ -6064,9 +6064,465 @@ function logSiteVisit() {
   } catch (e) { /* visit-stats.sql 적용 전·오프라인에서도 콘솔 오류 없이 조용히 넘어가요 */ }
 }
 
+/* ---------- v169: 우리 아이 관찰 노트 (obs-note) 시작 ---------- */
+/* ---------- v169: 「궁금해요」 > 「우리 아이 관찰 노트」 (A안 · 접힘 아코디언) ----------
+   - 체크 상태는 기기(localStorage)에만 저장해요. 생년월일·이름 등 개인정보는 저장하지 않고 서버로 보내지 않아요.
+   - 점수·합계·등급·평균 비교는 화면 어디에도 두지 않아요. */
+(function () {
+  'use strict';
+  var OBS_DATA = {"bands":[{"id":"b4","label":"4~6개월","guide":"4~6개월 · 2차 영유아건강검진을 받아요. 이 시기에는 K-DST를 하지 않고 키·몸무게·머리둘레와 영양·수면·안전 교육을 받아요. K-DST는 9~12개월(3차 검진)부터 시작돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"엎드려 놓으면 고개를 들어요","d":"엎드린 자세에서 고개를 들어 올리는 건 목·등 근육이 자라고 있다는 첫 신호예요.","p":"깨어 있을 때 보호자 배나 단단한 바닥에 엎드려 놀게 하고, 얼굴을 마주 보며 이름을 불러 주세요."},{"t":"손을 짚고 잠깐 앉아 있어요","d":"손으로 바닥을 짚고 몸을 세우는 연습은 앉기와 균형의 출발점이에요.","p":"베개나 보호자 무릎에 기대 앉게 두고, 앞에 장난감을 두어 손을 짚을 수 있게 해 주세요."},{"t":"뒤집기를 시도해요","d":"뒤집기는 목·등·허리 근육이 몸을 대각선으로 돌리는 첫 큰 운동이에요.","p":"양옆으로 아이가 좋아하는 장난감을 두고, 손이 조금 닿을 듯 말 듯한 곳에 두어 몸을 돌리게 해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"딸랑이를 쥐고 흔들어요","d":"손에 힘을 주고 쥐는 ‘쥐기’가 자리 잡고 있다는 신호예요. 소리와 함께 손과 귀가 함께 자라요.","p":"가볍고 잡기 쉬운 딸랑이를 손가락 사이로 쥐여 주고, 흔들면 소리가 난다는 걸 함께 즐겨 주세요."},{"t":"손에 잡힌 걸 입으로 가져가요","d":"입으로 가져가는 건 손과 입을 함께 쓰며 세상을 알아 가는 방법이에요.","p":"손에 들어갈 수 있는 크기의 안전한 장난감을 깨끗이 씻어 주고, 삼킬 수 있는 작은 물건은 치워 주세요."},{"t":"두 손을 모아요","d":"양손을 가운데로 모으는 건 몸이 한가운데를 향해 움직이기 시작했다는 신호예요.","p":"아이 손에 꼭 맞는 장난감을 두 손으로 만질 수 있게 가운데에 쥐여 주세요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"소리 나는 곳을 쳐다봐요","d":"귀와 눈이 함께 일하는 ‘소리-시선 연결’이 자라는 신호예요.","p":"시야 밖에서 다정하게 이름을 불러 보고, 아이가 고개를 돌리면 활짝 웃어 주세요."},{"t":"움직이는 장난감을 눈으로 따라가요","d":"눈으로 움직임을 따라가는 건 시선과 뇌가 함께 자라고 있다는 신호예요.","p":"얼굴 앞 30cm 정도에서 장난감을 천천히 좌우로 움직이며, 아이 눈이 따라오는지 살펴보세요."},{"t":"거울 속 얼굴을 보고 좋아해요","d":"거울 속 얼굴을 보며 좋아하는 건 ‘사람 얼굴’에 관심이 커지고 있다는 신호예요.","p":"아기용 깨지지 않는 거울 앞에 세우고 “누구지?” 하고 다정하게 말을 걸어 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"“아”, “우” 같은 소리를 내요","d":"“아”, “우” 같은 옹알이는 말의 재료를 연습하는 첫 소리예요.","p":"아이와 눈을 맞추고 “아~”, “우~” 하고 길게 소리 내어 주세요."},{"t":"어르면 소리로 대답해요","d":"주고받는 대화의 첫걸음이에요.","p":"아이가 내는 소리를 한 번 따라 해 주고, 아이가 대답할 때까지 잠깐 기다려 주세요."},{"t":"소리 내어 웃어요","d":"소리 내어 웃는 건 기쁨을 함께 나누는 사회적 웃음이 자라고 있다는 신호예요.","p":"까꿍이나 살살 간지럼처럼 반복해서 아이가 웃는 놀이를 찾아 자주 해 주세요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"눈을 맞추고 웃어요","d":"눈을 맞추고 웃는 건 사람과 관계를 맺는 힘이 자라고 있다는 신호예요.","p":"아이 얼굴 가까이에서 눈을 맞추고, 웃어 주면 활짝 응답해 주세요."},{"t":"안아 주려 하면 팔을 벌려요","d":"안아 주려 할 때 팔을 벌리는 건 기대와 애착이 자라고 있다는 신호예요.","p":"안아 올리기 전에 “안아 줄게~” 하고 먼저 말을 걸고 잠깐 기다려 주세요."}]},{"id":"self","name":"식사·돌봄 관찰","icon":"self","items":[{"t":"이유식 숟가락을 입에 대면 받아먹어요","d":"이유식 시작을 살피는 첫 신호예요. 혀가 숟가락을 자꾸 밀어내면 아직 조금 이른 거예요.","p":"하루 한 숟갈부터, 아이 표정을 살피며 천천히 늘려요."},{"t":"배고프면 소리나 몸짓으로 알려요","d":"배고픔을 소리나 몸짓으로 알리는 건 엄마 아빠와 소통하는 첫 표현이에요.","p":"배고픔·배부름 신호를 살펴보고, 신호에 맞춰 천천히 응답해 주세요."},{"t":"손을 입으로 가져가요","d":"손을 입으로 가져가는 건 입 주변 감각을 살피고 스스로를 달래는 모습이에요.","p":"손을 자주 씻어 주고, 입에 넣어도 안전한 치발기를 함께 쥐여 주세요."}]}],"pairs":[{"wait":"뒤집기와 앉기는 아이마다 시작 시기가 달라요. 몸을 양옆으로 돌리고, 배로 엎드려 고개를 들고, 손을 짚고 앉으려는 시도가 보인다면 아이만의 속도로 준비 중일 수 있어요.","look":"6개월이 지나도 목을 잘 가누지 못하거나, 손을 짚고 앉기 어려워하고, 몸을 거의 움직이지 않을 때 한 번 함께 살펴봐요."},{"wait":"옹알이가 적어도 눈을 맞추고 웃고, 소리 나는 쪽을 쳐다보고, 어르면 소리로 답한다면 말의 씨앗이 자라고 있어요.","look":"소리 나는 쪽을 잘 쳐다보지 않거나, 눈을 맞추기 어렵거나, 웃음·옹알이가 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“운동이 빠르면 말이 늦다”","fact":"연구에서는 대근육·소근육 발달과 언어 발달이 서로 떨어져 있기보다 함께 자라는 쪽으로 보고돼요.","nyam":"‘걸음이 빠르니 말은 나중에’ 같은 안심 대사는 쓰지 않아요. 영역은 각각 따로 살펴봐요."},{"q":"“쌍둥이라서, 두 언어라서, 둘째라서 말이 늦다”","fact":"국내 전문의는 이 민간 이야기들을 말 트임의 원인으로 보지 않아요. 미숙아·청력 문제·반복 중이염·가족력·구개열 등이 상담 때 함께 여쭤보는 요인이에요.","nyam":"원인을 추측하는 문구는 넣지 않아요. 걱정되는 점은 검진 때 질문으로 정리해 드려요."}],"meals":["철분이 부족해지기 쉬운 때예요. 철분이 풍부한 이유식을 챙기고, 철분제는 소아청소년과 선생님과 상의해요.","첫 이유식은 부드럽게 으깬 한 가지 재료부터 한 숟갈씩 시작해요.","이유식과 함께 모유 수유는 24개월까지 이어 갈 수 있어요.","유축 모유는 상온에서 4시간 안에 먹여요.","잠은 등을 대고 바로 눕혀 재우고, 깨어 있을 때는 엎드려 놀게 해 주세요.","만 2세 전에는 영상·스마트폰 노출을 줄여요."],"plays":{"items":[{"name":"거울 놀이","desc":"아기용 깨지지 않는 거울을 세우고 “누구지?” 하고 말해요","tag":"사회성·인지","icon":"mirror"},{"name":"배 위 엎드려 놀기","desc":"보호자 배에 엎드려 고개를 들어 봐요","tag":"목·등 대근육","icon":"tummy"},{"name":"손뼉 노래","desc":"“짝짜꿍” 노래 부르며 손뼉을 보여 줘요","tag":"언어·사회성","icon":"clap"},{"name":"통 두드리기","desc":"빈 통을 두드려 “쿵쿵” 소리를 들려줘요","tag":"소근육·인지","icon":"drum"}],"safety":"엎드려 놀 땐 곁에서 보고, 잠은 등을 대고 재워요. 소파·침대 위에 혼자 두지 않아요. 작은 소품은 치워요.","between":null}},{"id":"b9","label":"9~12개월","guide":"9~12개월 · 3차 영유아건강검진(생후 9~12개월)에서 K-DST를 처음 받아요. 이유식 3회, 컵 사용, 구강·양치 상담도 함께 받아요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"기어서 원하는 곳으로 가요","d":"기기는 팔과 다리를 번갈아 쓰며 몸 전체를 움직이는 큰 운동이에요.","p":"좋아하는 장난감을 조금 멀리 두고, 기어서 가져오는 놀이를 함께해요."},{"t":"가구를 잡고 일어서요","d":"서기와 걷기는 잡고 서기 → 잡고 옆으로 걷기 → 잠깐 혼자 서기 → 첫걸음 순서로 자라요.","p":"낮은 식탁이나 소파 옆에 서게 두고, 아이가 잡을 것을 충분히 주세요."},{"t":"잡고 옆으로 걸어요","d":"가구를 잡고 옆으로 발을 옮기는 건 다리와 균형이 함께 자라는 모습이에요.","p":"소파나 낮은 식탁을 따라 아이가 좋아하는 장난감을 조금 앞에 두며 옆으로 걸어 보게 해 주세요."},{"t":"잠깐 혼자 서요","d":"손을 떼고 잠깐 서는 건 균형 감각이 한 걸음 자랐다는 신호예요.","p":"양손을 잡아 주었다가 한 손만 잡고, 반짝 혼자 서는 순간을 함께 기뻐해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"엄지와 검지로 작은 과자를 집어요","d":"엄지와 검지로 집는 ‘집게 잡기’는 손 근육과 뇌가 함께 자라는 미세 운동이에요.","p":"식탁에서 작은 과자를 그릇에 조금 담아 손으로 집어 먹게 해 주세요."},{"t":"컵 손잡이를 잡아요","d":"손잡이를 잡고 컵을 들어 보는 건 손의 힘과 손목 조절이 자라는 신호예요.","p":"손잡이가 있는 아기용 컵에 물을 조금 담아 건네 주고, 함께 들어 보게 해 주세요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"숨긴 장난감을 찾아요","d":"보이지 않아도 ‘저기 있겠구나’ 하고 찾는 건 기억하고 생각하는 힘이 자라는 신호예요.","p":"손수건이나 컵 뒤에 장난감을 숨겼다가 “어디 갔지?” 하며 함께 찾아 봐요."},{"t":"상자에서 물건을 꺼내요","d":"넣고 빼는 놀이는 물건이 사라지고 다시 나타난다는 걸 배우는 놀이예요.","p":"상자에 장난감을 넣어 주고, 꺼낼 때마다 이름을 한 번씩 말해 주세요."},{"t":"버튼을 눌러 소리를 내요","d":"눌렀을 때 소리가 나는 걸 알아채는 건 ‘내가 한 일’과 ‘결과’를 잇는 생각이 자라는 신호예요.","p":"소리 나는 장난감의 버튼을 아이 손으로 함께 눌러 보고, 소리가 나면 같이 웃어 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"자음이 섞인 옹알이를 해요(“맘마”, “다다”)","d":"‘맘마’, ‘다다’처럼 자음이 섞인 옹알이는 말소리를 연습하는 단계예요.","p":"아이가 “맘마”라고 하면 “맘마! 맛있는 맘마!”처럼 한 번 더 이어 말해 주세요."},{"t":"이름을 부르면 쳐다봐요","d":"이름을 부르면 돌아보는 건 자신의 이름을 알아듣기 시작했다는 신호예요.","p":"아이의 시선 밖에서도 이름을 부드럽게 불러 보고, 돌아보면 활짝 웃어 주세요."},{"t":"“안 돼” 하면 잠깐 멈춰요","d":"‘안 돼’를 알아듣고 잠깐 멈추는 건 말의 뜻을 이해하기 시작했다는 신호예요.","p":"다칠 수 있는 행동을 할 때는 짧게 “안 돼” 하고, 안전한 곳으로 옮겨 주세요."},{"t":"원하는 걸 손가락으로 가리켜요","d":"가리키기는 “이거 신기해요, 같이 봐요”를 배우는 아주 중요한 몸짓이에요.","p":"아이가 가리킨 것을 꼭 따라 봐 주고, “공이구나!” 하고 이름을 한 번 붙여 주세요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"낯가림을 해요","d":"낯가림은 엄마 아빠와 다른 사람을 구분하는 애착이 자라는 증거예요.","p":"낯선 사람 앞에서 꼭 안아 주고, 그 사람이 먼저 다정하게 인사하게 해 주세요."},{"t":"까꿍·짝짜꿍을 따라 해요","d":"까꿍·짝짜꿍을 따라 하는 건 보고 배우는 힘과 함께 노는 즐거움이 자라는 신호예요.","p":"손수건으로 얼굴을 가렸다가 “까꿍!” 하고 보여 주며 반복해서 놀아 주세요."}]},{"id":"self","name":"식사·돌봄 관찰","icon":"self","items":[{"t":"손으로 과자를 집어 먹어요","d":"손으로 집어 먹는 건 스스로 먹기로 가는 첫걸음이에요.","p":"손에 쥐기 쉬운 크기로 잘라 아기 식탁 위에 올려 주고, 곁에서 지켜봐 주세요."},{"t":"손잡이 컵을 잡고 마시려 해요","d":"컵으로 마시려는 시도는 빨기에서 마시기로 넘어가는 연습이에요.","p":"손잡이 컵에 물을 조금 담아 주고, 조금 쏟아도 괜찮은 자리에서 연습해요."},{"t":"숟가락을 잡으려 해요","d":"숟가락에 관심을 보이는 건 스스로 먹고 싶다는 마음이 자라고 있다는 신호예요.","p":"아이 손에 숟가락을 하나 더 쥐여 주고, 어른이 떠 먹이는 숟가락과 번갈아 사용해요."}]}],"pairs":[{"wait":"기어 다니기와 잡고 서기는 아이마다 속도가 달라요. 기어서 이동하고, 가구를 잡고 일어서고, 옆으로 발을 옮기는 모습이 보인다면 걷기를 향해 준비 중이에요.","look":"12개월이 지나도 기지 못하거나, 가구를 잡고 일어서기 어렵거나, 다리에 힘이 없어 보일 때 한 번 함께 살펴봐요."},{"wait":"옹알이가 아직 짧아도, 이름을 부르면 쳐다보고, 가리키고, 까꿍을 좋아한다면 말과 관계의 씨앗이 자라고 있어요.","look":"이름을 불러도 대부분 쳐다보지 않거나, 가리키기·손 흔들기 같은 몸짓이 거의 없거나, 옹알이가 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“손짓·가리키기로 다 해결하면 말이 늦는다”","fact":"가리키기 같은 몸짓은 말이 늦을 때도 예후를 좋게 하는 소중한 소통 강점이에요. 다만 몸짓만으로 대화가 끝나지 않게 어른이 단어를 붙여 주는 게 중요해요.","nyam":"아이가 가리킬 때 “공이구나!”처럼 이름을 함께 말해 주면, 손짓이 말로 이어지는 다리가 돼요."},{"q":"“여아는 말이 남아보다 빠르다”","fact":"연구마다 다르고, 평균 차이도 생각보다 작아요. 같은 성별 아이들 사이의 개인차가 훨씬 커요.","nyam":"‘남아는 느리다 / 여아는 빠르다’ 문구를 쓰지 않아요. 성별을 고르는 칸도 두지 않아요."}],"meals":["이유식은 하루 3번, 곡류·채소·과일·달걀·생선·고기를 골고루 넣어요.","9개월부터는 컵으로 마시는 연습을 시작해요. 젖병은 돌 이후 조금씩 줄이고 컵으로 옮겨요.","질감은 으깬 음식에서 잘게 썬 부드러운 덩어리로 한 단계 올려요.","주스는 하루 반 컵 정도까지, 탄산·단 음료는 피해요. 첫 생일 전에는 꿀을 먹이지 않아요.","양치는 하루 두 번. 잠자기 전 밤중 수유는 충치·귀 감염과 이어질 수 있어요.","아이의 배고픔·배부름 신호를 살펴보고, 억지로 먹이지 않아요."],"plays":{"items":[{"name":"까꿍 놀이","desc":"손수건 뒤에 장난감을 숨겼다 “까꿍!” 하고 꺼내요","tag":"인지·사회성","icon":"peek"},{"name":"공 굴리기","desc":"마주 앉아 공을 굴려 주고받아요","tag":"대근육·사회성","icon":"ball"},{"name":"통에 넣고 빼기","desc":"통에 장난감을 넣고 꺼내며 이름을 말해요","tag":"소근육·언어","icon":"box"},{"name":"목욕 물놀이","desc":"컵으로 물을 퍼서 따라 부으며 놀아요","tag":"소근육·인지","icon":"bath"}],"safety":"목욕 중엔 잠깐이라도 자리를 뜨지 않고 손 닿는 곳에 있어요. 목욕 의자도 안전장치는 아니에요. 잡고 서는 가구는 고정하고, 미끄러운 바닥은 닦아 둬요. 작은 부품은 치워요.","between":{"label":"사이 시기 (12~18개월)","items":[{"name":"그림책 가리키기","desc":"엄마가 먼저 짚으며 이름을 말해 주면, 아이도 따라 짚어 봐요","tag":"언어·인지","icon":"book"},{"name":"이름 부르고 오기","desc":"“이리 와서 안아 줄게” 하면 걸어오거나 기어 와요","tag":"대근육·사회성","icon":"come"}],"safety":"걷고 오르기 시작해요. 계단 앞은 막고, 서랍장·TV는 벽에 고정해요. 작은 소품은 치워요."}}},{"id":"b18","label":"18~24개월","guide":"18~24개월 · 4차 영유아건강검진에서 K-DST를 받아요. 18개월부터는 자조(스스로 하기) 영역이 더해지고, 구강검진(18~29개월)과 대소변 가리기 상담도 함께 진행돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"뒤뚱거리며 달려요","d":"걷기에서 달리기로 넘어가는 건 다리 힘과 균형이 한 단계 자랐다는 신호예요.","p":"넓고 안전한 곳에서 “이리 와~” 하며 아이가 좋아하는 속도로 달려 보게 해 주세요."},{"t":"서 있는 공을 차요","d":"서 있는 공을 차는 건 한 다리로 균형을 잡으며 다리를 뻗는 운동이에요.","p":"부드러운 공을 바닥에 두고, 아이 발이 공에 닿을 때마다 “쿵!” 하고 함께 소리 내어 주세요."},{"t":"잡고 계단을 올라가요","d":"계단을 오르는 건 다리 힘과 한 발씩 번갈아 쓰는 능력이 자라는 모습이에요.","p":"보호자가 손을 잡고 아이 속도에 맞춰 한 칸씩 올라가고, 계단 앞은 늘 곁에서 함께해요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"크레용으로 낙서해요","d":"크레용으로 끄적이는 건 손으로 힘을 조절해 흔적을 남기는 첫 그리기예요.","p":"벽이나 책상에 붙는 큰 종이를 붙이고, 짧고 굵은 크레용으로 마음껏 끄적이게 해 주세요."},{"t":"블록을 여러 개 쌓아요","d":"블록을 위로 쌓는 건 손을 조절하고 균형을 맞추는 힘이 함께 자라는 놀이예요.","p":"큰 블록을 손에 쥐여 주고, 아이가 쌓으면 함께 박수쳐 주며 다시 쌓아 봐요."},{"t":"숟가락으로 먹어요","d":"숟가락으로 떠먹는 건 손목과 손가락 조절이 한 단계 자랐다는 신호예요.","p":"미끄럼 방지 숟가락을 하나 더 주고, 흘려도 괜찮은 자리에서 연습해요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"몸짓 없이 한 가지 지시를 따라요","d":"말만으로 “컵 줘” 같은 한 가지 지시를 따르는 건 말의 뜻을 이해하고 행동으로 옮기는 힘을 보여 줘요.","p":"짧고 분명한 말로 한 가지씩 부탁해 보고, 해내면 크게 칭찬해 주세요."},{"t":"신체 부위를 가리켜요","d":"이름과 몸 부위를 잇는 ‘말-의미 연결’이 자라고 있어요.","p":"옷을 입히며 “발! 손!” 하고 놀이처럼 말해 주세요."},{"t":"동물 그림과 소리를 이어요","d":"동물 그림을 보고 “멍멍”, “야옹”을 떠올리는 건 알고 있는 것을 생각해 내는 힘이에요.","p":"그림책을 보며 “강아지는 멍멍!” 하고 소리와 그림을 함께 짚어 주세요."},{"t":"다른 방에서 물건을 가져와요","d":"다른 공간에 있는 물건을 가져오는 건 기억하고 찾아가는 힘이 자라는 모습이에요.","p":"아이가 좋아하는 장난감 하나를 다른 방에 두고, “공 가져와 줄래?” 하고 부탁해 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"“엄마·아빠” 말고도 여러 낱말을 말해요","d":"낱말 수는 아이마다 차이가 커요. 수로 비교하기보다 이해하고 표현하는 낱말이 늘고 있는지를 함께 봐 주세요.","p":"하루에 한 가지 물건 이름을 정해 식사·목욕·산책 때 반복해서 들려주세요."},{"t":"그림책의 사물 이름을 말해요","d":"그림 속 사물의 이름을 말하는 건 이름과 물건을 잇는 힘이 자란다는 신호예요.","p":"그림책을 보며 “이게 뭐야?” 하고 천천히 기다렸다가 아이 말을 따라 되풀이해 주세요."},{"t":"두 단어를 이어 말해요(“엄마 우유”)","d":"낱말과 낱말을 잇는 ‘두 단어 문장’은 생각을 말로 조합하기 시작했다는 신호예요.","p":"아이가 “엄마 우유”라고 하면 “엄마가 우유 줘!”처럼 한두 마디 더 붙여 완전한 문장으로 들려주세요."},{"t":"“내 거”라고 말해요","d":"“내 거”라는 말은 내 것과 남의 것을 구분하기 시작했다는 신호예요.","p":"아이 물건을 건넬 때 “이건 우리 아기 거야” 하고 말해 주고, 친구 물건을 만질 땐 부드럽게 나눠 써요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"책 읽어 달라고 가져와요","d":"책을 가져와 함께 읽어 달라고 하는 건 관계를 맺고 함께 즐기는 마음이 자라는 신호예요.","p":"아이 손이 닿는 낮은 곳에 그림책을 두고, 책을 가져오면 하던 일을 멈추고 함께 봐 주세요."},{"t":"시키면 인사해요","d":"“안녕” 하고 인사하는 건 사회적 약속을 보며 배우고 있다는 신호예요.","p":"어른이 먼저 “안녕!” 하고 크게 인사해 보이며, 아이가 따라 하면 칭찬해 주세요."},{"t":"가리키며 보여 주려 해요","d":"무엇인가를 가리키며 보여 주려는 건 “같이 봐요” 하고 관심을 나누는 힘이 자라는 신호예요.","p":"아이가 가리킨 쪽을 함께 보고, “와, 비행기구나!” 하고 이름을 붙여 주세요."},{"t":"아픈 사람을 달래 주려 해요","d":"다른 사람의 기분에 관심을 보이는 건 마음이 자라는 소중한 신호예요.","p":"가족이 다쳤을 때 “아야, 괜찮아?” 하는 모습을 보여 주고, 아이 다독임을 함께 따라 해요."}]},{"id":"self","name":"자조·식사","icon":"self","items":[{"t":"컵을 혼자 들고 마셔요","d":"컵을 혼자 들고 마시는 건 손의 힘과 마시는 양을 조절하는 힘이 자라는 신호예요.","p":"컵에 물을 조금만 담아 건네 주고, 쏟아도 괜찮은 자리에서 연습해요."},{"t":"모자를 쓰고 벗어요","d":"모자를 쓰고 벗는 건 옷을 입고 벗는 첫 연습이에요.","p":"산책 전에 “모자 써 볼까?” 하고 아이 손에 모자를 쥐여 주며 함께 써 봐요."},{"t":"신발을 벗어요","d":"신발을 벗으려 하는 건 스스로 옷을 벗는 자조 기능이 자라는 신호예요.","p":"집에 들어와 앉아서 “신발 벗자~” 하고 아이가 직접 벗어 볼 수 있게 기다려 주세요."},{"t":"손 물기를 닦아요","d":"손을 닦는 건 무슨 일이 일어나는지 알고 따라 하는 힘이 자라는 모습이에요.","p":"손 씻은 뒤 수건을 아이 손에 쥐여 주고, “닦아 봐요” 하며 함께 닦아 주세요."}]}],"pairs":[{"wait":"조심성이 큰 아이는 충분히 준비됐다고 느낄 때 다음 단계를 시작해요. 걷기만 천천히 시작해도, 붙잡고 서고 오르고 이동하는 모습이 활발하다면 아이만의 속도로 준비 중일 수 있어요. 기기 단계를 짧게 지나가거나 거의 하지 않고 바로 잡고 서는 아기도 있어요. 순서보다, 몸 양쪽을 고르게 쓰며 움직임이 조금씩 늘고 있는지 함께 봐 주세요.","look":"돌이 지나도 붙잡고 서기 어렵거나, 18개월이 지나도 혼자 걷지 못하거나, 한쪽 팔·다리를 덜 쓰고 몸을 똑바로 세우기 어려워 보일 때 한 번 함께 살펴봐요."},{"wait":"말이 조금 늦어도, 가리키고, 눈을 맞추고, 이름을 부르면 돌아보고, 엄마 아빠 표정을 살피고, 흉내 놀이를 좋아한다면 말은 조금 늦게 트일 수 있어요. 지금은 말보다 몸짓·표정·소리로 먼저 세상과 이야기하는 중이에요.","look":"18~24개월이 되어도 간단한 지시를 알아듣지 못하거나, 두 단어를 이어 말하지 않거나, 다른 사람의 시선을 따라 보며 관심을 나누는 모습이 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“남아니까 말이 늦어도 기다려 보면 된다”","fact":"성별과 상관없이, 마음에 걸리면 한 번 상담해 보세요. ‘기다려 보자’는 말이 오히려 시기를 놓칠 수 있어요.","nyam":"‘남아라서 괜찮겠지’ 하고 미루지 않고, 이해·눈맞춤·가리키기·흉내 놀이를 함께 살펴봐요."},{"q":"“또래 평균보다 단어 수가 적으면 문제래요”","fact":"평균이 아니라 ‘이 또래 아이 대부분이 보여 주는 모습’을 기준으로 봐요. 한 항목이 적다고 바로 문제는 아니에요.","nyam":"단어 수 합격·불합격 숫자를 보여 주지 않고, ‘이 또래 대부분의 아이가 하는 모습’으로만 안내해요."}],"meals":["완료기 일반식 하루 3번 + 간식 2번, 다섯 가지 식품군을 골고루 넣어요.","간은 하지 않거나 아주 싱겁게. 단 음식·당이 든 음료는 줄여요.","주스는 하루 반 컵 정도까지, 탄산·단 음료는 피해요.","씹는 음식을 싫어하면 잘게 썬 것부터 다시 시작해요.","젖병은 돌 이후 조금씩 줄이고 컵으로 옮겨요. 저지방·무지방 우유는 2세 전에는 권하지 않아요.","식사 외에 비타민 D 말고는 보충제가 필요하지 않아요. 건강기능식품은 선생님과 상의해요."],"plays":{"items":[{"name":"동물 흉내 놀이","desc":"“강아지는 멍멍!” 소리와 몸짓을 따라 해요","tag":"언어·상상력","icon":"paw"},{"name":"같은 것끼리 모으기","desc":"큰 장난감을 같은 것끼리 모아요. 사과는 사과끼리, 바나나는 바나나끼리도 좋아요","tag":"인지·소근육","icon":"sort"},{"name":"노래에 맞춰 춤","desc":"좋아하는 노래에 맞춰 손잡고 흔들어요","tag":"대근육·사회성","icon":"music"},{"name":"그림책 다음 장","desc":"“다음엔 뭐가 나올까?” 하며 같이 넘겨요","tag":"언어·사회성","icon":"book"}],"safety":"작은 과자·블록은 삼키지 않게 지켜보고, 계단·높은 곳은 막아 두세요. 과일로 놀 땐 포도·방울토마토는 4등분해요.","between":{"label":"사이 시기 (24~30개월)","items":[{"name":"두 발 점프","desc":"손잡고 같이 “쿵쿵” 뛰어 봐요","tag":"대근육·균형","icon":"jump"},{"name":"모양 퍼즐","desc":"큰 동그라미·세모 조각을 끼워 맞춰요","tag":"소근육·인지","icon":"puzzle"}],"safety":"뛰는 앞뒤 장애물을 치우고, 낙상 없게 곁에서 봐요."}}},{"id":"b30","label":"30~36개월","guide":"30~36개월 · 5차 영유아건강검진에서 K-DST를 받아요. 키·몸무게 확인과 대소변 가리기 상담, 구강검진(30~41개월)이 함께 진행돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"두 발로 제자리에서 뛰어요","d":"두 발을 동시에 떼고 착지하는 건 다리 힘과 균형이 한 단계 자랐다는 신호예요.","p":"손잡고 같이 “쿵쿵” 뛰어 보고, 안전한 매트 위에서 함께 즐겨요."},{"t":"잡고 계단을 한 칸씩 올라요","d":"한 칸씩 번갈아 계단을 오르는 건 다리 힘과 한 발씩 쓰는 능력이 자라는 모습이에요.","p":"난간이나 어른 손을 잡고, 아이 속도에 맞춰 한 칸씩 천천히 올라가요."},{"t":"머리 위로 공을 던져요","d":"머리 위로 공을 던지는 건 팔을 위로 들고 힘을 조절하는 대근육 놀이예요.","p":"부드러운 공을 아이 손 위로 건네고, “던져 볼까?” 하며 바구니나 상자에 던져 보게 해 주세요."},{"t":"세발자전거를 타려 해요","d":"세발자전거 페달을 밟으려 하는 건 다리 힘과 눈-발 협응이 자라는 신호예요.","p":"평평하고 안전한 곳에서 보호자가 곁에 서서 천천히 페달을 밟아 보게 해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"문손잡이를 돌려요","d":"문손잡이를 돌려 여는 건 손목을 돌리고 힘을 조절하는 소근육 놀이예요.","p":"집 안 문손잡이를 함께 돌려 보며 “열었네!” 하고 칭찬해 주세요."},{"t":"가위로 자르려 해요","d":"손가락 힘과 양손 협응이 자라는 놀이예요.","p":"뾰족하지 않은 어린이 가위로 어른이 잡아 주는 종이를 잘라 보게 해 주세요. 가위질은 꼭 어른이 함께해요."},{"t":"블록을 높이 쌓아요","d":"블록을 높이 쌓고 균형을 잡는 건 손 조절과 공간 감각이 함께 자라는 놀이예요.","p":"큰 블록을 여러 개 준비해 “더 높이!” 하며 무너지지 않게 천천히 쌓아 보게 해 주세요."},{"t":"동그라미를 따라 그려요","d":"동그라미를 따라 그리는 건 손으로 둥근 선을 조절하는 힘이 자라는 신호예요.","p":"어른이 큰 동그라미를 그려 주고, 손을 잡아 따라 그린 뒤 혼자 그려 보게 해 주세요."},{"t":"단추를 풀어요","d":"단추를 푸는 건 손가락으로 작은 것을 잡고 움직이는 세밀한 조절이에요.","p":"큰 단추가 달린 옷을 입고 “단추 풀어 볼까?” 하고 함께 해 봐요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"같은 색끼리 모아요","d":"색·모양·크기를 구분하기 시작해요.","p":"색 블록이나 큰 장난감을 “빨간 것 여기, 파란 것 여기” 하며 같은 것끼리 모아 보게 해 주세요."},{"t":"많다·적다를 알아요","d":"‘더 많다’, ‘더 적다’를 알아차리는 건 수 개념의 첫걸음이에요.","p":"간식 두 그릇에 양을 다르게 담아 “어느 쪽이 많을까?” 하고 함께 비교해 봐요."},{"t":"쉬운 조각 퍼즐을 맞춰 보려 해요","d":"퍼즐 조각을 맞추는 건 모양과 자리를 기억하고 맞춰 보는 생각이 자라는 놀이예요.","p":"조각이 크고 쉬운 퍼즐부터 시작해, 한 조각씩 맞출 때마다 함께 기뻐해 주세요."},{"t":"“안에 넣어” 같은 말을 따라 해요","d":"어른이 한 말을 따라 하는 건 말의 뜻을 이해하고 표현하는 힘이 자라는 신호예요.","p":"통에 블록을 넣으며 “안에 넣어”라고 말해 주고, 아이가 따라 하면 크게 칭찬해 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"물으면 이름을 말해요","d":"이름을 물으면 말하는 건 자신에 대해 아는 것과 말을 잇는 힘이 자라는 신호예요.","p":"거울 앞에서 “우리 이름 뭐야?” 하고 물어보고, 아이가 말하면 함께 되풀이해 주세요."},{"t":"“~했어요”로 말해요","d":"“먹었어요”, “놀았어요”처럼 지난 일을 말하는 건 기억을 말로 꺼내는 힘이에요.","p":"하루를 마치며 “오늘 뭐 했어?” 하고 짧게 묻고, 아이 말을 받아 한 문장으로 이어 주세요."},{"t":"간단한 대화를 주고받아요","d":"묻고 답하는 대화가 오고 가기 시작해요.","p":"“오늘 누구 만났어?”처럼 짧게 묻고, 아이 대답을 한 번 더 되풀이해 주세요."},{"t":"가족 호칭을 바르게 써요","d":"가족을 부르는 말을 바르게 쓰는 건 사람과 관계를 말로 잇는 힘이에요.","p":"가족 사진을 보며 “이분은 누구야?” 하고 엄마·아빠·할머니·할아버지를 함께 불러 봐요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"또래에게 다가가 함께 놀아요","d":"또래에게 다가가 함께 노는 건 친구와 관계를 시작하는 소중한 모습이에요.","p":"또래가 있는 곳에서 “같이 놀아 볼까?” 하고 아이가 먼저 다가갈 수 있게 기다려 주세요."},{"t":"기분을 말로 표현해요","d":"“기뻐요”, “화났어요”를 말로 표현하는 건 감정을 말로 다루는 힘이 자라는 신호예요.","p":"아이 표정을 따라 “지금 신났구나!” 하고 감정에 이름을 붙여 말해 주세요."},{"t":"친구를 도와주려 해요","d":"다른 사람을 돕고 싶어 하는 마음은 사회성이 자라는 따뜻한 신호예요.","p":"가족이 무언가를 들 때 “같이 도와줄까?” 하고 아이가 작은 일을 도울 수 있게 해 주세요."}]},{"id":"self","name":"자조·식사","icon":"self","items":[{"t":"흘리면 휴지로 닦아요","d":"흘린 걸 닦는 건 손 근육, 순서 기억, 스스로 하려는 마음이 함께 자라는 장면이에요.","p":"식탁 위에 작은 휴지를 아이 손이 닿는 곳에 두어요."},{"t":"바지를 올려요","d":"바지를 올리는 건 스스로 옷을 입는 자조 기능이 자라는 신호예요.","p":"바지를 발목까지 올려 주고, “이제 올려 볼까?” 하며 마무리를 아이가 하게 해 주세요."},{"t":"낮에 소변을 가려요","d":"낮에 소변을 가리는 건 몸의 신호를 알아차리고 조절하는 힘이 자라는 모습이에요.","p":"일정한 시간마다 변기에 앉아 보게 하고, 성공 여부와 상관없이 “앉아 봤네!” 하고 칭찬해 주세요."},{"t":"양말을 신어요","d":"양말을 신으려 하는 건 손과 발을 함께 쓰며 스스로 해 보려는 마음이에요.","p":"양말을 발끝까지 끼워 주고, “당겨 볼까?” 하며 아이가 마무리하게 해 주세요."},{"t":"도움 없이 혼자 먹어요","d":"혼자 먹으려 하는 건 스스로 먹는 즐거움과 손 조절이 함께 자라는 신호예요.","p":"먹기 쉬운 크기로 잘라 한 접시에 담아 주고, 조금 흘려도 곁에서 지켜봐 주세요."}]}],"pairs":[{"wait":"30~36개월에도 기저귀를 떼는 시기는 아이마다 달라요. 변기에 관심을 보이고, 바지를 올리려 하고, 흘리면 닦으려 한다면 준비가 되고 있는 중이에요.","look":"30개월 무렵 헐렁한 옷을 스스로 벗으려는 모습이 거의 없거나, 혼자 먹기·컵 마시기 같은 자조 행동이 거의 없을 때 한 번 함께 살펴봐요."},{"wait":"인형에게 밥을 먹이고, 어른 흉내를 내며 노는 건 상상 놀이와 사회성이 함께 자라는 신호예요.","look":"역할놀이·흉내 놀이가 거의 없거나, 또래에게 관심이 거의 없거나, 다른 사람의 표정에 반응이 적을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“가족 중에 늦게 말 트인 사람이 있으면 괜찮다”","fact":"가족력은 참고가 될 수 있지만, ‘기다려도 된다’는 보장은 아니에요.","nyam":"가족력이 있으면 더 신경 써서 관찰하고, 상담 때 말씀해 주세요."},{"q":"“말만 늦고 이해를 잘하면 괜찮다”","fact":"이해가 좋으면 예후가 좋은 편이지만, 눈맞춤·가리키며 보여 주기·이름 반응·흉내 놀이도 함께 봐야 해요.","nyam":"단어 수 대신 ‘함께 살펴볼 모습’으로 안내해요."}],"meals":["하루 세 끼를 일정한 시간·자리에 앉아 규칙적으로 먹어요.","통곡물을 조금씩 섞어요(흰쌀밥에 현미·보리 조금).","단 음식은 줄이고, 가족과 함께 먹는 시간을 가져요.","흘린 음식은 휴지·냅킨으로 닦는 연습을 함께 해요.","낮 소변·대변을 변기에서 하는 연습을 해요.","기저귀를 떼는 시기는 아이마다 달라요. 실수를 두려워하지 않게 “괜찮아”부터 말해 주세요."],"plays":{"items":[{"name":"인형 밥 먹이기","desc":"인형에게 숟가락으로 “냠냠” 먹여 주는 흉내를 내요","tag":"상상력·사회성","icon":"doll"},{"name":"큰 컵·작은 컵 심부름","desc":"“큰 컵 가져와” 하면 찾아서 가져와요","tag":"언어·인지","icon":"cup"},{"name":"동그라미 색칠","desc":"어른이 그린 동그라미 안을 색칠해요","tag":"소근육·인지","icon":"crayon"},{"name":"음악 멈추기","desc":"노래가 멈추면 “얼음!” 하고 멈춰 서요","tag":"대근육·자기조절","icon":"freeze"}],"safety":"크레용은 입에 넣지 않게 곁에서 봐요. 뛰어놀 땐 모서리·문틈을 막아 두세요.","between":null}}],"common":{"regress":"예전에 보이던 말·손짓·눈맞춤이 갑자기 줄거나 사라진 경우에는 다음 검진을 기다리지 않고 바로 이야기해 주세요.","commonSafety":"놀이는 늘 어른이 곁에서 함께해요. 휴지심에 쏙 들어가는 작은 물건, 동전 모양 건전지, 자석, 풍선 조각은 손 닿지 않게 둬요.","foot":"집에서 살펴보는 참고용이에요. 발달을 평가하거나 진단하지 않아요. 자세한 상담은 소아청소년과 전문의와 진행해 주세요.","intro":"아이마다 자라는 속도와 모습은 조금씩 달라요. 오늘은 우리 아이가 보여주는 모습을 천천히 살펴볼까요?","introSub":"이 노트는 집에서 살펴보는 참고용이에요. 발달을 평가하거나 진단하지 않아요. 자세한 상담은 소아청소년과 전문의와 진행해 주세요.","monthsHelp":"13~17개월·25~29개월 아기는 가장 가까운 지난 밴드를 골라 주세요. 고른 월령은 저장되지 않아요.","reaction":{"yes":"좋아요. 아이가 보여준 소중한 성장 모습이에요.","almost":"괜찮아요. 아직은 아이가 자기 속도로 준비 중일 수 있어요.","curious":"궁금한 마음도 아이를 잘 살펴보고 있다는 뜻이에요. 검진 때 편하게 여쭤봐도 좋아요."},"tipBtn":"부담 없이 이렇게 놀아볼까요?","areaFoot":"아이마다 발달 속도는 달라요. 이 질문은 채점표가 아니라 관찰의 출발점이에요.","resetNote":"체크한 내용은 이 기기에만 저장돼요. 오래 안 쓰면 브라우저에 따라 기록이 지워질 수 있어요."}};
+  var STORE_KEY = 'nyam-obs-note-v1';
+  var DEFAULT_BAND = 'b18';
+  var PICK_VALUES = ['yes', 'almost', 'curious'];
+  var root = null;
+  var obsState = loadObsState();
+  var openAreaId = null;
+  var itemIndex = {};
+  var qnaSub = 'all';
+
+  /* ── 아이콘 (인라인 SVG, 파스텔 라인) ─────────────────────────── */
+  var IC = {
+    sprout: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21v-8.4" fill="none" stroke="#7EA676" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13.4C12 9 9.1 6.1 4.2 5.8c-.2 4.6 2.5 7.4 7.8 7.6z" fill="#BFE0AE" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11.4c.3-3.6 2.7-6 7.2-6.3.5 4.1-2 6.7-7.2 7.1z" fill="#9FD08F" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21v-8.4" fill="none" stroke="#7EA676" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13.4C12 9 9.1 6.1 4.2 5.8c-.2 4.6 2.5 7.4 7.8 7.6z" fill="#BFE0AE" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11.4c.3-3.6 2.7-6 7.2-6.3.5 4.1-2 6.7-7.2 7.1z" fill="#9FD08F" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    chevron: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.6 4.4 6 7.8l3.4-3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    check: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.4 5 9.1l4.8-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20c-.8-.7-6.6-4.8-6.6-9 0-2.2 1.7-3.8 3.6-3.8 1.2 0 2.3.6 3 1.6.7-1 1.8-1.6 3-1.6 1.9 0 3.6 1.6 3.6 3.8 0 4.2-5.8 8.3-6.6 9z" fill="#BFE0AE" stroke="#3F7760" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="5.2" fill="none" stroke="#96505F" stroke-width="1.9"/><path d="m14.6 14.6 3.8 3.8" stroke="#96505F" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c.8 4.6 2.5 6.3 7.1 7.1-4.6.8-6.3 2.5-7.1 7.1-.8-4.6-2.5-6.3-7.1-7.1 4.6-.8 6.3-2.5 7.1-7.1z" fill="#E9B4A5"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.4 20.6 19H3.4z" fill="#FBE7CF" stroke="#C9657A" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.6v4" stroke="#96505F" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1" fill="#96505F"/></svg>',
+    bear: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7.4" cy="7.4" r="2.7" fill="#E4B182"/><circle cx="16.6" cy="7.4" r="2.7" fill="#E4B182"/><circle cx="12" cy="13.2" r="7.2" fill="#F2CDA4"/><ellipse cx="12" cy="15.4" rx="3.3" ry="2.8" fill="#FBE7CF"/><circle cx="9.6" cy="11.9" r="1.05" fill="#6B584C"/><circle cx="14.4" cy="11.9" r="1.05" fill="#6B584C"/><ellipse cx="12" cy="14" rx="1.35" ry="1" fill="#8A6049"/><path d="M12 15v1.3M10.5 17c.9.7 2.1.7 3 0" fill="none" stroke="#8A6049" stroke-width="1.05" stroke-linecap="round"/></svg>',
+    gross: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="14.6" cy="5" r="2.2" fill="#3F7760"/><path d="M13.4 8.8 10 12.4l2.8 2.4-.9 4.2M13.4 8.8l3.8 1.8 1.7 3.2M10 12.4 6.2 13.6" fill="none" stroke="#3F7760" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fine: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 12.4V6.8a1.4 1.4 0 0 1 2.8 0v4M11.4 10.8V5.4a1.4 1.4 0 0 1 2.8 0v5.4M14.2 10.8V6.6a1.4 1.4 0 0 1 2.8 0v6.2c0 3.6-2.2 6.2-5.4 6.2-2.6 0-4.2-1.4-5.4-3.8l-1.5-2.8a1.4 1.4 0 0 1 2.4-1.4l1.5 1.4" fill="none" stroke="#3F7760" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cog: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.2a5.4 5.4 0 0 0-3.2 9.8c.6.5.9 1.1.9 1.8h4.6c0-.7.3-1.3.9-1.8A5.4 5.4 0 0 0 12 4.2z" fill="#EAF4EC" stroke="#3F7760" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.9 18.2h4.2M10.6 20.4h2.8" stroke="#3F7760" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    lang: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5.6h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-3.8 2.8v-2.8H5a2 2 0 0 1-2-2V7.6a2 2 0 0 1 2-2z" fill="#EAF4EC" stroke="#3F7760" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 9.8h6.8M8.6 12.6h4.4" stroke="#3F7760" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    social: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.6" r="2.6" fill="#EAF4EC" stroke="#3F7760" stroke-width="1.6"/><circle cx="16" cy="9.8" r="2" fill="#EAF4EC" stroke="#3F7760" stroke-width="1.6"/><path d="M4.6 18.6c.4-2.8 2-4.4 4.4-4.4s4 1.6 4.4 4.4M13.6 18.6c.3-2 1.2-3.4 2.8-3.4 1.6 0 2.6 1.2 3 3.4" fill="none" stroke="#3F7760" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    self: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7.2" rx="3.4" ry="4.2" fill="#EAF4EC" stroke="#3F7760" stroke-width="1.6"/><path d="M12 11.4v8.8" stroke="#3F7760" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    mirror: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="#FDF2E2" stroke="#C58B50" stroke-width="1.8"/><path d="M9 13c1 1.4 2 2 3 2s2-.6 3-2" fill="none" stroke="#C58B50" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.6" cy="9.8" r="1" fill="#C58B50"/><circle cx="14.4" cy="9.8" r="1" fill="#C58B50"/></svg>',
+    tummy: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15c2.6-4.6 5.2-6.8 8-6.8s5.4 2.2 8 6.8c-2.8 2.6-5.4 3.8-8 3.8S6.8 17.6 4 15z" fill="#CDE8D3" stroke="#6FA27C" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="2.4" fill="#FBE7CF" stroke="#6FA27C" stroke-width="1.4"/></svg>',
+    clap: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.4 15.6 5.8 9.4a1.3 1.3 0 0 1 2.5-.7l1.5 5.4M11 13.8V7.6a1.3 1.3 0 0 1 2.6 0v6M13.6 13.6V8.4a1.3 1.3 0 0 1 2.6 0v6.6c0 2.8-1.8 4.6-4.4 4.6-2 0-3.2-1-4-2.8" fill="none" stroke="#B9855C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    drum: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="8.6" rx="6.4" ry="2.6" fill="#DCE9F7" stroke="#6B8FBE" stroke-width="1.6"/><path d="M5.6 8.6v6.2c0 1.4 2.9 2.6 6.4 2.6s6.4-1.2 6.4-2.6V8.6" fill="#EFF2FB" stroke="#6B8FBE" stroke-width="1.6"/><path d="M8.4 4.6 15 15M15.6 4.6 9 15" stroke="#C58B50" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    peek: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9.4c1.8-1.8 4.4-2.8 7-2.8s5.2 1 7 2.8v6.4c0 1.6-1.3 2.8-2.9 2.8H7.9A2.9 2.9 0 0 1 5 15.8z" fill="#FBE7CF" stroke="#C58B50" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12.6h.02M15 12.6h.02" stroke="#C58B50" stroke-width="2.4" stroke-linecap="round"/><path d="M9.6 15.4c.8.8 1.6 1.2 2.4 1.2s1.6-.4 2.4-1.2" fill="none" stroke="#C58B50" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    ball: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7.6" fill="#F3A6A0" stroke="#C9657A" stroke-width="1.6"/><path d="M12 4.4c2.4 2.4 3.6 4.8 3.6 7.6s-1.2 5.2-3.6 7.6M4.4 12h15.2" fill="none" stroke="#FFF3F4" stroke-width="1.6"/></svg>',
+    box: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.6 8.6h14.8v9.8a1.6 1.6 0 0 1-1.6 1.6H6.2a1.6 1.6 0 0 1-1.6-1.6z" fill="#D9E6F6" stroke="#6B8FBE" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.8 8.6 6.4 5.4h11.2l1.6 3.2M12 6.4v13.6" fill="none" stroke="#6B8FBE" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    bath: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13.4h14v1.8c0 2.6-2.2 4.8-4.8 4.8H9.8A4.8 4.8 0 0 1 5 15.2z" fill="#CDE8F4" stroke="#5E9DB8" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 13.4V7.6a2 2 0 0 1 4 0M14.6 6.2c1.2 1 1.2 2 0 3-1 1-1 1.8 0 2.6" fill="none" stroke="#5E9DB8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.8 6.2c2.4 0 4.8.6 7.2 2.2 2.4-1.6 4.8-2.2 7.2-2.2v11c-2.4 0-4.8.6-7.2 2.2-2.4-1.6-4.8-2.2-7.2-2.2z" fill="#FBE7CF" stroke="#B9855C" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8.4v11" stroke="#B9855C" stroke-width="1.5"/></svg>',
+    come: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="6.4" r="2.4" fill="#7EA676"/><path d="M12 9.4v5.6M12 12l-4 3.4M12 12l4 3.4M9.8 19.8l2.2-4.8 2.2 4.8" fill="none" stroke="#3F7760" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    paw: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="9.6" r="1.7" fill="#C58B50"/><circle cx="10.7" cy="6.8" r="1.7" fill="#C58B50"/><circle cx="14.9" cy="7" r="1.7" fill="#C58B50"/><circle cx="18.2" cy="10" r="1.7" fill="#C58B50"/><path d="M12.6 11.4c3 0 5.4 2.3 5.4 4.6 0 1.8-1.6 2.8-3.2 2.8-.9 0-1.5-.4-2.2-.4s-1.3.4-2.2.4c-1.6 0-3.2-1-3.2-2.8 0-2.3 2.4-4.6 5.4-4.6z" fill="#EEC69B"/></svg>',
+    sort: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="9" r="3" fill="#BFE0AE" stroke="#6FA27C" stroke-width="1.5"/><circle cx="16" cy="9" r="3" fill="#BFE0AE" stroke="#6FA27C" stroke-width="1.5"/><rect x="5" y="14" width="6" height="6" rx="1.6" fill="#FBE7CF" stroke="#C58B50" stroke-width="1.5"/><rect x="13" y="14" width="6" height="6" rx="1.6" fill="#FBE7CF" stroke="#C58B50" stroke-width="1.5"/></svg>',
+    music: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.4 16.8V6.6l8-1.6v10" fill="none" stroke="#6FA27C" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="7.4" cy="17.2" r="2.3" fill="#6FA27C"/><circle cx="15.4" cy="15.4" r="2.3" fill="#6FA27C"/></svg>',
+    jump: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.4 8.8 8M12 4.4 15.2 8M12 20v-9" fill="none" stroke="#C58B50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="15.6" r="2" fill="#EEC69B"/></svg>',
+    puzzle: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h5.2a1.8 1.8 0 1 1 3.6 0H19v5.2a1.8 1.8 0 1 0 0 3.6V19h-5.2a1.8 1.8 0 1 0-3.6 0H5v-5.2a1.8 1.8 0 1 1 0-3.6z" fill="#CDE8D3" stroke="#6FA27C" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    doll: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="3" fill="#FBE7CF" stroke="#C58B50" stroke-width="1.5"/><path d="M7 19.6c.6-3.4 2.4-5.4 5-5.4s4.4 2 5 5.4z" fill="#F3A6A0" stroke="#C9657A" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    cup: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8.6h10.4v6.8a3.6 3.6 0 0 1-3.6 3.6H9.6A3.6 3.6 0 0 1 6 15.4z" fill="#CDE8F4" stroke="#5E9DB8" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.4 10.4h1.8a2.6 2.6 0 0 1 0 5.2h-1.8" fill="none" stroke="#5E9DB8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    crayon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 17.8 15.4 6.4l3.2 2.4-9.2 11.4-3.6.8z" fill="#F8C9A8" stroke="#B9855C" stroke-width="1.5" stroke-linejoin="round"/><path d="m15.4 6.4 1.8-2.2 3.2 2.4-1.8 2.2z" fill="#F3A6A0" stroke="#C9657A" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    freeze: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M5 8l14 8M19 8 5 16" fill="none" stroke="#7E6BA8" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#CDE8F4" stroke="#7E6BA8" stroke-width="1.4"/></svg>'
+  };
+  var PLAY_BG = { mirror: '#FBEBD8', tummy: '#EAF4EC', clap: '#FBF3E4', drum: '#EFF2FB', peek: '#FBEBD8', ball: '#EAF4EC', box: '#EFF2FB', bath: '#E6F4F8', book: '#FBF3E4', come: '#EAF4EC', paw: '#FBEBD8', sort: '#EAF4EC', music: '#EFF2FB', jump: '#FBEBD8', puzzle: '#EAF4EC', doll: '#FBEBD8', cup: '#EFF2FB', crayon: '#FBF3E4', freeze: '#F3EEF9' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function bandById(id) {
+    for (var i = 0; i < OBS_DATA.bands.length; i++) if (OBS_DATA.bands[i].id === id) return OBS_DATA.bands[i];
+    return OBS_DATA.bands[0];
+  }
+
+  function loadObsState() {
+    var base = { band: DEFAULT_BAND, picks: {} };
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return base;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return base;
+      var bandOk = false;
+      for (var i = 0; i < OBS_DATA.bands.length; i++) if (OBS_DATA.bands[i].id === o.band) bandOk = true;
+      var st = { band: bandOk ? o.band : DEFAULT_BAND, picks: {} };
+      if (o.picks && typeof o.picks === 'object') {
+        Object.keys(o.picks).forEach(function (k) {
+          if (/^b[0-9]{1,3}\.[a-z]+\.[0-9]+$/.test(k) && PICK_VALUES.indexOf(o.picks[k]) !== -1) st.picks[k] = o.picks[k];
+        });
+      }
+      return st;
+    } catch (e) { return base; }
+  }
+
+  function saveObsState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, band: obsState.band, picks: obsState.picks }));
+    } catch (e) { /* 저장소를 못 쓰면 이번 화면에서만 유지해요 */ }
+  }
+
+  /* ── HTML 조각 ─────────────────────────────────────────────── */
+  function shellHTML() {
+    var C = OBS_DATA.common;
+    return '<div class="obs">' +
+      '<header class="obs-head">' +
+        '<div class="obs-title-row">' +
+          '<span class="obs-title-ico" aria-hidden="true">' + IC.sprout + '</span>' +
+          '<h2 class="obs-title">우리 아이 관찰 노트</h2>' +
+        '</div>' +
+        '<p class="obs-sub">월령별 발달을 천천히 살펴봐요</p>' +
+      '</header>' +
+      '<div class="obs-intro">' +
+        '<p class="obs-intro__main">' + esc(C.intro) + '</p>' +
+        '<p class="obs-intro__sub">' + esc(C.introSub) + '</p>' +
+      '</div>' +
+      '<div class="obs-months" role="tablist" aria-label="월령 선택">' +
+        OBS_DATA.bands.map(function (b) {
+          return '<button type="button" class="obs-month" role="tab" data-obs-band="' + b.id + '" aria-selected="false">' + esc(b.label) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<p class="obs-months__help">' + esc(C.monthsHelp) + '</p>' +
+      '<div class="obs-band" id="obs-band"></div>' +
+      '<div class="obs-reset">' +
+        '<button type="button" class="obs-reset__btn" data-obs-clear>기록 지우기</button>' +
+        '<p class="obs-reset__note">' + esc(C.resetNote) + '</p>' +
+      '</div>' +
+      '<div class="obs-foot" role="note">' + esc(C.foot) + '</div>' +
+    '</div>';
+  }
+
+  function areaHTML(band, area, isOpen) {
+    var bodyId = 'obs-a-' + band.id + '-' + area.id;
+    return '<section class="obs-area' + (isOpen ? ' is-open' : '') + '" data-obs-area="' + area.id + '">' +
+      '<button type="button" class="obs-area__head" data-obs-area-head aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + bodyId + '">' +
+        '<span class="obs-area__ico" aria-hidden="true">' + (IC[area.icon] || IC.cog) + '</span>' +
+        '<span class="obs-area__name">' + esc(area.name) + '</span>' +
+        '<span class="obs-area__count">관찰 ' + area.items.length + '개</span>' +
+        '<span class="obs-area__chev" aria-hidden="true">' + IC.chevron + '</span>' +
+      '</button>' +
+      '<div class="obs-area__body" id="' + bodyId + '"' + (isOpen ? '' : ' hidden') + '>' +
+        area.items.map(function (it, i) { return qHTML(band.id, area.id, i, it); }).join('') +
+        '<p class="obs-area__foot">' + esc(OBS_DATA.common.areaFoot) + '</p>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function qHTML(bandId, areaId, idx, it) {
+    var qid = bandId + '.' + areaId + '.' + idx;
+    itemIndex[qid] = it;
+    var pick = obsState.picks[qid] || null;
+    return '<div class="obs-q" data-obs-q="' + qid + '">' +
+      '<button type="button" class="obs-q__line" data-obs-q-toggle aria-expanded="false" aria-controls="obs-x-' + qid + '">' +
+        '<span class="obs-q__text">' + esc(it.t) + '</span>' +
+        '<span class="obs-q__more">이 무렵 이런 모습이에요 <span class="obs-q__chev" aria-hidden="true">' + IC.chevron + '</span></span>' +
+      '</button>' +
+      '<div class="obs-q__chips" role="group" aria-label="' + esc(it.t) + ' 선택">' +
+        chipHTML('yes', pick, '해봤어요', true) +
+        chipHTML('almost', pick, '아직이에요', false) +
+        chipHTML('curious', pick, '궁금해요', false) +
+      '</div>' +
+      '<div class="obs-q__fb">' + fbHTML(qid, pick, it) + '</div>' +
+      '<div class="obs-q__explain" id="obs-x-' + qid + '" hidden>' +
+        '<p class="obs-x__label">이 무렵 이런 모습이에요</p>' +
+        '<p class="obs-x__txt">' + esc(it.d) + '</p>' +
+        '<p class="obs-x__label obs-x__label--tip">이렇게 놀아 주세요</p>' +
+        '<p class="obs-x__txt">' + esc(it.p) + '</p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function chipHTML(val, pick, label, withCheck) {
+    var on = pick === val;
+    return '<button type="button" class="obs-chip obs-chip--' + val + (on ? ' is-on' : '') + '" data-obs-chip="' + val + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      (withCheck ? '<span class="obs-chip__ico" aria-hidden="true">' + IC.check + '</span>' : '') + esc(label) + '</button>';
+  }
+
+  function fbHTML(qid, pick, it) {
+    if (!pick) return '';
+    var R = OBS_DATA.common.reaction;
+    var html = '<p class="obs-react obs-react--' + pick + '"><span class="obs-react__ico" aria-hidden="true">' + IC.leaf + '</span><span>' + esc(R[pick]) + '</span></p>';
+    if (pick === 'almost') {
+      html += '<button type="button" class="obs-tipbtn" data-obs-tip aria-expanded="false" aria-controls="obs-tip-' + qid + '">' +
+        '<span class="obs-tipbtn__ico" aria-hidden="true">' + IC.leaf + '</span>' +
+        '<span>' + esc(OBS_DATA.common.tipBtn) + '</span>' +
+        '<span class="obs-tipbtn__chev" aria-hidden="true">' + IC.chevron + '</span></button>' +
+        '<div class="obs-tip" id="obs-tip-' + qid + '" hidden>' +
+          '<p class="obs-x__label obs-x__label--tip">이렇게 놀아 주세요</p>' +
+          '<p class="obs-x__txt">' + esc(it.p) + '</p>' +
+        '</div>';
+    }
+    return html;
+  }
+
+  function pairHTML(band) {
+    var cards = band.pairs.map(function (p) {
+      return '<div class="obs-pair">' +
+        '<div class="obs-pair__col obs-pair__col--wait">' +
+          '<div class="obs-pair__head"><span class="obs-pair__ico" aria-hidden="true">' + IC.heart + '</span>천천히 지켜봐도 좋아요</div>' +
+          '<p class="obs-pair__txt">' + esc(p.wait) + '</p>' +
+        '</div>' +
+        '<div class="obs-pair__col obs-pair__col--look">' +
+          '<div class="obs-pair__head"><span class="obs-pair__ico" aria-hidden="true">' + IC.search + '</span>한 번 함께 살펴봐요</div>' +
+          '<p class="obs-pair__txt">' + esc(p.look) + '</p>' +
+        '</div>' +
+        '<span class="obs-pair__mid" aria-hidden="true">↔</span>' +
+      '</div>';
+    }).join('');
+    return '<section class="obs-pairs" aria-label="천천히 지켜봐도 좋아요 ↔ 한 번 함께 살펴봐요">' + cards +
+      '<div class="obs-regress" role="note">' +
+        '<span class="obs-regress__ico" aria-hidden="true">' + IC.alert + '</span>' +
+        '<p class="obs-regress__txt"><b>이런 변화가 보이면</b> ' + esc(OBS_DATA.common.regress) + '</p>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function mythHTML(band) {
+    var cards = band.myths.map(function (m) {
+      return '<div class="obs-myth">' +
+        '<p class="obs-myth__q">' + esc(m.q) + '</p>' +
+        '<p class="obs-myth__a"><b>천천히 살펴보면</b> ' + esc(m.fact) + '</p>' +
+        '<p class="obs-myth__a obs-myth__a--nyam"><b>냠콩은 이렇게 볼게요</b> ' + esc(m.nyam) + '</p>' +
+      '</div>';
+    }).join('');
+    return '<section class="obs-myths" aria-label="이런 말, 들어보셨죠?">' +
+      '<h3 class="obs-h3"><span class="obs-h3__ico" aria-hidden="true">' + IC.sparkle + '</span>이런 말, 들어보셨죠?</h3>' +
+      cards +
+    '</section>';
+  }
+
+  function mealHTML(band) {
+    return '<section class="obs-meal" aria-label="이유식·식사 편">' +
+      '<button type="button" class="obs-toggle" data-obs-meal-toggle aria-expanded="false" aria-controls="obs-meal-panel">' +
+        '<span class="obs-toggle__ico" aria-hidden="true">' + IC.self + '</span>' +
+        '<span class="obs-toggle__txt">이유식·식사 편 보기</span>' +
+        '<span class="obs-toggle__n">(' + band.meals.length + '개)</span>' +
+        '<span class="obs-toggle__chev" aria-hidden="true">' + IC.chevron + '</span>' +
+      '</button>' +
+      '<ul class="obs-meal__list" id="obs-meal-panel" hidden>' +
+        band.meals.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') +
+      '</ul>' +
+    '</section>';
+  }
+
+  function pcardHTML(p, mini) {
+    var bg = PLAY_BG[p.icon] || '#FBEBD8';
+    return '<div class="obs-pcard' + (mini ? ' obs-pcard--mini' : '') + '">' +
+      '<span class="obs-pcard__ico" style="background:' + bg + '" aria-hidden="true">' + (IC[p.icon] || IC.ball) + '</span>' +
+      '<span class="obs-pcard__body">' +
+        '<span class="obs-pcard__t">' + esc(p.name) + '</span>' +
+        '<span class="obs-pcard__d">' + esc(p.desc) + '</span>' +
+      '</span>' +
+      '<span class="obs-pcard__p">' + esc(p.tag) + '</span>' +
+    '</div>';
+  }
+
+  function playHTML(band) {
+    var pl = band.plays;
+    var between = '';
+    if (pl.between) {
+      between = '<div class="obs-between">' +
+        '<p class="obs-between__title">' + esc(pl.between.label) + ' 놀이</p>' +
+        '<div class="obs-between__items">' + pl.between.items.map(function (p) { return pcardHTML(p, true); }).join('') + '</div>' +
+        '<p class="obs-safety"><b>※ 안전</b> · ' + esc(pl.between.safety) + '</p>' +
+      '</div>';
+    }
+    return '<section class="obs-play" aria-label="이 시기 추천 놀이">' +
+      '<button type="button" class="obs-play__toggle" data-obs-play-toggle aria-expanded="false" aria-controls="obs-play-panel">' +
+        '<span class="obs-play__ico" aria-hidden="true">' + IC.bear + '</span>' +
+        '<span class="obs-play__txt">이 시기 추천 놀이 보기</span>' +
+        '<span class="obs-play__n">(' + pl.items.length + '개)</span>' +
+        '<span class="obs-play__chev" aria-hidden="true">' + IC.chevron + '</span>' +
+      '</button>' +
+      '<div class="obs-play__panel" id="obs-play-panel" hidden>' +
+        '<div class="obs-play__cards">' + pl.items.map(function (p) { return pcardHTML(p, false); }).join('') + '</div>' +
+        '<p class="obs-safety"><b>※ 안전</b> · ' + esc(pl.safety) + '</p>' +
+        between +
+        '<p class="obs-safety obs-safety--common">' + esc(OBS_DATA.common.commonSafety) + '</p>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function bandHTML(band) {
+    return '<div class="obs-guide" role="note">' + esc(band.guide) + '</div>' +
+      '<div class="obs-areas">' + band.areas.map(function (a) {
+        return areaHTML(band, a, a.id === openAreaId);
+      }).join('') + '</div>' +
+      pairHTML(band) + mythHTML(band) + mealHTML(band) + playHTML(band);
+  }
+
+  function firstArea(bandId) {
+    var b = bandById(bandId);
+    return b.areas.length ? b.areas[0].id : null;
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────────────── */
+  function renderBand() {
+    if (!root) return;
+    var band = bandById(obsState.band);
+    var host = root.querySelector('#obs-band');
+    if (!host) return;
+    host.innerHTML = bandHTML(band);
+    root.querySelectorAll('.obs-month').forEach(function (b) {
+      var on = b.dataset.obsBand === band.id;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+  }
+
+  function setBand(id) {
+    if (!id || obsState.band === id) return;
+    var found = false;
+    for (var i = 0; i < OBS_DATA.bands.length; i++) if (OBS_DATA.bands[i].id === id) found = true;
+    if (!found) return;
+    obsState.band = id;
+    saveObsState();
+    openAreaId = firstArea(id);
+    renderBand();
+    var m = root.querySelector('.obs-months');
+    if (m) {
+      var top = m.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo(0, Math.max(0, window.scrollY + top - 8));
+    }
+  }
+
+  function setOpenArea(areaId) {
+    openAreaId = (openAreaId === areaId) ? null : areaId;
+    root.querySelectorAll('.obs-area').forEach(function (el) {
+      var on = el.dataset.obsArea === openAreaId;
+      el.classList.toggle('is-open', on);
+      var head = el.querySelector('.obs-area__head');
+      var body = el.querySelector('.obs-area__body');
+      if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (body) body.hidden = !on;
+    });
+  }
+
+  function togglePanel(btn, panel) {
+    if (!btn || !panel) return;
+    var on = panel.hidden;
+    panel.hidden = !on;
+    btn.classList.toggle('is-open', on);
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  function updateQuestion(qid) {
+    var qEl = root.querySelector('[data-obs-q="' + qid + '"]');
+    if (!qEl) return;
+    var pick = obsState.picks[qid] || null;
+    qEl.querySelectorAll('[data-obs-chip]').forEach(function (b) {
+      var on = b.dataset.obsChip === pick;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var fb = qEl.querySelector('.obs-q__fb');
+    if (fb) fb.innerHTML = fbHTML(qid, pick, itemIndex[qid]);
+  }
+
+  function onPick(qEl, val) {
+    var qid = qEl.dataset.obsQ;
+    if (!qid || PICK_VALUES.indexOf(val) === -1) return;
+    if (obsState.picks[qid] === val) delete obsState.picks[qid];
+    else obsState.picks[qid] = val;
+    saveObsState();
+    updateQuestion(qid);
+  }
+
+  function clearRecords() {
+    if (!window.confirm('관찰 노트에 체크한 기록을 모두 지울까요?\n지운 기록은 되돌릴 수 없어요.')) return;
+    obsState = { band: DEFAULT_BAND, picks: {} };
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    openAreaId = firstArea(DEFAULT_BAND);
+    renderBand();
+    if (typeof toast === 'function') toast('관찰 노트 기록을 지웠어요.');
+  }
+
+  function onClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el;
+    if ((el = t.closest('[data-obs-band]'))) { setBand(el.dataset.obsBand); return; }
+    if ((el = t.closest('[data-obs-area-head]'))) {
+      var area = el.closest('.obs-area');
+      if (area) setOpenArea(area.dataset.obsArea);
+      return;
+    }
+    if ((el = t.closest('[data-obs-q-toggle]'))) {
+      var q = el.closest('.obs-q');
+      if (!q) return;
+      var ex = q.querySelector('.obs-q__explain');
+      var open = ex.hidden;
+      ex.hidden = !open;
+      el.setAttribute('aria-expanded', open ? 'true' : 'false');
+      q.classList.toggle('is-explain-open', open);
+      return;
+    }
+    if ((el = t.closest('[data-obs-chip]'))) {
+      var qEl = el.closest('.obs-q');
+      if (qEl) onPick(qEl, el.dataset.obsChip);
+      return;
+    }
+    if ((el = t.closest('[data-obs-tip]'))) {
+      togglePanel(el, document.getElementById(el.getAttribute('aria-controls')));
+      return;
+    }
+    if ((el = t.closest('[data-obs-play-toggle]'))) {
+      togglePanel(el, document.getElementById(el.getAttribute('aria-controls')));
+      return;
+    }
+    if ((el = t.closest('[data-obs-meal-toggle]'))) {
+      togglePanel(el, document.getElementById(el.getAttribute('aria-controls')));
+      return;
+    }
+    if ((el = t.closest('[data-obs-clear]'))) { clearRecords(); return; }
+  }
+
+  /* ── 「궁금해요」 서브탭: 전체 글 | 우리 아이 관찰 노트 ─────────── */
+  function setQnaSub(sub) {
+    qnaSub = sub === 'note' ? 'note' : 'all';
+    var all = document.getElementById('qna-all');
+    var note = document.getElementById('qna-note');
+    if (all) all.hidden = qnaSub !== 'all';
+    if (note) note.hidden = qnaSub !== 'note';
+    document.querySelectorAll('[data-qna-sub]').forEach(function (b) {
+      var on = b.dataset.qnaSub === qnaSub;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function bindQnaSub() {
+    var tabs = document.querySelectorAll('[data-qna-sub]');
+    if (!tabs.length) return;
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () { setQnaSub(b.dataset.qnaSub); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        var next = setQnaSub(qnaSub === 'all' ? 'note' : 'all');
+        var on = document.querySelector('[data-qna-sub].is-active');
+        if (on) on.focus();
+      });
+    });
+  }
+
+  var OBS = {
+    init: function () {
+      root = document.getElementById('obs-root');
+      if (root && !root.dataset.obsReady) {
+        root.dataset.obsReady = '1';
+        openAreaId = firstArea(obsState.band);
+        root.innerHTML = shellHTML();
+        renderBand();
+        root.addEventListener('click', onClick);
+      }
+      bindQnaSub();
+    },
+    setSub: setQnaSub,
+    state: function () { return JSON.parse(JSON.stringify({ band: obsState.band, picks: obsState.picks })); }
+  };
+  window.OBS = OBS;
+})();
+/* ---------- v169: 우리 아이 관찰 노트 (obs-note) 끝 ---------- */
+
 /* ---------- 시작 ---------- */
 Promise.resolve().then(() => {
   bind();
+  if (window.OBS) window.OBS.init();
   if (window.MK) window.MK.init();
   initGuestGate();
   bindMypage();
