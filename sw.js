@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v180-admin-temp-password';
+const CACHE = 'baby-meal-v181-ssukssuk-bowl-fit';
 const SHELL = [
   './',
   './index.html',
@@ -49,7 +49,7 @@ const SHELL = [
   './ssukssukmoa.css?v=3',
   './ssukssukpang.js?v=11',
   './ssukssukpang.css?v=3',
-  './gyeongdan.js?v=13',
+  './gyeongdan.js?v=14',
   './gyeongdan.css?v=6',
   './config.js?v=1',
   './manifest.webmanifest?v=4',
