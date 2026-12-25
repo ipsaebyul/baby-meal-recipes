@@ -1590,6 +1590,12 @@ function ingredientPartnerUrl(name, recipeId) {
   if (key === "파프리카") return "https://link.coupang.com/a/jJR4wqIs1Y";
   if (key === "옥수수콘") return "https://link.coupang.com/a/jJR7JwLzFc";
   if (key === "바나나") return "https://link.coupang.com/a/jKvIKNkjvM";
+  if (key === "연어") return "https://link.coupang.com/a/jLnqxmQYP6";
+  if (key === "단호박") return "https://link.coupang.com/a/jLnv4ui3j2";
+  if (key === "순두부") return "https://link.coupang.com/a/jLnxZGdVVA";
+  if (key === "흰살생선") return "https://link.coupang.com/a/jLnAf4QWJ3";
+  if (key === "표고버섯") return "https://link.coupang.com/a/jLnB4J5KpM";
+  if (key === "닭안심") return "https://link.coupang.com/a/jLnDnVKohM";
   if (key === "딸기") return "https://link.coupang.com/a/jJR8U75DS8";
   if (key === "샤인머스캣") return "https://link.coupang.com/a/jJSbTzhcPs";
   if (key === "그릭요거트") return "https://link.coupang.com/a/jJSdD2jGvY";
