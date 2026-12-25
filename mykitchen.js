@@ -420,7 +420,7 @@
         '<span class="mk-tag ' + tag + '">' + (TYPE_LABEL[it.type] || '') + '</span>' +
         '<img class="' + (isBg ? '' : 'is-contain') + '" src="' + ASSET + 'thumbs/' + it.id + '.webp" alt="" loading="lazy">' +
       '</div>' +
-      '<p class="mk-shop-nm">' + esc(it.name) + '</p>' +
+      '<p class="mk-shop-nm' + (it.name.length >= 14 ? ' is-long' : '') + '">' + esc(it.name) + '</p>' +
       '<div class="mk-shop-row">' +
         '<span class="mk-price"><svg aria-hidden="true"><use href="#mk-ic-sprout"/></svg>' + fmt(it.price) + 'P</span>' +
         (owned

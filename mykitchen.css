@@ -317,6 +317,9 @@
   margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: -.04em;
   line-height: 1.25; color: #5E4A3E; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* v172: 「머스타드 체크 앞치마 원피스」처럼 긴 이름도 카드 안에서 잘리지 않게 한 단계 작게 */
+.mk-shop-nm.is-long { font-size: 12px; letter-spacing: -.045em; }
+@media (max-width: 380px) { .mk-shop-nm.is-long { font-size: 11px; } }
 .mk-shop-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 5px; padding: 0 1px; }
 .mk-price {
   display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700;
@@ -374,6 +377,7 @@
   .mk-pager__info { font-size: 13px; }
   .mk-pager__info b { font-size: 15px; }
   .mk-shop-nm { font-size: 14px; }
+  .mk-shop-nm.is-long { font-size: 13px; }
   .mk-cat { height: 40px; padding: 0 14px; font-size: 13px; }
   .mk-drawer { padding: 14px 14px; }
   .mk-seg__btn { height: 30px; padding: 0 16px; font-size: 12.5px; }

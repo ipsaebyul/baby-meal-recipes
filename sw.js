@@ -5,7 +5,7 @@ const SHELL = [
   './index.html',
   './privacy.html',
   './style.css?v=171-category-badge-colors',
-  './mykitchen.css?v=166-my-kitchen-fridge-back',
+  './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
   './assets/mykitchen/banner/bg_greenhouse.webp',
