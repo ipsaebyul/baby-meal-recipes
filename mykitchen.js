@@ -1,4 +1,5 @@
-/* 냠콩 「마이 키친」 (v166) — 상단 「← 냉장고」 돌아가기 버튼 · 아바타 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔
+/* 냠콩 「마이 키친」 (v172) — 상단 「← 냉장고」 돌아가기 버튼 · 아바타 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔
+   - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P). 각 종류 맨 앞에 배치.
    - v166: 상단 헤더에 「← 냉장고」 알약 버튼(#mk-back)을 두어 한 번에 우리집 냉장고로 돌아가요(showScreen('fridge')).
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요.
    - 포인트도 이 기기의 '새싹 포인트' 지갑을 써요(처음 1,240P 선물). 실제 계정 포인트(spoon_private.point_ledger)와의
@@ -18,11 +19,20 @@
   const DEFAULT_POS = { x: 29.89, y: 43.20 };   // 시안: left 107px · top 116px (358×268.5)
 
   const CATALOG = [
+    {"id": "bg_cottage_wood", "type": "bg", "name": "햇살 오두막 주방", "short": "햇살 오두막", "price": 600},
+    {"id": "bg_arch_french", "type": "bg", "name": "아치창 프렌치 주방", "short": "아치창 프렌치", "price": 550},
+    {"id": "bg_cream_classic", "type": "bg", "name": "크림 클래식 주방", "short": "크림 클래식", "price": 650},
     {"id": "bg_sunlit_jam", "type": "bg", "name": "해바라기 잼 주방", "short": "해바라기 잼", "price": 280},
     {"id": "bg_greenhouse", "type": "bg", "name": "허브 주방", "short": "허브 주방", "price": 240},
     {"id": "bg_butter_cafe", "type": "bg", "name": "버터 옐로우 주방", "short": "버터 옐로우", "price": 320},
     {"id": "bg_rose_cottage", "type": "bg", "name": "세이지 로즈 코티지", "short": "로즈 코티지", "price": 360},
     {"id": "bg_berry_retro", "type": "bg", "name": "체리 레트로 주방", "short": "체리 레트로", "price": 420},
+    {"id": "outfit_16_yellow_sailor_dress", "type": "outfit", "name": "옐로우 세일러 원피스", "short": "옐로우 세일러", "price": 340},
+    {"id": "outfit_17_pink_lace_flower_dress", "type": "outfit", "name": "핑크 레이스 꽃 원피스", "short": "핑크 레이스", "price": 380},
+    {"id": "outfit_18_sage_check_apron_dress", "type": "outfit", "name": "세이지 체크 앞치마 원피스", "short": "세이지 앞치마", "price": 340},
+    {"id": "outfit_19_mustard_check_apron_dress", "type": "outfit", "name": "머스타드 체크 앞치마 원피스", "short": "머스타드 앞치마", "price": 340},
+    {"id": "outfit_20_dustyblue_denim_overall", "type": "outfit", "name": "더스티블루 데님 멜빵", "short": "더스티블루 멜빵", "price": 310},
+    {"id": "outfit_21_heart_confetti_dress", "type": "outfit", "name": "하트 잔꽃 원피스", "short": "하트 잔꽃", "price": 360},
     {"id": "outfit_11_orange_bear_overall", "type": "outfit", "name": "오렌지 곰돌이 멜빵", "short": "오렌지 곰돌이", "price": 200},
     {"id": "outfit_12_cream_scarf_set", "type": "outfit", "name": "크림 세일러 스카프", "short": "세일러 스카프", "price": 260},
     {"id": "outfit_10_ivory_knit_set", "type": "outfit", "name": "니트 세트", "short": "니트 세트", "price": 170},
@@ -39,6 +49,12 @@
     {"id": "outfit_14_sailor_romper", "type": "outfit", "name": "세일러 롬퍼", "short": "세일러 롬퍼", "price": 230},
     {"id": "outfit_15_classic_blue_romper", "type": "outfit", "name": "클래식 블루 롬퍼", "short": "블루 롬퍼", "price": 210},
     {"id": "outfit_base", "type": "outfit", "name": "기본 기저귀", "short": "기본 기저귀", "price": 0},
+    {"id": "hair_15_yellow_bun_ribbon", "type": "hair", "name": "노란 리본 만두머리", "short": "노란 리본 만두", "price": 180},
+    {"id": "hair_16_pink_frill_bonnet", "type": "hair", "name": "핑크 프릴 보닛", "short": "핑크 프릴 보닛", "price": 200},
+    {"id": "hair_17_dot_ribbon_longwave", "type": "hair", "name": "도트 리본 긴웨이브", "short": "도트 긴웨이브", "price": 170},
+    {"id": "hair_18_cream_dot_ribbon_bob", "type": "hair", "name": "크림 도트 리본 단발", "short": "크림 도트 단발", "price": 160},
+    {"id": "hair_19_pink_check_beret", "type": "hair", "name": "핑크 체크 베레모", "short": "핑크 체크 베레모", "price": 180},
+    {"id": "hair_20_teal_ribbon_twin_braid", "type": "hair", "name": "청록 리본 양갈래 땋기", "short": "청록 양갈래 땋기", "price": 190},
     {"id": "hair_10_star_clip_brown", "type": "hair", "name": "별 헤어핀 숏헤어", "short": "별 헤어핀", "price": 80},
     {"id": "hair_09_knit_beanie_brown", "type": "hair", "name": "케이블 니트 비니", "short": "케이블 비니", "price": 90},
     {"id": "hair_00_basic_short", "type": "hair", "name": "기본 숏 헤어", "short": "기본 숏 헤어", "price": 0},

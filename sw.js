@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v171-category-badge-colors';
+const CACHE = 'baby-meal-v172-mykitchen-new15';
 const SHELL = [
   './',
   './index.html',
@@ -39,7 +39,7 @@ const SHELL = [
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
   './app.js?v=171-category-badge-colors',
-  './mykitchen.js?v=166-my-kitchen-fridge-back',
+  './mykitchen.js?v=172-mykitchen-new15',
   './update.js?v=1',
   './mamarun.js?v=5',
   './mamarun.css?v=3',
