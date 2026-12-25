@@ -4309,3 +4309,124 @@ body.guest-gate-open #toast { z-index: 95; }
   .mks-game__title { font-size: 16px; }
 }
 /* ---------- v176: 홈 2안 · 슬림 스트립 2줄 끝 ---------- */
+
+/* ---------- v182: 홈 클린 A안 · PC 좌우 분할 시작 ----------
+   혜민 님 최종 승인(2026-12-25 · clean_wide_A 2048×512 4:1 · 01_pc_clean_A.png / 02_mo_clean_A.png)을 그대로 옮겼어요.
+   PC(≥1000px): 좌 오늘의 이유식 레시피(50% · 240px) | 우 미니게임(120px · 4:1 와이드 배너) + 관찰 노트(110px) 2단 스택
+   모바일: 기존 세로 3줄 슬림 스트립(레시피 → 미니게임 80px → 관찰 노트 80px) 그대로, 미니게임 스트립에 4:1 배너 적용 */
+@media (min-width: 1000px) {
+  .home-shortcuts.home-shortcuts--v176 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 120px 110px;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .home-shortcuts.home-shortcuts--v176 > #today-recipe-card { grid-column: 1; grid-row: 1 / span 2; height: 240px; }
+  .home-shortcuts.home-shortcuts--v176 > .mks-game { grid-column: 2; grid-row: 1; }
+  .home-shortcuts.home-shortcuts--v176 > .mks-obs { grid-column: 2; grid-row: 2; }
+
+  /* 좌: 오늘의 이유식 레시피 — 여유 있게 240px */
+  .home-shortcuts--v176 #today-recipe-card { border-radius: 20px; }
+  .home-shortcuts--v176 #today-recipe-card .shortcut-card__head { padding: 9px 14px; gap: 6px; }
+  .home-shortcuts--v176 #today-recipe-card .shortcut-card__headicon,
+  .home-shortcuts--v176 #today-recipe-card .shortcut-card__headicon svg { width: 15px; height: 15px; }
+  .home-shortcuts--v176 #today-recipe-card .shortcut-card__headtext { font-size: 12.5px; }
+  .home-shortcuts--v176 #today-recipe-card .recipe-panel { padding: 10px 12px; gap: 12px; align-items: center; }
+  .home-shortcuts--v176 #today-recipe-card .recipe-panel__photo { flex: 0 0 178px; width: 178px; height: 178px; align-self: center; }
+  .home-shortcuts--v176 #today-recipe-card .recipe-sample { top: -8px; left: -3px; padding: 3px 10px; font-size: 11px; }
+  .home-shortcuts--v176 #today-recipe-card .recipe-panel__info { gap: 6px; justify-content: space-between; padding: 2px 0; }
+  .home-shortcuts--v176 #today-recipe-card .rc-head { align-items: center; gap: 7px; }
+  .home-shortcuts--v176 #today-recipe-card .rc-title { font-size: 17px; }
+  .home-shortcuts--v176 #today-recipe-card .rc-cat { padding: 3px 8px; font-size: 10.5px; }
+  .home-shortcuts--v176 #today-recipe-card .rc-note { max-width: none; margin-top: 0; padding: 9px 11px; gap: 3px; }
+  .home-shortcuts--v176 #today-recipe-card .rc-note__desc { font-size: 12.5px; line-height: 1.45; }
+  .home-shortcuts--v176 #today-recipe-card .rc-note__ing { font-size: 12px; line-height: 1.4; }
+  .home-shortcuts--v176 #today-recipe-card .rc-foot { width: 100%; }
+  .home-shortcuts--v176 #today-recipe-card .rc-go-fill { padding: 7px 16px; font-size: 12px; }
+
+  /* 우 아래: 우리 아이 관찰 노트 (531×110) */
+  .home-shortcuts--v176 .shortcut-card.mks-obs { border-radius: 20px; height: 110px; }
+  .home-shortcuts--v176 .shortcut-card.mks-obs > .mks-obs__mascot { width: 66px; height: 66px; margin-left: 14px; }
+  .home-shortcuts--v176 .mks-obs__body { padding: 0 6px 0 12px; }
+  .home-shortcuts--v176 .mks-obs__label { font-size: 11px; }
+  .home-shortcuts--v176 .mks-obs__title { margin-top: 1px; font-size: 19.5px; line-height: 1.17; }
+  .home-shortcuts--v176 .mks-obs__sub { margin-top: 2px; font-size: 11px; line-height: 1.35; }
+  .home-shortcuts--v176 .mks-obs__cta { margin-right: 12px; padding: 7px 13px; font-size: 12px; }
+
+  /* 우 위: 오늘의 미니게임 — 4:1 와이드 배너 풀블리드 (531×120) */
+  .home-shortcuts--v176 .shortcut-card.mks-game {
+    height: 120px; border-radius: 20px; position: relative; overflow: hidden;
+    background-color: #FDF6EA; border-color: #F1DFD3; padding-left: 45%;
+  }
+  .home-shortcuts--v176 .mks-game__body { padding: 0 6px 0 0; }
+  .home-shortcuts--v176 .mks-game__label { font-size: 11px; gap: 4px; white-space: nowrap; }
+  .home-shortcuts--v176 .mks-game__label svg { width: 13px; height: 13px; }
+  .home-shortcuts--v176 .mks-game__title {
+    margin-top: 1px; font-size: 16.5px; line-height: 1.25; letter-spacing: -.03em;
+    white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all;
+  }
+  .home-shortcuts--v176 .mks-game__sub { margin-top: 1px; font-size: 11.5px; line-height: 1.35; word-break: keep-all; text-wrap: balance; }
+  .home-shortcuts--v176 .mks-game__cta { margin-right: 12px; padding: 6px 12px; font-size: 12px; gap: 2px; }
+}
+
+/* 모바일·태블릿: 기존 세로 3줄 그대로, 미니게임 스트립(80px) 내부만 4:1 배너로 */
+@media (max-width: 999px) {
+  .home-shortcuts--v176 .shortcut-card.mks-game {
+    height: 80px; position: relative; overflow: hidden; background-color: #FDF6EA; padding-left: 45%;
+  }
+  .home-shortcuts--v176 .mks-game__body { padding: 0 4px 0 0; }
+  .home-shortcuts--v176 .mks-game__label { font-size: 10px; white-space: nowrap; }
+  .home-shortcuts--v176 .mks-game__title {
+    white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all;
+    font-size: 14px; line-height: 1.22;
+  }
+  .home-shortcuts--v176 .mks-game__cta { margin-right: 8px; padding: 4px 8px; font-size: 10px; gap: 2px; }
+}
+/* 태블릿(600~999px): 카드 폭 532 그대로인데 80px이면 6.6:1로 너무 납작 → 미니게임만 120px (4.43:1) */
+@media (min-width: 600px) and (max-width: 999px) {
+  .home-shortcuts--v176 .shortcut-card.mks-game { height: 120px; padding-left: 42%; }
+  .home-shortcuts--v176 .mks-game__label { font-size: 11px; gap: 4px; }
+  .home-shortcuts--v176 .mks-game__label svg { width: 13px; height: 13px; }
+  .home-shortcuts--v176 .mks-game__title { font-size: 16px; }
+  .home-shortcuts--v176 .mks-game__cta { margin-right: 12px; padding: 6px 12px; font-size: 11.5px; }
+}
+@media (max-width: 359px) {
+  .home-shortcuts--v176 .shortcut-card.mks-game { padding-left: 43%; }
+  .home-shortcuts--v176 .mks-game__label { font-size: 9.5px; gap: 2px; }
+  .home-shortcuts--v176 .mks-game__label svg { width: 9px; height: 9px; }
+  .home-shortcuts--v176 .mks-game__title { font-size: 13px; }
+  .home-shortcuts--v176 .mks-game__cta { padding: 4px 7px; font-size: 9.5px; }
+}
+
+/* ===== v182 · 4:1 와이드 배너(minigame_room_wide_a.webp) + 오른쪽 카드 크림으로 사르르 ===== */
+@media (min-width: 1000px) {
+  .home-shortcuts--v176 .shortcut-card.mks-game {
+    background-image:
+      linear-gradient(90deg,
+        rgba(253,246,234,0) 0%,
+        rgba(253,246,234,0) 46%,
+        rgba(253,246,234,.42) 56%,
+        rgba(253,246,234,.84) 68%,
+        #FDF6EA 80%),
+      url("assets/minigame_room_wide_a.webp?v=182");
+    background-repeat: no-repeat, no-repeat;
+    background-position: 0 0, 50% 50%;
+    background-size: 100% 100%, cover;
+  }
+}
+@media (max-width: 999px) {
+  .home-shortcuts--v176 .shortcut-card.mks-game {
+    background-image:
+      linear-gradient(90deg,
+        rgba(253,246,234,0) 0%,
+        rgba(253,246,234,0) 45%,
+        rgba(253,246,234,.46) 55%,
+        rgba(253,246,234,.86) 67%,
+        #FDF6EA 79%),
+      url("assets/minigame_room_wide_a.webp?v=182");
+    background-repeat: no-repeat, no-repeat;
+    background-position: 0 0, 50% 50%;
+    background-size: 100% 100%, cover;
+  }
+}
+/* ---------- v182: 홈 클린 A안 · PC 좌우 분할 끝 ---------- */
