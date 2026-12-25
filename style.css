@@ -4038,3 +4038,38 @@ body.guest-gate-open #toast { z-index: 95; }
   .obs-area__chev, .obs-q__chev, .obs-toggle__chev, .obs-play__chev, .obs-tipbtn__chev, .obs-chip { transition: none !important; }
 }
 /* ---------- v169 obs-note 끝 ---------- */
+
+/* ---------- v173: 관찰 노트 12안 · 오트밀 & 머스타드 + 포레스트 색 적용 시작 ----------
+   혜민 님 확정(2026-12-25 · 12_oatmeal_mustard_forest) — v169 obs-note 구조·치수는 그대로 두고 색만 교체.
+   오트밀 베이스(#F3EFE8 서브탭 트랙 · #F8F5EF 상단 안내 바탕) 고정, 월령 바·검진 안내·영역 카드만
+   머스타드(#F9F0D3 · #F6ECC9 · #6F5019)와 포레스트 세이지(#E8F0E6 · #E4EDE2 · #345233)로 구분합니다.
+   텍스트 대비는 모두 WCAG AA(4.5:1) 이상입니다. */
+.q-subswitch { background: #F3EFE8; border-color: #E2DBD0; }
+.q-subswitch__btn { color: #57544A; }
+.q-subswitch__btn.is-active { background: #FFFFFF; color: #6E4F1A; box-shadow: 0 0 0 1px #D2BC8A, 0 1px 3px rgba(110, 79, 26, .14); }
+
+.obs-intro { background: #F8F5EF; border-color: #E6DFD3; }
+.obs-intro__main { color: #33352C; }
+.obs-intro__sub { color: #60615A; }
+
+.obs-months { background: #F9F0D3; border-color: #E8DAAA; }
+.obs-month { color: #6E521C; }
+.obs-month.is-on { background: #FFFFFF; color: #6E4F1A; box-shadow: 0 0 0 1px #CDB680, 0 1px 3px rgba(110, 79, 26, .15); }
+.obs-months__help { color: #5E5B50; }
+
+.obs-guide { background: #E8F0E6; border-color: #CADCC6; color: #345233; }
+
+.obs-area { background: #FFFFFF; border-color: #E0E3D3; box-shadow: 0 1px 3px rgba(80, 90, 50, .05); }
+.obs-area__ico { background: #F6ECC9; }
+.obs-area__ico svg [fill="#3F7760"] { fill: #6F5019; }
+.obs-area__ico svg [stroke="#3F7760"] { stroke: #6F5019; }
+.obs-area__ico svg [fill="#EAF4EC"] { fill: #F6ECC9; }
+.obs-area__name { color: #33352B; }
+.obs-area__count { background: #E4EDE2; color: #355334; }
+.obs-area__chev { background: #F2F3E4; color: #5A6B3A; }
+.obs-area__body, .obs-q + .obs-q { border-top-color: #E7E9DC; }
+.obs-q__text { color: #34362C; }
+.obs-q__more { color: #65675A; }
+.obs-chip { background: #FFFFFF; border-color: #DEDFC8; color: #5C5A2E; }
+.obs-area__foot { color: #63655A; }
+/* ---------- v173: 관찰 노트 12안 색 적용 끝 ---------- */

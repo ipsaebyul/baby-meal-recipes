@@ -1,10 +1,10 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v172-mykitchen-new15';
+const CACHE = 'baby-meal-v173-obs-note-oatmeal-mustard';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
-  './style.css?v=171-category-badge-colors',
+  './style.css?v=173-obs-note-oatmeal-mustard',
   './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
