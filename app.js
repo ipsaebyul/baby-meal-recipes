@@ -1596,6 +1596,7 @@ function ingredientPartnerUrl(name, recipeId) {
   if (key === "흰살생선") return "https://link.coupang.com/a/jLnAf4QWJ3";
   if (key === "표고버섯") return "https://link.coupang.com/a/jLnB4J5KpM";
   if (key === "닭안심") return "https://link.coupang.com/a/jLnDnVKohM";
+  if (key === "생닭" && recipeId === "baby-napa-chicken-soup") return "https://link.coupang.com/a/jLnHYZQagS";
   if (key === "딸기") return "https://link.coupang.com/a/jJR8U75DS8";
   if (key === "샤인머스캣") return "https://link.coupang.com/a/jJSbTzhcPs";
   if (key === "그릭요거트") return "https://link.coupang.com/a/jJSdD2jGvY";
@@ -1684,9 +1685,10 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
     link.target = '_blank';
     link.rel = affiliate && !external ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
     const isCrabSubstitute = recipeId === "baby-crab-rice-porridge" && name === "대게살" && !!affiliate;
-    const label = isCrabSubstitute ? "붉은대게살(홍게) · 대체 재료" : external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : (!affiliate && plain ? `${name} (${name === '배도라지즙' ? '조리용 · ' : ''}쿠팡 일반)` : name));
+    const isChickenSubstitute = recipeId === "baby-napa-chicken-soup" && name === "생닭" && !!affiliate;
+    const label = isChickenSubstitute ? "볶음탕용 생닭(절단) · 대체 재료" : isCrabSubstitute ? "붉은대게살(홍게) · 대체 재료" : external && recipeId === 'jidori-udon' ? '대체 사리: 오뚜기 숙면 (네이버)' : (external ? `${name} (네이버)` : (!affiliate && plain ? `${name} (${name === '배도라지즙' ? '조리용 · ' : ''}쿠팡 일반)` : name));
     link.textContent = label;
-    link.setAttribute('aria-label', `${isCrabSubstitute || (external && recipeId === 'jidori-udon') || (!affiliate && plain) ? label : name}, ${external ? '네이버에서 상품 보기' : (!affiliate && plain ? '쿠팡에서 상품 보기' : '쿠팡에서 찾기')} (새 탭)`);
+    link.setAttribute('aria-label', `${isChickenSubstitute || isCrabSubstitute || (external && recipeId === 'jidori-udon') || (!affiliate && plain) ? label : name}, ${external ? '네이버에서 상품 보기' : (!affiliate && plain ? '쿠팡에서 상품 보기' : '쿠팡에서 찾기')} (새 탭)`);
     item.append(link);
     links.append(item);
   }
