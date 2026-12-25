@@ -3817,16 +3817,51 @@ body.guest-gate-open #toast { z-index: 95; }
 .obs [hidden] { display: none !important; }
 
 .obs { color: #6B584C; padding-bottom: 10px; }
-.obs-head { margin: 0 2px 8px; }
+.obs-head { margin: 0 0 10px; }
+.obs-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: flex-end;
+  width: 100%; height: 108px;
+  border: 1.5px solid #E2D5BF; border-radius: 18px;
+  background-color: #EFE7DA;
+  background-image: url("assets/obs_hero_entryway.webp?v=184-obs-slim-banner");
+  background-repeat: no-repeat;
+  background-position: left 58%;
+  background-size: cover;
+  box-shadow: 0 6px 14px -10px rgba(92, 74, 54, .28);
+}
+.obs-hero__panel {
+  position: relative;
+  width: 50%; margin-right: 2.6%;
+  padding: 10px 12px 10px 13px;
+  border-radius: 13px;
+  background: rgba(252, 246, 234, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 14px -10px rgba(110, 86, 58, .38);
+  text-align: left;
+}
+.obs-hero__eyebrow {
+  margin: 0 0 2px;
+  font-size: 9.5px; font-weight: 800; line-height: 1.25;
+  color: #4A6D53; letter-spacing: -.01em;
+}
 .obs-title-row { display: flex; align-items: center; gap: 6px; }
 .obs-title-ico { flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
 .obs-title-ico svg { width: 26px; height: 26px; display: block; }
 .obs-title {
   margin: 0; font-family: "NyamKyobo", "Pretendard", "Noto Sans KR", sans-serif;
-  font-weight: 400; font-size: 27px; line-height: 1.15; letter-spacing: -.01em;
-  color: #5B4436; white-space: nowrap;
+  font-weight: 400; font-size: 20px; line-height: 1.15; letter-spacing: -.015em;
+  color: #2C3C30; white-space: nowrap;
 }
-.obs-sub { margin: 4px 0 0; font-size: 12px; font-weight: 600; line-height: 1.4; color: #7A6A5B; letter-spacing: -.01em; }
+.obs-hero__title em { font-style: normal; color: #366B47; }
+.obs-sub { margin: 3px 0 0; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #6B6054; letter-spacing: -.01em; }
+@media (min-width: 720px) {
+  .obs-hero { height: 136px; border-radius: 20px; background-position: left 55%; }
+  .obs-hero__panel { width: 46%; padding: 14px 18px 15px 18px; border-radius: 15px; }
+  .obs-hero__eyebrow { font-size: 11px; margin-bottom: 4px; }
+  .obs-title { font-size: 25px; }
+  .obs-sub { font-size: 12px; margin-top: 4px; }
+}
 
 .obs-intro {
   margin-bottom: 10px; padding: 10px 12px; border-radius: 14px;

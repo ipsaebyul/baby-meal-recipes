@@ -6545,12 +6545,12 @@ function logSiteVisit() {
   function shellHTML() {
     var C = OBS_DATA.common;
     return '<div class="obs">' +
-      '<header class="obs-head">' +
-        '<div class="obs-title-row">' +
-          '<span class="obs-title-ico" aria-hidden="true">' + IC.sprout + '</span>' +
-          '<h2 class="obs-title">우리 아이 관찰 노트</h2>' +
+      '<header class="obs-head obs-hero" aria-labelledby="obs-hero-title">' +
+        '<div class="obs-hero__panel">' +
+          '<p class="obs-hero__eyebrow">냠콩 노트 · 발달 기록</p>' +
+          '<h2 class="obs-title obs-hero__title" id="obs-hero-title">우리 아이 <em>관찰 노트.</em></h2>' +
+          '<p class="obs-sub obs-hero__sub">월령별 발달을 천천히 살펴봐요</p>' +
         '</div>' +
-        '<p class="obs-sub">월령별 발달을 천천히 살펴봐요</p>' +
       '</header>' +
       '<div class="obs-intro">' +
         '<p class="obs-intro__main">' + esc(C.intro) + '</p>' +
