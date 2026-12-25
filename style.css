@@ -4075,3 +4075,91 @@ body.guest-gate-open #toast { z-index: 95; }
 .obs-chip { background: #FFFFFF; border-color: #DEDFC8; color: #5C5A2E; }
 .obs-area__foot { color: #63655A; }
 /* ---------- v173: 관찰 노트 12안 색 적용 끝 ---------- */
+
+/* ---------- v175: 관찰 노트 비로그인 게이트 · 2안 첫 문항 맛보기 시작 ----------
+   혜민 님 확정(2026-12-25 · 02_gate_peek_benefits.png) 시안을 그대로 옮기고,
+   메인 버튼만 1안 머스타드(#F3E1B0→#E9CF90 · 글자·말풍선 아이콘 #46330D · 테두리 #D9BC74)로.
+   #46330D 대비: #F3E1B0 9.32:1 · #E9CF90 7.93:1 (WCAG AA 4.5:1 이상).
+   체크 아이콘·보조 버튼 등 다른 12안 배색은 그대로 둡니다. */
+.obs-guide .obs-nowrap { white-space: nowrap; }
+
+.obs-gate2 { margin-top: 2px; }
+.g2-card {
+  position: relative; border: 1px solid #E0E3D3; border-radius: 16px;
+  background: #FFFDF8; box-shadow: 0 1px 3px rgba(80, 90, 50, .05); overflow: hidden;
+}
+.g2-preview { position: relative; overflow: hidden; height: 252px; }
+.g2-preview .obs-area { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.g2-preview .obs-area__head { pointer-events: none; cursor: default; }
+.g2-preview .obs-q--peek .obs-q__line { pointer-events: none; cursor: default; }
+.g2-preview::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(253, 250, 243, 0) 0%, rgba(253, 250, 243, 0) 44%, rgba(253, 250, 243, .74) 72%, #FCF8EF 100%);
+}
+.g2-lock { pointer-events: none; user-select: none; -webkit-user-select: none; }
+.g2-preview .g2-blur { filter: blur(2.4px); opacity: .5; }
+
+.g2-panel { padding: 2px 15px 15px; background: linear-gradient(180deg, #FCF8EF 0%, #F9F3E4 100%); }
+.g2-title {
+  margin: 0; font-family: "NyamKyobo", "Pretendard", "Noto Sans KR", sans-serif;
+  font-weight: 400; font-size: 21px; line-height: 1.32; letter-spacing: -.005em;
+  color: #33352B; word-break: keep-all;
+}
+.g2-lead {
+  margin: 6px 0 0; font-size: 11.6px; font-weight: 600; line-height: 1.55;
+  color: #62645A; word-break: keep-all; letter-spacing: -.015em;
+}
+.g2-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.g2-list li {
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 12.2px; font-weight: 700; line-height: 1.4; color: #3D3F31;
+  letter-spacing: -.015em; word-break: keep-all;
+}
+.g2-chk {
+  flex: none; width: 17px; height: 17px; margin-top: 0; border-radius: 50%;
+  background: #E4EDE2; color: #345233; display: grid; place-items: center;
+}
+.g2-chk svg { width: 9px; height: 9px; display: block; }
+
+/* 메인 버튼 — 1안 머스타드(확정) · 글자·말풍선 아이콘 #46330D (대비 7.93:1 이상) */
+.g2-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 50px; padding: 12px 14px; margin-top: 13px;
+  border-radius: 15px; font-family: inherit; font-size: 14.2px; font-weight: 800;
+  letter-spacing: -.015em; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(180deg, #F3E1B0 0%, #E9CF90 100%);
+  border: 1px solid #D9BC74; color: #46330D;
+  box-shadow: 0 2px 0 rgba(110, 79, 26, .14), inset 0 1px 0 rgba(255, 255, 255, .55);
+  transition: transform 100ms cubic-bezier(.23, 1, .32, 1), filter 120ms ease;
+}
+.g2-btn:active { transform: scale(.985); filter: brightness(.985); }
+.g2-btn .g2-btn__ico { width: 19px; height: 19px; display: inline-grid; place-items: center; flex: none; }
+.g2-btn .g2-btn__ico svg { width: 18px; height: 18px; display: block; }
+
+.g2-alt {
+  display: block; width: 100%; min-height: 40px; margin: 2px 0 0; padding: 7px 6px 5px;
+  border: 0; background: transparent; border-radius: 10px;
+  font-family: inherit; font-size: 12.3px; font-weight: 700; letter-spacing: -.01em;
+  color: #345233; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.g2-alt span { border-bottom: 1px solid #B9CFB4; padding-bottom: 1px; }
+.g2-alt:active { transform: scale(.985); }
+
+@media (min-width: 561px) {
+  .g2-title { font-size: 24px; }
+  .g2-lead { font-size: 12.8px; }
+  .g2-list li { font-size: 13.2px; }
+  .g2-btn { font-size: 15px; }
+  .g2-alt { font-size: 13px; }
+}
+@media (min-width: 1000px) {
+  .g2-title { font-size: 27px; }
+  .g2-lead { font-size: 13.6px; }
+  .g2-list li { font-size: 14px; }
+  .g2-btn { font-size: 15.5px; }
+  .g2-alt { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g2-btn, .g2-alt { transition: none !important; }
+}
+/* ---------- v175: 관찰 노트 비로그인 게이트 · 2안 첫 문항 맛보기 끝 ---------- */

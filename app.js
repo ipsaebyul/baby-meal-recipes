@@ -828,6 +828,7 @@ async function initAuth() {
       state.user = null;
       state.fridge = [];
       if (window.MK) window.MK.setUser(null);
+      if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그아웃 즉시 비로그인 게이트로
       guestGateApply();   // 로그아웃하면 게스트 체험이 이미 끝난 세션이라 게임을 다시 잠가요
       /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
@@ -847,6 +848,7 @@ async function onSignedIn(user) {
   resetFavorites();
   state.user = user;
   if (window.MK) window.MK.setUser(user);
+  if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그인 즉시 게이트를 걷고 전체 노트로
   guestGateApply();   // 비로그인 체험 게이트에 막혀 있었다면 로그인 즉시 풀어요
   state.recipes = [];
   state.rankingReady = false;
@@ -3901,6 +3903,7 @@ function resetSignedOutState() {
   state.user = null;
   state.fridge = [];
   if (window.MK) window.MK.setUser(null);
+  if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그아웃 즉시 비로그인 게이트로
   resetFavorites();
   fbResetState();
   resetRecoveryState();
@@ -6155,6 +6158,88 @@ function logSiteVisit() {
     } catch (e) { /* 저장소를 못 쓰면 이번 화면에서만 유지해요 */ }
   }
 
+  /* ── v175: 비로그인 게이트(2안 · 첫 문항 맛보기) ──────────────
+     승인 시안(2026-12-25 · 02_gate_peek_benefits.png)을 옮겼어요.
+     상단(서브탭·제목·안내·월령 바·초록 검진 안내)은 그대로 공개하고, 초록 박스 아래에
+     첫 영역의 첫 문항만 선명하게 실제로 누를 수 있게 열어 둔 뒤, 둘째 문항부터는
+     블러 + 크림 그라데이션으로 잠그고 초대 패널을 이어 붙입니다.
+     로그인(state.user)하면 게이트 없이 기존 관찰 노트 전체를 그대로 그립니다. */
+  var GATE_IC = {
+    kk: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.5c-5.1 0-9.2 3.2-9.2 7.1 0 2.5 1.6 4.6 4.1 5.9-.2 1-.7 3.1-1 3.7-.1.4.2.7.6.5 1.2-.8 3.2-2.3 3.9-2.9.5.1 1.1.1 1.6.1 5.1 0 9.2-3.2 9.2-7.1s-4.1-7.3-9.2-7.3z"/></svg>',
+    check: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.4 5 9.1l4.8-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function obsGuest() { return !state.user; }
+
+  /* 검진 안내 박스 — ‘9~12개월(3차 검진)’ 같은 괄호 어절이 ‘(’에서 끊기지 않게 묶어요. */
+  function guideHTML(band) {
+    var txt = esc(band.guide).replace(/([^\s<>]+)\(([^()]+)\)/g, '<span class="obs-nowrap">$1($2)</span>');
+    return '<div class="obs-guide" role="note">' + txt + '</div>';
+  }
+
+  function peekQHTML(bandId, areaId, idx, it) {
+    var qid = bandId + '.' + areaId + '.' + idx;
+    itemIndex[qid] = it;
+    var pick = obsState.picks[qid] || null;
+    return '<div class="obs-q obs-q--peek" data-obs-q="' + qid + '">' +
+      '<div class="obs-q__line">' +
+        '<span class="obs-q__text">' + esc(it.t) + '</span>' +
+        '<span class="obs-q__more">이 무렵 이런 모습이에요 <span class="obs-q__chev" aria-hidden="true">' + IC.chevron + '</span></span>' +
+      '</div>' +
+      '<div class="obs-q__chips" role="group" aria-label="' + esc(it.t) + ' 선택">' +
+        chipHTML('yes', pick, '해봤어요', true) +
+        chipHTML('almost', pick, '아직이에요', false) +
+        chipHTML('curious', pick, '궁금해요', false) +
+      '</div>' +
+      '<div class="obs-q__fb"></div>' +
+    '</div>';
+  }
+
+  /* 둘째 문항부터 — 블러 + 페이드로만 보이는 잠금 영역(누를 수 없어요). */
+  function lockedQHTML(it) {
+    return '<div class="obs-q g2-blur">' +
+      '<div class="obs-q__line">' +
+        '<span class="obs-q__text">' + esc(it.t) + '</span>' +
+        '<span class="obs-q__more">이 무렵 이런 모습이에요 <span class="obs-q__chev" aria-hidden="true">' + IC.chevron + '</span></span>' +
+      '</div>' +
+      '<div class="obs-q__chips"><span class="obs-chip">해봤어요</span><span class="obs-chip">아직이에요</span><span class="obs-chip">궁금해요</span></div>' +
+    '</div>';
+  }
+
+  function gateHTML(band) {
+    var area = band.areas[0];
+    var items = area.items;
+    return '<div class="obs-gate2">' +
+      '<div class="g2-card">' +
+        '<div class="g2-preview">' +
+          '<section class="obs-area is-open obs-area--peek">' +
+            '<div class="obs-area__head obs-area__head--peek">' +
+              '<span class="obs-area__ico" aria-hidden="true">' + (IC[area.icon] || IC.cog) + '</span>' +
+              '<span class="obs-area__name">' + esc(area.name) + '</span>' +
+              '<span class="obs-area__count">관찰 ' + items.length + '개</span>' +
+              '<span class="obs-area__chev" aria-hidden="true">' + IC.chevron + '</span>' +
+            '</div>' +
+            '<div class="obs-area__body">' +
+              peekQHTML(band.id, area.id, 0, items[0]) +
+              '<div class="g2-lock" aria-hidden="true">' + items.slice(1).map(lockedQHTML).join('') + '</div>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+        '<div class="g2-panel">' +
+          '<h3 class="g2-title">나머지 문항도 천천히 이어 볼까요?</h3>' +
+          '<p class="g2-lead">첫 문항은 그냥 눌러 보셔도 좋아요. 이어서 기록해 두면 나머지도 차곡차곡 남아요.</p>' +
+          '<ul class="g2-list">' +
+            '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>체크한 내용은 내 노트에 차곡차곡 담겨요</span></li>' +
+            '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>월령별 추천 놀이와 이유식 팁을 함께 볼 수 있어요</span></li>' +
+            '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>지난 체크는 나중에 다시 꺼내 볼 수 있어요</span></li>' +
+          '</ul>' +
+          '<button type="button" class="g2-btn" data-obs-gate="login"><span class="g2-btn__ico" aria-hidden="true">' + GATE_IC.kk + '</span><span>카카오로 이어서 기록하기</span></button>' +
+          '<button type="button" class="g2-alt" data-obs-gate="signup"><span>닉네임으로 가볍게 남겨 두기</span></button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   /* ── HTML 조각 ─────────────────────────────────────────────── */
   function shellHTML() {
     var C = OBS_DATA.common;
@@ -6337,7 +6422,8 @@ function logSiteVisit() {
   }
 
   function bandHTML(band) {
-    return '<div class="obs-guide" role="note">' + esc(band.guide) + '</div>' +
+    if (obsGuest()) return guideHTML(band) + gateHTML(band);
+    return guideHTML(band) +
       '<div class="obs-areas">' + band.areas.map(function (a) {
         return areaHTML(band, a, a.id === openAreaId);
       }).join('') + '</div>' +
@@ -6355,7 +6441,10 @@ function logSiteVisit() {
     var band = bandById(obsState.band);
     var host = root.querySelector('#obs-band');
     if (!host) return;
+    var guest = obsGuest();
     host.innerHTML = bandHTML(band);
+    /* 비로그인 게이트에서는 기록 지우기·하단 면책을 숨겨요(시안 2안과 같은 구성). */
+    root.querySelectorAll('.obs-reset, .obs-foot').forEach(function (el) { el.hidden = guest; });
     root.querySelectorAll('.obs-month').forEach(function (b) {
       var on = b.dataset.obsBand === band.id;
       b.classList.toggle('is-on', on);
@@ -6410,16 +6499,21 @@ function logSiteVisit() {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var fb = qEl.querySelector('.obs-q__fb');
-    if (fb) fb.innerHTML = fbHTML(qid, pick, itemIndex[qid]);
+    /* 맛보기 미리보기의 첫 문항은 페이드에 가려지지 않게 반응 문구 대신 토스트로 알려요. */
+    if (fb) fb.innerHTML = qEl.closest('.g2-preview') ? '' : fbHTML(qid, pick, itemIndex[qid]);
   }
 
   function onPick(qEl, val) {
     var qid = qEl.dataset.obsQ;
     if (!qid || PICK_VALUES.indexOf(val) === -1) return;
+    var had = obsState.picks[qid] || null;
     if (obsState.picks[qid] === val) delete obsState.picks[qid];
     else obsState.picks[qid] = val;
     saveObsState();
     updateQuestion(qid);
+    if (obsGuest() && !had && obsState.picks[qid] && typeof toast === 'function') {
+      toast('좋아요! 이어서 기록해 두면 나머지 문항도 함께 남아요.');
+    }
   }
 
   function clearRecords() {
@@ -6435,6 +6529,10 @@ function logSiteVisit() {
     var t = e.target;
     if (!t || !t.closest) return;
     var el;
+    if ((el = t.closest('[data-obs-gate]'))) {
+      if (typeof openAuth === 'function') openAuth(el.dataset.obsGate === 'signup' ? 'signup' : 'login');
+      return;
+    }
     if ((el = t.closest('[data-obs-band]'))) { setBand(el.dataset.obsBand); return; }
     if ((el = t.closest('[data-obs-area-head]'))) {
       var area = el.closest('.obs-area');
@@ -6516,6 +6614,8 @@ function logSiteVisit() {
       bindQnaSub();
     },
     setSub: setQnaSub,
+    /* 로그인·로그아웃으로 state.user가 바뀌면 게이트/전체 노트를 바로 다시 그려요. */
+    refresh: function () { renderBand(); },
     state: function () { return JSON.parse(JSON.stringify({ band: obsState.band, picks: obsState.picks })); }
   };
   window.OBS = OBS;
