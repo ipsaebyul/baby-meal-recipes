@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v176-home-slim-strips';
+const CACHE = 'baby-meal-v177-visit-filter-utm';
 const SHELL = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=176-home-slim-strips',
+  './app.js?v=177-visit-filter-utm',
   './mykitchen.js?v=172-mykitchen-new15',
   './update.js?v=1',
   './mamarun.js?v=5',

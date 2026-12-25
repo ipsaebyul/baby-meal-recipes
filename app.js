@@ -6027,8 +6027,28 @@ function visitGetKey() {
   return key;
 }
 
+/* v177: utm_source(인앱 브라우저 등 referrer가 비어 있을 때) → SQL source 8가지 */
+function visitClassifyUtm(src) {
+  const v = String(src || '').trim().toLowerCase();
+  if (!v) return '';
+  if (v === 'threads') return 'threads';
+  if (v === 'instagram' || v === 'ig') return 'instagram';
+  if (v === 'naver_blog' || v === 'blog') return 'naver_blog';
+  if (v === 'naver') return 'naver';
+  if (v === 'kakao' || v === 'kakaotalk') return 'kakao';
+  if (v === 'google') return 'google';
+  return 'other';
+}
+
 /* 유입 도메인 분류 — SQL의 source 값과 같은 8가지 */
 function visitClassifyReferrer(ref) {
+  /* v177: referrer가 비어 있으면(스레드·인스타·카톡 인앱 등) URL의 utm_source를 먼저 봐요 */
+  if (!String(ref || '').trim()) {
+    let utm = '';
+    try { utm = new URLSearchParams(location.search || '').get('utm_source') || ''; } catch (e) {}
+    const fromUtm = visitClassifyUtm(utm);
+    if (fromUtm) return fromUtm;
+  }
   let host = '';
   try { host = new URL(ref).hostname.toLowerCase(); } catch (e) { return 'direct'; }
   if (!host) return 'direct';
@@ -6054,8 +6074,19 @@ function visitMarkRpcState(res) {
   } catch (e) {}
 }
 
+/* v177: 자동화·봇·테스트 트래픽은 집계에서 제외해요 */
+function visitShouldSkipLogging() {
+  try {
+    if (navigator.webdriver === true) return true;
+    if (new URLSearchParams(location.search || '').get('notrack') === '1') return true;
+    if (/bot|crawl|spider|headless|slurp|mediapartners|facebookexternalhit|lighthouse|pagespeed|pingdom|uptimerobot/i.test(navigator.userAgent || '')) return true;
+  } catch (e) { /* 확인 실패 시에도 아래 기록은 그대로 진행해요 */ }
+  return false;
+}
+
 /* 페이지 로드 때 1번(탭당 1번) 호출하고, 실패해도 화면에는 아무 영향이 없어요. */
 function logSiteVisit() {
+  if (visitShouldSkipLogging()) return;  // v177: 봇·자동화(Playwright)·notrack=1 제외
   if (!sb) return;
   try {
     if (navigator.globalPrivacyControl === true) return;  // 추적 거부 신호는 존중해요
