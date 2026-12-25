@@ -1164,6 +1164,7 @@ function renderTodayRecipeCard() {
     titleEl.textContent = TODAY_RECIPE_FALLBACK.title;
     if (catEl) {
       catEl.textContent = TODAY_RECIPE_FALLBACK.category;
+      catEl.dataset.cat = TODAY_RECIPE_FALLBACK.category || '';
       catEl.hidden = !TODAY_RECIPE_FALLBACK.category;
     }
     checkEl.hidden = true;
@@ -1187,6 +1188,7 @@ function renderTodayRecipeCard() {
   titleEl.textContent = r.name;
   if (catEl) {
     catEl.textContent = r.category || '';
+    catEl.dataset.cat = r.category || '';
     catEl.hidden = !r.category;
   }
   checkEl.hidden = false;
@@ -1396,7 +1398,7 @@ function recipeCardHtml(r, fridge) {
       <div class="card-body">
         <h3>${r.name}</h3>
         <div class="badges">
-          <span class="badge badge-cat">${r.category}</span>
+          <span class="badge badge-cat" data-cat="${r.category}">${r.category}</span>
         </div>
         ${note}
       </div>
@@ -1752,7 +1754,7 @@ function renderDetail() {
     ${art}
     <div class="recipe-detail-heading"><h2 class="detail-title">${r.name}</h2>${favoriteButton(r.id, true)}</div>
     <div class="badges">
-      <span class="badge badge-cat">${r.category}</span>
+      <span class="badge badge-cat" data-cat="${r.category}">${r.category}</span>
     </div>
     <h3>재료</h3>
     <ul class="ing-list">${ingredientsHtml}</ul>
