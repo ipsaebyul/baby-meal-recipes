@@ -3046,7 +3046,11 @@ function bind() {
       if (id) { openRecipe(id); return; }
     }
     const btn = e.target.closest('[data-home-go]');
-    if (btn) showScreen(btn.dataset.homeGo);
+    if (btn) {
+      showScreen(btn.dataset.homeGo);
+      /* v176: 홈 「우리 아이 관찰 노트」 스트립 — 「궁금해요」 탭의 관찰 노트 서브탭으로 직행 */
+      if (btn.dataset.homeGo === 'qna' && btn.dataset.homeSub === 'note' && window.OBS) window.OBS.setSub('note');
+    }
   });
   const todayPhoto = document.getElementById('today-recipe-photo');
   if (todayPhoto) todayPhoto.addEventListener('error', () => {

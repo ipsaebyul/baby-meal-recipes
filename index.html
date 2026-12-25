@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=175-obs-note-peek-gate">
+<link rel="stylesheet" href="style.css?v=176-home-slim-strips">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -266,7 +266,7 @@
         </div>
       </section>
 
-      <div class="home-shortcuts" aria-label="바로가기">
+      <div class="home-shortcuts home-shortcuts--v176" aria-label="바로가기">
         <!-- 오늘의 이유식 레시피 (냉장고 재료로 자동 추천) -->
         <button type="button" class="shortcut-card shortcut-card--recipe" id="today-recipe-card" data-home-go="recipes">
           <span class="shortcut-card__head">
@@ -312,19 +312,26 @@
           </span>
         </button>
 
-        <!-- 오늘의 미니게임 -->
-        <button type="button" class="shortcut-card shortcut-card--game" data-home-go="games">
-          <span class="shortcut-card__head">
-            <span class="shortcut-card__headicon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-gamepad"/></svg></span>
-            <span class="shortcut-card__headtext">오늘의 미니게임 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
+        <!-- 오늘의 미니게임 (v176: 2안 · 슬림 스트립 — 3:2 이미지 + 카피 + 게임 시작) -->
+        <button type="button" class="shortcut-card mks-game" data-home-go="games" aria-label="오늘의 미니게임 — 엄마도 쉴 땐 쉬어요! 게임 시작">
+          <span class="mks-game__art"><img src="assets/minigame_room_b.webp" alt="" loading="lazy"></span>
+          <span class="mks-game__body">
+            <span class="mks-game__label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-gamepad"/></svg>오늘의 미니게임</span>
+            <span class="mks-game__title">엄마도 쉴 땐 쉬어요!</span>
+            <span class="mks-game__sub">잠깐 쉬어가며 가볍게 즐겨 보세요</span>
           </span>
-          <span class="game-panel">
-            <span class="game-panel__copy">
-              <span class="game-panel__title">엄마도 쉴 땐 쉬어요!</span>
-              <span class="game-panel__sub">잠깐 쉬어가며 가볍게 즐겨 보세요</span>
-            </span>
-            <span class="game-panel__btn">게임 시작 <span aria-hidden="true">▶</span></span>
+          <span class="mks-game__cta">게임 시작 <span aria-hidden="true">▶</span></span>
+        </button>
+
+        <!-- 우리 아이 관찰 노트 (v176: 2안 · 슬림 스트립) — 누르면 「궁금해요」 › 「우리 아이 관찰 노트」 서브탭으로 직행 -->
+        <button type="button" class="shortcut-card mks-obs" data-home-go="qna" data-home-sub="note" aria-label="우리 아이 관찰 노트 — 우리 아이의 오늘, 천천히 살펴볼까요?">
+          <span class="mks-obs__mascot"><img src="assets/qna_sprout_spoon.webp" alt=""></span>
+          <span class="mks-obs__body">
+            <span class="mks-obs__label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg>우리 아이 관찰 노트</span>
+            <span class="mks-obs__title">우리 아이의 오늘, 천천히 살펴볼까요?</span>
+            <span class="mks-obs__sub">월령별 관찰 체크 · 추천 놀이 · 이유식 팁</span>
           </span>
+          <span class="mks-obs__cta">관찰 노트 <span aria-hidden="true">›</span></span>
         </button>
 
       </div>
@@ -1495,9 +1502,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v175-obs-note-peek-gate" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v176-home-slim-strips" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=172-mykitchen-new15"></script>
-<script src="app.js?v=175-obs-note-peek-gate"></script>
+<script src="app.js?v=176-home-slim-strips"></script>
 </body>
 </html>
