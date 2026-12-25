@@ -3736,7 +3736,7 @@ body.guest-gate-open #toast { z-index: 95; }
 #qna-all[hidden], #qna-note[hidden] { display: none; }
 .obs [hidden] { display: none !important; }
 
-.obs { color: #6B584C; }
+.obs { color: #6B584C; padding-bottom: 10px; }
 .obs-head { margin: 0 2px 8px; }
 .obs-title-row { display: flex; align-items: center; gap: 6px; }
 .obs-title-ico { flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
@@ -3985,12 +3985,12 @@ body.guest-gate-open #toast { z-index: 95; }
 .obs-reset__btn:active { transform: scale(.97); }
 .obs-reset__note { margin: 6px 10px 0; font-size: 10.8px; line-height: 1.5; color: #8C7B6D; word-break: keep-all; letter-spacing: -.01em; }
 
-/* 하단 고정 면책 — 플로팅 바로가기(fbar) 위에 머물러요 */
+/* 하단 면책 — v170: 스크롤 중 내용을 가리지 않도록 고정하지 않고 일반 하단 카드로 */
 .obs-foot {
-  position: sticky; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30;
+  position: static;
   margin: 10px -2px 4px; padding: 9px 12px; border-radius: 14px;
-  border: 1px solid #F0DEC9; background: rgba(255, 253, 248, .97);
-  box-shadow: 0 -6px 14px -12px rgba(107, 88, 76, .45), 0 2px 6px -4px rgba(107, 88, 76, .18);
+  border: 1px solid #F0DEC9; background: #FFFDF8;
+  box-shadow: 0 1px 2px rgba(107, 88, 76, .04);
   text-align: center; font-size: 10.8px; font-weight: 600; line-height: 1.5;
   color: #7A6A5B; word-break: keep-all; letter-spacing: -.01em;
 }
