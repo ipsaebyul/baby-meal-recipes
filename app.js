@@ -1,7 +1,69 @@
 /* 냠콩: 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
 
+/* ---------- v183: 자동 로그인 (로그인 상태 유지) ----------
+   켜짐(기본): 로그인 토큰을 localStorage에 저장해 브라우저를 다시 열어도 유지해요.
+   꺼짐: sessionStorage에만 저장해 탭을 닫으면 로그아웃돼요.
+   기존에 localStorage에 있던 로그인 세션은 getItem이 먼저 읽어서 끊기지 않아요. */
+const AUTO_LOGIN_KEY = 'bm.autoLogin';
+
+function getAutoLoginPref() {
+  try { return localStorage.getItem(AUTO_LOGIN_KEY) !== '0'; } catch (e) { return true; }
+}
+
+function setAutoLoginPref(on) {
+  try { localStorage.setItem(AUTO_LOGIN_KEY, on ? '1' : '0'); } catch (e) { /* 저장소를 못 쓰면 기본값(켜짐)으로 동작해요 */ }
+}
+
+/* 로그아웃·탈퇴 뒤 localStorage와 sessionStorage 양쪽에 남은 Supabase 로그인 토큰(sb-<ref>-auth-token*)을 지워요. */
+function clearStoredAuthTokens() {
+  [localStorage, sessionStorage].forEach(store => {
+    try {
+      const del = [];
+      for (let i = 0; i < store.length; i += 1) {
+        const k = store.key(i);
+        if (k && k.indexOf('sb-') === 0 && k.indexOf('-auth-token') > 0) del.push(k);
+      }
+      del.forEach(k => store.removeItem(k));
+    } catch (e) { /* 사생활 보호 모드 */ }
+  });
+}
+
+/* Supabase auth storage 어댑터 — 자동 로그인 설정에 따라 저장소를 골라요.
+   - getItem: localStorage 먼저, 없으면 sessionStorage (자동 로그인이 꺼진 세션·기존 세션 모두 이어져요)
+   - setItem: ON이면 localStorage에 저장하고 sessionStorage에서는 지워요 / OFF면 반대
+   - removeItem: 양쪽 모두에서 지워요 */
+const nyamAuthStorage = {
+  getItem(key) {
+    try {
+      const local = localStorage.getItem(key);
+      if (local !== null) return local;
+    } catch (e) { /* 아래 sessionStorage 확인 */ }
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  },
+  setItem(key, value) {
+    if (getAutoLoginPref()) {
+      let saved = false;
+      try { localStorage.setItem(key, value); saved = true; } catch (e) { /* 아래 대체 저장소 */ }
+      if (saved) { try { sessionStorage.removeItem(key); } catch (e) {} }
+      else { try { sessionStorage.setItem(key, value); } catch (e) { /* 저장 불가 */ } }
+    } else {
+      let saved = false;
+      try { sessionStorage.setItem(key, value); saved = true; } catch (e) { /* 아래 대체 저장소 */ }
+      if (saved) { try { localStorage.removeItem(key); } catch (e) {} }
+      else { try { localStorage.setItem(key, value); } catch (e) { /* 저장 불가 */ } }
+    }
+  },
+  removeItem(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+    try { sessionStorage.removeItem(key); } catch (e) {}
+  }
+};
+
 const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined')
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: window.NyamUpdate?.fetch || window.fetch.bind(window) } })
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { storage: nyamAuthStorage, persistSession: true, autoRefreshToken: true },
+      global: { fetch: window.NyamUpdate?.fetch || window.fetch.bind(window) }
+    })
   : null;
 
 const state = {
@@ -430,6 +492,9 @@ function renderAuthModal() {
   if (forgotRow) forgotRow.hidden = !login;
   document.getElementById('auth-password2').hidden = login;
   document.getElementById('auth-password2').value = '';
+  /* v183: 모달을 열 때마다 저장된 자동 로그인 설정(없으면 켜짐)과 체크박스를 맞춰요. */
+  const autoEl = document.getElementById('auth-auto-login');
+  if (autoEl) autoEl.checked = getAutoLoginPref();
   document.getElementById('auth-error').textContent = '';
 }
 
@@ -3291,6 +3356,11 @@ function bind() {
   });
   document.getElementById('auth-kakao').addEventListener('click', kakaoSignIn);
   document.getElementById('auth-forgot').addEventListener('click', openResetModal);
+  /* v183: 자동 로그인 체크박스 — 선택을 bm.autoLogin에 기억해 두고, 다음 로그인부터 저장소를 골라요. */
+  const autoLoginEl = document.getElementById('auth-auto-login');
+  if (autoLoginEl) autoLoginEl.addEventListener('change', () => {
+    setAutoLoginPref(autoLoginEl.checked);
+  });
   /* 비밀번호 재설정 모달 */
   document.getElementById('reset-close').addEventListener('click', () => closeResetModal(false));
   document.getElementById('reset-modal').addEventListener('click', e => {
@@ -3943,7 +4013,10 @@ function resetSignedOutState() {
 }
 
 async function doLogout() {
-  if (sb) await sb.auth.signOut();
+  if (sb) {
+    try { await sb.auth.signOut(); } catch (e) { /* 서버 요청이 실패해도 기기에 남은 토큰은 아래에서 지워요 */ }
+  }
+  clearStoredAuthTokens();   // v183: sessionStorage에 남은 토큰까지 함께 정리
   resetSignedOutState();
   if (state.screen === 'mypage' || state.screen === 'admin') showScreen(HOME_SCREEN);
   toast('로그아웃했어요.');
@@ -4011,12 +4084,15 @@ function clearAccountLocalData(uid) {
     for (let i = 0; i < localStorage.length; i += 1) {
       const k = localStorage.key(i);
       if (!k) continue;
-      if (k.indexOf('bm.') === 0) extraKeys.push(k);
+      /* bm.autoLogin은 계정 정보가 아니라 로그인 유지 설정이라 지우지 않아요. */
+      if (k.indexOf('bm.') === 0) { if (k !== AUTO_LOGIN_KEY) extraKeys.push(k); }
       /* signOut 이 실패하는 환경에서도 남은 로그인 토큰은 지워요 (sb-<ref>-auth-token) */
       else if (k.indexOf('sb-') === 0 && k.indexOf('-auth-token') > 0) extraKeys.push(k);
     }
     extraKeys.forEach(k => localStorage.removeItem(k));
   } catch (e) { /* 사생활 보호 모드 */ }
+  /* v183: 자동 로그인이 꺼져 있으면 토큰이 sessionStorage에 있으므로 그쪽도 함께 정리해요. */
+  clearStoredAuthTokens();
 }
 
 async function submitDeleteAccount() {

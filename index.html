@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=182-home-clean-wide-split">
+<link rel="stylesheet" href="style.css?v=183-auto-login">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -1198,6 +1198,12 @@
       <div class="auth-forgot" id="auth-forgot-row"><button type="button" id="auth-forgot" class="mp-link">비밀번호를 잊으셨나요?</button></div>
       <label class="sr-only" for="auth-password2">비밀번호 확인</label>
       <input type="password" id="auth-password2" class="modal-input" placeholder="비밀번호 한 번 더" autocomplete="new-password" hidden>
+      <!-- v183: 자동 로그인 (기본 켜짐 · 끄면 이 탭을 닫을 때 로그아웃) -->
+      <label class="auth-auto" for="auth-auto-login">
+        <input type="checkbox" id="auth-auto-login" class="auth-auto__check" checked aria-describedby="auth-auto-hint">
+        <span class="auth-auto__text">자동 로그인 <span class="auth-auto__sub">(로그인 상태 유지)</span></span>
+      </label>
+      <p id="auth-auto-hint" class="sr-only">켜면 다음에도 로그인 상태가 유지되고, 끄면 이 탭을 닫을 때 로그아웃돼요.</p>
       <p id="auth-error" class="auth-error" role="alert"></p>
       <button type="button" id="auth-submit" class="btn btn-primary btn-block">로그인</button>
       <button type="button" id="auth-toggle" class="btn btn-ghost btn-block">아직 계정이 없어요 · 회원가입</button>
@@ -1534,9 +1540,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v182-home-clean-wide-split" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v183-auto-login" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=172-mykitchen-new15"></script>
-<script src="app.js?v=182-home-clean-wide-split"></script>
+<script src="app.js?v=183-auto-login"></script>
 </body>
 </html>
