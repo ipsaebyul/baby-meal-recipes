@@ -2103,7 +2103,8 @@ body.nx-drawer-on { overflow: hidden; }
    · 홈 맨 위: 1번 '또렷한 펜선 동화책 정원' 일러스트를 배경으로 깔고 오른쪽 크림 패널에 문구
    · 엄마밥도 잊지말아요: 큰 카드 → 1/3 높이 슬림 가로 배너(지브리 햇살 부엌)로 '이런것도 있어요!' 바로 위
    · v122: 크림 패널 문구 3종(eyebrow/title/sub) 글씨 약 80% 축소 — 모바일 390 기준 10.5px / 16.8px / 11px
-   · v123: eyebrow 단어별 파스텔 포인트 색(앰버브라운·로즈·코코아·세이지, 크림 대비 4.5:1 이상) / sub 여린 회색 #888682 */
+   · v123: eyebrow 단어별 파스텔 포인트 색(앰버브라운·로즈·코코아·세이지, 크림 대비 4.5:1 이상) / sub 여린 회색 #888682
+   · v174: 패널을 컴팩트하게(모바일 55%→47.5%) 줄이고 오른쪽(여백 2.4%→2%)·약간 위(translateY -4%)로 이동 — 아기와 나무 장난감 차(그림 오른쪽 끝 ≈45%) 사이에 여유를 두고 줄바꿈(2줄 제목)은 유지. sub 색 #888682→#706D68(크림 대비 4.75:1, WCAG AA) */
 
 /* (2) 홈 히어로 */
 .home-hero {
@@ -2122,17 +2123,18 @@ body.nx-drawer-on { overflow: hidden; }
 }
 .home-hero__panel {
   position: relative;
-  width: 55%;
-  margin-right: 2.4%;
-  padding: 5.2% 4.2% 5.4% 4.6%;
+  width: 47.5%;
+  margin-right: 2%;
+  padding: 4.4% 3.2% 4.6% 3.4%;
   border-radius: clamp(12px, 3.2vw, 18px);
   background: #FCF5E8;
   box-shadow: 0 8px 20px -14px rgba(126, 97, 64, .55), inset 0 0 0 1px rgba(255, 255, 255, .55);
   text-align: left;
+  transform: translateY(-4%);
 }
 .home-hero__eyebrow {
   display: block;
-  font-size: clamp(10.5px, 2.7vw, 11px); font-weight: 700;
+  font-size: clamp(9.6px, 2.55vw, 10.5px); font-weight: 700;
   line-height: 1.35; letter-spacing: .01em; color: #8A6A5C;
   word-break: keep-all;
 }
@@ -2146,15 +2148,15 @@ body.nx-drawer-on { overflow: hidden; }
 }
 .home-hero__title {
   margin-top: .22em;
-  font-size: clamp(15.2px, 4.3vw, 17.6px); font-weight: 840;
+  font-size: clamp(11.4px, 3.6vw, 15.4px); font-weight: 840;
   line-height: 1.28; letter-spacing: -.055em; color: #5E4A3E;
   word-break: keep-all;
 }
 .home-hero__title em { font-style: normal; font-weight: 860; color: #2F7A66; }
 .home-hero__sub {
   margin-top: .42em;
-  font-size: clamp(11px, 2.8vw, 11.5px); font-weight: 600;
-  line-height: 1.45; letter-spacing: .005em; color: #888682;
+  font-size: clamp(10px, 2.8vw, 11.5px); font-weight: 600;
+  line-height: 1.45; letter-spacing: .005em; color: #706D68;
   word-break: keep-all; text-wrap: balance;
 }
 
@@ -2194,7 +2196,7 @@ body.nx-drawer-on { overflow: hidden; }
 
 @media (min-width: 561px) {
   .home-hero { min-height: 0; }
-  .home-hero__panel { width: 51%; padding: 4.4% 4% 4.6% 4.4%; }
+  .home-hero__panel { width: 44%; margin-right: 2.8%; padding: 3.6% 3.2% 3.8% 3.4%; }
   .home-hero__title { font-size: 17.6px; }
   .home-hero__eyebrow { font-size: 11px; }
   .home-hero__sub { font-size: 11.5px; }
@@ -2212,7 +2214,7 @@ body.nx-drawer-on { overflow: hidden; }
 }
 @media (max-width: 360px) {
   .home-hero { min-height: 174px; }
-  .home-hero__panel { width: 57%; padding-right: 3.6%; }
+  .home-hero__panel { width: 48.5%; padding-right: 3%; }
   .home-mom { min-height: 90px; }
   .home-mom__text { width: 55%; padding-right: 11px; }
   .home-mom__title { font-size: 14.5px; }
@@ -3534,7 +3536,7 @@ body.guest-gate-open #toast { z-index: 95; }
 
   /* ── 홈: 히어로 ── */
   .home-hero { aspect-ratio: auto; height: 450px; min-height: 0; border-radius: 24px; background-position: center 52%; }
-  .home-hero__panel { width: 44%; margin-right: 3%; padding: 26px 28px; border-radius: 20px; }
+  .home-hero__panel { width: 41%; margin-right: 3%; padding: 22px 26px; border-radius: 20px; }
   .home-hero__eyebrow { font-size: 14px; }
   .home-hero__title { margin-top: 8px; font-size: 30px; line-height: 1.26; }
   .home-hero__sub { margin-top: 9px; font-size: 14.5px; }
