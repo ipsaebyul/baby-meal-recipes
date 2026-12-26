@@ -1,0 +1,58 @@
+/* 냠콩 정적 레시피 페이지 전용 스타일 (recipes/recipe-page.css) — 앱 style.css와 분리된 소형 파일.
+   앱 테마 D(차분한 크림 · 로즈 포인트) 색 변수만 그대로 가져왔어요. */
+:root {
+  --bg: #FFFFFF; --ink: #6B584C; --ink-soft: #7A6A5B;
+  --accent: #E4B8BC; --accent-deep: #96505F; --btn-bg: #A85B68; --btn-ink: #FFFFFF;
+  --border: #F0DEC9; --border-strong: #E8D4BC;
+  --memo-bg: #F7F0E6; --radius: 18px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: "Pretendard", "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--bg); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-deep); }
+a:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; }
+.rp-brand { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 800; color: var(--ink); text-decoration: none; font-size: 1.02rem; }
+.rp-brand img { width: 30px; height: 30px; border-radius: 9px; display: block; }
+.rp-main { max-width: 720px; margin: 0 auto; padding: 0.4rem 1.1rem 2.2rem; }
+.rp-art img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #FFFDF9;
+  border: 1.5px solid var(--border); border-radius: var(--radius); }
+.rp-cat { display: inline-block; margin-top: 1rem; font-size: 0.74rem; font-weight: 700; padding: 0.16rem 0.6rem; border-radius: 999px;
+  background: #F0D5D7; color: #7C434C; }
+.rp-cat[data-cat="밥"] { background: #FBF1D6; color: #705226; }
+.rp-cat[data-cat="반찬"] { background: #E4F1E8; color: #3E634D; }
+.rp-cat[data-cat="국"] { background: #E6F0F8; color: #3B5870; }
+.rp-cat[data-cat="간식"] { background: #FCE9E6; color: #8A4F48; }
+.rp-recipe h1 { font-size: 1.5rem; line-height: 1.35; margin: 0.35rem 0 0.2rem; word-break: keep-all; }
+.rp-recipe h2, .rp-more h2 { font-size: 1rem; margin: 1.35rem 0 0.45rem; }
+.rp-ings { list-style: none; }
+.rp-ings li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.46rem 0.1rem; border-bottom: 1px dashed var(--border); font-size: 0.95rem; }
+.rp-ings b { font-weight: 700; white-space: nowrap; color: var(--ink-soft); }
+.rp-steps { padding-left: 1.35rem; }
+.rp-steps li { margin-bottom: 0.55rem; font-size: 0.95rem; }
+.rp-memo { background: var(--memo-bg); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-top: 1.2rem; }
+.rp-memo h2 { margin-top: 0; }
+.rp-memo p { font-size: 0.92rem; }
+.rp-source { font-size: 0.84rem; color: var(--ink-soft); margin-top: 0.9rem; }
+.rp-more ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.rp-more a { display: inline-block; padding: 0.35rem 0.75rem; border: 1.5px solid var(--border-strong); border-radius: 999px;
+  text-decoration: none; font-size: 0.86rem; background: #FFFDF9; }
+.rp-cta { display: block; margin-top: 1.7rem; padding: 0.9rem 1rem; text-align: center; border-radius: var(--radius);
+  background: var(--btn-bg); color: var(--btn-ink); text-decoration: none; font-weight: 700; }
+.rp-lead { font-size: 0.93rem; color: var(--ink-soft); margin: 0.3rem 0 0.6rem; word-break: keep-all; }
+.rp-index-group { margin-top: 1.3rem; }
+.rp-index-group h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.rp-index-group h2 small { font-weight: 500; color: var(--ink-soft); font-size: 0.8rem; }
+.rp-index-list { list-style: none; display: grid; gap: 0.5rem; }
+.rp-index-list a { display: flex; align-items: center; gap: 0.65rem; padding: 0.5rem 0.65rem; border: 1.5px solid var(--border);
+  border-radius: 14px; text-decoration: none; color: var(--ink); background: #FFFDF9; }
+.rp-index-list img { width: 46px; height: 46px; border-radius: 12px; flex: none; display: block; background: var(--card); }
+.rp-index-list b { display: block; font-size: 0.95rem; line-height: 1.4; }
+.rp-index-list small { display: block; font-size: 0.78rem; color: var(--ink-soft); }
+@media (min-width: 640px) { .rp-index-list { grid-template-columns: 1fr 1fr; } }
+.rp-foot { max-width: 720px; margin: 0 auto; padding: 0 1.1rem 2.4rem; font-size: 0.8rem; color: var(--ink-soft); }
+.rp-foot p + p { margin-top: 0.3rem; }
+@media (min-width: 720px) { .rp-art img { max-height: 360px; } .rp-recipe h1 { font-size: 1.7rem; } }

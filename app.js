@@ -888,6 +888,7 @@ async function initAuth() {
     await loadData();
     renderFilters(); renderRecipeGate(); renderList();
     renderHome();
+    if (state.screen === 'detail') renderDetail();
   }
   sb.auth.onAuthStateChange(async (event, session) => {
     if (session && session.user) {
@@ -976,6 +977,38 @@ const GAMES_SCREEN = 'games';
 let navFromPop = false;
 let exitArmUntil = 0;
 
+/* ---------- SEO 2단계: 상세 화면 주소를 정적 페이지 /recipes/<id> 와 맞춰요 ----------
+   nyamkong.com 정본은 /recipes/<id> 가 정적 HTML, GitHub Pages 미러는 /baby-meal-recipes/ 아래예요. */
+const SITE_BASE = location.pathname.startsWith('/baby-meal-recipes/') ? '/baby-meal-recipes/' : '/';
+const recipePath = id => SITE_BASE + 'recipes/' + id;
+function recipeIdFromPath() {
+  let p = location.pathname;
+  if (p.startsWith(SITE_BASE)) p = p.slice(SITE_BASE.length);
+  const m = p.match(/^recipes\/([a-z0-9-]+)(?:\.html)?\/?$/);
+  return m && m[1] !== 'index' ? m[1] : null;
+}
+/* 브라우저 탭 제목·canonical·og:url 을 상세 화면에 맞게 바꿨다가 돌아올 때 복원해요 */
+const HOME_META = {
+  title: document.title,
+  canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+  ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute('content') || '',
+};
+function applyRecipeMeta(r) {
+  document.title = r.name + ' | 냠콩 이유식·유아식 레시피';
+  const url = 'https://nyamkong.com/recipes/' + r.id;
+  const can = document.querySelector('link[rel="canonical"]');
+  if (can && HOME_META.canonical) can.setAttribute('href', url);
+  const ogu = document.querySelector('meta[property="og:url"]');
+  if (ogu && HOME_META.ogUrl) ogu.setAttribute('content', url);
+}
+function restoreHomeMeta() {
+  document.title = HOME_META.title;
+  const can = document.querySelector('link[rel="canonical"]');
+  if (can && HOME_META.canonical) can.setAttribute('href', HOME_META.canonical);
+  const ogu = document.querySelector('meta[property="og:url"]');
+  if (ogu && HOME_META.ogUrl) ogu.setAttribute('content', HOME_META.ogUrl);
+}
+
 // Browser Back dismisses the innermost visible layer before changing screens.
 const GAME_EXIT_LAYERS = [
   ['gyeongdan', 'gd-sheet'], ['sinsupang', 'sp-sheet'], ['sinsumoa', 'sm-sheet'],
@@ -1033,14 +1066,14 @@ window.addEventListener('popstate', (e) => {
       navFromPop = true;
       showScreen(HOME_SCREEN);
       toast('한 번 더 누르면 종료돼요.');
-      try { history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, ''); } catch (err) {}
+      try { history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '', SITE_BASE); } catch (err) {}
       return;
     }
     navFromPop = true;
     showScreen(st.s, st.d);
     return;
   }
-  try { history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, ''); } catch (err) {}
+  try { history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '', SITE_BASE); } catch (err) {}
   navFromPop = true;
   showScreen(HOME_SCREEN);
 });
@@ -1059,7 +1092,8 @@ function showScreen(name, detailId) {
   state.screen = name;
   state.detailId = detailId || null;
   if (!navFromPop) {
-    try { history.pushState({ s: name, d: state.detailId }, ''); } catch (e) {}
+    const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
+    try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
   }
   navFromPop = false;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1073,6 +1107,8 @@ function showScreen(name, detailId) {
       state.detailOrigin === HOME_SCREEN ? '← 메인으로' :
       state.detailOrigin === 'fridge' ? '← 냉장고로' : '← 레시피 목록';
     renderDetail();
+  } else {
+    restoreHomeMeta();
   }
   if (name === HOME_SCREEN) renderHome();
   if (name === 'recipes') renderRecipeGate();
@@ -1470,7 +1506,7 @@ function recipeCardHtml(r, fridge) {
     <article class="card" data-open="${r.id}">
       <div class="card-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>
       <div class="card-body">
-        <h3>${r.name}</h3>
+        <h3><a class="card-link" href="${recipePath(r.id)}">${r.name}</a></h3>
         <div class="badges">
           <span class="badge badge-cat" data-cat="${r.category}">${r.category}</span>
         </div>
@@ -1798,7 +1834,19 @@ const RECIPES_WITH_HIDDEN_SOURCE = new Set([
 ]);
 function renderDetail() {
   const r = state.recipes.find(x => x.id === state.detailId);
-  if (!r) { showScreen('recipes'); return; }
+  if (!r) {
+    /* 딥링크(/recipes/<id>)로 바로 들어오면 레시피 데이터가 도착할 때까지 기다려요 */
+    if (state.recipeStatus === 'loading') {
+      document.getElementById('detail-body').innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
+      return;
+    }
+    toast('레시피를 찾을 수 없어요');
+    try { history.replaceState({ s: 'recipes', d: null }, '', SITE_BASE); } catch (e) {}
+    navFromPop = true;
+    showScreen('recipes');
+    return;
+  }
+  applyRecipeMeta(r);
   const fridge = state.user ? fridgeNames() : [];
   const a = analyzeRecipe(r, fridge);
 
@@ -3322,12 +3370,19 @@ function bind() {
 
   document.getElementById('recipe-list').addEventListener('click', e => {
     if (handleFavoriteClick(e)) return;
+    const link = e.target.closest('a.card-link');
+    /* 새 탭·새 창 열기(수식 키·휠 클릭)는 진짜 링크로 열리게 두고, 일반 클릭만 앱 상세로 가요 */
+    if (link && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+    if (link) e.preventDefault();
     const card = e.target.closest('[data-open]');
     if (card) openRecipe(card.dataset.open);
   });
 
   document.getElementById('fridge-recipes').addEventListener('click', e => {
     if (handleFavoriteClick(e)) return;
+    const link = e.target.closest('a.card-link');
+    if (link && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+    if (link) e.preventDefault();
     const card = e.target.closest('[data-open]');
     if (card) openRecipe(card.dataset.open);
   });
@@ -7019,12 +7074,21 @@ Promise.resolve().then(() => {
   loadStorage().then(renderStorage).catch(() => {
     document.getElementById('screen-storage').append('보관기간을 불러오지 못했어요.');
   });
-  navFromPop = true;
-  showScreen(HOME_SCREEN);
-  try {
-    history.replaceState({ s: HOME_SCREEN, d: null }, '');
-    history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '');
-  } catch (e) {}
+  /* 정적 레시피 페이지 주소(/recipes/<id>)나 예전 ?recipe=<id> 링크로 들어오면 그 상세를 바로 열어요 */
+  const qsId = new URLSearchParams(location.search).get('recipe') || '';
+  const deepId = recipeIdFromPath() || (/^[a-z0-9-]+$/.test(qsId) ? qsId : null);
+  if (deepId) {
+    try { history.replaceState({ s: 'detail', d: deepId }, '', recipePath(deepId)); } catch (e) {}
+    navFromPop = true;
+    showScreen('detail', deepId);
+  } else {
+    navFromPop = true;
+    showScreen(HOME_SCREEN);
+    try {
+      history.replaceState({ s: HOME_SCREEN, d: null }, '');
+      history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '');
+    } catch (e) {}
+  }
   return initAuth();
 }).catch(err => {
   document.getElementById('recipe-list').innerHTML =
