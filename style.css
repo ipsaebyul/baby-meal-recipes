@@ -4560,3 +4560,123 @@ body.guest-gate-open #toast { z-index: 95; }
   }
 }
 /* ---------- v182: 홈 클린 A안 · PC 좌우 분할 끝 ---------- */
+
+/* ══════════ v193 「엄마, 괜찮아요」 새 고민 2편 · NEW 배지(A안) · 엄마 마음 보관함 ══════════ */
+
+/* NEW 표시 — A안: 따뜻한 크림·살구 알약 배지 */
+.q3-new { display: inline-flex; align-items: center; height: 21px; vertical-align: top; margin-left: 5px; white-space: nowrap; line-height: 1; }
+.q3-new[hidden] { display: none; }
+.q3-new--a {
+  gap: 3px; padding: 0 9px 0 7px; border-radius: 999px;
+  background: linear-gradient(135deg, #FFE9D2 0%, #FFC79C 100%);
+  border: 1px solid #F2B183; color: #8E4218;
+  font-size: 10px; font-weight: 850; letter-spacing: .06em;
+  box-shadow: 0 2px 5px -3px rgba(196, 110, 62, .55);
+}
+.q3-new--a i { width: 5px; height: 5px; border-radius: 50%; background: #F08A52; box-shadow: 0 0 0 1.5px rgba(240, 138, 82, .22); }
+
+/* 목록 맨 아래 「엄마 마음 보관함」 진입 버튼 — 의견함 카드와 같은 규격의 크림 톤 */
+.q3-archive {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 58px; margin-top: 8px;
+  padding: 10px 11px 10px 12px; border-radius: 18px;
+  border: 1.5px solid #EAD6B5;
+  background: linear-gradient(135deg, #FFFAF0 0%, #FBEFDB 54%, #F2EFE2 100%);
+  text-align: left; color: inherit; cursor: pointer; font-family: inherit;
+  box-shadow: 0 6px 14px -12px rgba(150, 110, 70, .55);
+  -webkit-tap-highlight-color: transparent;
+}
+.q3-archive:active { transform: scale(.97); }
+.q3-archive:focus-visible, .arc-back:focus-visible, .arc-return:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+.q3-archive__ico {
+  flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px;
+  background: #FFFFFF; border: 1px solid #F0DFC2; color: #A8734E;
+  box-shadow: 0 1px 2px rgba(150, 110, 70, .10);
+}
+.q3-archive__ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.q3-archive__txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.q3-archive__txt b { font-size: 13px; font-weight: 800; letter-spacing: -.03em; color: #6E4A32; word-break: keep-all; }
+.q3-archive__txt small { font-size: 11px; font-weight: 600; letter-spacing: -.01em; line-height: 1.4; color: #8A6F5B; word-break: keep-all; }
+.q3-archive__chev { flex: none; width: 17px; height: 17px; color: #B49178; }
+.q3-archive__chev svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 상세 시트: 109 안내 — 따뜻하고 부담 없는 도움 안내 상자 */
+.qna-help {
+  margin-top: 12px; padding: 10px 11px 11px 10px; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 7px;
+  background: #FDF1F0; border: 1px solid #F6D9DC; border-radius: 12px;
+  font-size: 12.5px; line-height: 1.65; color: #7C4B54; word-break: keep-all;
+}
+.qna-help__mark { display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; }
+.qna-help__mark svg { width: 15px; height: 15px; display: block; }
+.qna-help__title { display: block; font-size: 12px; font-weight: 820; letter-spacing: -.01em; color: #96505F; }
+
+/* 「엄마 마음 보관함」 = 지난 고민 별도 화면 */
+.screen--archive { padding-top: 2px; }
+.arc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px 8px; min-height: 34px; }
+.arc-back {
+  display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px 0 8px;
+  border-radius: 999px; background: #FFFDF8; border: 1.5px solid #EFDCC4; color: #7A5A45;
+  font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.arc-back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.arc-count { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: #F8F2E7; border: 1px solid #EADFCB; font-size: 11px; font-weight: 800; color: #7A6246; letter-spacing: -.01em; white-space: nowrap; }
+.arc-count i { width: 5px; height: 5px; border-radius: 50%; background: #C9A06F; }
+
+.arc-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px;
+  padding: 15px 14px 15px 15px; border-radius: 20px; border: 1.5px solid #EBD9BE;
+  background:
+    radial-gradient(220px 150px at 100% 0%, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(135deg, #FFF6E6 0%, #FBE9D2 55%, #F1EFE2 100%);
+  box-shadow: 0 1px 2px rgba(134, 112, 92, .06), 0 10px 20px -18px rgba(112, 90, 72, .45);
+}
+.arc-hero__art {
+  flex: none; width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255, 255, 255, .8); border: 2px solid #FFFFFF;
+  box-shadow: 0 6px 14px -9px rgba(120, 90, 60, .5), 0 0 0 1px rgba(120, 90, 60, .07);
+}
+.arc-hero__art svg { width: 56px; height: 56px; display: block; }
+.arc-hero__txt { flex: 1 1 auto; min-width: 0; }
+.arc-hero__eyebrow { display: block; font-size: 10.5px; font-weight: 750; color: #96505F; letter-spacing: .01em; }
+.arc-hero__title { margin-top: 2px; font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -.04em; color: #5B4436; word-break: keep-all; }
+.arc-hero__title em { font-style: normal; color: #9A3F56; display: block; }
+.arc-hero__sub { margin-top: 4px; font-size: 11.5px; font-weight: 650; line-height: 1.45; letter-spacing: -.01em; color: #7A5F52; word-break: keep-all; }
+
+.arc-note {
+  margin: 13px 6px 0; font-size: 11.5px; line-height: 1.6; letter-spacing: -.01em;
+  color: #7A6A5B; word-break: keep-all; text-align: center;
+}
+.arc-return {
+  display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 46px; margin-top: 13px;
+  border-radius: 14px; border: 1.5px solid #EAD6B5; background: #FFFBF3; color: #7A5438;
+  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.arc-return:active { transform: scale(.97); }
+.arc-return svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (hover: hover) and (pointer: fine) {
+  .q3-archive:hover { box-shadow: 0 9px 18px -14px rgba(150, 110, 70, .6); }
+  .arc-back:hover { background: #FFF6E8; }
+  .arc-return:hover { background: #FFF6E8; }
+}
+@media (min-width: 561px) {
+  .arc-hero__title { font-size: 22px; }
+  .arc-hero__sub { font-size: 12.5px; }
+  .arc-hero__art { width: 84px; height: 84px; }
+  .arc-hero__art svg { width: 66px; height: 66px; }
+  .q3-archive__txt b { font-size: 14.5px; }
+  .q3-archive__txt small { font-size: 12.5px; }
+}
+@media (min-width: 1000px) {
+  .arc-hero { padding: 22px 22px 22px 24px; gap: 18px; }
+  .arc-hero__title { font-size: 26px; }
+  .arc-hero__title em { display: inline; }
+  .arc-hero__eyebrow { font-size: 12px; }
+  .arc-hero__sub { font-size: 13.5px; }
+  .arc-hero__art { width: 96px; height: 96px; }
+  .arc-hero__art svg { width: 76px; height: 76px; }
+  .q3-archive { margin-top: 14px; padding: 14px 16px; }
+  .arc-note { font-size: 12.5px; }
+}
+/* ---------- v193 끝 ---------- */

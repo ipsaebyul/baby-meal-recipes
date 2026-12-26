@@ -2556,6 +2556,37 @@ function renderGuide() {
 const QNA_NOTE = '이 글은 냠콩이 엄마들의 고민을 함께 나누려고 준비한 기본 내용이에요. 아이마다 속도가 다르니, 성장이나 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.';
 const qnaArt = id => '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-' + id + '"></use></svg>';
 const QNA_DATA = {
+  /* v193: 새 고민 ① — 아직 엄마 같지 않아요 (109 안내 상자 포함) */
+  moment: {
+    tone: 'butter', tag: '엄마 마음',
+    art: qnaArt('moment'),
+    title: '아기를 낳았는데, 아직 엄마 같지 않아요',
+    lead: '낳자마자 벅찬 사랑이 밀려올 줄 알았는데, 막상 아기를 안고 있으면 낯설고 실감이 안 날 수 있어요. 그런 마음이 들면 미안해지고 나만 이상한가 싶어지죠. 이상한 게 아니에요. 지금은 내 몸 하나 추스르기도 벅찬 시간이고요. 아기와 마음이 가까워지는 속도는 엄마마다 달라요.',
+    points: [
+      { h: '바로 느끼지 못하는 엄마도 많아요', b: '임신 중부터 정이 드는 엄마도 있고, 낳고 나서 한참 지나 천천히 마음이 열리는 엄마도 있어요. 정해진 날짜는 없어요. 남들과 비교해서 늦었다고 생각하지 않아도 돼요.' },
+      { h: '내 하루만 달라진 것 같을 때', b: '아기를 낳고 나면 내 몸도, 잠도, 하루의 리듬도 송두리째 바뀌죠. 그런데 남편은 전과 다름없이 흘러가는 일상을 살아가고, 지치고 힘든 내 마음을 다 알아주지 못하는 것처럼 느껴질 때 마음이 더 헛헛하고 서운해질 수 있어요. 그건 유난스러워서가 아니라, 내 세상이 먼저 크게 바뀐 탓이에요. 서운함을 혼자 삼키기보다 “나 요즘 이 부분이 유독 힘들어” 하고 한 문장만 꺼내 보는 것도 괜찮아요.' },
+      { h: '마음보다 손이 먼저여도 돼요', b: '안아 주고, 먹이고, 기저귀 갈아 주고, 밤에 깨서 달래 주는 하루하루가 이미 엄마가 되어 가는 시간이에요. 아직 실감이 안 나도 지금처럼 돌보고 있는 것만으로 충분해요.' },
+      { h: '2주가 넘게 힘들면 꼭 이야기해 주세요', b: '출산 뒤 며칠 울적하고 눈물이 나는 건 흔하고, 보통 2주 안에 괜찮아져요. 그런데 2주가 넘게 슬픔이 이어지거나 잠도 식사도 일상도 버겁게 느껴지면 산부인과·소아청소년과 선생님이나 보건소에 꼭 이야기해 주세요. 엄마가 약해서가 아니라, 도움이 필요한 시기라서예요.' },
+    ],
+    tip: '오늘 아기와 눈이 마주친 순간 하나만 기억해 두세요. 그런 작은 순간이 쌓이면서 마음도 천천히 따라와요.',
+    help: {
+      title: '혼자 버티지 않아도 돼요',
+      text: '마음이 너무 버거울 땐 보건소나 산부인과·소아청소년과에 이야기해 주세요. 24시간 열려 있는 마음 상담전화 109에도 편하게 기대셔도 돼요. 도저히 혼자 감당하기 버거운 순간엔 언제든 109로 전화해 주세요.',
+    },
+  },
+  /* v193: 새 고민 ② — 어린이집 입소 준비 */
+  daycare: {
+    tone: 'sky', tag: '엄마 마음',
+    art: qnaArt('daycare'),
+    title: '어린이집 입소, 뭘 준비해야 할까요?',
+    lead: '입소 날짜가 다가오면 챙길 게 끝도 없어 보이죠. 그런데 어린이집마다 쓰는 물건과 선호하는 제품이 달라서, 미리 다 사면 오히려 다시 사게 될 수 있어요. 기본만 알아 두고, 구매는 오리엔테이션 뒤에 해도 충분해요.',
+    points: [
+      { h: '예방접종 내역은 원에서 확인해요', b: '예방접종 내역은 보호자가 증명서를 떼어 내는 게 아니라, 어린이집 원장님이 처음 보육을 시작한 날부터 30일 안에 예방접종통합관리시스템으로 확인해요. 원에서 증명서를 달라고 하면 그때 내면 돼요. 영유아건강검진 결과통보서는 받았다면 함께 내고, 검진 시기가 아직 안 왔으면 먼저 다니고 나중에 내도 돼요.' },
+      { h: '기본 준비물은 이 정도예요', b: '기저귀와 물티슈, 여벌옷 1~2벌, 낮잠 이불, 컵과 숟가락, 손수건, 개인 가방 정도예요. 모든 물건에 이름표를 붙여 주세요.' },
+      { h: '오리엔테이션에서 꼭 확인하고 사요', b: '낮잠 이불 크기, 빨대컵인지 일반컵인지, 기저귀를 원에서 준비하는지, 이름표 방식까지 어린이집마다 선호하는 아이템이 달라요. 그래서 오리엔테이션에서 꼭 확인한 뒤 구매해 주세요. 지금 미리 사지 않는 게 가장 아끼는 길이에요.' },
+    ],
+    tip: '준비물을 다 사려 애쓰지 말고, 오리엔테이션에서 물어볼 것만 적어 두세요. 첫 주는 짧게 머무는 적응 기간인 곳이 많으니, 집에서 쓰던 애착 인형이나 손수건을 보내도 되는지도 함께 물어보면 좋아요.',
+  },
   skip: {
     tone: 'peach', tag: '엄마 마음',
     art: qnaArt('skip'),
@@ -2655,12 +2686,46 @@ const QNA_DATA = {
   },
 };
 
+/* ---------- v193: 새 고민 NEW 배지 — A안 살구 알약 · 14일 유지, 이 기기에서 한 번 열면 해제 ---------- */
+const QNA_NEW_READ_KEY = 'nyamkong_qna_new_read_v1';
+const QNA_NEW_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const QNA_NEW_PUBLISHED = { moment: '2026-12-26', daycare: '2026-12-26' };
+function qnaNewActive(key) {
+  const published = QNA_NEW_PUBLISHED[key];
+  if (!published) return false;
+  const start = Date.parse(published + 'T00:00:00+09:00');
+  if (!(Date.now() < start + QNA_NEW_TTL_MS)) return false;
+  try {
+    const raw = localStorage.getItem(QNA_NEW_READ_KEY);
+    const read = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(read) && read.indexOf(key) !== -1) return false;
+  } catch (e) {}
+  return true;
+}
+function syncQnaNewBadges() {
+  document.querySelectorAll('[data-qna-new]').forEach(function (el) {
+    el.hidden = !qnaNewActive(el.dataset.qnaNew);
+  });
+}
+function markQnaNewRead(key) {
+  if (!QNA_NEW_PUBLISHED[key]) return;
+  try {
+    const raw = localStorage.getItem(QNA_NEW_READ_KEY);
+    let read = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(read)) read = [];
+    if (read.indexOf(key) === -1) read.push(key);
+    localStorage.setItem(QNA_NEW_READ_KEY, JSON.stringify(read));
+  } catch (e) {}
+  syncQnaNewBadges();
+}
+
 const qnaState = { key: null, returnFocus: null };
 
 function openQna(key) {
   const modal = document.getElementById('qna-modal');
   const data = QNA_DATA[key];
   if (!modal || !data) return;
+  if (QNA_NEW_PUBLISHED[key]) markQnaNewRead(key);
   if (modal.hidden) qnaState.returnFocus = document.activeElement;
   qnaState.key = key;
   const sheet = modal.querySelector('.qna-sheet');
@@ -2713,6 +2778,30 @@ function openQna(key) {
   tipText.append(tipTitle, tipBody);
   tip.append(mark, tipText);
   body.append(tip);
+  /* v193: 따뜻한 도움 안내 상자 (109) — 상세 시트 안, 현실 팁 아래 */
+  if (data.help) {
+    const help = document.createElement('div');
+    help.className = 'qna-help';
+    const hmark = document.createElement('span');
+    hmark.className = 'qna-help__mark';
+    hmark.setAttribute('aria-hidden', 'true');
+    const hsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    hsvg.setAttribute('viewBox', '0 0 24 24');
+    hsvg.setAttribute('focusable', 'false');
+    const huse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    huse.setAttribute('href', '#bms-heart');
+    hsvg.append(huse);
+    hmark.append(hsvg);
+    const htxt = document.createElement('div');
+    const htitle = document.createElement('strong');
+    htitle.className = 'qna-help__title';
+    htitle.textContent = data.help.title;
+    const hbody = document.createElement('span');
+    hbody.textContent = data.help.text;
+    htxt.append(htitle, hbody);
+    help.append(hmark, htxt);
+    body.append(help);
+  }
   const note = document.createElement('p');
   note.className = 'qna-note';
   note.textContent = data.note || QNA_NOTE;
@@ -2765,7 +2854,7 @@ function syncTopMenu(name) {
   var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'mykitchen', 'detail', 'storage'].indexOf(name) !== -1;
   document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
     const key = b.dataset.nx;
-    const active = key === 'qna' ? (name === 'qna' || name === 'feedback')
+    const active = key === 'qna' ? (name === 'qna' || name === 'feedback' || name === 'archive')
       : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN) : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -2782,7 +2871,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || onMypage || name === 'admin' || name === 'mykitchen';
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -3251,12 +3340,18 @@ function bind() {
   if (guideModal) {
     guideModal.addEventListener('click', e => { if (e.target.id === 'guide-modal') closeGuides(); });
   }
-  /* 궁금해요: 카드 → 상세 시트 · 닫기(X · 닫기 버튼 · 배경) */
-  const qnaFeed = document.querySelector('.q3-feed');
-  if (qnaFeed) qnaFeed.addEventListener('click', e => {
-    const card = e.target.closest('[data-qna-open]');
-    if (card) openQna(card.dataset.qnaOpen);
+  /* 궁금해요: 카드 → 상세 시트 · 닫기(X · 닫기 버튼 · 배경) — v193: 보관함의 카드도 같은 상세 시트를 열어요 */
+  document.querySelectorAll('.q3-feed').forEach(feed => {
+    feed.addEventListener('click', e => {
+      const card = e.target.closest('[data-qna-open]');
+      if (card) openQna(card.dataset.qnaOpen);
+    });
   });
+  /* v193: 엄마 마음 보관함 입구 · 돌아가기 · NEW 배지 초기 동기화 */
+  syncQnaNewBadges();
+  const qnaArchiveEntry = document.getElementById('qna-archive-entry');
+  if (qnaArchiveEntry) qnaArchiveEntry.addEventListener('click', () => showScreen('archive'));
+  document.querySelectorAll('[data-archive-back]').forEach(b => b.addEventListener('click', () => showScreen('qna')));
   const qnaModal = document.getElementById('qna-modal');
   if (qnaModal) {
     qnaModal.addEventListener('click', e => {

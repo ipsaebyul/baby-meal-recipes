@@ -30,7 +30,7 @@
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
   <!-- v190: 홈 히어로 5장(정원·봄·여름·가을·겨울) 중 직전과 다른 1장을 CSS 파싱 전에 골라 --home-hero-bg로 즉시 세팅 — 접속당 딱 1장만 내려받는다 -->
   <script>(function(){try{var n=['garden','spring','summer','autumn','winter'],last=-1;try{last=parseInt(localStorage.getItem('nyamkong_last_hero_idx'),10);}catch(e){}if(!(last>=0&&last<n.length))last=-1;var i=last<0?Math.floor(Math.random()*n.length):(function(r){return r>=last?r+1:r;})(Math.floor(Math.random()*(n.length-1)));try{localStorage.setItem('nyamkong_last_hero_idx',String(i));}catch(e){}document.documentElement.style.setProperty('--home-hero-bg','url("assets/home_hero_'+n[i]+'.webp?v=190-hero5-crisp")');}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=191-spa-path-fix">
+<link rel="stylesheet" href="style.css?v=193-mom-care">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -635,6 +635,30 @@
       </div>
 
       <div class="q3-feed">
+        <!-- v193 새 고민 ① · NEW A안(살구 알약) — 열어 보거나 14일 지나면 이 기기에서 배지가 사라져요 -->
+        <button type="button" class="q3-card q3-card--butter" data-qna-open="moment" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--mom">엄마 마음</span>
+            <span class="q3-new q3-new--a" data-qna-new="moment"><i></i>NEW</span>
+            <span class="q3-card__title">아기를 낳았는데, 아직 엄마 같지 않아요</span>
+            <span class="q3-comfort">사랑이 바로 느껴지지 않아도 괜찮아요. 당신은 이미 엄마예요.</span>
+          </span>
+          <span class="q3-art q3-art--butter" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-moment"></use></svg></span>
+          <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
+        </button>
+
+        <!-- v193 새 고민 ② · NEW A안(살구 알약) -->
+        <button type="button" class="q3-card q3-card--sky" data-qna-open="daycare" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--mom">엄마 마음</span>
+            <span class="q3-new q3-new--a" data-qna-new="daycare"><i></i>NEW</span>
+            <span class="q3-card__title">어린이집 입소, 뭘 준비해야 할까요?</span>
+            <span class="q3-comfort">다 사 두지 않아도 괜찮아요. 오리엔테이션에서 듣고 사도 늦지 않아요.</span>
+          </span>
+          <span class="q3-art q3-art--sky" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-daycare"></use></svg></span>
+          <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
+        </button>
+
         <!-- 카드 1 (새 글 1) -->
         <button type="button" class="q3-card q3-card--peach" data-qna-open="skip" aria-haspopup="dialog">
           <span class="q3-card__txt">
@@ -701,28 +725,14 @@
           <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
         </button>
 
-        <!-- 카드 7 (기존 글 3) -->
-        <button type="button" class="q3-card q3-card--butter" data-qna-open="spoon" aria-haspopup="dialog">
-          <span class="q3-card__txt">
-            <span class="q-tag q-tag--mom">엄마 마음</span>
-            <span class="q3-card__title">시판이든 집밥이든, 엄마 밥이에요</span>
-            <span class="q3-comfort">먹이면 된 거예요. 죄책감은 조금 내려놓아도 괜찮아요.</span>
-          </span>
-          <span class="q3-art q3-art--butter" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-spoon"></use></svg></span>
-          <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
-        </button>
-
-        <!-- 카드 8 (v144 새 글 — 기존 menu 자리) -->
-        <button type="button" class="q3-card q3-card--sky" data-qna-open="play" aria-haspopup="dialog">
-          <span class="q3-card__txt">
-            <span class="q-tag q-tag--eat">안 먹어요</span>
-            <span class="q3-card__title">자꾸 먹뱉하고 손으로 장난만 쳐요</span>
-            <span class="q3-comfort">먹는 것보다 만지는 게 더 재미있는 시기일 수 있어요. 오늘은 조금 놓아줘도 괜찮아요.</span>
-          </span>
-          <span class="q3-art q3-art--sky" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-play"></use></svg></span>
-          <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
-        </button>
       </div>
+
+      <!-- v193: 엄마 마음 보관함 (지난 고민 2편) 입구 — 의견함 카드 위, 같은 규격 크림 톤 -->
+      <button type="button" class="q3-archive" id="qna-archive-entry">
+        <span class="q3-archive__ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 8.4h15.6v10.4a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M3.4 5.2h17.2a.9.9 0 0 1 .9.9v1.6a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9V6.1a.9.9 0 0 1 .9-.9z"/><path d="M9.3 12.8h5.4"/></svg></span>
+        <span class="q3-archive__txt"><b>더 많은 이야기 둘러보기</b><small>언제든 꺼내 보는 엄마 마음 보관함 · 지난 고민 2편</small></span>
+        <span class="q3-archive__chev" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
+      </button>
 
       <!-- v142: 1:1 비공개 의견함 입구 -->
       <button type="button" class="q3-note" id="qna-feedback-entry">
@@ -736,6 +746,57 @@
       <div id="qna-note" role="tabpanel" aria-labelledby="qna-sub-note" hidden>
         <div id="obs-root"></div>
       </div>
+    </section>
+
+    <!-- 화면 5-1b: 엄마 마음 보관함 (v193 — 지난 고민 2편, 목록에서 밀려난 spoon·play) -->
+    <section id="screen-archive" class="screen screen--qna screen--archive" aria-label="엄마 마음 보관함 — 지난 고민">
+      <div class="arc-top">
+        <button type="button" class="arc-back" data-archive-back><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>궁금해요</button>
+        <span class="arc-count"><i></i>지난 고민 2편</span>
+      </div>
+      <section class="arc-hero" aria-labelledby="arc-hero-title">
+        <span class="arc-hero__art" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-archive"></use></svg></span>
+        <span class="arc-hero__txt">
+          <span class="arc-hero__eyebrow">냠콩 매거진 · 지난 고민</span>
+          <h1 class="arc-hero__title" id="arc-hero-title">언제든 꺼내 보는 <em>엄마 마음 보관함</em></h1>
+          <span class="arc-hero__sub">지난 고민을 천천히 꺼내 읽어 보세요</span>
+        </span>
+      </section>
+      <div class="q3-sec">
+        <svg class="q3-sec__sprout" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 21v-8.4" fill="none" stroke="#7EA676" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M12 13.4C12 9 9.1 6.1 4.2 5.8c-.2 4.6 2.5 7.4 7.8 7.6z" fill="#BFE0AE" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M12 11.4c.3-3.6 2.7-6 7.2-6.3.5 4.1-2 6.7-7.2 7.1z" fill="#9FD08F" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <h2>지난 고민</h2>
+        <span class="q3-sec__line" aria-hidden="true"></span>
+        <span class="q3-sec__count">2편</span>
+      </div>
+      <div class="q3-feed">
+        <!-- 지난 고민 1 (기존 카드 7 → 보관함으로 이동) -->
+        <button type="button" class="q3-card q3-card--butter" data-qna-open="spoon" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--mom">엄마 마음</span>
+            <span class="q3-card__title">시판이든 집밥이든, 엄마 밥이에요</span>
+            <span class="q3-comfort">먹이면 된 거예요. 죄책감은 조금 내려놓아도 괜찮아요.</span>
+          </span>
+          <span class="q3-art q3-art--butter" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-spoon"></use></svg></span>
+          <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
+        </button>
+
+        <!-- 지난 고민 2 (기존 카드 8 → 보관함으로 이동) -->
+        <button type="button" class="q3-card q3-card--sky" data-qna-open="play" aria-haspopup="dialog">
+          <span class="q3-card__txt">
+            <span class="q-tag q-tag--eat">안 먹어요</span>
+            <span class="q3-card__title">자꾸 먹뱉하고 손으로 장난만 쳐요</span>
+            <span class="q3-comfort">먹는 것보다 만지는 게 더 재미있는 시기일 수 있어요. 오늘은 조금 놓아줘도 괜찮아요.</span>
+          </span>
+          <span class="q3-art q3-art--sky" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-play"></use></svg></span>
+          <span class="q3-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></span>
+        </button>
+      </div>
+      <p class="arc-note">새 고민은 「엄마, 괜찮아요」 맨 위에 새 글로 올라오고,<br>지난 고민은 이곳에 차곡차곡 모여요.</p>
+      <button type="button" class="arc-return" data-archive-back><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>궁금해요로 돌아가기</button>
     </section>
 
     <!-- 화면 5-2: 1:1 비공개 의견함 (v142 — 1안 피치·로즈 '새 쪽지' 대화 카드형 · 운영자 관리 포함) -->
@@ -1498,6 +1559,58 @@
         <path d="M70 23.4c2-1.6 4.4-2.2 6.6-1.8" fill="none" stroke="#F8C96A" stroke-width="3" stroke-linecap="round"/>
       </g>
     </symbol>
+    <!-- v193 신규 ①: 포대기 아기와 하트 (엄마가 되어 가는 시간) -->
+    <symbol id="qna-art-moment" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="82.5" rx="26" ry="4.5" fill="#C89270" opacity=".22"/>
+      <path d="M48 32c13.6 0 23 11.4 23 24.8C71 70 61.8 78.5 48 78.5S25 70 25 56.8C25 43.4 34.4 32 48 32z" fill="#FFFDF7" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M27.5 52.5c5.6 9.4 35.4 9.4 41 0" fill="none" stroke="#E4BE93" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M30.5 68.4c9.6 6.8 25.4 6.8 35 0" fill="none" stroke="#F1D7B2" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="48" cy="43" r="12.4" fill="#FBE7C2" stroke="#C89270" stroke-width="2.4"/>
+      <path d="M45.6 31.2c.5-3 2-4.6 3.8-4.6 1.7 0 3 1.1 3.5 3" fill="none" stroke="#C89270" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M42.2 43.2c1.1 1.4 2.8 1.4 3.9 0M50 43.2c1.1 1.4 2.8 1.4 3.9 0" fill="none" stroke="#8A6049" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="40.9" cy="47.4" r="2.1" fill="#F3C6CC"/>
+      <circle cx="55.1" cy="47.4" r="2.1" fill="#F3C6CC"/>
+      <path d="M46.2 48.1c1.2 1.1 2.6 1.1 3.8 0" fill="none" stroke="#B07358" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M76.4 27.2c-3-2-4.6-3.5-4.6-5.4 0-1.5 1.2-2.6 2.5-2.6.8 0 1.6.4 2.1 1.1.5-.7 1.3-1.1 2.1-1.1 1.3 0 2.5 1.1 2.5 2.6 0 1.9-1.6 3.4-4.6 5.4z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M21.2 37.6c-2.2-1.5-3.4-2.6-3.4-4 0-1.1.9-1.9 1.9-1.9.6 0 1.2.3 1.5.8.4-.5 1-.8 1.6-.8 1 0 1.9.8 1.9 1.9 0 1.4-1.2 2.5-3.4 4z" fill="#FBE7C2" stroke="#D9AE6E" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="84" cy="44" r="1.7" fill="#E9B4A5"/>
+      <circle cx="13.5" cy="50.5" r="1.5" fill="#E9B4A5"/>
+    </symbol>
+    <!-- v193 신규 ②: 어린이집 가방과 이름표 -->
+    <symbol id="qna-art-daycare" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="83.5" rx="27" ry="4.5" fill="#7E9DB8" opacity=".22"/>
+      <path d="M39 30.5c0-6.4 4-10 9-10s9 3.6 9 10" fill="none" stroke="#7E9DB8" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M29 36.5c0-4.4 3.4-7.5 7.6-7.5h22.8c4.2 0 7.6 3.1 7.6 7.5V71c0 4.4-3.4 7.5-7.6 7.5H36.6c-4.2 0-7.6-3.1-7.6-7.5z" fill="#FFFDF7" stroke="#7E9DB8" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M29.6 43.5c6.2-4.4 30.6-4.4 36.8 0" fill="none" stroke="#B9D2E8" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="34.4" y="53.4" width="27.2" height="17" rx="6" fill="#DCEBF7" stroke="#7E9DB8" stroke-width="2.2"/>
+      <path d="M39 60.2h18" fill="none" stroke="#7E9DB8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 3"/>
+      <circle cx="48" cy="65.4" r="2.2" fill="#F8C96A" stroke="#D79A45" stroke-width="1.4"/>
+      <g transform="rotate(7 65 37)">
+        <rect x="55.5" y="29.5" width="19" height="14" rx="3.6" fill="#FBE7C2" stroke="#C89270" stroke-width="1.8"/>
+        <path d="M59 34.5h12M59 38.6h8" fill="none" stroke="#C79F72" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <path d="M28.6 50c-3 3.8-4 10-3.1 15.6" fill="none" stroke="#7E9DB8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 6"/>
+      <path d="M75.2 63.6c-2.6-1.8-4-3.1-4-4.7 0-1.3 1-2.3 2.2-2.3.7 0 1.4.4 1.8 1 .4-.6 1.1-1 1.8-1 1.2 0 2.2 1 2.2 2.3 0 1.6-1.4 2.9-4 4.7z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="17.5" cy="43" r="1.7" fill="#B9D2E8"/>
+      <circle cx="81" cy="33" r="1.5" fill="#B9D2E8"/>
+    </symbol>
+    <!-- v193: 보관함(지난 고민) 문구 아이콘 — 편지가 든 상자 -->
+    <symbol id="qna-art-archive" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="83" rx="27" ry="4.5" fill="#C89270" opacity=".22"/>
+      <g transform="rotate(-8 47 33)">
+        <rect x="34" y="21" width="26" height="22" rx="4.4" fill="#FFFDF7" stroke="#C89270" stroke-width="2.2"/>
+        <path d="M41 30.4c-1.5-1-2.3-1.8-2.3-2.7 0-.7.6-1.3 1.3-1.3.4 0 .8.2 1 .5.3-.3.6-.5 1-.5.7 0 1.3.6 1.3 1.3 0 .9-.8 1.7-2.3 2.7z" fill="#F3C6CC"/>
+        <path d="M45.5 30.8h10M45.5 35.2h7" fill="none" stroke="#DDB98F" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <path d="M21 50h54v22.5c0 5-3.6 8.5-8.4 8.5H29.4c-4.8 0-8.4-3.5-8.4-8.5z" fill="#FFFDF7" stroke="#C89270" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="16.5" y="39" width="63" height="13.5" rx="6" fill="#FBE7C2" stroke="#C89270" stroke-width="2.4"/>
+      <rect x="35.5" y="57.5" width="25" height="15.5" rx="4.6" fill="#FFFFFF" stroke="#C89270" stroke-width="2"/>
+      <path d="M48 68.4c-2.8-1.9-4.2-3.2-4.2-4.9 0-1.3 1.1-2.4 2.3-2.4.7 0 1.5.4 1.9 1 .4-.6 1.2-1 1.9-1 1.2 0 2.3 1.1 2.3 2.4 0 1.7-1.4 3-4.2 4.9z" fill="#F3C6CC" stroke="#D998A2" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M79 34.6c-4.6.2-7.2 2.7-7 6.8 4.4.4 7.2-2.1 7-6.8z" fill="#BFE0AE" stroke="#7EA676" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M78.8 34.8c-1.5 2.3-3.3 3.9-5.4 4.9" fill="none" stroke="#7EA676" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="85.5" cy="50" r="1.6" fill="#E9B4A5"/>
+      <circle cx="11.5" cy="37" r="1.5" fill="#E9B4A5"/>
+    </symbol>
   </svg>
 
   <!-- 궁금해요 상세 모달 (v127) -->
@@ -1539,15 +1652,15 @@
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=193-mom-care"></script>
 <script src="gyeongdan.js?v=15"></script>
 <script src="mamarun.js?v=6"></script>
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v192-favicon-fix" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v193-mom-care" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=191-spa-path-fix"></script>
+<script src="app.js?v=193-mom-care"></script>
 </body>
 </html>
