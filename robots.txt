@@ -1,0 +1,8 @@
+# 냠콩 (nyamkong.com) robots.txt
+# 검색엔진과 AI 검색 크롤러 모두 허용합니다.
+# 참고: Cloudflare가 content-signals 안내 주석을 이 파일에 덧붙일 수 있는데, 모두 # 주석이라 아래 지시어와 충돌하지 않아요.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://nyamkong.com/sitemap.xml
