@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v191-spa-path-fix';
+const CACHE = 'baby-meal-v192-favicon-fix';
 const SHELL = [
   './',
   './index.html',
@@ -51,7 +51,7 @@ const SHELL = [
   './ssukssukpang.css?v=3',
   './gyeongdan.js?v=15',
   './gyeongdan.css?v=6',
-  './config.js?v=2',
+  './config.js?v=3',
   './manifest.webmanifest?v=4',
   './assets/nyamkong_logo.webp',
   './assets/nyamkong_logo.png',

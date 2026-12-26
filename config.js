@@ -36,4 +36,21 @@ const SUPABASE_ANON_KEY = 'sb_publishable_5m_VySj59vfof19aSvVL2Q_Czc0YZYf';
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(s) || s.charAt(0) === '?' || s.charAt(0) === '#') return s;
     return base + s.replace(/^\.\//, '');
   };
+
+  /* ---------- v192: 탭 아이콘·매니페스트 링크를 앱 기준 절대 주소로 고정 ----------
+     SPA가 /recipes/<id> 로 pushState 하면 브라우저가 <head>의 상대 href를 새 주소 기준으로
+     다시 풀어 /recipes/icons/app/icon-192.png (404)를 요청해요. 여기서 한 번 절대 주소로
+     바꿔 두면 주소가 바뀌어도 같은 파일만 계속 가리켜요(nyamkong.com · GitHub Pages 미러 공통). */
+  try {
+    var toAbs = function (p) {
+      try { return new URL(base + String(p).replace(/^\.\//, ''), location.href).href; } catch (e) { return p; }
+    };
+    var headLinks = document.querySelectorAll('link[rel*="icon"], link[rel="manifest"]');
+    for (var i = 0; i < headLinks.length; i++) {
+      var raw = headLinks[i].getAttribute('href');
+      if (!raw) continue;
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(raw)) continue;
+      headLinks[i].setAttribute('href', toAbs(raw));
+    }
+  } catch (e) {}
 })();
