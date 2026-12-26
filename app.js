@@ -1,5 +1,11 @@
 /* 냠콩: 탭 / 검색 / 냉장고(로그인 계정 저장) / 야채 보관기간 */
 
+/* ---------- v191: SPA 자산 경로 풀이 ----------
+   레시피를 누르면 주소가 /recipes/<id> 로 pushState 돼요. 그 상태에서 'icons/…', 'assets/…'
+   같은 상대 경로를 그대로 쓰면 /recipes/icons/… 로 요청돼 404가 나요.
+   config.js 가 먼저 잡아 둔 window.APP_BASE 기준으로 풀어 주는 resolveAppAsset 을 써요. */
+const appAsset = typeof window.resolveAppAsset === 'function' ? window.resolveAppAsset : (p => p);
+
 /* ---------- v183: 자동 로그인 (로그인 상태 유지) ----------
    켜짐(기본): 로그인 토큰을 localStorage에 저장해 브라우저를 다시 열어도 유지해요.
    꺼짐: sessionStorage에만 저장해 탭을 닫으면 로그아웃돼요.
@@ -261,12 +267,12 @@ function handleFavoriteClick(event) {
 }
 
 function iconFor(recipe) {
-  return recipe.icon || CATEGORY_ICONS[recipe.category] || FALLBACK_ICON;
+  return appAsset(recipe.icon || CATEGORY_ICONS[recipe.category] || FALLBACK_ICON);
 }
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch('storage.json?v=2');
+  const res = await fetch(appAsset('storage.json?v=2'));
   state.storage = await res.json();
 }
 
@@ -1187,11 +1193,12 @@ function applyTodayPhoto() {
   const photo = document.getElementById('today-recipe-photo');
   if (!photo || !todayPhotoQueue.length) return;
   const src = todayPhotoQueue.shift();
-  const isIcon = src.startsWith('icons/') || /\.svg(\?|$)/i.test(src);
+  const isIcon = /(^|\/)icons\//.test(src) || /\.svg(\?|$)/i.test(src);
   photo.classList.toggle('is-icon', isIcon);
   const box = photo.closest('.recipe-panel__photo');
   if (box) box.classList.toggle('is-icon', isIcon);
-  if (photo.getAttribute('src') !== src) photo.src = src;  // 이미 같은 그림이면 그대로 둠
+  const resolved = appAsset(src);
+  if (photo.getAttribute('src') !== resolved) photo.src = resolved;  // 이미 같은 그림이면 그대로 둠
 }
 
 function setTodayPhotoArt(recipe) {
@@ -1878,7 +1885,7 @@ function renderDetail() {
   }
 
   const art = r.photo
-    ? `<div class="detail-art"><img src="${r.photo}" alt="${r.name} 사진"></div>`
+    ? `<div class="detail-art"><img src="${appAsset(r.photo)}" alt="${r.name} 사진"></div>`
     : `<div class="detail-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>`;
 
   const detail = document.getElementById('detail-body');
@@ -1909,7 +1916,7 @@ async function renderStorage() {
     wrap.innerHTML = (data.blocks || []).map(block => {
       const head = `
         <div class="st-head">
-          <img class="st-icon" src="${block.icon}" alt="">
+          <img class="st-icon" src="${appAsset(block.icon)}" alt="">
           <div>
             <h3 class="st-title">${block.title}</h3>
             ${block.note ? `<p class="st-note">${block.note}</p>` : ''}
@@ -2357,7 +2364,7 @@ function renderGuide() {
       const artBox = document.createElement('span');
       artBox.className = 'guide-index__art';
       const img = document.createElement('img');
-      img.src = g.art; img.alt = ''; img.loading = 'lazy';
+      img.src = appAsset(g.art); img.alt = ''; img.loading = 'lazy';
       artBox.append(img);
       const text = document.createElement('span');
       text.className = 'guide-index__text';
@@ -2389,7 +2396,7 @@ function renderGuide() {
   art.hidden = false;
   const chick2 = document.getElementById('guide-chick');
   if (chick2) chick2.setAttribute('hidden', '');
-  art.src = guide.art;
+  art.src = appAsset(guide.art);
   art.alt = '';
 
   body.replaceChildren();
@@ -3443,7 +3450,7 @@ const MP_MEMO_PREFIX = 'baby-meal-baby-memo-v1';
 
 /* 우리 아기 프로필 — 여리여리 파스텔 아바타 16종 (남아 8 · 여아 8) */
 const MP_AVATAR_PREFIX = 'baby-meal-avatar-v1:';
-const MP_AVATAR_DEFAULT_SRC = 'assets/dock_icon_baby.png';
+const MP_AVATAR_DEFAULT_SRC = appAsset('assets/dock_icon_baby.png');
 const MP_AVATARS = {
   boy: [
     { id: 'boy_1', label: '밤톨', name: '밤톨 민트' },
@@ -3706,7 +3713,7 @@ function mpAvatarId() {
   } catch (e) { return ''; }
 }
 function mpAvatarSrc(item) {
-  return item ? `assets/avatars/${item.id}.webp` : MP_AVATAR_DEFAULT_SRC;
+  return item ? appAsset(`assets/avatars/${item.id}.webp`) : MP_AVATAR_DEFAULT_SRC;
 }
 function mpCarryGuestAvatar() {
   if (!state.user) return;
@@ -3734,7 +3741,7 @@ function mpApplyAvatar() {
 function mpAvatarItemHtml(item, selectedId) {
   const on = item.id === selectedId;
   return `<button type="button" class="av-item${on ? ' is-on' : ''}" data-avatar="${item.id}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${mpEsc(item.name)} 아바타">` +
-    `<span class="av-item__ring"><img src="assets/avatars/${item.id}.webp" alt="" width="320" height="320"></span>` +
+    `<span class="av-item__ring"><img src="${appAsset(`assets/avatars/${item.id}.webp`)}" alt="" width="320" height="320"></span>` +
     `<span class="av-item__label">${mpEsc(item.label)}</span>` +
     `</button>`;
 }
@@ -4376,7 +4383,7 @@ function bindMypage() {
 const FB_MAIL = 'winteryuu@naver.com';
 const FB_COLS = 'id,user_id,author_nickname,category,content,status,reply,replied_at,created_at,updated_at';
 const FB_OP_NAME = '잎새달';
-const FB_OP_AVATAR = 'icons/app/icon-192.png';
+const FB_OP_AVATAR = appAsset('icons/app/icon-192.png');
 const FB_CATS = [
   { key: 'recipe_request', label: '레시피 신청', tag: 'fb1-tag--recipe', icon: '<path d="M4.4 11.8h15.2c0 4.5-3.4 7.5-7.6 7.5s-7.6-3-7.6-7.5z"/><path d="M8.6 8.8c0-2 1.4-3.5 3.4-3.5s3.4 1.5 3.4 3.5"/>' },
   { key: 'feature', label: '기능 의견', tag: 'fb1-tag--feat', icon: '<path d="M5 6.2h14a2.2 2.2 0 0 1 2.2 2.2v6.8a2.2 2.2 0 0 1-2.2 2.2h-6.1l-4.3 3.4v-3.4H5a2.2 2.2 0 0 1-2.2-2.2V8.4A2.2 2.2 0 0 1 5 6.2z"/><path d="M8.6 10.4h6.8M8.6 13.4h4.4"/>' },
@@ -5101,8 +5108,8 @@ function adminFmtAccess(iso) {
 }
 
 function adminAvatarSrc(avatarId, isOperator) {
-  if (avatarId && mpAvatarById(avatarId)) return `assets/avatars/${avatarId}.webp`;
-  return isOperator ? FB_OP_AVATAR : 'assets/dock_icon_baby.png';
+  if (avatarId && mpAvatarById(avatarId)) return appAsset(`assets/avatars/${avatarId}.webp`);
+  return isOperator ? FB_OP_AVATAR : MP_AVATAR_DEFAULT_SRC;
 }
 
 function adminPendingCount() {

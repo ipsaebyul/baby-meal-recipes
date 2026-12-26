@@ -7,7 +7,8 @@
 (function () {
   'use strict';
 
-  const ASSET = 'assets/mykitchen/';
+  /* v191: /recipes/<id> 주소에서도 자산이 앱 루트 기준으로 풀리게 */
+  const ASSET = (window.resolveAppAsset ? window.resolveAppAsset('assets/mykitchen/') : 'assets/mykitchen/');
   const STORE_PREFIX = 'nyam.mykitchen.v1:';
   const WALLET_PREFIX = 'nyam.mykitchen.wallet.v1:';
   const FIRST_BALANCE = 1240;

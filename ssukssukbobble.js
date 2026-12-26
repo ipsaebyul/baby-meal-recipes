@@ -65,7 +65,7 @@
   var FALL_S = 0.7;             // 매달릴 곳을 잃은 구슬이 아래로 떨어지는 시간(초) — 12/7 준형 님: 조금 길게
   var FALL_G = 800;             // 떨어지는 가속(design px/s²)
   var SHOOT_POSE_S = 0.2;       // 발사 자세 유지 시간(초)
-  var BG_FILE = 'assets/bobble/bg_pastel.png';   // 12/7 준형 확정 — 안개 낀 듯 흐린 연못 풍경
+  var BG_FILE = (window.resolveAppAsset ? window.resolveAppAsset('assets/bobble/bg_pastel.png') : 'assets/bobble/bg_pastel.png');   // 12/7 준형 확정 — 안개 낀 듯 흐린 연못 풍경
   /* 그림을 못 받았을 때의 대체 색 — BUBBLE_TIERS 순서대로 v3 아기밥·채소·과일 팔레트 */
   var FALLBACK_COLORS = ['#f3d68c', '#a5714c', '#bfa0d6', '#7fa9dd', '#8ec274', '#f5a164', '#e08a68', '#e77767', '#f29ca6'];
 
@@ -742,7 +742,7 @@
         var img = new Image();
         img.decoding = 'async';
         img.onload = function () { draw(); };
-        img.src = 'assets/gyeongdan/tier-' + tier + suffix + '.png?v=29';
+        img.src = (window.resolveAppAsset ? window.resolveAppAsset('assets/gyeongdan/tier-') : 'assets/gyeongdan/tier-') + tier + suffix + '.png?v=29';
         return img;
       });
     });
@@ -1529,7 +1529,7 @@
   }
 
   function guideArt(tier, i) {
-    var art = '<img src="assets/gyeongdan/tier-' + tier + '.png?v=29" alt="">';
+    var art = '<img src="' + (window.resolveAppAsset ? window.resolveAppAsset('assets/gyeongdan/tier-') : 'assets/gyeongdan/tier-') + tier + '.png?v=29" alt="">';
     var marks = ['<span>×3</span>', '<span>↓</span>', '<span>9+</span>', '<span>↓</span>', '<span>━</span>'];
     return '<span class="bb-guide-art bb-guide-art--' + i + '" aria-hidden="true">' + art + marks[i] + '</span>';
   }

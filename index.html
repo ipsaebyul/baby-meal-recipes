@@ -30,7 +30,7 @@
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
   <!-- v190: 홈 히어로 5장(정원·봄·여름·가을·겨울) 중 직전과 다른 1장을 CSS 파싱 전에 골라 --home-hero-bg로 즉시 세팅 — 접속당 딱 1장만 내려받는다 -->
   <script>(function(){try{var n=['garden','spring','summer','autumn','winter'],last=-1;try{last=parseInt(localStorage.getItem('nyamkong_last_hero_idx'),10);}catch(e){}if(!(last>=0&&last<n.length))last=-1;var i=last<0?Math.floor(Math.random()*n.length):(function(r){return r>=last?r+1:r;})(Math.floor(Math.random()*(n.length-1)));try{localStorage.setItem('nyamkong_last_hero_idx',String(i));}catch(e){}document.documentElement.style.setProperty('--home-hero-bg','url("assets/home_hero_'+n[i]+'.webp?v=190-hero5-crisp")');}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=190-hero5-crisp">
+<link rel="stylesheet" href="style.css?v=191-spa-path-fix">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -1539,15 +1539,15 @@
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=1"></script>
-<script src="gyeongdan.js?v=14"></script>
-<script src="mamarun.js?v=5"></script>
-<script src="ssukssukpang.js?v=11"></script>
-<script src="ssukssukmoa.js?v=7"></script>
-<script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v190-hero5-crisp" role="status" aria-live="polite" hidden></div>
+<script src="config.js?v=2"></script>
+<script src="gyeongdan.js?v=15"></script>
+<script src="mamarun.js?v=6"></script>
+<script src="ssukssukpang.js?v=12"></script>
+<script src="ssukssukmoa.js?v=8"></script>
+<script src="ssukssukbobble.js?v=11"></script>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v191-spa-path-fix" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=172-mykitchen-new15"></script>
-<script src="app.js?v=190-hero5-crisp"></script>
+<script src="mykitchen.js?v=191-spa-path-fix"></script>
+<script src="app.js?v=191-spa-path-fix"></script>
 </body>
 </html>

@@ -78,7 +78,7 @@
   var PAIR_RATE = 0.35;             // 적응 구간 이후 장애물이 2개 연속으로 나올 확률
   var PAIR_STEP_Z = 420;            // 연속 두 개 사이 간격
 
-  var ASSET_DIR = 'assets/alice_run/';
+  var ASSET_DIR = (window.resolveAppAsset ? window.resolveAppAsset('assets/alice_run/') : 'assets/alice_run/');
   var SPRITE_FILES = {
     bg: 'bg_alice_sky.webp',
     run1: 'alice_run_1.webp', run2: 'alice_run_2.webp',

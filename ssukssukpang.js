@@ -23,7 +23,7 @@
   ];
   var TYPE_COUNT = TYPES.length;
 
-  var SPRITE_PATH = 'assets/gyeongdan/tier-';
+  var SPRITE_PATH = (window.resolveAppAsset ? window.resolveAppAsset('assets/gyeongdan/tier-') : 'assets/gyeongdan/tier-');
   var ROLE_LABEL = { admin: '문주', officer: '운영진', member: '문파원' };
   var SPECIAL_LABEL = { row: '가로 줄', col: '세로 줄', bomb: '대폭발', rainbow: '무지개' };
 

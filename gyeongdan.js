@@ -86,7 +86,7 @@
   /* 경단 그림 — 「도깨비의 세계」 1~11단계 고화질 시트에서 오려낸 투명 PNG.
      그림마다 투명 여백이 달라서, 그림 속 '몸통 원'을 재어 두고 몸통이 기준 반지름에
      오도록 크기와 위치를 맞춥니다. */
-  var SPRITE_PATH = 'assets/gyeongdan/tier-';
+  var SPRITE_PATH = (window.resolveAppAsset ? window.resolveAppAsset('assets/gyeongdan/tier-') : 'assets/gyeongdan/tier-');
   var SPRITE_CREDIT = '';
   /* 12/22 v154 아기밥·채소·과일 캐릭터 v3 — 그림 bbox 를 512 정사각에 94~98% 로 꽉 채워 잘라
      (투명 여백 2~3% 뿐), 11종 모두 가운데 정렬했습니다.
