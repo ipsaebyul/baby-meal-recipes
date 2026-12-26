@@ -28,7 +28,9 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=189-seo-stage2">
+  <!-- v190: 홈 히어로 5장(정원·봄·여름·가을·겨울) 중 직전과 다른 1장을 CSS 파싱 전에 골라 --home-hero-bg로 즉시 세팅 — 접속당 딱 1장만 내려받는다 -->
+  <script>(function(){try{var n=['garden','spring','summer','autumn','winter'],last=-1;try{last=parseInt(localStorage.getItem('nyamkong_last_hero_idx'),10);}catch(e){}if(!(last>=0&&last<n.length))last=-1;var i=last<0?Math.floor(Math.random()*n.length):(function(r){return r>=last?r+1:r;})(Math.floor(Math.random()*(n.length-1)));try{localStorage.setItem('nyamkong_last_hero_idx',String(i));}catch(e){}document.documentElement.style.setProperty('--home-hero-bg','url("assets/home_hero_'+n[i]+'.webp?v=190-hero5-crisp")');}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css?v=190-hero5-crisp">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -316,6 +318,7 @@
 
         <!-- 오늘의 미니게임 (v182: 클린 A안 · 4:1 와이드 배너를 카드 배경으로, 글자만 마크업) -->
         <button type="button" class="shortcut-card mks-game" data-home-go="games" aria-label="오늘의 미니게임 — 엄마도 쉴 땐 쉬어요! 게임 시작">
+          <img class="mks-game__bg" src="assets/minigame_room_wide_a_2x.webp" alt="" aria-hidden="true" width="1064" height="266" decoding="async">
           <span class="mks-game__body">
             <span class="mks-game__label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-gamepad"/></svg>오늘의 미니게임</span>
             <span class="mks-game__title">엄마도 쉴 땐 쉬어요!</span>
@@ -1542,9 +1545,9 @@
 <script src="ssukssukpang.js?v=11"></script>
 <script src="ssukssukmoa.js?v=7"></script>
 <script src="ssukssukbobble.js?v=10"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v189-seo-stage2" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v190-hero5-crisp" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=172-mykitchen-new15"></script>
-<script src="app.js?v=189-seo-stage2"></script>
+<script src="app.js?v=190-hero5-crisp"></script>
 </body>
 </html>
