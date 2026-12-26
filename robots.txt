@@ -5,4 +5,26 @@
 User-agent: *
 Allow: /
 
+# 검색·AI 인용 목적으로 아래 크롤러를 명시적으로 허용해요 (v194)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://nyamkong.com/sitemap.xml

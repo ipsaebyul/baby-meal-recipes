@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>냠콩 | 냉장고 재료로 찾는 아기 이유식·유아식 레시피</title>
 <link rel="canonical" href="https://nyamkong.com/">
+<!-- v194: Organization + WebSite + FAQPage 구조화 데이터 (sameAs: 공식 스레드 @nyamkong.app · FAQ는 「궁금해요」 정적 8편 문구와 글자 그대로 일치) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nyamkong.com/#organization","name":"냠콩","alternateName":"Nyamkong","url":"https://nyamkong.com/","logo":"https://nyamkong.com/icons/app/icon-512.png","description":"냉장고 재료로 찾는 아기 이유식·유아식 레시피 앱","sameAs":["https://www.threads.com/@nyamkong.app"]},{"@type":"WebSite","@id":"https://nyamkong.com/#website","url":"https://nyamkong.com/","name":"냠콩","inLanguage":"ko","publisher":{"@id":"https://nyamkong.com/#organization"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://nyamkong.com/#faq","inLanguage":"ko","mainEntity":[{"@type":"Question","name":"아기를 낳았는데, 아직 엄마 같지 않아요","acceptedAnswer":{"@type":"Answer","text":"사랑이 바로 느껴지지 않아도 괜찮아요. 당신은 이미 엄마예요."}},{"@type":"Question","name":"어린이집 입소, 뭘 준비해야 할까요?","acceptedAnswer":{"@type":"Answer","text":"다 사 두지 않아도 괜찮아요. 오리엔테이션에서 듣고 사도 늦지 않아요."}},{"@type":"Question","name":"이유식, 며칠 빼먹었는데 어떻게 하죠?","acceptedAnswer":{"@type":"Answer","text":"며칠 쉬어도 괜찮아요. 먹던 단계부터 다시 가볍게 시작하면 돼요."}},{"@type":"Question","name":"분유는 잘 먹는데 이유식은 잘 안 먹어요","acceptedAnswer":{"@type":"Answer","text":"분유를 잘 먹는 아기도 이유식은 낯설 수 있어요. 엄마 잘못이 아니에요."}},{"@type":"Question","name":"열심히 만드는데 아기가 너무 안 먹어요","acceptedAnswer":{"@type":"Answer","text":"속상한 게 당연해요. 오늘은 한 숟가락으로 마무리해도 괜찮아요."}},{"@type":"Question","name":"좋아하는 것만 먹고 금방 질려해요","acceptedAnswer":{"@type":"Answer","text":"단맛이나 익숙한 음식만 찾아도 괜찮아요. 엄마가 잘못한 건 아니에요."}},{"@type":"Question","name":"안 먹어도 괜찮은 날이 있어요","acceptedAnswer":{"@type":"Answer","text":"하루보다 일주일로 봐 주세요. 잘 먹은 날 한 번이면 충분해요."}},{"@type":"Question","name":"맨밥·김만 먹는다면, 밥은 먹고 있잖아요","acceptedAnswer":{"@type":"Answer","text":"좋아하는 것 곁에 새 반찬을 한 숟가락만 살짝요."}}]}</script>
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <meta name="theme-color" content="#DCEFF8">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,7 +33,7 @@
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
   <!-- v190: 홈 히어로 5장(정원·봄·여름·가을·겨울) 중 직전과 다른 1장을 CSS 파싱 전에 골라 --home-hero-bg로 즉시 세팅 — 접속당 딱 1장만 내려받는다 -->
   <script>(function(){try{var n=['garden','spring','summer','autumn','winter'],last=-1;try{last=parseInt(localStorage.getItem('nyamkong_last_hero_idx'),10);}catch(e){}if(!(last>=0&&last<n.length))last=-1;var i=last<0?Math.floor(Math.random()*n.length):(function(r){return r>=last?r+1:r;})(Math.floor(Math.random()*(n.length-1)));try{localStorage.setItem('nyamkong_last_hero_idx',String(i));}catch(e){}document.documentElement.style.setProperty('--home-hero-bg','url("assets/home_hero_'+n[i]+'.webp?v=190-hero5-crisp")');}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=193-mom-care">
+<link rel="stylesheet" href="style.css?v=194-about-seo">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -270,6 +273,12 @@
         </div>
       </section>
 
+      <!-- v194: 히어로 바로 아래 정적 <a> 링크 스트립 (첫 HTML부터 크롤러가 따라갈 수 있는 2개 링크) -->
+      <nav class="home-static-links" aria-label="냠콩 빠른 링크">
+        <a href="recipes/">레시피 63가지 전체 보기 →</a>
+        <a class="is-sage" href="about.html">냠콩 소개 →</a>
+      </nav>
+
       <div class="home-shortcuts home-shortcuts--v176" aria-label="바로가기">
         <!-- 오늘의 이유식 레시피 (냉장고 재료로 자동 추천) -->
         <button type="button" class="shortcut-card shortcut-card--recipe" id="today-recipe-card" data-home-go="recipes">
@@ -399,7 +408,8 @@
           <svg><use href="#bms-heart"/></svg>
           <svg><use href="#bms-broccoli"/></svg>
         </span>
-        <p class="home-footer__links"><a href="recipes/">레시피 전체 보기</a> · <a href="privacy.html">개인정보처리방침</a></p>
+        <p class="home-footer__links"><a href="about.html">냠콩 소개</a><span class="dot">·</span><a href="recipes/">전체 레시피</a><span class="dot">·</span><a href="privacy.html">개인정보처리방침</a><span class="dot">·</span><a class="ext" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
+        <p class="home-footer__note">냠콩 — 엄마, 걱정말아요 · 무료로 운영해요</p>
       </footer>
     </section>
 
@@ -618,7 +628,7 @@
       <section class="q-hero" aria-labelledby="qna-hero-title">
         <div class="q-hero__panel">
           <p class="q-hero__eyebrow">냠콩 매거진 · 고민 나눔</p>
-          <h1 class="q-hero__title" id="qna-hero-title">엄마, <em>괜찮아요.</em></h1>
+          <h2 class="q-hero__title" id="qna-hero-title">엄마, <em>괜찮아요.</em></h2>
           <p class="q-hero__sub">우리 함께 고민을 나눠봐요</p>
         </div>
       </section>
@@ -758,7 +768,7 @@
         <span class="arc-hero__art" aria-hidden="true"><svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><use href="#qna-art-archive"></use></svg></span>
         <span class="arc-hero__txt">
           <span class="arc-hero__eyebrow">냠콩 매거진 · 지난 고민</span>
-          <h1 class="arc-hero__title" id="arc-hero-title">언제든 꺼내 보는 <em>엄마 마음 보관함</em></h1>
+          <h2 class="arc-hero__title" id="arc-hero-title">언제든 꺼내 보는 <em>엄마 마음 보관함</em></h2>
           <span class="arc-hero__sub">지난 고민을 천천히 꺼내 읽어 보세요</span>
         </span>
       </section>
@@ -1652,15 +1662,15 @@
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=193-mom-care"></script>
+<script src="config.js?v=194-about-seo"></script>
 <script src="gyeongdan.js?v=15"></script>
 <script src="mamarun.js?v=6"></script>
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v193-mom-care" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v194-about-seo" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=193-mom-care"></script>
+<script src="app.js?v=194-about-seo"></script>
 </body>
 </html>

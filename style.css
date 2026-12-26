@@ -3182,8 +3182,11 @@ body.nx-drawer-on { overflow: hidden; }
 }
 
 /* ---------- v152: 카카오 로그인 · 복구 코드 ---------- */
-.home-footer__links { margin-top: 5px; }
-.home-footer__links a { font-size: 11px; font-weight: 600; color: #96505F; text-decoration: none; border-bottom: 1px solid #E9C6CC; padding-bottom: 1px; }
+.home-footer__links { margin-top: 5px; font-size: 11px; font-weight: 700; line-height: 1.9; }
+.home-footer__links a { font-size: 11px; font-weight: 700; color: #96505F; text-decoration: none; border-bottom: 1px solid #E9C6CC; padding-bottom: 1px; white-space: nowrap; }
+.home-footer__links .dot { color: #C9B5A2; margin: 0 3px; font-weight: 600; }
+.home-footer__links a.ext { color: #8A5E45; border-bottom-color: #E6D2BC; }
+.home-footer__note { margin-top: 5px; font-size: 10px; color: #A08D7D; font-weight: 600; letter-spacing: 0.01em; }
 
 /* 카카오 공식 버튼 가이드: 노란 배경 #FEE500, 글씨/심볼 rgba(0,0,0,.85), 말풍선 심볼 */
 .kakao-btn {
@@ -4680,3 +4683,37 @@ body.guest-gate-open #toast { z-index: 95; }
   .arc-note { font-size: 12.5px; }
 }
 /* ---------- v193 끝 ---------- */
+
+/* ---------- v194: 홈 히어로 아래 정적 링크 스트립 + 푸터 2줄 ---------- */
+.home-static-links { display: flex; gap: 7px; margin-top: 8px; }
+.home-static-links a {
+  flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 36px; padding: 7px 8px; border-radius: 12px;
+  background: #FFFFFF; border: 1.5px solid #F0DEC9;
+  color: #96505F; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
+  text-decoration: none; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(134, 112, 92, .05);
+  transition: background .15s ease, border-color .15s ease;
+}
+.home-static-links a.is-sage { color: #3F7760; border-color: #D5E6DA; background: #F7FBF8; }
+.home-static-links a:active { transform: translateY(1px); }
+@media (max-width: 360px) {
+  .home-static-links { gap: 5px; }
+  .home-static-links a { font-size: 10px; padding: 7px 4px; gap: 2px; border-radius: 11px; }
+}
+@media (min-width: 561px) {
+  .home-static-links { gap: 9px; margin-top: 10px; }
+  .home-static-links a { min-height: 40px; font-size: 12px; border-radius: 13px; }
+}
+@media (min-width: 1000px) {
+  .home-static-links { max-width: 560px; margin: 14px auto 0; gap: 12px; }
+  .home-static-links a { min-height: 46px; font-size: 13.5px; padding: 10px 14px; border-radius: 14px; }
+  .home-static-links a:hover { background: #FFF9F2; border-color: #E8D4BC; }
+  .home-static-links a.is-sage:hover { background: #F0F8F3; border-color: #BFDAC8; }
+  .home-footer__links { font-size: 12px; }
+  .home-footer__links a { font-size: 12.5px; }
+  .home-footer__note { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .home-static-links a { transition: none; } }
+/* ---------- v194 끝 ---------- */

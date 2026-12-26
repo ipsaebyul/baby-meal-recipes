@@ -378,7 +378,7 @@ def render_page(r: dict, recipes: list[dict]) -> str:
   </main>
   <footer class="rp-foot">
     <p>냠콩 — 엄마, 걱정말아요. 우리 아기 첫 이유식·유아식 레시피</p>
-    <p><a href="../">냠콩 홈</a> · <a href="./">레시피 전체 보기</a> · <a href="../privacy">개인정보처리방침</a></p>
+    <p><a href="../">냠콩 홈</a> · <a href="../about.html">냠콩 소개</a> · <a href="./">전체 레시피</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
   </footer>
 </body>
 </html>
@@ -465,14 +465,14 @@ def render_index_page(recipes: list[dict]) -> str:
   </main>
   <footer class="rp-foot">
     <p>냠콩 — 엄마, 걱정말아요. 우리 아기 첫 이유식·유아식 레시피</p>
-    <p><a href="../">냠콩 홈</a> · <a href="../privacy">개인정보처리방침</a></p>
+    <p><a href="../">냠콩 홈</a> · <a href="../about.html">냠콩 소개</a> · <a href="./">전체 레시피</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
   </footer>
 </body>
 </html>
 '''
 
 
-def render_sitemap(recipes: list[dict], home_lastmod: str, privacy_lastmod: str) -> str:
+def render_sitemap(recipes: list[dict], home_lastmod: str, privacy_lastmod: str, about_lastmod: str = "2026-12-27") -> str:
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     def url(loc: str, lastmod: str) -> None:
@@ -482,12 +482,58 @@ def render_sitemap(recipes: list[dict], home_lastmod: str, privacy_lastmod: str)
             lines.append(f"    <lastmod>{lastmod}</lastmod>")
         lines.append("  </url>")
     url(f"{SITE}/", home_lastmod)
+    url(f"{SITE}/about", about_lastmod)
     url(f"{SITE}/privacy", privacy_lastmod)
     url(f"{SITE}/recipes/", home_lastmod)
     for r in recipes:
         url(f"{SITE}/recipes/{r['id']}", kst_date(r["created_at"]))
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
+
+
+def rss_date(iso: str) -> str:
+    """created_at(ISO) → RSS pubDate(RFC 822, KST +0900)."""
+    if not iso:
+        return ""
+    t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=dt.timezone.utc)
+    t = t.astimezone(KST)
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    return f"{days[t.weekday()]}, {t.day:02d} {months[t.month - 1]} {t.year} {t.hour:02d}:{t.minute:02d}:{t.second:02d} +0900"
+
+
+def render_rss(recipes: list[dict], limit: int = 20) -> str:
+    """최신 레시피 limit편의 RSS 2.0 피드 (rss.xml) — 정적 레시피 URL로 링크."""
+    latest = sorted(recipes, key=lambda r: (r["created_at"] or "", r["sort"], r["id"]), reverse=True)[:limit]
+    build_at = max((r["created_at"] for r in latest), default="")
+    items = []
+    for r in latest:
+        url = f"{SITE}/recipes/{r['id']}"
+        desc = make_description(r)
+        pub = rss_date(r["created_at"])
+        cat = f"\n      <category>{esc(r['category'])}</category>" if r["category"] else ""
+        publine = f"\n      <pubDate>{pub}</pubDate>" if pub else ""
+        items.append(
+            f"    <item>\n      <title>{esc(r['name'])}</title>\n      <link>{url}</link>\n"
+            f"      <guid isPermaLink=\"true\">{url}</guid>{publine}{cat}\n"
+            f"      <description>{esc(desc)}</description>\n    </item>")
+    body = "\n".join(items)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        '  <channel>\n'
+        '    <title>냠콩 — 엄마, 걱정말아요 · 아기 이유식·유아식 레시피</title>\n'
+        f'    <link>{SITE}/</link>\n'
+        f'    <atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml"/>\n'
+        '    <description>냉장고 재료로 오늘 만들 아기 이유식·유아식 레시피 63가지. 새 레시피가 올라오면 여기서 알려요.</description>\n'
+        '    <language>ko</language>\n'
+        f'    <lastBuildDate>{rss_date(build_at)}</lastBuildDate>\n'
+        f'{body}\n'
+        '  </channel>\n'
+        '</rss>\n'
+    )
 
 
 def render_links_snippet(recipes: list[dict]) -> str:
@@ -527,7 +573,7 @@ FOOTER_CSS_SNIPPET = """\
 
 # ---------- main ----------
 def build(recipes: list[dict], out: Path, home_lastmod: str, privacy_lastmod: str, only: str | None, prune: bool,
-          with_snippet: bool = True) -> dict:
+          with_snippet: bool = True, about_lastmod: str = "2026-12-27") -> dict:
     (out / "recipes").mkdir(parents=True, exist_ok=True)
     files: dict[str, str] = {}
     for r in recipes:
@@ -537,7 +583,8 @@ def build(recipes: list[dict], out: Path, home_lastmod: str, privacy_lastmod: st
     if not only:
         files["recipes/index.html"] = render_index_page(recipes)
         files["recipes/recipe-page.css"] = RECIPE_PAGE_CSS
-        files["sitemap.xml"] = render_sitemap(recipes, home_lastmod, privacy_lastmod)
+        files["sitemap.xml"] = render_sitemap(recipes, home_lastmod, privacy_lastmod, about_lastmod)
+        files["rss.xml"] = render_rss(recipes)
         if with_snippet:
             files["recipe-links.snippet.html"] = render_links_snippet(recipes)
 
@@ -567,13 +614,15 @@ def build(recipes: list[dict], out: Path, home_lastmod: str, privacy_lastmod: st
     return manifest
 
 
-def check(recipes: list[dict], out: Path, home_lastmod: str, privacy_lastmod: str, with_snippet: bool = True) -> int:
+def check(recipes: list[dict], out: Path, home_lastmod: str, privacy_lastmod: str, with_snippet: bool = True,
+          about_lastmod: str = "2026-12-27") -> int:
     expected = {}
     for r in recipes:
         expected[f"recipes/{r['id']}.html"] = render_page(r, recipes)
     expected["recipes/index.html"] = render_index_page(recipes)
     expected["recipes/recipe-page.css"] = RECIPE_PAGE_CSS
-    expected["sitemap.xml"] = render_sitemap(recipes, home_lastmod, privacy_lastmod)
+    expected["sitemap.xml"] = render_sitemap(recipes, home_lastmod, privacy_lastmod, about_lastmod)
+    expected["rss.xml"] = render_rss(recipes)
     if with_snippet:
         expected["recipe-links.snippet.html"] = render_links_snippet(recipes)
     problems = []
@@ -605,6 +654,7 @@ def main() -> int:
     ap.add_argument("--no-snippet", action="store_true", help="홈 푸터 63링크 스니펫(대안 B)은 만들지 않음 — 저장소에 바로 생성할 때")
     ap.add_argument("--home-lastmod", default=dt.datetime.now(KST).date().isoformat())
     ap.add_argument("--privacy-lastmod", default="2026-12-23")
+    ap.add_argument("--about-lastmod", default="2026-12-27")
     args = ap.parse_args()
 
     here = Path(__file__).resolve().parent
@@ -618,8 +668,8 @@ def main() -> int:
     recipes = normalize(rows)
     out = Path(args.out)
     if args.check:
-        return check(recipes, out, args.home_lastmod, args.privacy_lastmod, not args.no_snippet)
-    m = build(recipes, out, args.home_lastmod, args.privacy_lastmod, args.only, args.prune, not args.no_snippet)
+        return check(recipes, out, args.home_lastmod, args.privacy_lastmod, not args.no_snippet, args.about_lastmod)
+    m = build(recipes, out, args.home_lastmod, args.privacy_lastmod, args.only, args.prune, not args.no_snippet, args.about_lastmod)
     total = sum(f["bytes"] for f in m["files"].values())
     print(f"built {len(m['files'])} files in {out} · recipes {m['count']} · {m['categories']} · {total:,} bytes total")
     return 0
