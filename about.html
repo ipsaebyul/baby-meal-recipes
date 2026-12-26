@@ -37,17 +37,17 @@
 }
 :root {
   --bg: #FFFFFF;
-  --card: #FFFCF6;
-  --ink: #6B584C;
-  --ink-soft: #7A6A5B;
-  --ink-strong: #5E4B3F;
-  --accent: #E4B8BC;
-  --accent-deep: #96505F;
-  --btn-bg: #A85B68;
-  --border: #F0DEC9;
-  --border-strong: #E8D4BC;
-  --sage: #3F7760;
-  --sage-bg: #EDF6F1;
+  --card: #FFFDF8;
+  --ink: #6B5D52;
+  --ink-soft: #7B6D63;
+  --ink-strong: #5E5148;
+  --accent: #C98C92;
+  --accent-deep: #9A5A64;
+  --btn-bg: #A45F69;
+  --border: #EFE0D3;
+  --border-strong: #E6D2C1;
+  --sage: #A2626B;
+  --sage-bg: #FFF7F0;
   --radius: 18px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,12 +71,12 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 4px;
   min-height: 36px; padding: 6px 12px;
   border: 1.5px solid var(--border-strong); border-radius: 999px;
-  background: #FFFCF6; color: #8A6A5C; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  background: #FFFDF8; color: #6F5C52; font-size: 12.5px; font-weight: 700; white-space: nowrap;
 }
 .back svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .topnav { display: none; align-items: center; gap: 4px; }
 .topnav a { padding: 7px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
-.topnav a.is-on { background: #FFF3E6; border: 1px solid #F4E0C8; color: #8A5A3E; }
+.topnav a.is-on { background: #FAEEEB; border: 1px solid #EED7D2; color: #8A5651; }
 .topnav a.ext { color: var(--accent-deep); }
 
 /* ---------- 히어로 ---------- */
@@ -84,16 +84,16 @@ a { color: inherit; text-decoration: none; }
 .hero__badge {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 5px 12px; border-radius: 999px;
-  background: #FFF3E6; border: 1px solid #F4E0C8;
-  color: #8A5A3E; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
+  background: #FAEEEB; border: 1px solid #EED7D2;
+  color: #8A5651; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em;
 }
 .hero__logo { display: block; width: 152px; height: auto; margin: 12px auto 4px; }
 .hero__title {
   font-family: "NyamKyobo", "Pretendard Variable", sans-serif;
   font-weight: 400; font-size: 29px; line-height: 1.28;
-  letter-spacing: -.01em; color: #5E4B3F; word-break: keep-all;
+  letter-spacing: -.01em; color: #5E5148; word-break: keep-all;
 }
-.hero__title em { font-style: normal; color: #96505F; }
+.hero__title em { font-style: normal; color: #9A5A64; }
 .hero__lead {
   margin: 10px auto 0; max-width: 330px;
   font-size: 13px; line-height: 1.72; color: var(--ink-soft);
@@ -104,8 +104,8 @@ a { color: inherit; text-decoration: none; }
 .hero__chips li {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 5px 10px; border-radius: 999px;
-  background: #FFF9F2; border: 1px solid #F1E0CD;
-  color: #755C4A; font-size: 11px; font-weight: 700;
+  background: #FFFBF4; border: 1px solid #F1E2D6;
+  color: #6B5A50; font-size: 11px; font-weight: 700;
 }
 .hero__chips svg { width: 11px; height: 11px; flex: none; }
 
@@ -113,8 +113,8 @@ a { color: inherit; text-decoration: none; }
 .section { margin-top: 22px; }
 .sec-head { display: flex; align-items: baseline; gap: 7px; margin: 0 3px 10px; }
 .sec-head h2 { font-size: 15.5px; font-weight: 800; letter-spacing: -.025em; color: var(--ink-strong); }
-.sec-head span { font-size: 11px; color: #A08D7D; font-weight: 600; }
-.sec-head .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; background: #FFF3E6; border: 1px solid #F4E0C8; color: #96505F; font-size: 10px; font-weight: 800; flex: none; align-self: center; }
+.sec-head span { font-size: 11px; color: #7A6B61; font-weight: 600; }
+.sec-head .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; background: #FAEEEB; border: 1px solid #EED7D2; color: #9A5A64; font-size: 10px; font-weight: 800; flex: none; align-self: center; }
 
 /* ---------- 할 수 있는 것 4카드 ---------- */
 .can-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -134,10 +134,10 @@ a { color: inherit; text-decoration: none; }
 .promise {
   display: flex; gap: 11px; align-items: flex-start;
   padding: 13px 13px 13px 12px;
-  background: linear-gradient(155deg, #FFF9F2 0%, #FFFDF9 58%, #FBF3F4 100%);
+  background: linear-gradient(155deg, #FFFBF4 0%, #FFFDF8 58%, #FBF2EE 100%);
   border: 1.5px solid var(--border); border-radius: 16px;
 }
-.promise__ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #FFFFFF; border: 1px solid #F1E1CF; }
+.promise__ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #FFFFFF; border: 1px solid #EFE0D3; }
 .promise__ico svg { width: 20px; height: 20px; display: block; }
 .promise b { display: block; font-size: 12.6px; font-weight: 800; letter-spacing: -.02em; color: var(--ink-strong); }
 .promise p { margin-top: 2px; font-size: 11.3px; line-height: 1.56; color: var(--ink-soft); word-break: keep-all; }
@@ -154,10 +154,10 @@ a { color: inherit; text-decoration: none; }
 .link-txt { min-width: 0; }
 .link-txt b { display: block; font-size: 12.8px; font-weight: 800; letter-spacing: -.02em; color: var(--ink-strong); }
 .link-txt small { display: block; font-size: 10.8px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.link-go { margin-left: auto; flex: none; color: #C9A88F; font-size: 17px; font-weight: 700; line-height: 1; }
+.link-go { margin-left: auto; flex: none; color: #D2B2A8; font-size: 17px; font-weight: 700; line-height: 1; }
 .link-go svg { width: 14px; height: 14px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.link-note { margin: 9px 4px 0; font-size: 10.8px; color: #A08D7D; word-break: keep-all; }
-.link-note b { color: #8A7466; font-weight: 700; }
+.link-note { margin: 9px 4px 0; font-size: 10.8px; color: #7A6B61; word-break: keep-all; }
+.link-note b { color: #6E5B52; font-weight: 700; }
 
 /* ---------- 홈으로 버튼 ---------- */
 .home-btn {
@@ -169,10 +169,10 @@ a { color: inherit; text-decoration: none; }
 .home-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- 푸터 ---------- */
-.foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid #F2E3D2; text-align: center; font-size: 10.8px; line-height: 1.75; color: #9B8A7C; }
+.foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid #EFE0D3; text-align: center; font-size: 10.8px; line-height: 1.75; color: #796B61; }
 .foot a { color: var(--accent-deep); font-weight: 700; }
 .foot .foot-links { margin-bottom: 3px; font-size: 11px; color: var(--ink-soft); font-weight: 600; }
-.foot .foot-links a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: #E9C6CC; }
+.foot .foot-links a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: #E7C3C8; }
 
 /* ============================================================
    PC 1280 layout
@@ -225,6 +225,13 @@ a { color: inherit; text-decoration: none; }
   .foot { margin-top: 26px; padding-top: 18px; font-size: 12px; }
   .foot .foot-links { font-size: 12.5px; }
 }
+
+/* ---------- E1안 토큰/추가 배치 ---------- */
+:root { --bg: #FAF5EE; --card: #FFFDF8; --ink: #6B5D52; --ink-soft: #7B6D63; --ink-strong: #5E5148; --accent: #C98C92; --accent-deep: #9A5A64; --btn-bg: #A45F69; --border: #EFE0D3; --border-strong: #E6D2C1; --sage: #A2626B; --sage-bg: #FAF0E8; }
+
+/* E1안: html 바탕도 밀크 오트밀로 맞춰 오버스크롤 흰 띠가 생기지 않게 */
+html { background: #FAF5EE; }
+
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","@id":"https://nyamkong.com/about#page","url":"https://nyamkong.com/about","name":"냠콩 소개 | 엄마들 너무 걱정하지 말자","description":"냠콩은 냉장고 재료로 오늘 만들 아기 이유식·유아식 레시피를 찾아 주는 무료 앱이에요.","inLanguage":"ko","isPartOf":{"@id":"https://nyamkong.com/#website"},"about":{"@id":"https://nyamkong.com/#organization"},"breadcrumb":{"@id":"https://nyamkong.com/about#breadcrumb"}},{"@type":"Organization","@id":"https://nyamkong.com/#organization","name":"냠콩","alternateName":"Nyamkong","url":"https://nyamkong.com/","logo":"https://nyamkong.com/icons/app/icon-512.png","description":"냉장고 재료로 찾는 아기 이유식·유아식 레시피 앱","sameAs":["https://www.threads.com/@nyamkong.app"]},{"@type":"WebSite","@id":"https://nyamkong.com/#website","url":"https://nyamkong.com/","name":"냠콩","inLanguage":"ko","publisher":{"@id":"https://nyamkong.com/#organization"}},{"@type":"BreadcrumbList","@id":"https://nyamkong.com/about#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"냠콩","item":"https://nyamkong.com/"},{"@type":"ListItem","position":2,"name":"냠콩 소개"}]}]}</script>
 </head>
@@ -254,9 +261,9 @@ a { color: inherit; text-decoration: none; }
     <h1 class="hero__title" id="about-title">“엄마들 너무 걱정하지 말자”</h1>
     <p class="hero__lead"><b>냠콩</b>은 냉장고에 있는 재료로 오늘 만들 아기 이유식·유아식 레시피를 찾아 주는 무료 앱이에요. 작은 아이를 키우며 이유식을 만들던 엄마가 직접 만들고 운영해요.</p>
     <ul class="hero__chips" aria-label="냠콩 특징">
-      <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="#3F7760" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>무료 이용</li>
-      <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="#3F7760" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>로그인 없이 열람</li>
-      <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="#3F7760" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>광고·추적 없음</li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="#A2626B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>무료 이용</li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="#A2626B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>로그인 없이 열람</li>
+      <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.3 4.9 9 9.8 3.3" fill="none" stroke="#A2626B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>광고·추적 없음</li>
     </ul>
   </section>
 
@@ -268,32 +275,32 @@ a { color: inherit; text-decoration: none; }
     </div>
     <div class="can-grid">
       <a class="can-card" href="recipes/">
-        <span class="can-ico" style="background:#FFF1DF;border:1px solid #F6E1C6" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3.6 11.4h16.8c0 4.4-3.7 8-8.4 8s-8.4-3.6-8.4-8z" fill="#FFE4BF" stroke="#C99A63" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.6 8.6c0-1.5.8-2.2.8-3.6M12 8.6c0-1.5.8-2.2.8-3.6M15.4 8.6c0-1.5.8-2.2.8-3.6" fill="none" stroke="#D9A8AE" stroke-width="1.3" stroke-linecap="round"/><path d="M6.4 19.4h11.2" stroke="#C99A63" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="can-ico" style="background:#F7EADB;border:1px solid #EBD8C4" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3.6 11.4h16.8c0 4.4-3.7 8-8.4 8s-8.4-3.6-8.4-8z" fill="#F6E2C8" stroke="#C2937A" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.6 8.6c0-1.5.8-2.2.8-3.6M12 8.6c0-1.5.8-2.2.8-3.6M15.4 8.6c0-1.5.8-2.2.8-3.6" fill="none" stroke="#C89499" stroke-width="1.3" stroke-linecap="round"/><path d="M6.4 19.4h11.2" stroke="#C2937A" stroke-width="1.4" stroke-linecap="round"/></svg>
         </span>
         <h3>냉장고 재료 레시피 63개</h3>
         <p>밥 19 · 반찬 24 · 국 10 · 간식 10. 있는 재료로 만들 수 있는 것부터 보여 줘요.</p>
         <span class="can-go">전체 레시피 보기 →</span>
       </a>
       <a class="can-card" href="./">
-        <span class="can-ico" style="background:#FBEDF0;border:1px solid #F3D6DB" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4.4 5.6h15.2a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6H10.6L6.6 20v-3H4.4a1.6 1.6 0 0 1-1.6-1.6V7.2a1.6 1.6 0 0 1 1.6-1.6z" fill="#FBDDE2" stroke="#D49AA4" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 9.8h8M8 13h5" stroke="#B57682" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span class="can-ico" style="background:#F9E8E6;border:1px solid #EBD1D0" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4.4 5.6h15.2a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6H10.6L6.6 20v-3H4.4a1.6 1.6 0 0 1-1.6-1.6V7.2a1.6 1.6 0 0 1 1.6-1.6z" fill="#F7DCDB" stroke="#C08A90" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 9.8h8M8 13h5" stroke="#A76B73" stroke-width="1.3" stroke-linecap="round"/></svg>
         </span>
         <h3>궁금해요 · 엄마 괜찮아요</h3>
         <p>이유식·식사 고민 8편에 다정한 한 줄 답을 드려요.</p>
         <span class="can-go">궁금해요 보기 →</span>
       </a>
       <a class="can-card" href="./">
-        <span class="can-ico" style="background:#E9F3EC;border:1px solid #CFE4D6" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 20.4V11" stroke="#6F9E83" stroke-width="1.5" stroke-linecap="round"/><path d="M12 11.6c0-3.2 2.2-5.6 5.6-6-.2 3.4-2.4 5.6-5.6 6z" fill="#B9D8C3" stroke="#6F9E83" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 13.8c0-2.8-1.9-4.9-4.9-5.2.2 2.9 2.1 4.9 4.9 5.2z" fill="#D3E8DA" stroke="#6F9E83" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.4 20.4h9.2" stroke="#9DC5AB" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="can-ico" style="background:#FFF9F3;border:1px solid #EFE0D5" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 20.4V11" stroke="#B07A7E" stroke-width="1.5" stroke-linecap="round"/><path d="M12 11.6c0-3.2 2.2-5.6 5.6-6-.2 3.4-2.4 5.6-5.6 6z" fill="#EACBCB" stroke="#B07A7E" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 13.8c0-2.8-1.9-4.9-4.9-5.2.2 2.9 2.1 4.9 4.9 5.2z" fill="#F3E4DE" stroke="#B07A7E" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.4 20.4h9.2" stroke="#CFA3A5" stroke-width="1.4" stroke-linecap="round"/></svg>
         </span>
         <h3>우리 아이 관찰 노트</h3>
         <p>월령별로 집에서 살펴보는 참고 체크. 진단이 아니에요.</p>
         <span class="can-go">관찰 노트 보기 →</span>
       </a>
       <a class="can-card" href="./">
-        <span class="can-ico" style="background:#F2ECF8;border:1px solid #E0D2EE" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4 11.4 12 4.6l8 6.8v7a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.4z" fill="#EDE1F5" stroke="#A88BBE" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.4 19.8v-5a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1v5" fill="#FFFDF8" stroke="#A88BBE" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="10.4" r="1.5" fill="#F6C9D1" stroke="#C98B91" stroke-width="1"/></svg>
+        <span class="can-ico" style="background:#F7EBDD;border:1px solid #EAD6C3" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 11.4 12 4.6l8 6.8v7a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.4z" fill="#F5E5DA" stroke="#A8797E" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.4 19.8v-5a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1v5" fill="#FFFDF8" stroke="#A8797E" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="10.4" r="1.5" fill="#F2C8CC" stroke="#B47B82" stroke-width="1"/></svg>
         </span>
         <h3>마이 키친</h3>
         <p>아기 아바타와 부엌을 꾸미는 포인트 상점.</p>
@@ -311,7 +318,7 @@ a { color: inherit; text-decoration: none; }
     <div class="promise-grid">
       <div class="promise">
         <span class="promise__ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3.4 5 6v5.4c0 4.2 2.8 7.6 7 9.2 4.2-1.6 7-5 7-9.2V6z" fill="#FFF1DF" stroke="#C99A63" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.8 11.8 11 14l4.2-4.4" fill="none" stroke="#3F7760" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 3.4 5 6v5.4c0 4.2 2.8 7.6 7 9.2 4.2-1.6 7-5 7-9.2V6z" fill="#F7EADB" stroke="#C2937A" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.8 11.8 11 14l4.2-4.4" fill="none" stroke="#A2626B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         <div>
           <b>개인정보는 필요한 만큼만</b>
@@ -320,7 +327,7 @@ a { color: inherit; text-decoration: none; }
       </div>
       <div class="promise">
         <span class="promise__ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M5 5.2h9.4a2.6 2.6 0 0 1 2.6 2.6v11H7.6A2.6 2.6 0 0 1 5 16.2z" fill="#EDF6F1" stroke="#6F9E83" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.2 9h6M8.2 12h4.2" stroke="#6F9E83" stroke-width="1.3" stroke-linecap="round"/><path d="M17 8.6h1.6a1.2 1.2 0 0 1 1.2 1.2v9.4l-2.8-2" fill="#D3E8DA" stroke="#6F9E83" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M5 5.2h9.4a2.6 2.6 0 0 1 2.6 2.6v11H7.6A2.6 2.6 0 0 1 5 16.2z" fill="#FFF7F0" stroke="#B07A7E" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.2 9h6M8.2 12h4.2" stroke="#B07A7E" stroke-width="1.3" stroke-linecap="round"/><path d="M17 8.6h1.6a1.2 1.2 0 0 1 1.2 1.2v9.4l-2.8-2" fill="#F3E4DE" stroke="#B07A7E" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </span>
         <div>
           <b>모두 참고용 안내예요</b>
@@ -329,7 +336,7 @@ a { color: inherit; text-decoration: none; }
       </div>
       <div class="promise">
         <span class="promise__ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.6A3.7 3.7 0 0 1 12 7.8a3.7 3.7 0 0 1 7 2.6C19 15.7 12 20 12 20z" fill="#FBEDF0" stroke="#D49AA4" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.8 12.6h1.8l.9-1.8 1.2 3 1-1.2h1.5" fill="none" stroke="#96505F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.6A3.7 3.7 0 0 1 12 7.8a3.7 3.7 0 0 1 7 2.6C19 15.7 12 20 12 20z" fill="#F9E8E6" stroke="#C08A90" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.8 12.6h1.8l.9-1.8 1.2 3 1-1.2h1.5" fill="none" stroke="#9A5A64" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
         <div>
           <b>진단이 아니라 함께 살펴보기</b>
@@ -347,8 +354,8 @@ a { color: inherit; text-decoration: none; }
     </div>
     <div class="link-list">
       <a class="link-row" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">
-        <span class="link-ico" style="background:#FFF1DF;border:1px solid #F6E1C6" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#8A5E45" stroke-width="1.7"/><path d="M15.4 14.8c0 .9.5 1.4 1.4 1.4 1.6 0 2.6-1.6 2.6-4.2A7.4 7.4 0 1 0 12 19.4c1.5 0 2.8-.4 3.9-1.1" fill="none" stroke="#8A5E45" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#8A5E45" stroke-width="1.7"/></svg>
+        <span class="link-ico" style="background:#F7EADB;border:1px solid #EBD8C4" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#8A5F58" stroke-width="1.7"/><path d="M15.4 14.8c0 .9.5 1.4 1.4 1.4 1.6 0 2.6-1.6 2.6-4.2A7.4 7.4 0 1 0 12 19.4c1.5 0 2.8-.4 3.9-1.1" fill="none" stroke="#8A5F58" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#8A5F58" stroke-width="1.7"/></svg>
         </span>
         <span class="link-txt">
           <b>공식 스레드</b>
@@ -357,8 +364,8 @@ a { color: inherit; text-decoration: none; }
         <span class="link-go" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M4.6 2.6h6.8v6.8M11.4 2.6 3 11"/></svg></span>
       </a>
       <a class="link-row" href="recipes/">
-        <span class="link-ico" style="background:#FFF1DF;border:1px solid #F6E1C6" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4.4 7.2h15.2M4.4 12h15.2M4.4 16.8h10" stroke="#C99A63" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.6" cy="16.8" r="1.4" fill="#E4B8BC"/></svg>
+        <span class="link-ico" style="background:#F7EADB;border:1px solid #EBD8C4" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4.4 7.2h15.2M4.4 12h15.2M4.4 16.8h10" stroke="#C2937A" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.6" cy="16.8" r="1.4" fill="#C98C92"/></svg>
         </span>
         <span class="link-txt">
           <b>전체 레시피 63가지</b>
@@ -367,8 +374,8 @@ a { color: inherit; text-decoration: none; }
         <span class="link-go" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M5 2.6 9.4 7 5 11.4"/></svg></span>
       </a>
       <a class="link-row" href="./">
-        <span class="link-ico" style="background:#FBEDF0;border:1px solid #F3D6DB" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M4.4 5.6h15.2a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6H10.6L6.6 20v-3H4.4a1.6 1.6 0 0 1-1.6-1.6V7.2a1.6 1.6 0 0 1 1.6-1.6z" fill="#FBDDE2" stroke="#D49AA4" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 9.8h8M8 13h5" stroke="#B57682" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span class="link-ico" style="background:#F9E8E6;border:1px solid #EBD1D0" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4.4 5.6h15.2a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6H10.6L6.6 20v-3H4.4a1.6 1.6 0 0 1-1.6-1.6V7.2a1.6 1.6 0 0 1 1.6-1.6z" fill="#F7DCDB" stroke="#C08A90" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 9.8h8M8 13h5" stroke="#A76B73" stroke-width="1.3" stroke-linecap="round"/></svg>
         </span>
         <span class="link-txt">
           <b>1:1 비공개 의견함</b>
@@ -377,8 +384,8 @@ a { color: inherit; text-decoration: none; }
         <span class="link-go" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M5 2.6 9.4 7 5 11.4"/></svg></span>
       </a>
       <a class="link-row" href="privacy.html">
-        <span class="link-ico" style="background:#EDF6F1;border:1px solid #CFE4D6" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="9" rx="2" fill="#D3E8DA" stroke="#6F9E83" stroke-width="1.3"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="#6F9E83" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.3" fill="#6F9E83"/></svg>
+        <span class="link-ico" style="background:#FFF7F0;border:1px solid #EFE0D5" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="9" rx="2" fill="#F3E4DE" stroke="#B07A7E" stroke-width="1.3"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="#B07A7E" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.3" fill="#B07A7E"/></svg>
         </span>
         <span class="link-txt">
           <b>개인정보처리방침</b>

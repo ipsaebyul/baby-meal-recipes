@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v194-about-seo';
+const CACHE = 'baby-meal-v195-about-oat-pink';
 const SHELL = [
   './',
   './index.html',
