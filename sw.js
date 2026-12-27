@@ -1,5 +1,5 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v196-pietro-audit-fixes';
+const CACHE = 'baby-meal-v197-cube-text-align';
 const SHELL = [
   './',
   './index.html',
@@ -39,7 +39,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=196-pietro-audit-fixes',
+  './app.js?v=197-cube-text-align',
   './mykitchen.js?v=191-spa-path-fix',
   './update.js?v=1',
   './mamarun.js?v=6',
