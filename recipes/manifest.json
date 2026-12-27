@@ -167,8 +167,8 @@
       "sha256": "0088b18e31c644b686b7cbb44317faa9fc61ea72ae53ae112603744d0830bd2a"
     },
     "recipes/dangmyeon-egg-mandu.html": {
-      "bytes": 8180,
-      "sha256": "d64ad6efe7e240b918b83411be5fa5bebdd6878ee187408830898875103fe6ac"
+      "bytes": 8272,
+      "sha256": "3976df257aaeb15a6071224f32d7f2f29e06ccf97653b9cbb2a082ceb993b35d"
     },
     "recipes/dubu-jorim.html": {
       "bytes": 7511,
@@ -200,7 +200,7 @@
     },
     "recipes/index.html": {
       "bytes": 26602,
-      "sha256": "a95af992d5f6c194faa5b8cdb9d80660a48e1587d706a3fda7304099a26c6cd8"
+      "sha256": "5f629ddfbd35b72689be7c6a811e58e84beb511b221249b304fe1adffaa59cf7"
     },
     "recipes/janchi-guksu.html": {
       "bytes": 7889,

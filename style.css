@@ -4311,6 +4311,8 @@ body.guest-gate-open #toast { z-index: 95; }
   background: #E4EDE2; color: #345233; display: grid; place-items: center;
 }
 .g2-chk svg { width: 9px; height: 9px; display: block; }
+.g2-store { margin: 10px 2px 0; font-size: 11.8px; line-height: 1.55; color: #7A6A5B; letter-spacing: -.01em; word-break: keep-all; }
+.g2-store b { font-weight: 800; color: #96505F; }
 
 /* 메인 버튼 — 1안 머스타드(확정) · 글자·말풍선 아이콘 #46330D (대비 7.93:1 이상) */
 .g2-btn {
@@ -5780,6 +5782,8 @@ body.v21-qna #screen-qna .g2-title { margin: 0; font-family: "Gowun Batang", ser
 body.v21-qna #screen-qna .g2-lead { margin: 4px 0 0; font-size: 12px; font-weight: 400; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
 body.v21-qna #screen-qna .g2-list { margin: 10px 0 0; gap: 6px; }
 body.v21-qna #screen-qna .g2-list li { font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .g2-store { margin: 9px 0 0; padding-top: 8px; border-top: 1px solid #EADFCD; font-size: 11.5px; font-weight: 400; line-height: 1.55; color: var(--v21-muted); letter-spacing: -.01em; word-break: keep-all; }
+body.v21-qna #screen-qna .g2-store b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
 body.v21-qna #screen-qna .g2-chk { width: 14px; height: 14px; margin-top: 3px; border-radius: 2px; background: var(--v21-band); color: var(--v21-accent-ink); }
 body.v21-qna #screen-qna .g2-chk svg { width: 9px; height: 9px; }
 body.v21-qna #screen-qna .g2-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin: 14px 0 0; padding: 11px 14px; border: 1px solid var(--v21-accent-ink); border-radius: 2px; background: var(--v21-accent-ink); box-shadow: none; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.015em; color: #FFFCF6; transition: none; }
@@ -5942,6 +5946,7 @@ body.v21-storage #screen-storage { padding: 0; max-width: none; }
 #screen-storage .v21s-ibtn { display: grid; grid-template-columns: 1fr auto 13px; column-gap: 8px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; border-radius: 0; text-align: left; color: inherit; }
 #screen-storage .v21s-iname { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15.5px; line-height: 1.32; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
 #screen-storage .v21s-ival { font-size: 12px; line-height: 1.35; color: var(--v21-ink-soft); letter-spacing: -.01em; white-space: nowrap; text-align: right; }
+#screen-storage .v21s-ival .seg { white-space: nowrap; }
 #screen-storage .v21s-ival .ik { font-weight: 400; color: var(--v21-ink-soft); }
 #screen-storage .v21s-ival .ifz { font-weight: 400; color: var(--v21-accent-ink); }
 #screen-storage .v21s-ival .sep { margin: 0 4px; color: var(--v21-muted); }
@@ -6029,6 +6034,14 @@ body.v21-storage #screen-storage { padding: 0; max-width: none; }
   #screen-storage .v21s-ival .sep { margin: 0 3px; }
   #screen-storage .v21s-ichev { grid-column: 2; grid-row: 1; }
   #screen-storage .v21s-idetail { padding-right: 6px; }
+}
+
+/* v207: 보관기간 짧은 요약에 ‘생 냉장 / 조리 후 냉동’ 상태가 붙어 길어진 행 — 360~419px에서는 이름 폭을 지키고 요약만 필요한 만큼 줄바꿈해요 */
+@media (min-width: 360px) and (max-width: 419px) {
+  #screen-storage .v21s-ibtn { grid-template-columns: auto minmax(0, 1fr) 13px; }
+  #screen-storage .v21s-ival { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; min-width: 0; white-space: normal; text-align: right; }
+  #screen-storage .v21s-ival .seg { white-space: nowrap; }
+  #screen-storage .v21s-ival .sep { margin: 0 3px; }
 }
 
 /* ══════════ v206: V2.1 미니게임 (승인 시안 02_games_B_mykitchen_card_v21.png · games_B_mykitchen_card_v21.html) ══════════
