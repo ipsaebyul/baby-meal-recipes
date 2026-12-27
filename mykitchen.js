@@ -207,7 +207,8 @@
   /* ---------- 포인트 표시 ---------- */
   function renderPoints() {
     const txt = fmt(wallet ? wallet.balance : 0);
-    ['mk-points-num', 'mk-fridge-points-num'].forEach(id => {
+    /* v211: 마이페이지 「체험 선물」 칸(#mp-points-num)도 같은 지갑 잔액을 보여줘요. */
+    ['mk-points-num', 'mk-fridge-points-num', 'mp-points-num'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = txt;
     });
@@ -630,6 +631,7 @@
     enter: enter,
     setUser: setUser,
     renderBanner: renderBanner,
+    renderPoints: renderPoints,
     /* 검증용 읽기 전용 */
     _debug: {
       owner: () => owner,

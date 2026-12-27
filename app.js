@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=210-b-header-newlogo'));
+  const res = await fetch(appAsset('storage.json?v=211-editorial-mypage'));
   state.storage = await res.json();
 }
 
@@ -556,7 +556,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #tpw-confirm-modal, #temp-pw-modal, #stock-replace-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #tpw-confirm-modal, #temp-pw-modal, #stock-replace-modal, #avatar-sheet, #install-sheet, #mp-luck-sheet, #nx-drawer, #admin-sheet')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -764,15 +764,17 @@ function renderRecoveryUi() {
   const local = !!(state.user && isLocalEmailAccount());
   const pwBtn = document.getElementById('mp-pw-open');
   if (pwBtn) pwBtn.hidden = !local;
-  const recBlock = document.getElementById('mp-recovery');
-  if (recBlock) recBlock.hidden = !local || !recoveryState.available;
+  /* v211: V2.1 컴팩트 메뉴 — 「복구 코드」 행 자체(#mp-recovery-open)가 버튼이에요. */
   const recBtn = document.getElementById('mp-recovery-open');
-  if (recBtn) recBtn.textContent = recoveryState.hasCode ? '복구 코드 재발급' : '복구 코드 발급';
+  if (recBtn) {
+    recBtn.hidden = !local || !recoveryState.available;
+    recBtn.setAttribute('aria-label', recoveryState.hasCode ? '복구 코드 다시 발급' : '복구 코드 발급');
+  }
   const recSt = document.getElementById('mp-recovery-status');
   if (recSt) {
     if (recoveryState.loading && !recoveryState.loaded) recSt.textContent = '확인 중…';
     else if (recoveryState.hasCode) recSt.textContent = '발급됨 · ' + recoveryFmtDate(recoveryState.issuedAt);
-    else recSt.textContent = '아직 발급 전 · 비밀번호를 잊었을 때 필요해요';
+    else recSt.textContent = '비밀번호를 잊었을 때 다시 로그인하는 코드';
   }
   const kakaoNote = document.getElementById('mp-kakao-note');
   if (kakaoNote) kakaoNote.hidden = !isKakaoUser();
@@ -1014,13 +1016,18 @@ async function initAuth() {
     await onSignedIn(data.session.user);
   } else {
     /* 로그인 전에도 공개 레시피 목록·상세를 그대로 볼 수 있도록 바로 불러와요. */
-    if (error) { state.recipeStatus = 'error'; renderHome(); return; }
-    await loadData();
-    renderFilters(); renderRecipeGate(); renderList();
-    renderHome();
-    renderFridge();   // v203: 레시피가 준비되면 냉장고 화면의 '전체 레시피 N가지 보기'·실측 결과도 채워요
-    if (state.screen === 'detail') renderDetail();
+    if (error) { state.recipeStatus = 'error'; renderHome(); }
+    else {
+      await loadData();
+      renderFilters(); renderRecipeGate(); renderList();
+      renderHome();
+      renderFridge();   // v203: 레시피가 준비되면 냉장고 화면의 '전체 레시피 N가지 보기'·실측 결과도 채워요
+      if (state.screen === 'detail') renderDetail();
+    }
   }
+  /* v211: /?go=mypage — 로그인 세션을 확인한 뒤에 마이페이지를 열어요(게스트는 기존처럼 로그인 안내 모달). */
+  if (pendingGoScreen) { const pending = pendingGoScreen; pendingGoScreen = null; showScreen(pending); }
+  if (error) return;
   sb.auth.onAuthStateChange(async (event, session) => {
     if (session && session.user) {
       if (!state.user || state.user.id !== session.user.id) setTimeout(() => onSignedIn(session.user), 0);
@@ -1124,7 +1131,10 @@ const GO_SCREENS = {
   storage: { screen: 'storage' },
   fridge: { screen: 'fridge' },
   games: { screen: 'games' },
+  /* v211: /?go=mypage — 로그인 확인(initAuth)이 끝난 뒤에 마이페이지를 열어요. */
+  mypage: { screen: 'mypage' },
 };
+let pendingGoScreen = null;
 function goTargetFromQuery() {
   let key = '';
   try { key = String(new URLSearchParams(location.search || '').get('go') || '').trim().toLowerCase(); } catch (e) { return null; }
@@ -1191,6 +1201,8 @@ function closeTopOverlay() {
   if (avatarSheet && !avatarSheet.hidden) { closeAvatarSheet(true); return true; }
   const installSheet = document.getElementById('install-sheet');
   if (installSheet && !installSheet.hidden) { closeInstallSheet(); return true; }
+  const luckSheet = document.getElementById('mp-luck-sheet');
+  if (luckSheet && !luckSheet.hidden) { closeLuckSheet(true); return true; }
   if (!document.getElementById('nx-drawer').hidden) { closeNxDrawer(); return true; }
   for (const [rootId, sheetId] of GAME_EXIT_LAYERS) {
     const root = document.getElementById(rootId);
@@ -1245,8 +1257,8 @@ function showScreen(name, detailId) {
   }
   if (state.screen === 'admin' && name !== 'admin') closeAdminSheet(false);
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
-  /* v209: 마이 키친 복귀 경로 — 미니게임에서 들어왔으면 「← 미니게임」, 그 밖(냉장고 등)에서는 「← 냉장고」 */
-  if (name === 'mykitchen' && !navFromPop && state.screen !== 'mykitchen') state.mkOrigin = state.screen === 'games' ? 'games' : 'fridge';
+  /* v209: 마이 키친 복귀 경로 — 미니게임에서 들어왔으면 「← 미니게임」, 마이페이지에서 들어왔으면 「← 마이페이지」, 그 밖(냉장고 등)에서는 「← 냉장고」 */
+  if (name === 'mykitchen' && !navFromPop && state.screen !== 'mykitchen') state.mkOrigin = state.screen === 'games' ? 'games' : state.screen === 'mypage' ? 'mypage' : 'fridge';
   state.screen = name;
   state.detailId = detailId || null;
   document.body.classList.toggle('v21-home', name === HOME_SCREEN);
@@ -1260,6 +1272,9 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-storage', name === 'storage');
   /* v206: 미니게임은 V2.1 에디토리얼 껍질(슬림 헤더 + 마이 키친 미리보기 카드 + 미니게임 인덱스 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-games', name === 'games');
+  /* v211: 마이페이지는 V2.1 에디토리얼 껍질(슬림 헤더 + 한눈에 요약 보드 + 오늘의 한 줄 띠 + 컴팩트 메뉴 + 고정 4탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-mypage', name === 'mypage');
+  if (name !== 'mypage') closeLuckSheet(false);
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -1293,16 +1308,16 @@ function showScreen(name, detailId) {
   window.scrollTo(0, 0);
 }
 
-/* v209: 마이 키친 상단 뒤로가기 — 들어온 화면에 맞춰 라벨·목적지를 함께 바꿔요 (미니게임 ↔ 냉장고). */
-function mkBackScreen() { return state.mkOrigin === 'games' ? 'games' : 'fridge'; }
+/* v209: 마이 키친 상단 뒤로가기 — 들어온 화면에 맞춰 라벨·목적지를 함께 바꿔요 (미니게임 ↔ 마이페이지 ↔ 냉장고). */
+function mkBackScreen() { return state.mkOrigin === 'games' ? 'games' : state.mkOrigin === 'mypage' ? 'mypage' : 'fridge'; }
 window.mkBackScreen = mkBackScreen;
 function updateMkBack() {
   const btn = document.getElementById('mk-back');
   if (!btn) return;
   const to = mkBackScreen();
   const span = btn.querySelector('span');
-  if (span) span.textContent = to === 'games' ? '미니게임' : '냉장고';
-  btn.setAttribute('aria-label', to === 'games' ? '미니게임으로 돌아가기' : '우리집 냉장고로 돌아가기');
+  if (span) span.textContent = to === 'games' ? '미니게임' : to === 'mypage' ? '마이페이지' : '냉장고';
+  btn.setAttribute('aria-label', to === 'games' ? '미니게임으로 돌아가기' : to === 'mypage' ? '마이페이지로 돌아가기' : '우리집 냉장고로 돌아가기');
 }
 
 /* 첫 화면 인기·신규 레시피는 로그인 여부와 상관없이 보여 줍니다. */
@@ -1314,7 +1329,7 @@ const registrationDate = new Intl.DateTimeFormat('ko-KR', {
    히어로는 v190 사계절 그림(접속마다 1장)이 그대로 돌고, 캡션은 어느 계절 그림에도 맞는 한 문장으로 고정해
    새로고침 때 캡션이 바뀌었다 돌아오는 불안정을 없앴어요. (그림 설명 aria-label만 계절에 맞춰 바꿉니다) */
 const HOME_ISSUE_TEXT = '오늘도 괜찮아요 · 냠콩이의 작은 부엌';
-const HOME_HERO_CAP = '작은 마당 — 냠콩이와 아기';
+const HOME_HERO_CAP = '천천히 자라도 괜찮아, 우리 속도로';
 const HOME_HERO_ALTS = {
   garden: '정원 마당에서 냠콩이와 아기가 노는 그림',
   spring: '봄 마당에서 냠콩이와 아기가 노는 그림',
@@ -4400,6 +4415,8 @@ function bind() {
     if (stockReplaceEl && !stockReplaceEl.hidden) { trapFocus(stockReplaceEl, e); return; }
     const adminSheet = document.getElementById('admin-sheet');
     if (adminSheet && !adminSheet.hidden) { trapFocus(adminSheet, e); return; }
+    const luckSheetEl = document.getElementById('mp-luck-sheet');
+    if (luckSheetEl && !luckSheetEl.hidden) { trapFocus(luckSheetEl.querySelector('.v21m-lucksheet__panel') || luckSheetEl, e); return; }
     const authModal = document.getElementById('auth-modal');
     if (authModal && !authModal.hidden) { trapFocus(authModal, e); return; }
     const qnaModalEl = document.getElementById('qna-modal');
@@ -4583,6 +4600,19 @@ function bind() {
     });
     const gMk = document.getElementById('v21g-mk-go');
     if (gMk) gMk.addEventListener('click', () => { if (state.screen !== 'mykitchen') showScreen('mykitchen'); });
+  }
+  /* v211: V2.1 마이페이지 슬림 헤더 동선 (마크 홈 · 검색 · 메뉴 — 나머지 버튼은 bindMypage 가 맡아요) */
+  const mypageV21 = document.getElementById('mypage-v21');
+  if (mypageV21) {
+    const mHome = document.getElementById('v21m-home-btn');
+    if (mHome) mHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    const mSearch = document.getElementById('v21m-search-btn');
+    if (mSearch) mSearch.addEventListener('click', nxSearchToRecipes);
+    const mMenu = document.getElementById('v21m-menu-btn');
+    if (mMenu) mMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
   }
   /* v208: V2.1 슬림 헤더의 「마이페이지」 1탭 아이콘 — 로그인 상태면 마이페이지로, 게스트면 기존처럼 토스트와 로그인 모달로 안내해요. */
   document.querySelectorAll('[data-v21-mypage]').forEach(mpBtn => mpBtn.addEventListener('click', () => {
@@ -5340,6 +5370,13 @@ function renderMypageLuck() {
   if (dateEl) {
     dateEl.textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
   }
+  /* v211: 오늘의 한 줄 띠 — 고른 띠/별자리 이름을 날짜 옆에 (안 골랐으면 날짜만) */
+  const signEl = document.getElementById('mp-luck-sign');
+  if (signEl) {
+    const group = MP_LUCK_SIGNS[mpLuck.kind];
+    const sign = group && group.find(s => s.key === mpLuck.key);
+    signEl.innerHTML = sign ? ` · <b>${sign.mark} ${mpEsc(sign.label)}</b>` : '';
+  }
   const fortune = document.getElementById('mp-fortune-text');
   if (fortune) fortune.textContent = mpFortuneText();
   [['zodiac', 'mp-chips-zodiac'], ['star', 'mp-chips-star']].forEach(([kind, id]) => {
@@ -5348,8 +5385,40 @@ function renderMypageLuck() {
   });
 }
 
+/* v211: 띠·별자리 고르기 시트 — 기존 mpSetLuck·칩(#mp-chips-*)을 그대로 안에 두었어요. */
+let luckReturnFocus = null;
+function openLuckSheet() {
+  const sheet = document.getElementById('mp-luck-sheet');
+  if (!sheet || !sheet.hidden) return;
+  luckReturnFocus = document.activeElement;
+  renderMypageLuck();
+  sheet.hidden = false;
+  syncBodyLock();
+  const on = sheet.querySelector('.mp-chip.is-on') || sheet.querySelector('.mp-chip');
+  if (on) on.focus();
+}
+function closeLuckSheet(restoreFocus) {
+  const sheet = document.getElementById('mp-luck-sheet');
+  if (!sheet || sheet.hidden) return;
+  sheet.hidden = true;
+  syncBodyLock();
+  if (restoreFocus) {
+    const back = luckReturnFocus && document.contains(luckReturnFocus) ? luckReturnFocus : document.getElementById('mp-luck-open');
+    if (back) back.focus({ preventScroll: true });
+  }
+  luckReturnFocus = null;
+}
+
 function mpIsStandalone() {
   return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+
+/* v211: 「홈 화면 추가」 행 — 지금 기기에 맞는 안내(iPhone · Android)를 열어요. */
+function mpInstallKind() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
+  return 'android';
 }
 
 /* 오늘~3일 안에 써야 하는 냉장고 재료 (기한 임박 순) */
@@ -5393,12 +5462,11 @@ function renderMypage() {
 
   mpApplyAvatar();
 
+  /* v211: 1줄 슬림 프로필 — 닉네임(#mp-who-hi)은 이름만, 「님 · ✎ · 오늘도 반가워요」는 붙박이 마크업 */
   const hi = document.getElementById('mp-who-hi');
-  if (hi) {
-    hi.innerHTML = authed
-      ? `${mpEsc(name)} 님 <span>오늘도 반가워요</span>`
-      : '반가워요 <span>우리 집 거실에 오신 걸 환영해요</span>';
-  }
+  if (hi) hi.textContent = authed ? name : '반가워요';
+  const hi2 = document.getElementById('mp-who-hi2');
+  if (hi2) hi2.textContent = authed ? '오늘도 반가워요' : '우리 집 거실에 오신 걸 환영해요';
   const sub = document.getElementById('mp-who-sub');
   if (sub) {
     sub.textContent = authed
@@ -5428,40 +5496,48 @@ function renderMypage() {
   const memoOpen = document.getElementById('mp-memo-open');
   if (memoOpen) memoOpen.setAttribute('aria-label', memoText ? '우리 아기 메모 고치기' : '우리 아기 메모 적기');
 
-  /* 오늘 챙길 것 — 임박 재료 개수와 상위 1~2개 */
+  /* 3칸 보드 ① 냉장고 — 전체 N가지 + 임박 재료 개수와 상위 1~2개 */
+  const fridgeTotal = document.getElementById('mp-fridge-total');
+  if (fridgeTotal) fridgeTotal.textContent = authed ? String((state.fridge || []).length) : '0';
   const soon = authed ? mpUrgentItems() : [];
   const soonCount = document.getElementById('mp-tile-soon-count');
   const soonDesc = document.getElementById('mp-tile-soon-desc');
-  if (soonCount) soonCount.textContent = `${soon.length}가지`;
+  if (soonCount) soonCount.textContent = authed ? `임박 ${soon.length}가지` : '임박 재료';
   if (soonDesc) {
     if (!authed) soonDesc.textContent = '로그인하면 임박 재료를 알려드려요';
     else if (soon.length === 0) soonDesc.textContent = '임박 재료 없음';
     else soonDesc.innerHTML = soon.slice(0, 2).map(f => `${mpEsc(f.name)} ${mpEsc(f.label)}`).join('<br>');
   }
 
-  /* 즐겨찾기 모아보기 */
+  /* 3칸 보드 ② 즐겨찾기 */
   const favCount = authed ? state.favorites.size : 0;
   const favEl = document.getElementById('mp-tile-fav-count');
   const favDesc = document.getElementById('mp-tile-fav-desc');
-  if (favEl) favEl.textContent = `${favCount}개`;
+  if (favEl) favEl.textContent = `${favCount}`;
   if (favDesc) {
     favDesc.textContent = !authed
       ? '로그인하면 저장한 레시피를 모아볼 수 있어요'
       : (favCount === 0 ? '하트를 눌러 저장한 레시피를 모아보세요' : '저장한 레시피만 한눈에');
   }
 
-  /* 놀이 기록 & 포인트 카드 — 미니게임 최고 기록 */
-  const best = document.getElementById('mp-best-score');
-  if (best) best.innerHTML = mpBestScore().toLocaleString('ko-KR') + '<span class="d2-pc-cell__unit">점</span>';
+  /* 3칸 보드 ③ 체험 선물 포인트 — 마이 키친 지갑(mkitchen.js renderPoints)이 #mp-points-num 을 채워요 */
+  if (window.MK && window.MK.renderPoints) window.MK.renderPoints();
 
-  /* 운영진 관리 진입 카드 — 운영자로 확인된 로그인 계정에만 보여요. */
+  /* 놀이 기록 — 미니게임 최고 기록 */
+  const best = document.getElementById('mp-best-score');
+  if (best) best.textContent = mpBestScore().toLocaleString('ko-KR');
+
+  /* 운영진 관리 행 — 운영자로 확인된 로그인 계정에만 계정·설정 맨 아래에 보여요. */
   const adminCard = document.getElementById('mp-admin');
   if (adminCard) adminCard.hidden = !(authed && state.isOperator);
 
+  /* 홈 화면 추가 — 지금 기기의 안내(ios/android)로 열어요 */
+  const installBtn = document.getElementById('mp-install-open');
+  if (installBtn) installBtn.dataset.install = mpInstallKind();
   const installDesc = document.getElementById('mp-install-desc');
   if (installDesc) installDesc.textContent = mpIsStandalone()
     ? '지금 홈 화면 앱으로 열고 있어요.'
-    : '홈 화면에 두면 앱처럼 한 번에 열 수 있어요.';
+    : '앱처럼 한 번에 열기 · iPhone · Android';
 
   renderRecoveryUi();
 }
@@ -5791,13 +5867,17 @@ function bindMypage() {
     screen.addEventListener('click', (e) => {
       const t = e.target.closest('button');
       if (!t) return;
-      if (t.dataset.luck) { mpSetLuck(t.dataset.luckKind, t.dataset.luck); return; }
+      if (t.dataset.luck) { mpSetLuck(t.dataset.luckKind, t.dataset.luck); closeLuckSheet(true); return; }
       if (t.dataset.auth) { openAuth(t.dataset.auth); return; }
       if (t.dataset.install) { startInstall(t.dataset.install); return; }
       if (t.hasAttribute('data-acc-toggle')) { toggleMpAccordion(t); return; }
       if (t.id === 'mp-tile-fridge') { showScreen('fridge'); return; }
       if (t.id === 'mp-tile-fav') { mpOpenFavorites(); return; }
       switch (t.id) {
+        case 'mp-tile-kitchen': showScreen('mykitchen'); break;
+        case 'mp-note-link': showScreen('qna'); if (window.OBS) window.OBS.setSub('note'); break;
+        case 'mp-play-link': showScreen('games'); break;
+        case 'mp-luck-open': openLuckSheet(); break;
         case 'mp-avatar-btn': openAvatarSheet(); break;
         case 'mp-login': openAuth('login'); break;
         case 'mp-signup': openAuth('signup'); break;
@@ -5817,6 +5897,11 @@ function bindMypage() {
     screen.addEventListener('submit', (e) => {
       if (e.target.id === 'mp-nick-form') { e.preventDefault(); saveDisplayName(); }
       if (e.target.id === 'mp-memo-form') { e.preventDefault(); saveMemo(); }
+    });
+    /* v211: 띠·별자리 고르기 시트 — 배경 · 닫기 버튼(data-luck-close)으로 닫아요. */
+    const luckSheet = document.getElementById('mp-luck-sheet');
+    if (luckSheet) luckSheet.addEventListener('click', (e) => {
+      if (e.target.closest('[data-luck-close]')) closeLuckSheet(true);
     });
   }
 
@@ -8603,7 +8688,9 @@ Promise.resolve().then(() => {
     /* v196: /about · 정적 레시피 허브에서 온 ?go=… — 해당 화면을 바로 열고 주소는 앱 기본 주소로 정리해요 */
     try { history.replaceState({ s: goTarget.screen, d: null }, '', SITE_BASE); } catch (e) {}
     navFromPop = true;
-    showScreen(goTarget.screen);
+    /* v211: 마이페이지는 로그인 세션 확인(initAuth) 뒤에 열어요 — 로그인한 사용자가 ?go=mypage 로 바로 들어올 때 로그인 모달이 뜨지 않게 */
+    if (goTarget.screen === 'mypage') pendingGoScreen = 'mypage';
+    else showScreen(goTarget.screen);
     if (goTarget.sub && window.OBS) window.OBS.setSub(goTarget.sub);
   } else {
     navFromPop = true;

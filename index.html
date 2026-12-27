@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=210-b-header-newlogo">
+<link rel="stylesheet" href="style.css?v=211-editorial-mypage">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -295,7 +295,7 @@
             <span class="v21-tape" aria-hidden="true"></span>
             <div class="v21-photo__img" id="v21-hero-img" role="img" aria-label="정원 마당에서 냠콩이와 아기가 노는 그림"></div>
           </figure>
-          <p class="v21-hero__cap" id="v21-hero-cap">작은 마당 — 냠콩이와 아기</p>
+          <p class="v21-hero__cap" id="v21-hero-cap">천천히 자라도 괜찮아, 우리 속도로</p>
         </section>
 
         <!-- V2.1 냉장고 한 줄 바로가기 -->
@@ -472,7 +472,7 @@
             <span class="v21-tape" aria-hidden="true"></span>
             <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=203-editorial-fridge" alt="냉장고와 싱크대, 민트빛 수납장이 있는 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
-          <p class="v21f-hero__cap">냉장고 속 재료로 오늘의 한 그릇</p>
+          <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
 
         <!-- 마이 키친 꾸미기 → + 체험 선물 포인트 (V2.1 얇은 선 줄 · 클릭 시 마이 키친 화면) — v208: 게스트가 계정 적립 포인트로 오해하지 않게 「체험 선물」 표기 -->
@@ -646,7 +646,7 @@
             <span class="v21-tape" aria-hidden="true"></span>
             <img class="v21r-photo__img" src="assets/hero_kitchen.webp?v=202-paper-fill" alt="레시피 노트를 펼쳐 둔 작은 부엌 식탁 그림" width="1520" height="520" decoding="async">
           </figure>
-          <p class="v21r-hero__cap">오늘도 작은 부엌에서</p>
+          <p class="v21r-hero__cap">작은 그릇에 담은 오늘 한 끼</p>
         </section>
 
         <!-- 레시피 목록 (로그인 없이도 누구나 열람, 즐겨찾기 저장만 로그인 필요) -->
@@ -770,7 +770,7 @@
             <span class="v21-tape" aria-hidden="true"></span>
             <img class="v21s-photo__img" src="assets/hero_storage.webp?v=205-editorial-storage" alt="햇살 드는 주방에서 냉장고 속 재료를 살피는 엄마와 아기 일러스트" width="1520" height="520" decoding="async">
           </figure>
-          <p class="v21s-hero__cap">냉장고 속 재료, 오늘의 보관 순서</p>
+          <p class="v21s-hero__cap">차근차근 아껴 쓰는 우리 집 식탁</p>
         </section>
 
         <!-- 리드 노트 (#FCF8F0 + 손글씨) -->
@@ -1036,7 +1036,7 @@
               <span class="v21-tape" aria-hidden="true"></span>
               <img class="v21q-photo__img" src="assets/home_hero_qna.webp?v=208-muse-quick-fixes" alt="창가 카페 자리에서 따뜻한 커피 한 잔을 앞에 두고 잠시 쉬어 가는 엄마 그림" width="1672" height="941" decoding="async">
             </figure>
-            <p class="v21q-hero__cap">잠깐, 창가에서 마음 쉬어 가요</p>
+            <p class="v21q-hero__cap">혼자 끙끙대지 않아도 되는 곳</p>
           </section>
 
           <!-- 리드 노트 (#FCF8F0 + 손글씨): 엄마, 괜찮아요. · 보관함 조용한 링크 -->
@@ -1277,187 +1277,221 @@
       <div id="admin-root"></div>
     </section>
 
-    <!-- 화면 6: 마이페이지 (2안 — 거실 감성 배너형) -->
-    <section id="screen-mypage" class="screen screen--mypage d2" aria-label="마이페이지">
+    <!-- 화면 6: 마이페이지 — v211 V2.1 B안 · 미니멀 대시보드형 (승인 시안 mypage_B_compact.html) -->
+    <section id="screen-mypage" class="screen screen--mypage" aria-label="마이페이지">
+      <div class="v21m" id="mypage-v21">
 
-      <!-- 거실 감성 상단 헤더 카드: 프로필 + 우리 아기 메모 -->
-      <section class="d2-living" aria-label="내 프로필">
-        <div class="d2-living__art">
-          <img src="assets/hero_living.webp" alt="햇살 드는 포근한 거실 일러스트">
-          <span class="d2-living__scrim" aria-hidden="true"></span>
-          <div class="d2-living__caption">
-            <span class="d2-living__chip">우리 집 거실</span>
-            <p>천천히 쉬어 가는 내 공간</p>
-          </div>
-        </div>
-        <div class="d2-living__panel">
-          <div class="d2-who">
-            <button type="button" class="d2-ava-btn" id="mp-avatar-btn" aria-label="우리 아기 프로필 고르기" aria-haspopup="dialog" aria-controls="avatar-sheet">
-              <span class="d2-ava" id="mp-avatar"><img id="mp-avatar-img" src="assets/dock_icon_baby.png" alt=""></span>
-              <span class="d2-ava__edit" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg></span>
-            </button>
-            <div class="d2-who__txt">
-              <p class="d2-who__hi" id="mp-who-hi"></p>
-              <p class="d2-who__sub" id="mp-who-sub"></p>
+        <!-- v211: V2.1 슬림 서브 헤더 56px — 새 마크(홈) + 「마이페이지」 + 검색 · 마이페이지 · ≡ -->
+        <header class="v21m-head">
+          <div class="v21m-head__bar">
+            <div class="v21m-head__name">
+              <button type="button" class="v21m-head__home" id="v21m-home-btn" aria-label="냠콩 홈으로">
+                <img class="v21m-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+              </button>
+              <h2 class="v21m-head__h1">마이페이지</h2>
             </div>
-            <button type="button" class="d2-iconbtn" id="mp-nick-pencil" aria-label="닉네임 바꾸기" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg>
-            </button>
+            <span class="v21m-head__ics">
+              <button type="button" class="v21-ico" id="v21m-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg class="v21m-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v21-ico" id="v21m-mypage-btn" data-v21-mypage aria-label="마이페이지" title="마이페이지"><svg class="v21m-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.4 19.2c.7-3 3.3-4.9 6.6-4.9s5.9 1.9 6.6 4.9"/></svg></button>
+              <button type="button" class="v21-ico" id="v21m-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21m-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            </span>
           </div>
-          <div class="d2-guest" id="mp-guest-box" hidden>
-            <p class="d2-guest__txt">로그인하면 <b>냉장고·즐겨찾기·포인트</b>가 내 계정에 저장돼요. 카카오로 1초 만에 시작하거나 닉네임과 비밀번호로 가입할 수 있어요.</p>
-            <div class="d2-guest__btns">
-              <button type="button" class="btn btn-primary" id="mp-login" data-auth="login">로그인</button>
-              <button type="button" class="btn btn-ghost" id="mp-signup" data-auth="signup">회원가입</button>
-            </div>
-          </div>
-          <form class="mp-nickform" id="mp-nick-form" hidden>
-            <input class="mp-input" id="mp-nick-input" maxlength="10" placeholder="화면에 보일 이름 (2~10자)" autocomplete="nickname" aria-label="화면에 보일 이름">
-            <button type="submit" class="mp-mini mp-mini--primary">저장</button>
-            <button type="button" class="mp-mini" id="mp-nick-cancel">취소</button>
-            <p class="mp-formnote">화면에 보이는 이름만 바뀌어요. 로그인할 때 쓰는 아이디와 게임 랭킹 이름은 그대로예요.</p>
-          </form>
-          <button type="button" class="d2-memo" id="mp-memo-open">
-            <span class="d2-memo__tag">우리 아기 메모</span>
-            <span class="d2-memo__txt" id="mp-baby-memo">우리 아기 특징·잘 먹는 메뉴를 적어두세요</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg>
-          </button>
-          <form class="mp-memo-edit" id="mp-memo-form" hidden>
-            <textarea id="mp-memo-input" class="mp-textarea" rows="3" maxlength="120" placeholder="예: 우리 아기 특징, 잘 먹는 메뉴, 피하는 재료" aria-label="우리 아기 메모"></textarea>
-            <div class="mp-memo-edit__btns">
-              <button type="button" class="mp-mini" id="mp-memo-cancel">취소</button>
-              <button type="submit" class="mp-mini mp-mini--primary">메모 저장</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- 오늘 챙길 것 & 즐겨찾기 2칸 타일 -->
-      <section class="d2-tiles" aria-label="오늘 챙길 것과 즐겨찾기">
-        <button type="button" class="d2-tile d2-tile--warm" id="mp-tile-fridge">
-          <span class="d2-tile__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-clock"/></svg></span>
-          <span class="d2-tile__k">오늘 챙길 것</span>
-          <strong class="d2-tile__title">임박 재료 <em id="mp-tile-soon-count">0가지</em></strong>
-          <span class="d2-tile__desc" id="mp-tile-soon-desc">임박 재료 없음</span>
-          <span class="d2-tile__go">냉장고 열기
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>
-          </span>
-        </button>
-        <button type="button" class="d2-tile d2-tile--rose" id="mp-tile-fav">
-          <span class="d2-tile__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 20.4S3.6 15.2 3.6 9.4C3.6 6.5 5.8 4.4 8.5 4.4c1.6 0 2.8.7 3.5 1.8.7-1.1 1.9-1.8 3.5-1.8 2.7 0 4.9 2.1 4.9 5 0 5.8-8.4 11-8.4 11z"/></svg>
-          </span>
-          <span class="d2-tile__k">즐겨찾기</span>
-          <strong class="d2-tile__title">모아보기 <em id="mp-tile-fav-count">0개</em></strong>
-          <span class="d2-tile__desc" id="mp-tile-fav-desc">저장한 레시피만 한눈에</span>
-          <span class="d2-tile__go">모아보기
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>
-          </span>
-        </button>
-      </section>
-
-      <!-- 놀이 기록 & 포인트 카드 (v97 — 시안 1번) -->
-      <section class="d2-pointcard" aria-label="놀이 기록과 포인트">
-        <header class="d2-pointcard__head">
-          <span class="d2-pointcard__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-berry"/></svg></span>
-          <h3 class="d2-pointcard__title">놀이 기록 &amp; 포인트</h3>
-          <span class="d2-pointcard__pill">한곳에 모아</span>
         </header>
-        <div class="d2-pointcard__box">
-          <div class="d2-pc-cell">
-            <span class="d2-pc-cell__label">보유 포인트</span>
-            <strong class="d2-pc-cell__value d2-pc-cell__value--soon">준비 중</strong>
-          </div>
-          <div class="d2-pc-cell">
-            <span class="d2-pc-cell__label">미니게임 최고</span>
-            <strong class="d2-pc-cell__value" id="mp-best-score">0<span class="d2-pc-cell__unit">점</span></strong>
-            <span class="d2-pc-cell__sub">내 최고 기록</span>
-          </div>
-          <div class="d2-pc-cell">
-            <span class="d2-pc-cell__label">지난주 정산</span>
-            <strong class="d2-pc-cell__value d2-pc-cell__value--time">매주 월 04:00 정산</strong>
-          </div>
-        </div>
-        <p class="d2-pointcard__hint">점수 구간마다 <b>+500P</b> · 주 최대 <b>2,500P</b></p>
-      </section>
 
-      <!-- 1:1 비공개 의견함 입구 (v142) -->
-      <button type="button" class="d2-note" id="mp-feedback">
-        <span class="d2-note__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.8" width="16.8" height="12.4" rx="2.6"/><path d="m4.8 8 7.2 5.2L19.2 8"/></svg></span>
-        <span class="d2-note__txt"><b>1:1 비공개 의견함</b><small>의견·레시피 요청하고 답글 받기</small></span>
-        <span class="d2-note__go">쪽지 쓰기
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>
-        </span>
-      </button>
-
-      <!-- 운영진 관리 진입 카드 (v146 — is_app_operator() 계정에만 노출) -->
-      <button type="button" class="d2-admin" id="mp-admin" hidden>
-        <span class="d2-admin__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.4 5 6.1v5.1c0 4.2 2.8 7.4 7 9.4 4.2-2 7-5.2 7-9.4V6.1z"/><path d="M9.3 11.8l1.9 1.9 3.6-3.8"/></svg></span>
-        <span class="d2-admin__txt"><b>운영진 관리</b><small>회원·포인트·의견함을 한곳에서 관리해요</small></span>
-        <span class="d2-admin__go">열기
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5 15 12l-5.5 5.5"/></svg>
-        </span>
-      </button>
-
-      <!-- 접힌 운세 & 설정 아코디언 2줄 -->
-      <section class="d2-acc" aria-label="운세와 설정">
-        <div class="d2-acc__item">
-          <button type="button" class="d2-acc__row" id="mp-luck-toggle" data-acc-toggle aria-expanded="false" aria-controls="mp-luck-panel">
-            <span class="d2-acc__ico d2-acc__ico--sun" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-sun"/></svg></span>
-            <span class="d2-acc__txt"><b>오늘의 운세</b><small>띠·별자리로 응원 한 줄 · <span id="mp-luck-date"></span></small></span>
-            <svg class="d2-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
+        <!-- 1줄 슬림 프로필 -->
+        <section class="v21m-prof" aria-label="내 프로필">
+          <button type="button" class="v21m-ava" id="mp-avatar-btn" aria-label="우리 아기 프로필 고르기" aria-haspopup="dialog" aria-controls="avatar-sheet">
+            <img id="mp-avatar-img" src="assets/dock_icon_baby.png" alt="" width="44" height="44">
+            <span class="v21m-ava__edit" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg></span>
           </button>
-          <div class="d2-acc__panel" id="mp-luck-panel" hidden>
-            <p class="mp-fortune" id="mp-fortune-text" aria-live="polite">띠나 별자리를 고르면 오늘의 응원 한 줄을 보여드려요.</p>
-            <p class="mp-chips__label">띠로 보기</p>
-            <div class="mp-chips" id="mp-chips-zodiac" role="group" aria-label="띠 선택"></div>
-            <p class="mp-chips__label">별자리로 보기</p>
-            <div class="mp-chips" id="mp-chips-star" role="group" aria-label="별자리 선택"></div>
+          <div class="v21m-who">
+            <p class="v21m-hi"><b class="v21m-hi__name" id="mp-who-hi">내 계정</b> <span class="v21m-hi__nim">님</span> <button type="button" class="v21m-nick" id="mp-nick-pencil" aria-label="닉네임 바꾸기" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg></button> <span class="v21m-hi2" id="mp-who-hi2">오늘도 반가워요</span></p>
+            <p class="v21m-sub" id="mp-who-sub"></p>
           </div>
-        </div>
-        <div class="d2-acc__item">
-          <button type="button" class="d2-acc__row" id="mp-settings-toggle" data-acc-toggle aria-expanded="false" aria-controls="mp-settings-panel">
-            <span class="d2-acc__ico d2-acc__ico--mute" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-gear"/></svg></span>
-            <span class="d2-acc__txt"><b>설정</b><small id="mp-settings-sub">닉네임 · 비밀번호 · 계정 복구 · 홈 화면 추가</small></span>
-            <svg class="d2-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg>
-          </button>
-          <div class="d2-acc__panel" id="mp-settings-panel" hidden>
-            <div class="d2-set" id="mp-settings-authed" hidden>
-              <div class="d2-set__grid">
-                <button type="button" class="d2-setbtn" id="mp-nick-open"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-pencil"/></svg></span>닉네임 바꾸기</button>
-                <button type="button" class="d2-setbtn" id="mp-pw-open"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-lock"/></svg></span>비밀번호 변경</button>
-                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>iPhone</small></button>
-                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>Android</small></button>
-              </div>
-              <p class="d2-set__note" id="mp-install-desc">홈 화면에 두면 앱처럼 한 번에 열 수 있어요.</p>
-              <div class="mp-rec" id="mp-recovery" hidden>
-                <div class="mp-rec__txt">
-                  <b>복구 코드</b>
-                  <small id="mp-recovery-status">확인 중…</small>
-                </div>
-                <button type="button" class="mp-mini" id="mp-recovery-open">복구 코드 발급</button>
-              </div>
-              <p class="d2-set__note" id="mp-kakao-note" hidden>카카오 계정으로 로그인 중이에요. 비밀번호 변경과 복구 코드는 닉네임으로 가입한 계정에서만 쓸 수 있어요.</p>
-              <button type="button" class="d2-setbtn d2-setbtn--quit" id="mp-logout">로그아웃</button>
-              <div class="d2-out">
-                <p class="d2-out__note">탈퇴하면 냉장고·즐겨찾기·포인트가 모두 지워져요</p>
-                <button type="button" class="d2-out__btn" id="mp-delete-open">회원 탈퇴</button>
-              </div>
-            </div>
-            <div class="d2-set" id="mp-settings-guest" hidden>
-              <p class="d2-set__note">닉네임과 비밀번호만 있으면 바로 시작해요.</p>
-              <div class="d2-set__grid">
-                <button type="button" class="d2-setbtn d2-setbtn--primary" data-auth="login">로그인</button>
-                <button type="button" class="d2-setbtn" data-auth="signup">회원가입</button>
-                <button type="button" class="d2-setbtn" data-install="ios"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>iPhone</small></button>
-                <button type="button" class="d2-setbtn" data-install="android"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-install"/></svg></span>홈 화면 추가<small>Android</small></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <p class="mp-note d-note">냉장고·레시피는 계정에, 아이 메모와 운세 선택은 이 기기에 저장돼요.<br><a class="mp-privacy-link" href="privacy.html">개인정보처리방침</a></p>
+        <div class="v21m-guest" id="mp-guest-box" hidden>
+          <p class="v21m-guest__txt">로그인하면 <b>냉장고·즐겨찾기·포인트</b>가 내 계정에 저장돼요. 카카오로 1초 만에 시작하거나 닉네임과 비밀번호로 가입할 수 있어요.</p>
+          <div class="v21m-guest__btns">
+            <button type="button" class="v21m-btn v21m-btn--primary" id="mp-login" data-auth="login">로그인</button>
+            <button type="button" class="v21m-btn" id="mp-signup" data-auth="signup">회원가입</button>
+          </div>
+        </div>
+
+        <form class="v21m-form" id="mp-nick-form" hidden>
+          <label class="v21m-form__label" for="mp-nick-input">화면에 보일 이름</label>
+          <div class="v21m-form__row">
+            <input class="v21m-input" id="mp-nick-input" maxlength="10" placeholder="화면에 보일 이름 (2~10자)" autocomplete="nickname" aria-label="화면에 보일 이름">
+            <button type="submit" class="v21m-btn v21m-btn--primary">저장</button>
+            <button type="button" class="v21m-btn" id="mp-nick-cancel">취소</button>
+          </div>
+          <p class="v21m-formnote">화면에 보이는 이름만 바뀌어요. 로그인할 때 쓰는 아이디와 게임 랭킹 이름은 그대로예요.</p>
+        </form>
+
+        <!-- 우리 아기 메모 (Kyobo Hand · 클릭 편집) -->
+        <button type="button" class="v21m-memo" id="mp-memo-open" aria-label="우리 아기 메모 적기">
+          <span class="v21m-memo__k">우리 아기 메모</span>
+          <span class="v21m-memo__v" id="mp-baby-memo">우리 아기 특징·잘 먹는 메뉴를 적어두세요</span>
+          <span class="v21m-memo__x" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1-4.2L15.9 4.9a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/></svg></span>
+        </button>
+        <form class="v21m-memoedit" id="mp-memo-form" hidden>
+          <textarea id="mp-memo-input" class="v21m-textarea" rows="3" maxlength="120" placeholder="예: 우리 아기 특징, 잘 먹는 메뉴, 피하는 재료" aria-label="우리 아기 메모"></textarea>
+          <div class="v21m-memoedit__btns">
+            <button type="button" class="v21m-btn" id="mp-memo-cancel">취소</button>
+            <button type="submit" class="v21m-btn v21m-btn--primary">메모 저장</button>
+          </div>
+        </form>
+
+        <!-- 3칸 얇은 선 숫자 보드 : 냉장고 N가지 | 즐겨찾기 N개 | 체험 선물 N P -->
+        <section class="v21m-board" aria-label="한눈에 요약">
+          <button type="button" class="v21m-cell" id="mp-tile-fridge">
+            <span class="v21m-k">냉장고</span>
+            <span class="v21m-v"><b id="mp-fridge-total">0</b><i>가지</i></span>
+            <span class="v21m-s"><span id="mp-tile-soon-count">임박 0가지</span><br><span id="mp-tile-soon-desc">임박 재료 없음</span></span>
+          </button>
+          <button type="button" class="v21m-cell" id="mp-tile-fav">
+            <span class="v21m-k">즐겨찾기</span>
+            <span class="v21m-v"><b id="mp-tile-fav-count">0</b><i>개</i></span>
+            <span class="v21m-s v21m-s--go">모아보기 <span class="arr" aria-hidden="true">→</span></span>
+          </button>
+          <button type="button" class="v21m-cell" id="mp-tile-kitchen">
+            <span class="v21m-k"><svg class="v21m-sprout" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg>체험 선물</span>
+            <span class="v21m-v"><b id="mp-points-num">1,240</b><i>P</i></span>
+            <span class="v21m-s v21m-s--go">마이 키친 <span class="v21m-nw">꾸미기 <span class="arr" aria-hidden="true">→</span></span></span>
+          </button>
+        </section>
+
+        <!-- #F2EAE0 오늘의 한 줄 띠 : 실제 날짜 · 선택한 띠/별자리 운세 (Kyobo Hand) -->
+        <section class="v21m-band" aria-label="오늘의 한 줄">
+          <div class="v21m-band__head">
+            <h2>오늘의 한 줄</h2>
+            <span class="v21m-en">FORTUNE</span>
+          </div>
+          <div class="v21m-band__meta">
+            <span class="v21m-band__when"><span id="mp-luck-date"></span><span id="mp-luck-sign"></span></span>
+            <button type="button" class="v21m-band__chg" id="mp-luck-open" aria-haspopup="dialog" aria-controls="mp-luck-sheet">띠·별자리 바꾸기 <span class="arr" aria-hidden="true">→</span></button>
+          </div>
+          <p class="v21m-band__line" id="mp-fortune-text" aria-live="polite">띠나 별자리를 고르면 오늘의 응원 한 줄을 보여드려요.</p>
+          <p class="v21m-band__sub">오늘의 운세 · 띠·별자리로 응원 한 줄</p>
+        </section>
+
+        <!-- 컴팩트 메뉴 1 : 내 아기밥 기록 -->
+        <section class="v21m-sec" aria-label="내 아기밥 기록">
+          <div class="v21m-sechead">
+            <h2>내 아기밥 기록</h2>
+            <span class="v21m-en">RECORD</span>
+          </div>
+          <div class="v21m-list">
+            <button type="button" class="v21m-row" id="mp-note-link">
+              <span class="v21m-mn">관찰 노트</span>
+              <span class="v21m-md">이 브라우저에 저장 · 계정을 바꿔도 같은 기록</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-play-link">
+              <span class="v21m-mn">놀이 기록</span>
+              <span class="v21m-md">미니게임 최고 <span id="mp-best-score">0</span>점 · 보유 포인트 준비 중</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="v21m-mnote">점수 구간마다 <b>+500P</b> · 주 최대 <b>2,500P</b> · 지난주 정산은 매주 <span class="v21m-nw">월 04:00</span></p>
+        </section>
+
+        <!-- 컴팩트 메뉴 2 : 계정·설정 (운영진 관리 행은 운영자 로그인 계정에만) -->
+        <section class="v21m-sec" aria-label="계정과 설정">
+          <div class="v21m-sechead">
+            <h2>계정·설정</h2>
+            <span class="v21m-en">ACCOUNT</span>
+          </div>
+          <div class="v21m-list" id="mp-settings-authed">
+            <button type="button" class="v21m-row" id="mp-feedback">
+              <span class="v21m-mn">1:1 비공개 의견함</span>
+              <span class="v21m-md">의견·레시피 요청하고 답글 받기</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-nick-open">
+              <span class="v21m-mn">닉네임 바꾸기</span>
+              <span class="v21m-md">화면에 보이는 이름만 바뀌어요</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-pw-open">
+              <span class="v21m-mn">비밀번호 변경</span>
+              <span class="v21m-md">닉네임으로 가입한 계정에서만</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-recovery-open">
+              <span class="v21m-mn">복구 코드</span>
+              <span class="v21m-md" id="mp-recovery-status">확인 중…</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-install-open" data-install="android">
+              <span class="v21m-mn">홈 화면 추가</span>
+              <span class="v21m-md" id="mp-install-desc">앱처럼 한 번에 열기 · iPhone · Android</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-logout">
+              <span class="v21m-mn">로그아웃</span>
+              <span class="v21m-md">다시 로그인하면 냉장고·즐겨찾기는 그대로</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row" id="mp-delete-open">
+              <span class="v21m-mn">회원 탈퇴</span>
+              <span class="v21m-md">탈퇴하면 냉장고·즐겨찾기·포인트가 모두 지워져요</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="v21m-row v21m-row--admin" id="mp-admin" hidden>
+              <span class="v21m-mn">운영진 관리</span>
+              <span class="v21m-md">회원·포인트·의견함을 한곳에서 관리해요</span>
+              <span class="v21m-ma" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="v21m-kakaonote" id="mp-kakao-note" hidden>카카오 계정으로 로그인 중이에요. 비밀번호 변경과 복구 코드는 닉네임으로 가입한 계정에서만 쓸 수 있어요.</p>
+        </section>
+
+        <!-- 저장 위치 안내 (v209 정합) -->
+        <p class="v21m-storenote">냉장고·레시피·즐겨찾기는 계정에, 관찰 노트는 <span class="v21m-nw">이 브라우저에,</span><br>아이 메모·아바타·운세 선택·마이 키친은 이 기기에 저장돼요.</p>
+
+        <footer class="v21-foot v21m-foot">
+          <p class="v21-foot__links"><a href="about.html">냠콩 소개</a><i aria-hidden="true">·</i><a href="recipes/">전체 레시피</a><i aria-hidden="true">·</i><a href="privacy.html">개인정보처리방침</a><i aria-hidden="true">·</i><a class="ext" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
+          <p class="v21-foot__note">냠콩 — 엄마, 걱정말아요. 무료로 운영해요.</p>
+        </footer>
+
+        <!-- V2.1 고정 4탭 바 (공유 .v21-tabbar · 마이페이지는 활성 탭 없음 — syncTopMenu 규칙) -->
+        <nav class="v21-tabbar" aria-label="주요 메뉴">
+          <button type="button" class="nx-tab" data-nx="home">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.3 10.2v7.6c0 .9.7 1.6 1.6 1.6h8.2c.9 0 1.6-.7 1.6-1.6v-7.6"/><path d="M10.2 19.4v-4.3h3.6v4.3"/></svg>
+            <span class="nx-tab__label">홈</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="recipes">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 11.4h15.6c0 4.4-3.5 7.6-7.8 7.6s-7.8-3.2-7.8-7.6Z"/><path d="M9 21h6"/><path d="M9.4 8.2c0-1.4 1.2-1.6 1.2-3M14 8.2c0-1.4 1.2-1.6 1.2-3"/></svg>
+            <span class="nx-tab__label">유아식 레시피</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="games">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 7.8h6.8c2.9 0 5 2.2 5.3 5.1.2 2.2-.8 3.8-2.4 3.8-1.1 0-1.8-.7-2.3-1.5H8c-.5.8-1.2 1.5-2.3 1.5-1.6 0-2.6-1.6-2.4-3.8.3-2.9 2.4-5.1 5.3-5.1Z"/><path d="M7.5 10.7v3.1M5.9 12.2h3.2"/><circle cx="15.3" cy="11.9" r=".65" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.4" r=".65" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">미니게임</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="qna">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-4 3.1v-3.1H5a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2Z"/><path d="M9.9 10.2a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.3" r=".55" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">궁금해요</span>
+          </button>
+        </nav>
+
+        <!-- 띠·별자리 고르기 시트 (v211 · 기존 mpSetLuck·#mp-chips-* 그대로 연결) -->
+        <div class="v21m-lucksheet" id="mp-luck-sheet" hidden>
+          <div class="v21m-lucksheet__scrim" data-luck-close></div>
+          <div class="v21m-lucksheet__panel" role="dialog" aria-modal="true" aria-labelledby="mp-luck-sheet-title">
+            <div class="v21m-lucksheet__head">
+              <h2 id="mp-luck-sheet-title">띠·별자리 바꾸기</h2>
+              <button type="button" class="v21m-lucksheet__x" id="mp-luck-close" data-luck-close aria-label="닫기">×</button>
+            </div>
+            <p class="v21m-lucksheet__sub">고르면 오늘의 한 줄이 바로 바뀌어요.</p>
+            <p class="v21m-lucksheet__label">띠로 보기</p>
+            <div class="v21m-chips" id="mp-chips-zodiac" role="group" aria-label="띠 선택"></div>
+            <p class="v21m-lucksheet__label">별자리로 보기</p>
+            <div class="v21m-chips" id="mp-chips-star" role="group" aria-label="별자리 선택"></div>
+          </div>
+        </div>
+
+      </div>
     </section>
 
   </main>
@@ -2142,9 +2176,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v210-b-header-newlogo" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v211-editorial-mypage" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=210-b-header-newlogo"></script>
-<script src="app.js?v=210-b-header-newlogo"></script>
+<script src="mykitchen.js?v=211-editorial-mypage"></script>
+<script src="app.js?v=211-editorial-mypage"></script>
 </body>
 </html>

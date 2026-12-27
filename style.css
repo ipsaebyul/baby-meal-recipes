@@ -6239,3 +6239,214 @@ body.v21-qna #screen-qna .obs-area__foot { margin-top: 0; padding: 10px 0 0 16px
 #stock-replace-modal .del-list li b { font-weight: 800; color: #5E5148; }
 #stock-replace-modal .del-list li em { font-style: normal; font-size: 11.5px; color: #8A6A5C; }
 #stock-replace-modal #srp-confirm[disabled] { opacity: .7; }
+
+/* ══════════ v211: V2.1 마이페이지 (승인 시안 mypage_B_compact.html · B안 미니멀 대시보드형) ══════════
+   · 모든 규칙을 body.v21-mypage(#screen-mypage · .v21m) 아래로 좁혀 홈·레시피·냉장고·보관기간·미니게임·궁금해요·마이 키친은 건드리지 않습니다.
+   · 홈/레시피/냉장고/궁금해요/보관기간/미니게임 V2.1과 같은 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
+   · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 고정 4탭 바(.v21-tabbar) 공유 (마이페이지는 활성 탭 없음)
+   · 순검정·그림자·그라데이션·radius 4px 초과 0 · 본문 글자 최소 11.5px · 대비 6.5:1 이상 */
+body.v21-mypage { background-color: #EFE9DE; }
+body.v21-mypage #app { max-width: 560px; padding-bottom: 0; }
+body.v21-mypage .nx-head,
+body.v21-mypage .fbar,
+body.v21-mypage .tabbar { display: none; }
+body.v21-mypage #screen-mypage { padding: 0; max-width: none; }
+#screen-mypage [hidden] { display: none !important; }
+
+.v21m {
+  --v21-paper: #FAF6EE;
+  --v21-note: #FCF8F0;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh; /* 내용이 적어도 종이 바탕이 화면을 가득 채웁니다 */
+  background-color: var(--v21-paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--v21-ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 고정 4탭 바(61px + 안전영역) + 16px 여백 */
+  padding-bottom: 77px;
+  padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+.v21m .v21-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21m .v21-i [fill="currentColor"] { stroke: none; }
+.v21m img { display: block; }
+.v21m a { color: inherit; text-decoration: none; }
+.v21m button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.v21m .arr { font-family: "Jost", sans-serif; font-weight: 400; margin-left: 2px; }
+.v21m .v21m-nw { white-space: nowrap; }
+
+/* ────────── 슬림 헤더 56px (레시피·냉장고·보관기간·미니게임·궁금해요 V2.1과 동일) ────────── */
+#screen-mypage .v21m-head { padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px; }
+#screen-mypage .v21m-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; }
+#screen-mypage .v21m-head__name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+#screen-mypage .v21m-head__home { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -6px -10px -10px; padding: 0; color: var(--v21-ink-soft); background: none; border: 0; flex: none; }
+#screen-mypage .v21m-head__mark { height: 24px; width: auto; flex: none; }
+#screen-mypage .v21m-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 20px; line-height: 1.1; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-mypage .v21m-head__ics { display: inline-flex; align-items: center; gap: 13px; flex: none; color: var(--v21-ink-soft); }
+#screen-mypage .v21m-head__ics .v21m-i { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+#screen-mypage .v21m-head__ics .v21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); background: none; border: 0; }
+
+/* ────────── 1줄 슬림 프로필 (아바타 44 + 연필 배지 · 이름/오늘도 반가워요 · 냉장고 N가지 · 레시피 N개) ────────── */
+#screen-mypage .v21m-prof { display: flex; align-items: center; gap: 11px; padding: 4px 20px 0; }
+#screen-mypage .v21m-ava { position: relative; width: 44px; height: 44px; flex: none; display: block; padding: 0; border: 0; background: none; border-radius: 2px; }
+#screen-mypage .v21m-ava img { width: 44px; height: 44px; border: 1px solid #DCCDB9; border-radius: 2px; background: #FFFBF4; object-fit: cover; }
+#screen-mypage .v21m-ava__edit { position: absolute; right: -4px; bottom: -4px; width: 17px; height: 17px; border-radius: 1px; background: var(--v21-accent); display: grid; place-items: center; color: #FCF8F0; border: 2px solid var(--v21-paper); pointer-events: none; }
+#screen-mypage .v21m-ava__edit svg { width: 8px; height: 8px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#screen-mypage .v21m-who { min-width: 0; flex: 1; }
+#screen-mypage .v21m-hi { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; row-gap: 0; margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; line-height: 1.28; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-mypage .v21m-hi__name { font-weight: 700; }
+#screen-mypage .v21m-hi__nim { font-weight: 700; }
+#screen-mypage .v21m-nick { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--v21-muted); align-self: center; flex: none; margin-left: -1px; padding: 0; border: 0; background: none; border-radius: 0; }
+#screen-mypage .v21m-nick svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+#screen-mypage .v21m-hi2 { font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: -.01em; color: var(--v21-ink-soft); }
+#screen-mypage .v21m-sub { margin: 1px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* 로그인 전 안내 (게스트 — 마이페이지는 로그인해야 들어와요) */
+#screen-mypage .v21m-guest { margin: 10px 20px 0; padding: 10px 0 0; border-top: 1px solid var(--v21-line); }
+#screen-mypage .v21m-guest__txt { margin: 0; font-size: 12px; line-height: 1.6; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-mypage .v21m-guest__txt b { color: var(--v21-accent-ink); }
+#screen-mypage .v21m-guest__btns { display: flex; gap: 6px; margin-top: 8px; }
+#screen-mypage .v21m-guest__btns .v21m-btn { flex: 1 1 0; }
+
+/* 이름·메모 편집 폼 — V2.1 종이 톤 (기존 #mp-nick-form · #mp-memo-form 그대로) */
+#screen-mypage .v21m-form,
+#screen-mypage .v21m-memoedit { margin: 8px 20px 0; padding: 9px 0 6px; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); }
+#screen-mypage .v21m-form__label { display: block; margin-bottom: 5px; font-size: 11.5px; line-height: 1.5; color: var(--v21-accent-ink); letter-spacing: .02em; }
+#screen-mypage .v21m-form__row { display: flex; align-items: center; gap: 6px; }
+#screen-mypage .v21m-input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; font-family: "Gowun Dodum", sans-serif; font-size: 16px; line-height: 1.3; color: var(--v21-ink); background: #FCF8F0; border: 1px solid #D9CBB9; border-radius: 2px; outline: none; }
+#screen-mypage .v21m-input:focus { border-color: var(--v21-accent); }
+#screen-mypage .v21m-input::placeholder { color: var(--v21-muted); opacity: 1; font-size: 12.5px; }
+#screen-mypage .v21m-textarea { width: 100%; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 17px; line-height: 1.4; color: var(--v21-ink); background: #FCF8F0; border: 1px solid #D9CBB9; border-radius: 2px; padding: 8px 10px; resize: vertical; outline: none; }
+#screen-mypage .v21m-textarea:focus { border-color: var(--v21-accent); }
+#screen-mypage .v21m-textarea::placeholder { color: var(--v21-muted); opacity: 1; font-family: "Gowun Dodum", sans-serif; font-size: 12.5px; }
+#screen-mypage .v21m-memoedit__btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+#screen-mypage .v21m-formnote { margin: 6px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-mypage .v21m-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border: 1px solid #CBB9A2; border-radius: 2px; background: #FCF8F0; font-family: "Gowun Dodum", sans-serif; font-size: 12.5px; line-height: 1.2; letter-spacing: -.01em; color: var(--v21-ink-soft); white-space: nowrap; }
+#screen-mypage .v21m-btn--primary { background: var(--v21-accent-ink); border-color: var(--v21-accent-ink); color: #FCF8F0; }
+
+/* ────────── 우리 아기 메모 (Kyobo Hand 한 줄 슬림 · 클릭 편집) ────────── */
+#screen-mypage .v21m-memo { display: grid; grid-template-columns: auto minmax(0, 1fr) 18px; column-gap: 8px; align-items: start; width: calc(100% - 40px); margin: 8px 20px 0; padding: 7px 0 8px; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); }
+#screen-mypage .v21m-memo__k { font-size: 11.5px; line-height: 1.72; letter-spacing: .02em; color: var(--v21-accent-ink); white-space: nowrap; }
+#screen-mypage .v21m-memo__v { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 17px; line-height: 1.36; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-mypage .v21m-memo__v.is-empty { color: var(--v21-muted); }
+#screen-mypage .v21m-memo__x { width: 18px; height: 18px; display: grid; place-items: center; color: var(--v21-muted); margin-top: 2px; }
+#screen-mypage .v21m-memo__x svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ────────── 3칸 얇은 선 숫자 보드 : 냉장고 | 즐겨찾기 | 체험 선물 ────────── */
+#screen-mypage .v21m-board { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 11px; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); }
+#screen-mypage .v21m-cell { display: block; padding: 10px 10px 10px 20px; min-width: 0; position: relative; background: none; border: 0; border-radius: 0; text-align: left; color: inherit; }
+#screen-mypage .v21m-cell + .v21m-cell { border-left: 1px solid var(--v21-line); padding-left: 12px; }
+#screen-mypage .v21m-cell:last-child { padding-right: 16px; }
+#screen-mypage .v21m-k { display: flex; align-items: center; gap: 3px; font-size: 11.5px; line-height: 17px; height: 17px; letter-spacing: .02em; color: var(--v21-muted); white-space: nowrap; }
+#screen-mypage .v21m-k .v21m-sprout { width: 12px; height: 12px; flex: none; display: block; }
+#screen-mypage .v21m-v { display: block; margin-top: 2px; font-family: "Gowun Batang", serif; font-weight: 700; line-height: 1.2; color: var(--v21-ink); white-space: nowrap; letter-spacing: -.02em; }
+#screen-mypage .v21m-v b { font-weight: 700; font-size: 21px; }
+#screen-mypage .v21m-v i { font-style: normal; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: -.01em; margin-left: 2px; color: var(--v21-ink-soft); }
+#screen-mypage .v21m-s { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.45; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-mypage .v21m-s--go { color: var(--v21-accent-ink); }
+
+/* ────────── #F2EAE0 오늘의 한 줄 띠 (실제 날짜 · 띠/별자리 운세 Kyobo Hand) ────────── */
+#screen-mypage .v21m-band { margin-top: 14px; padding: 11px 20px; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; }
+#screen-mypage .v21m-band__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid #DDCFBC; }
+#screen-mypage .v21m-band__head h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-mypage .v21m-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); white-space: nowrap; }
+#screen-mypage .v21m-band__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+#screen-mypage .v21m-band__when { min-width: 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .03em; color: var(--v21-muted); }
+#screen-mypage .v21m-band__when b { font-weight: 400; color: var(--v21-accent-ink); }
+#screen-mypage .v21m-band__chg { flex: none; font-size: 12px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.01em; white-space: nowrap; padding: 0 0 2px; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .5); border-radius: 0; background: none; }
+#screen-mypage .v21m-band__line { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20.5px; line-height: 1.42; color: var(--v21-ink); letter-spacing: .005em; text-wrap: pretty; }
+#screen-mypage .v21m-band__sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: .01em; }
+
+/* ────────── 컴팩트 메뉴 리스트 (내 아기밥 기록 · 계정·설정 — 얇은 선) ────────── */
+#screen-mypage .v21m-sec { margin: 14px 20px 0; }
+#screen-mypage .v21m-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--v21-line); }
+#screen-mypage .v21m-sechead h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15.5px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-mypage .v21m-list { display: block; }
+#screen-mypage .v21m-row { display: flex; align-items: baseline; width: 100%; padding: 7px 0 8px; column-gap: 8px; border: 0; border-bottom: 1px solid var(--v21-line); border-radius: 0; background: none; text-align: left; color: inherit; }
+#screen-mypage .v21m-mn { flex: none; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-mypage .v21m-md { min-width: 0; flex: 1; font-size: 11.5px; line-height: 1.52; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-mypage .v21m-ma { flex: none; font-family: "Jost", sans-serif; font-size: 12px; line-height: 1.4; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-mypage .v21m-mnote { margin: 6px 0 0; font-size: 11.5px; line-height: 1.58; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-mypage .v21m-mnote b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; color: var(--v21-accent-ink); }
+#screen-mypage .v21m-kakaonote { margin: 6px 0 0; font-size: 11.5px; line-height: 1.58; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* ────────── 저장 위치 안내 · 풋터 (공유 .v21-foot) ────────── */
+#screen-mypage .v21m-storenote { margin: 11px 20px 0; text-align: center; font-size: 11.5px; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.005em; }
+#screen-mypage .v21m-foot { padding: 9px 20px 8px; }
+
+/* ────────── 고정 4탭 바 (공유 .v21-tabbar — 마이페이지는 활성 탭 없음) ────────── */
+#screen-mypage .v21-tabbar .nx-tab { position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 2px 0; background: none; border: 0; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3; color: var(--v21-muted); }
+#screen-mypage .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+#screen-mypage .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+#screen-mypage .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+#screen-mypage .v21-tabbar .nx-tab.is-active::after { content: ""; display: block; position: static; transform: none; width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent); }
+
+/* ────────── 띠·별자리 고르기 시트 (기존 mpSetLuck · 칩 #mp-chips-* 그대로) ────────── */
+#screen-mypage .v21m-lucksheet { position: fixed; inset: 0; z-index: 55; display: flex; align-items: flex-end; justify-content: center; }
+#screen-mypage .v21m-lucksheet__scrim { position: absolute; inset: 0; background: rgba(62, 51, 44, .42); }
+#screen-mypage .v21m-lucksheet__panel { position: relative; width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; padding: 14px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background-color: var(--v21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; border-top: 1px solid #D9CBB9; border-radius: 4px 4px 0 0; }
+#screen-mypage .v21m-lucksheet__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--v21-line); }
+#screen-mypage .v21m-lucksheet__head h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-mypage .v21m-lucksheet__x { width: 40px; height: 40px; margin: -10px -8px -10px 0; display: grid; place-items: center; font-size: 22px; line-height: 1; color: var(--v21-muted); background: none; border: 0; border-radius: 0; }
+#screen-mypage .v21m-lucksheet__sub { margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-mypage .v21m-lucksheet__label { margin: 10px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-mypage .v21m-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+#screen-mypage .v21m-chips .mp-chip { position: relative; display: inline-flex; align-items: center; min-height: 34px; padding: 6px 10px; font-family: "Gowun Dodum", sans-serif; font-size: 12px; font-weight: 400; line-height: 1.3; letter-spacing: -.01em; color: var(--v21-ink-soft); background: #FCF8F0; border: 1px solid #D9CBB9; border-radius: 2px; cursor: pointer; white-space: nowrap; }
+#screen-mypage .v21m-chips .mp-chip.is-on { background: var(--v21-accent-ink); border-color: var(--v21-accent-ink); color: #FCF8F0; }
+
+/* PC 캐럿·선택 방지 (UI 크롬) — 메모·운세 본문·설명 글은 선택 가능 */
+body.v21-mypage .v21m-head, body.v21-mypage .v21m-head *,
+body.v21-mypage .v21m-prof, body.v21-mypage .v21m-prof *,
+body.v21-mypage .v21m-memo, body.v21-mypage .v21m-memo *,
+body.v21-mypage .v21m-board, body.v21-mypage .v21m-board *,
+body.v21-mypage .v21m-band__head, body.v21-mypage .v21m-band__head *,
+body.v21-mypage .v21m-band__meta, body.v21-mypage .v21m-band__meta *,
+body.v21-mypage .v21m-sechead, body.v21-mypage .v21m-sechead *,
+body.v21-mypage .v21m-row, body.v21-mypage .v21m-row *,
+body.v21-mypage .v21m-mnote, body.v21-mypage .v21m-mnote *,
+body.v21-mypage .v21m-storenote, body.v21-mypage .v21m-storenote *,
+body.v21-mypage .v21m-foot, body.v21-mypage .v21m-foot *,
+body.v21-mypage .v21-tabbar, body.v21-mypage .v21-tabbar *,
+body.v21-mypage .v21m-lucksheet__head, body.v21-mypage .v21m-lucksheet__head *,
+body.v21-mypage .v21m-chips, body.v21-mypage .v21m-chips * {
+  -webkit-user-select: none; user-select: none;
+}
+body.v21-mypage .v21m-memo__v, body.v21-mypage .v21m-memo__v *,
+body.v21-mypage .v21m-band__line, body.v21-mypage .v21m-band__line *,
+body.v21-mypage .v21m-md, body.v21-mypage .v21m-md * {
+  -webkit-user-select: text; user-select: text; caret-color: auto;
+}
+
+/* 좁은 폰(320~359px): 여백을 줄여 보드 3칸·오늘의 한 줄·컴팩트 메뉴가 한 줄에 들어오게 */
+@media (max-width: 359px) {
+  body.v21-mypage .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+  #screen-mypage .v21m-head { padding-left: 14px; padding-right: 14px; }
+  #screen-mypage .v21m-head__h1 { font-size: 20px; }
+  #screen-mypage .v21m-prof { padding-left: 14px; padding-right: 14px; gap: 9px; }
+  #screen-mypage .v21m-hi { font-size: 16px; }
+  #screen-mypage .v21m-guest, #screen-mypage .v21m-form, #screen-mypage .v21m-memoedit { margin-left: 14px; margin-right: 14px; }
+  #screen-mypage .v21m-memo { width: calc(100% - 28px); margin-left: 14px; margin-right: 14px; }
+  #screen-mypage .v21m-cell { padding-left: 14px; padding-right: 8px; }
+  #screen-mypage .v21m-cell + .v21m-cell { padding-left: 10px; }
+  #screen-mypage .v21m-cell:last-child { padding-right: 12px; }
+  #screen-mypage .v21m-band { padding-left: 14px; padding-right: 14px; }
+  #screen-mypage .v21m-band__line { font-size: 19px; }
+  #screen-mypage .v21m-sec { margin-left: 14px; margin-right: 14px; }
+  #screen-mypage .v21m-mn { font-size: 13.5px; }
+  #screen-mypage .v21m-storenote { margin-left: 14px; margin-right: 14px; }
+  #screen-mypage .v21m-foot { padding-left: 14px; padding-right: 14px; }
+  #screen-mypage .v21m-lucksheet__panel { padding-left: 14px; padding-right: 14px; }
+}
