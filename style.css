@@ -5460,3 +5460,360 @@ body.v21-fridge-page #screen-fridge { padding: 0; }
   #screen-fridge .v21f-chip { padding: 0 2px; gap: 2px; font-size: 11.5px; letter-spacing: -.03em; }
   #screen-fridge .v21f-chip__cb { width: 10px; height: 10px; }
 }
+
+/* ══════════ v204: V2.1 궁금해요 (승인 시안 01_curious_momcare_v21.png · 02_curious_growth_v21.png) ══════════
+   · 모든 규칙을 body.v21-qna(#screen-qna) 아래로 좁혀 홈·레시피·냉장고·미니게임·마이 키친·보관함·의견함은 건드리지 않습니다.
+   · 홈/레시피/냉장고 V2.1과 같은 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
+   · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 고정 4탭 바(.v21-tabbar) 공유 (궁금해요 활성)
+   · 순검정·둥근 그림자 카드·그라데이션 0 · 본문 글자 최소 11.5px · 대비 6.0:1 이상 */
+body.v21-qna { background-color: #EFE9DE; }
+body.v21-qna #app { max-width: 560px; padding-bottom: 0; }
+body.v21-qna .nx-head,
+body.v21-qna .fbar,
+body.v21-qna .tabbar { display: none; }
+body.v21-qna #screen-qna { padding: 0; }
+#screen-qna [hidden] { display: none !important; }
+
+.v21q {
+  --v21-paper: #FAF6EE;
+  --v21-note: #FCF8F0;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh; /* 내용이 적어도 종이 바탕이 화면을 가득 채웁니다 */
+  background-color: var(--v21-paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--v21-ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 고정 4탭 바(61px + 안전영역) + 16px 여백 */
+  padding-bottom: 77px;
+  padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+.v21q .v21q-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21q .v21-i [fill="currentColor"] { stroke: none; }
+.v21q img { display: block; }
+.v21q a { color: inherit; text-decoration: none; }
+.v21q button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ────────── 슬림 헤더 (84px · 레시피·냉장고 V2.1과 동일) ────────── */
+#screen-qna .v21q-head { padding: calc(11px + env(safe-area-inset-top, 0px)) 20px 12px; }
+#screen-qna .v21q-head__util { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+#screen-qna .v21q-back { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; font-size: 12.5px; line-height: 1.3; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-qna .v21q-back .v21q-i { width: 14px; height: 14px; stroke-width: 1.5; }
+#screen-qna .v21q-head__ics { display: inline-flex; align-items: center; gap: 13px; color: var(--v21-ink-soft); }
+#screen-qna .v21q-head__ics .v21q-i { width: 19px; height: 19px; stroke-width: 1.35; }
+#screen-qna .v21q-head__ics .v21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); background: none; border: 0; }
+#screen-qna .v21q-head__title { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 7px; }
+#screen-qna .v21q-head__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#screen-qna .v21q-head__mark { height: 30px; width: auto; flex: none; }
+#screen-qna .v21q-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 25px; line-height: 1.16; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-qna .v21q-head__en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); padding-bottom: 4px; white-space: nowrap; }
+
+/* ────────── 1px 밑줄 서브탭 2개 (전체 글 · 우리 아이 관찰 노트) ────────── */
+#screen-qna .v21q-subtabs { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0 20px; border-bottom: 1px solid var(--v21-line); }
+#screen-qna .v21q-subtabs button { position: relative; padding: 0; background: none; border: 0; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--v21-muted); text-align: center; letter-spacing: .01em; }
+#screen-qna .v21q-subtabs button span { display: inline-block; padding: 3px 2px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-qna .v21q-subtabs button.is-active { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: var(--v21-ink); letter-spacing: -.01em; }
+#screen-qna .v21q-subtabs button.is-active span { border-bottom-color: var(--v21-accent); }
+
+/* ────────── 리드 노트 (#FCF8F0 + 손글씨) ────────── */
+#screen-qna .v21q-lead { margin: 11px 20px 0; padding: 11px 14px 10px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid #E2D6C4; border-radius: 2px; }
+#screen-qna .v21q-lead__eyebrow { margin: 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .12em; color: var(--v21-accent-ink); }
+#screen-qna .v21q-lead__title { margin: 2px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 27px; line-height: 1.22; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-qna .v21q-lead__sub { margin: 1px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-qna .v21q-lead__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #EADFCD; }
+#screen-qna .v21q-lead__link { padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .55); border-radius: 0; font-family: inherit; font-size: 12.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; }
+#screen-qna .v21q-lead__link .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
+#screen-qna .v21q-lead__hint { font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.005em; }
+#screen-qna .v21q-lead__range { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 15px; line-height: 1.2; color: var(--v21-accent-ink); letter-spacing: .03em; white-space: nowrap; }
+
+/* ────────── 섹션 헤더 (이번 주의 고민 · ESSAYS / SIX AREAS · GENTLE NOTE) ────────── */
+#screen-qna .v21q-listsec { margin: 16px 20px 0; }
+#screen-qna .v21q-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--v21-line); }
+#screen-qna .v21q-sechead h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-qna .v21q-sechead h2 small { margin-left: 4px; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: -.01em; color: var(--v21-muted); }
+#screen-qna .v21q-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); white-space: nowrap; }
+
+/* ────────── 에세이 인덱스 (Cormorant 번호 · 명조 제목 · 1px 선) ────────── */
+#screen-qna .v21q-elist { list-style: none; margin: 0 20px; padding: 0; }
+#screen-qna .v21q-essay { border-top: 1px solid var(--v21-line); }
+#screen-qna .v21q-essay:first-child { border-top: 0; }
+#screen-qna .v21q-essay:last-child { border-bottom: 1px solid var(--v21-line); }
+#screen-qna .v21q-ehead { display: grid; grid-template-columns: 24px 1fr 15px; column-gap: 8px; align-items: start; width: 100%; padding: 11px 0; background: none; border: 0; border-radius: 0; text-align: left; color: inherit; }
+#screen-qna .v21q-eno { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 18px; line-height: 1.3; color: var(--v21-accent-ink); padding-top: 1px; }
+#screen-qna .v21q-etxt { min-width: 0; display: block; }
+#screen-qna .v21q-etag { display: block; font-size: 11.5px; line-height: 1.45; letter-spacing: .03em; color: var(--v21-accent-ink); }
+#screen-qna .v21q-new { font-family: "Jost", sans-serif; letter-spacing: .16em; margin-left: 6px; }
+#screen-qna .v21q-ett { display: block; margin-top: 1px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.36; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-qna .v21q-esub { display: block; margin-top: 2px; font-size: 12px; line-height: 1.55; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-qna .v21q-echev { font-family: "Jost", sans-serif; font-size: 14px; line-height: 1.5; color: var(--v21-muted); justify-self: end; margin-top: 15px; }
+#screen-qna .v21q-echev::before { content: "→"; }
+#screen-qna .v21q-essay.is-open .v21q-echev { color: var(--v21-accent-ink); }
+#screen-qna .v21q-essay.is-open .v21q-echev::before { content: "▾"; }
+
+/* 펼친 에세이 칼럼 (잡지 칼럼 톤) */
+#screen-qna .v21q-eread { padding: 0 15px 16px 32px; }
+#screen-qna .v21q-elead { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 14px; line-height: 1.82; letter-spacing: -.015em; color: var(--v21-ink); }
+#screen-qna .v21q-epoint { margin-top: 11px; }
+#screen-qna .v21q-epoint h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: var(--v21-ink); }
+#screen-qna .v21q-epoint p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.76; letter-spacing: -.012em; color: var(--v21-ink-soft); }
+#screen-qna .v21q-etip { margin-top: 12px; padding: 1px 0 1px 10px; border-left: 2px solid var(--v21-accent); }
+#screen-qna .v21q-etip b { display: block; font-weight: 400; font-size: 11.5px; line-height: 1.5; letter-spacing: .06em; color: var(--v21-accent-ink); }
+#screen-qna .v21q-etip span { display: block; margin-top: 1px; font-size: 12px; line-height: 1.68; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-qna .v21q-emore { display: inline-block; margin-top: 12px; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid var(--v21-ink); border-radius: 0; font-family: inherit; font-size: 12.5px; line-height: 1.3; color: var(--v21-ink); letter-spacing: -.02em; white-space: nowrap; }
+#screen-qna .v21q-emore .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
+
+/* ────────── 1px 선: 1:1 비공개 의견함 ────────── */
+#screen-qna .v21q-qrow { display: grid; grid-template-columns: 1fr 14px; column-gap: 8px; align-items: center; width: calc(100% - 40px); margin: 0 20px; padding: 11px 0 12px; background: none; border: 0; border-bottom: 1px solid var(--v21-line); border-radius: 0; text-align: left; color: inherit; }
+#screen-qna .v21q-qrow__txt { display: block; min-width: 0; }
+#screen-qna .v21q-qrow__t { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-qna .v21q-qrow__d { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.005em; }
+#screen-qna .v21q-qrow__a { font-family: "Jost", sans-serif; font-size: 13px; color: var(--v21-muted); justify-self: end; }
+
+/* ────────── 조용한 마음 상담전화 109 안내 + 참고 문구 ────────── */
+#screen-qna .v21q-help { margin: 16px 20px 0; }
+#screen-qna .v21q-help__k { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: var(--v21-ink); }
+#screen-qna .v21q-help__t { margin: 2px 0 0; font-size: 12px; line-height: 1.72; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-qna .v21q-help__t b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-qna .v21q-refnote { margin: 13px 20px 0; font-size: 11.5px; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-qna .v21q-foot { padding: 16px 20px 12px; }
+
+/* ────────── 고정 4탭 바 (공유 .v21-tabbar 모양 — 궁금해요 활성) ────────── */
+#screen-qna .v21-tabbar .nx-tab { position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 2px 0; background: none; border: 0; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3; color: var(--v21-muted); }
+#screen-qna .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+#screen-qna .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+#screen-qna .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+#screen-qna .v21-tabbar .nx-tab.is-active::after { content: ""; display: block; position: static; transform: none; width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent); }
+
+/* v201 캐럿·선택 방지를 궁금해요 V2.1 크롬에도 적용 */
+.v21q-head, .v21q-head *, .v21q-subtabs, .v21q-subtabs *,
+.v21q-lead, .v21q-lead *, .v21q-sechead, .v21q-sechead *,
+.v21q-elist, .v21q-elist *, .v21q-qrow, .v21q-qrow *,
+.v21q-help, .v21q-help *, .v21q-refnote, .v21q-foot, .v21q-foot *,
+.v21q .obs-reset, .v21q .obs-reset * {
+  -webkit-user-select: none; user-select: none;
+}
+/* 펼친 에세이 본문은 레시피 본문처럼 선택·복사할 수 있어요 */
+.v21q-eread, .v21q-eread * { -webkit-user-select: text; user-select: text; caret-color: auto; }
+
+/* ────────── 우리 아이 관찰 노트 (V2.1 · 시안 02_curious_growth_v21.png · 기존 obs- 로직·데이터 속성 유지) ────────── */
+body.v21-qna #screen-qna .obs { color: var(--v21-ink-soft); padding-bottom: 0; }
+body.v21-qna #screen-qna .obs [hidden] { display: none !important; }
+body.v21-qna #screen-qna .obs-head { margin: 11px 20px 0; }
+
+/* 인트로 */
+body.v21-qna #screen-qna .obs-intro { margin: 13px 20px 0; padding: 0; border: 0; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-intro__main { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 13.5px; line-height: 1.7; letter-spacing: -.015em; color: var(--v21-ink); }
+body.v21-qna #screen-qna .obs-intro__sub { margin: 3px 0 0; font-size: 11.5px; font-weight: 400; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* 월령 밑줄 탭 4개 */
+body.v21-qna #screen-qna .obs-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 13px 20px 0; padding: 0; border: 0; border-bottom: 1px solid var(--v21-line); border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-month { position: relative; min-height: 0; display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-family: "Gowun Dodum", sans-serif; font-size: 12.5px; font-weight: 400; line-height: 1.3; color: var(--v21-muted); text-align: center; letter-spacing: .005em; white-space: nowrap; }
+body.v21-qna #screen-qna .obs-month span { display: inline-block; padding: 4px 1px 9px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+body.v21-qna #screen-qna .obs-month.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: var(--v21-ink); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-month.is-on span { border-bottom-color: var(--v21-accent); }
+
+/* 검진 안내 노트 (#FCF8F0) */
+body.v21-qna #screen-qna .obs-guide { margin: 11px 20px 0; padding: 10px 13px 11px; border: 1px solid #E2D6C4; border-radius: 2px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; font-size: 12px; font-weight: 400; line-height: 1.7; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-guide b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-ink); letter-spacing: -.015em; }
+
+/* 사이 시기 안내 한 줄 */
+body.v21-qna #screen-qna .obs-months__help { margin: 8px 20px 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: 11.5px; font-weight: 400; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-months__help::before { content: none; display: none; }
+body.v21-qna #screen-qna .obs-months__help b { font-weight: 400; color: var(--v21-accent-ink); letter-spacing: .02em; }
+
+/* 6개 영역 얇은 선 아코디언 */
+body.v21-qna #screen-qna .obs-sechead { margin: 16px 20px 0; }
+body.v21-qna #screen-qna .obs-areas { display: block; gap: 0; margin: 0 20px; }
+body.v21-qna #screen-qna .obs-area { border: 0; border-top: 1px solid var(--v21-line); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+body.v21-qna #screen-qna .obs-area:first-child { border-top: 0; }
+body.v21-qna #screen-qna .obs-area:last-child { border-bottom: 1px solid var(--v21-line); }
+body.v21-qna #screen-qna .obs-area__head { display: grid; grid-template-columns: 24px 1fr auto 14px; column-gap: 8px; align-items: center; width: 100%; min-height: 0; padding: 11px 0; border: 0; border-radius: 0; background: none; text-align: left; color: inherit; }
+body.v21-qna #screen-qna .obs-area__no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.3; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-area__name { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.35; letter-spacing: -.02em; color: var(--v21-ink); }
+body.v21-qna #screen-qna .obs-area__count { margin-left: 0; padding: 0; border-radius: 0; background: none; font-size: 11.5px; font-weight: 400; line-height: 1.4; color: var(--v21-muted); letter-spacing: -.005em; white-space: nowrap; }
+body.v21-qna #screen-qna .obs-area__chev { flex: none; width: auto; height: auto; border-radius: 0; background: none; color: var(--v21-muted); font-family: "Jost", sans-serif; font-size: 14px; line-height: 1.4; display: inline-grid; place-items: center; justify-self: end; transition: none; }
+body.v21-qna #screen-qna .obs-area__chev::before { content: "→"; }
+body.v21-qna #screen-qna .obs-area.is-open .obs-area__chev { transform: none; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-area.is-open .obs-area__chev::before { content: "▾"; }
+body.v21-qna #screen-qna .obs-area__body { padding: 0 4px 12px 32px; border-top: 0; }
+body.v21-qna #screen-qna .obs-area__foot { margin-top: 8px; padding-top: 8px; border-top: 1px solid #EADFCD; font-size: 11.5px; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* 관찰 질문 + 3칸 테두리 버튼 (해봤어요 / 아직이에요 / 궁금해요) */
+body.v21-qna #screen-qna .obs-q { padding: 10px 0; }
+body.v21-qna #screen-qna .obs-q + .obs-q { border-top: 1px dashed #D8C9B6; }
+body.v21-qna #screen-qna .obs-q:first-child { border-top: 1px solid #EADFCD; }
+body.v21-qna #screen-qna .obs-q__line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; color: inherit; }
+body.v21-qna #screen-qna .obs-q__text { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: var(--v21-ink); }
+body.v21-qna #screen-qna .obs-q__more { flex: none; display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 400; line-height: 1.4; color: var(--v21-muted); letter-spacing: -.01em; white-space: nowrap; }
+body.v21-qna #screen-qna .obs-q__chev { width: 9px; height: 9px; }
+body.v21-qna #screen-qna .obs-q__chev svg { width: 9px; height: 9px; }
+body.v21-qna #screen-qna .obs-q.is-explain-open .obs-q__more { color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-q__explain { margin-top: 5px; padding: 0; border: 0; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-x__txt { margin-top: 0; font-size: 12px; font-weight: 400; line-height: 1.68; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-x__txt--p { margin-top: 3px; }
+body.v21-qna #screen-qna .obs-x__label { display: inline; margin: 0 4px 0 0; font-family: inherit; font-size: 12px; font-weight: 400; line-height: 1.68; letter-spacing: .01em; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-q__chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+body.v21-qna #screen-qna .obs-chip { min-height: 0; height: 30px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; border: 1px solid #D9CBB9; border-radius: 2px; background: transparent; font-family: "Gowun Dodum", sans-serif; font-size: 11.5px; font-weight: 400; line-height: 1.2; color: var(--v21-ink-soft); letter-spacing: -.01em; white-space: nowrap; transition: none; }
+body.v21-qna #screen-qna .obs-chip:active { transform: none; }
+body.v21-qna #screen-qna .obs-chip__ico { display: none !important; }
+body.v21-qna #screen-qna .obs-chip.is-on,
+body.v21-qna #screen-qna .obs-chip--yes.is-on,
+body.v21-qna #screen-qna .obs-chip--almost.is-on,
+body.v21-qna #screen-qna .obs-chip--curious.is-on { border: 1px solid #C0937A; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-react { display: block; margin-top: 6px; padding: 0; border-radius: 0; background: none; font-size: 11.5px; font-weight: 400; line-height: 1.55; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-react--yes,
+body.v21-qna #screen-qna .obs-react--curious { background: none; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-react__ico { display: none; }
+body.v21-qna #screen-qna .obs-tipbtn { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; margin-top: 4px; padding: 0 0 2px; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .55); border-radius: 0; background: none; font-family: inherit; font-size: 11.5px; font-weight: 400; letter-spacing: -.01em; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-tipbtn__ico { display: none; }
+body.v21-qna #screen-qna .obs-tipbtn__chev { width: 10px; height: 10px; }
+body.v21-qna #screen-qna .obs-tip { margin-top: 6px; padding: 2px 0 2px 10px; border: 0; border-left: 2px solid var(--v21-accent); border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-tip .obs-x__label--tip { display: block; margin: 0 0 1px; font-size: 11.5px; letter-spacing: .06em; }
+body.v21-qna #screen-qna .obs-tip .obs-x__txt { font-size: 12px; }
+
+/* 검진 때 여쭤볼 노트 (궁금해요 모아보기) */
+body.v21-qna #screen-qna .obs-ask { margin: 16px 20px 0; padding: 12px 14px; border: 1px solid #E2D6C4; border-radius: 2px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; box-shadow: none; }
+body.v21-qna #screen-qna .obs-ask__head { margin-bottom: 5px; }
+body.v21-qna #screen-qna .obs-ask__title { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15px; line-height: 1.4; color: var(--v21-ink); letter-spacing: -.02em; }
+body.v21-qna #screen-qna .obs-ask__badge { flex: none; padding: 0; border-radius: 0; background: none; font-size: 11.5px; font-weight: 400; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-ask__sub { margin: 0 0 8px; font-size: 11.5px; line-height: 1.6; color: var(--v21-muted); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-ask__list { gap: 0; margin: 0 0 9px; }
+body.v21-qna #screen-qna .obs-ask__item { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border: 0; border-top: 1px dashed #D8C9B6; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-ask__item:first-child { border-top: 1px solid #EADFCD; }
+body.v21-qna #screen-qna .obs-ask__cat { flex: none; margin-top: 0; padding: 0; border-radius: 0; background: none; font-size: 11.5px; font-weight: 400; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-ask__txt { font-family: "Gowun Batang", serif; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--v21-ink); }
+body.v21-qna #screen-qna .obs-ask__note { margin: 0 0 10px; padding: 0; border-radius: 0; background: none; font-size: 11.5px; line-height: 1.55; color: var(--v21-muted); }
+body.v21-qna #screen-qna .obs-ask__btns { gap: 7px; }
+body.v21-qna #screen-qna .obs-ask__btn { min-height: 40px; padding: 8px 10px; border-radius: 2px; font-family: inherit; font-size: 12.5px; font-weight: 400; letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-ask__btn--copy { background: transparent; border: 1px solid rgba(147, 83, 58, .6); color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-ask__btn--save { background: var(--v21-accent-ink); border: 1px solid var(--v21-accent-ink); color: #FFFCF6; font-weight: 700; }
+
+/* #F2EAE0 「천천히 지켜봐도 좋아요」 띠 */
+body.v21-qna #screen-qna .obs-pairs { display: block; gap: 0; margin: 16px 0 0; padding: 13px 20px 15px; border: 0; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; }
+body.v21-qna #screen-qna .obs-pairs__head { padding-bottom: 7px; border-bottom-color: #DDCFBC; }
+body.v21-qna #screen-qna .obs-pairs__head h2 { font-size: 16px; }
+body.v21-qna #screen-qna .obs-pair { display: block; position: static; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+body.v21-qna #screen-qna .obs-pair + .obs-pair { margin-top: 10px; padding-top: 9px; border-top: 1px solid #DDCFBC; }
+body.v21-qna #screen-qna .obs-pair__wait { margin: 8px 0 0; font-size: 12px; line-height: 1.7; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-pair__look { margin-top: 10px; padding-top: 8px; border-top: 1px solid #DDCFBC; }
+body.v21-qna #screen-qna .obs-pair__look b { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: var(--v21-ink); }
+body.v21-qna #screen-qna .obs-pair__look span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.7; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-regress { display: block; margin-top: 10px; padding: 9px 0 0; border: 0; border-top: 1px solid #DDCFBC; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-regress__txt { font-size: 11.5px; line-height: 1.62; font-weight: 400; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-regress__txt b { display: block; margin-bottom: 1px; font-family: "Gowun Batang", serif; font-size: 12.5px; font-weight: 700; color: var(--v21-accent-ink); letter-spacing: -.015em; }
+
+/* 이런 말, 들어보셨죠? (속설) */
+body.v21-qna #screen-qna .obs-myths { display: block; gap: 0; margin: 16px 20px 0; }
+body.v21-qna #screen-qna .obs-h3 { display: block; margin: 0; padding-bottom: 7px; border-bottom: 1px solid var(--v21-line); font-family: "Gowun Batang", serif; font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: var(--v21-ink); }
+body.v21-qna #screen-qna .obs-h3__ico { display: none; }
+body.v21-qna #screen-qna .obs-myth { padding: 10px 0; border: 0; border-bottom: 1px solid var(--v21-line); border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-myth__q { margin: 0; font-family: "Gowun Batang", serif; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--v21-ink); letter-spacing: -.015em; }
+body.v21-qna #screen-qna .obs-myth__a { margin: 4px 0 0; font-size: 12px; line-height: 1.65; font-weight: 400; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-myth__a b { margin-right: 3px; font-family: "Gowun Batang", serif; font-size: 12px; font-weight: 700; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-myth__a--nyam b { color: var(--v21-accent-ink); }
+
+/* 이유식·식사 편 · 이 시기 추천 놀이 (얇은 선 접힘 아코디언) */
+body.v21-qna #screen-qna .obs-meal { margin: 14px 20px 0; }
+body.v21-qna #screen-qna .obs-toggle,
+body.v21-qna #screen-qna .obs-play__toggle { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 0; padding: 11px 0; border: 0; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); border-radius: 0; background: none; box-shadow: none; text-align: left; color: inherit; }
+body.v21-qna #screen-qna .obs-toggle__ico,
+body.v21-qna #screen-qna .obs-play__ico { display: none; border-radius: 0; }
+body.v21-qna #screen-qna .obs-toggle__txt,
+body.v21-qna #screen-qna .obs-play__txt { font-family: "Gowun Batang", serif; font-size: 13.5px; font-weight: 700; color: var(--v21-ink); letter-spacing: -.02em; }
+body.v21-qna #screen-qna .obs-toggle__n,
+body.v21-qna #screen-qna .obs-play__n { font-size: 11.5px; font-weight: 400; color: var(--v21-muted); }
+body.v21-qna #screen-qna .obs-toggle__chev,
+body.v21-qna #screen-qna .obs-play__chev { margin-left: auto; flex: none; width: auto; height: auto; border-radius: 0; background: none; color: var(--v21-muted); display: inline-grid; place-items: center; }
+body.v21-qna #screen-qna .obs-toggle__chev svg,
+body.v21-qna #screen-qna .obs-play__chev svg { width: 11px; height: 11px; }
+body.v21-qna #screen-qna .obs-meal__list { margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-meal__list li { padding: 6px 0; font-size: 12px; font-weight: 400; line-height: 1.65; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-meal__list li + li { border-top: 1px dashed #D8C9B6; }
+body.v21-qna #screen-qna .obs-meal__list li::before { content: none; display: none; }
+body.v21-qna #screen-qna .obs-play { margin: 10px 20px 0; }
+body.v21-qna #screen-qna .obs-play__panel { margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-play__cards { gap: 0; }
+body.v21-qna #screen-qna .obs-pcard { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border: 0; border-bottom: 1px dashed #D8C9B6; border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-pcard__ico { display: none; border-radius: 0; }
+body.v21-qna #screen-qna .obs-pcard__t { font-family: "Gowun Batang", serif; font-size: 13px; font-weight: 700; color: var(--v21-ink); letter-spacing: -.02em; }
+body.v21-qna #screen-qna .obs-pcard__d { font-size: 11.5px; font-weight: 400; line-height: 1.6; color: var(--v21-ink-soft); }
+body.v21-qna #screen-qna .obs-pcard__p { flex: none; align-self: center; padding: 0; border-radius: 0; background: none; font-size: 11.5px; font-weight: 400; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-between { margin-top: 8px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--v21-line); border-radius: 0; background: none; }
+body.v21-qna #screen-qna .obs-between__title { margin: 0 0 4px; font-family: "Gowun Batang", serif; font-size: 12.5px; font-weight: 700; color: var(--v21-accent-ink); letter-spacing: -.015em; }
+body.v21-qna #screen-qna .obs-between__items { gap: 0; }
+body.v21-qna #screen-qna .obs-safety { margin-top: 8px; padding: 0; font-size: 11.5px; font-weight: 400; line-height: 1.6; color: var(--v21-muted); }
+body.v21-qna #screen-qna .obs-safety b { font-weight: 700; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .obs-safety--common { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #D8C9B6; }
+
+/* 기록 지우기 + 하단 참고 문구 */
+body.v21-qna #screen-qna .obs-reset { margin: 14px 20px 0; text-align: left; }
+body.v21-qna #screen-qna .obs-reset__btn { display: inline-block; min-height: 0; padding: 0 0 2px; border: 0; border-bottom: 1px solid #C8B7A3; border-radius: 0; background: none; font-family: inherit; font-size: 12px; font-weight: 400; color: var(--v21-muted); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-reset__btn:active { transform: none; }
+body.v21-qna #screen-qna .obs-reset__note { margin: 5px 0 0; font-size: 11.5px; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .obs-foot { position: static; margin: 12px 20px 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--v21-line); border-radius: 0; background: none; box-shadow: none; text-align: left; font-size: 11.5px; font-weight: 400; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* 비로그인 게이트 (V2.1 얇은 선·종이 노트 톤 · 첫 문항 맛보기 + 로그인 버튼 동작 유지) */
+body.v21-qna #screen-qna .obs-gate2 { margin: 14px 20px 0; }
+body.v21-qna #screen-qna .g2-card { position: relative; border: 1px solid #E2D6C4; border-radius: 2px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; box-shadow: none; overflow: hidden; }
+body.v21-qna #screen-qna .g2-preview { position: relative; overflow: hidden; height: 246px; border-bottom: 1px solid #EADFCD; }
+body.v21-qna #screen-qna .g2-preview::after { content: none; }
+body.v21-qna #screen-qna .g2-preview .obs-area { border: 0; border-radius: 0; background: none; box-shadow: none; }
+body.v21-qna #screen-qna .g2-preview .obs-area__head { pointer-events: none; cursor: default; }
+body.v21-qna #screen-qna .g2-preview .obs-q--peek .obs-q__line { pointer-events: none; cursor: default; }
+body.v21-qna #screen-qna .g2-lock { pointer-events: none; }
+body.v21-qna #screen-qna .g2-preview .g2-blur { filter: blur(2.2px); opacity: .5; }
+body.v21-qna #screen-qna .g2-panel { padding: 13px 16px 15px; background: none; }
+body.v21-qna #screen-qna .g2-title { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+body.v21-qna #screen-qna .g2-lead { margin: 4px 0 0; font-size: 12px; font-weight: 400; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .g2-list { margin: 10px 0 0; gap: 6px; }
+body.v21-qna #screen-qna .g2-list li { font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+body.v21-qna #screen-qna .g2-chk { width: 14px; height: 14px; margin-top: 3px; border-radius: 2px; background: var(--v21-band); color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .g2-chk svg { width: 9px; height: 9px; }
+body.v21-qna #screen-qna .g2-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin: 14px 0 0; padding: 11px 14px; border: 1px solid var(--v21-accent-ink); border-radius: 2px; background: var(--v21-accent-ink); box-shadow: none; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.015em; color: #FFFCF6; transition: none; }
+body.v21-qna #screen-qna .g2-btn:active { transform: none; filter: none; }
+body.v21-qna #screen-qna .g2-btn .g2-btn__ico { width: 18px; height: 18px; }
+body.v21-qna #screen-qna .g2-btn .g2-btn__ico svg { width: 17px; height: 17px; }
+body.v21-qna #screen-qna .g2-alt { display: block; width: 100%; min-height: 0; margin: 2px 0 0; padding: 8px 6px 5px; border: 0; border-radius: 0; background: none; font-family: inherit; font-size: 12px; font-weight: 400; letter-spacing: -.01em; color: var(--v21-accent-ink); }
+body.v21-qna #screen-qna .g2-alt span { border-bottom: 1px solid rgba(126, 66, 44, .55); padding-bottom: 1px; }
+body.v21-qna #screen-qna .g2-alt:active { transform: none; }
+
+/* 좁은 폰(320~359px): 여백을 줄여 한 줄에 들어오게 (홈·레시피·냉장고 V2.1과 같은 방식) */
+@media (max-width: 359px) {
+  body.v21-qna .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+  #screen-qna .v21q-head { padding-left: 14px; padding-right: 14px; }
+  #screen-qna .v21q-head__h1 { font-size: 23px; }
+  #screen-qna .v21q-subtabs, #screen-qna .v21q-listsec, #screen-qna .v21q-elist, #screen-qna .v21q-qrow { margin-left: 14px; margin-right: 14px; }
+  #screen-qna .v21q-qrow { width: calc(100% - 28px); }
+  #screen-qna .v21q-lead, #screen-qna .v21q-help, #screen-qna .v21q-refnote,
+  #screen-qna .v21q-foot { margin-left: 14px; margin-right: 14px; }
+  #screen-qna .v21q-eread { padding-right: 8px; padding-left: 26px; }
+  #screen-qna .v21q-foot { padding-left: 14px; padding-right: 14px; }
+  body.v21-qna #screen-qna .obs-head, body.v21-qna #screen-qna .obs-intro, body.v21-qna #screen-qna .obs-months,
+  body.v21-qna #screen-qna .obs-guide, body.v21-qna #screen-qna .obs-months__help,
+  body.v21-qna #screen-qna .obs-sechead, body.v21-qna #screen-qna .obs-areas,
+  body.v21-qna #screen-qna .obs-ask, body.v21-qna #screen-qna .obs-myths, body.v21-qna #screen-qna .obs-meal,
+  body.v21-qna #screen-qna .obs-play, body.v21-qna #screen-qna .obs-reset, body.v21-qna #screen-qna .obs-foot,
+  body.v21-qna #screen-qna .obs-gate2 { margin-left: 14px; margin-right: 14px; }
+  body.v21-qna #screen-qna .obs-pairs { padding-left: 14px; padding-right: 14px; }
+  body.v21-qna #screen-qna .obs-area__name { font-size: 15px; }
+  body.v21-qna #screen-qna .obs-area__body { padding-left: 28px; }
+  body.v21-qna #screen-qna .obs-month { font-size: 11.5px; }
+  body.v21-qna #screen-qna .obs-month.is-on { font-size: 12.5px; }
+  body.v21-qna #screen-qna .obs-q__text { font-size: 12.5px; }
+  body.v21-qna #screen-qna .obs-q__more { font-size: 11.5px; letter-spacing: -.02em; }
+  body.v21-qna #screen-qna .obs-chip { font-size: 11.5px; letter-spacing: -.02em; }
+  body.v21-qna #screen-qna .g2-title { font-size: 17px; }
+}

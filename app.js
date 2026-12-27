@@ -1221,6 +1221,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-recipes', name === 'recipes' || name === 'detail');
   /* v203: 우리집 냉장고는 V2.1 에디토리얼 껍질(슬림 헤더 + 밑줄 3탭 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-fridge-page', name === 'fridge');
+  /* v204: 궁금해요는 V2.1 에디토리얼 껍질(슬림 헤더 + 밑줄 2탭 + 고정 4탭 바)로 보여 줍니다. (보관함·의견함은 기존 화면 그대로) */
+  document.body.classList.toggle('v21-qna', name === 'qna');
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -3323,6 +3325,65 @@ function markQnaNewRead(key) {
   syncQnaNewBadges();
 }
 
+/* ---------- v204: V2.1 궁금해요 — 에세이 인라인 펼침(01편 기본 펼침 · 한 번에 한 편) · 「이 이야기 이어 읽기 →」는 기존 상세 시트 ---------- */
+function qnaEssayReadHTML(key) {
+  const data = QNA_DATA[key];
+  if (!data) return '';
+  const parts = [];
+  parts.push('<p class="v21q-elead">' + escHtml(data.lead) + '</p>');
+  (data.points || []).forEach(function (pt) {
+    parts.push('<div class="v21q-epoint"><h3>' + escHtml(pt.h) + '</h3><p>' + escHtml(pt.b) + '</p></div>');
+  });
+  if (data.tip) {
+    parts.push('<div class="v21q-etip"><b>현실 팁</b><span>' + escHtml(data.tip) + '</span></div>');
+  }
+  parts.push('<button type="button" class="v21q-emore" data-qna-open="' + escHtml(key) + '">이 이야기 이어 읽기 <span class="arr" aria-hidden="true">→</span></button>');
+  return parts.join('');
+}
+function openQnaEssayItem(item) {
+  if (!item) return;
+  const key = item.dataset.qnaEssay;
+  const read = item.querySelector('.v21q-eread');
+  const head = item.querySelector('.v21q-ehead');
+  if (read) {
+    if (!read.innerHTML.trim()) read.innerHTML = qnaEssayReadHTML(key);
+    read.hidden = false;
+  }
+  item.classList.add('is-open');
+  if (head) head.setAttribute('aria-expanded', 'true');
+  if (QNA_NEW_PUBLISHED[key]) markQnaNewRead(key);
+}
+function closeQnaEssayItem(item) {
+  if (!item) return;
+  const read = item.querySelector('.v21q-eread');
+  const head = item.querySelector('.v21q-ehead');
+  if (read) read.hidden = true;
+  item.classList.remove('is-open');
+  if (head) head.setAttribute('aria-expanded', 'false');
+}
+function toggleQnaEssay(key) {
+  const item = document.querySelector('.v21q-essay[data-qna-essay="' + key + '"]');
+  if (!item) return;
+  const willOpen = !item.classList.contains('is-open');
+  document.querySelectorAll('.v21q-essay.is-open').forEach(function (el) {
+    if (el !== item) closeQnaEssayItem(el);
+  });
+  if (willOpen) openQnaEssayItem(item); else closeQnaEssayItem(item);
+}
+function initQnaEssays() {
+  document.querySelectorAll('.v21q-essay').forEach(function (item) {
+    const open = item.classList.contains('is-open');
+    const read = item.querySelector('.v21q-eread');
+    const head = item.querySelector('.v21q-ehead');
+    if (read) {
+      if (open && !read.innerHTML.trim()) read.innerHTML = qnaEssayReadHTML(item.dataset.qnaEssay);
+      read.hidden = !open;
+    }
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  syncQnaNewBadges();
+}
+
 const qnaState = { key: null, returnFocus: null };
 
 function openQna(key) {
@@ -3535,7 +3596,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3545,7 +3606,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -3934,6 +3995,27 @@ function bind() {
       if (target === 'fridge') { try { window.scrollTo(0, 0); } catch (err) {} return; }
       if (state.screen !== target) showScreen(target);
     });
+  }
+  /* v204: V2.1 궁금해요 헤더·에세이 인라인 펼침 동선 (← 홈 · 검색 · 메뉴 · 에세이 →/▾ · 이 이야기 이어 읽기 → 기존 상세 시트) */
+  const qnaV21 = document.getElementById('qna-v21');
+  if (qnaV21) {
+    const qHome = document.getElementById('v21q-home-btn');
+    if (qHome) qHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    const qSearch = document.getElementById('v21q-search-btn');
+    if (qSearch) qSearch.addEventListener('click', nxSearchToRecipes);
+    const qMenu = document.getElementById('v21q-menu-btn');
+    if (qMenu) qMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+    const essayList = document.getElementById('qna-essay-list');
+    if (essayList) essayList.addEventListener('click', e => {
+      const more = e.target.closest('[data-qna-open]');
+      if (more) { openQna(more.dataset.qnaOpen); return; }
+      const head = e.target.closest('[data-qna-essay-head]');
+      if (head) toggleQnaEssay(head.dataset.qnaEssayHead);
+    });
+    initQnaEssays();
   }
   const detailShareBtn = document.getElementById('detail-share');
   if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);
@@ -7353,8 +7435,27 @@ function logSiteVisit() {
 
   /* 검진 안내 박스 — ‘9~12개월(3차 검진)’ 같은 괄호 어절이 ‘(’에서 끊기지 않게 묶어요. */
   function guideHTML(band) {
-    var txt = esc(band.guide).replace(/([^\s<>]+)\(([^()]+)\)/g, '<span class="obs-nowrap">$1($2)</span>');
+    /* v204 V2.1: 첫 머리 「18~24개월 · 4차 영유아건강검진」을 명조 굵게 (승인 시안 02_curious_growth_v21.png)
+       — 괄호 묶음(obs-nowrap)보다 먼저 굵게 입혀야 「9~12개월 · 3차 영유아건강검진(생후 9~12개월)」도 잡아요. */
+    var txt = esc(band.guide);
+    txt = txt.replace(/^([0-9~]+개월 · [0-9]차 영유아건강검진)/, '<b>$1</b>');
+    txt = txt.replace(/([^\s<>]+)\(([^()]+)\)/g, '<span class="obs-nowrap">$1($2)</span>');
     return '<div class="obs-guide" role="note">' + txt + '</div>';
+  }
+
+  /* v204 V2.1: 검진 안내 아래 「사이 시기」 안내 한 줄 (승인 시안에서 검진 노트 뒤에 배치) */
+  function betweenHTML() {
+    return '<p class="obs-months__help"><b>사이 시기</b> ' + esc(OBS_DATA.common.monthsHelp) + '</p>';
+  }
+
+  /* v204 V2.1: 영역 섹션 헤더 — 「18~24개월, 여섯 가지 모습 · SIX AREAS」 */
+  function areasHeadHTML(band) {
+    return '<section class="v21q-listsec obs-sechead" aria-label="' + esc(band.label) + ' 관찰 영역">' +
+      '<div class="v21q-sechead">' +
+        '<h2>' + esc(band.label) + ', 여섯 가지 모습</h2>' +
+        '<span class="v21q-en">SIX AREAS</span>' +
+      '</div>' +
+    '</section>';
   }
 
   function peekQHTML(bandId, areaId, idx, it) {
@@ -7394,10 +7495,10 @@ function logSiteVisit() {
         '<div class="g2-preview">' +
           '<section class="obs-area is-open obs-area--peek">' +
             '<div class="obs-area__head obs-area__head--peek">' +
-              '<span class="obs-area__ico" aria-hidden="true">' + (IC[area.icon] || IC.cog) + '</span>' +
+              '<span class="obs-area__no" aria-hidden="true">01</span>' +
               '<span class="obs-area__name">' + esc(area.name) + '</span>' +
               '<span class="obs-area__count">관찰 ' + items.length + '개</span>' +
-              '<span class="obs-area__chev" aria-hidden="true">' + IC.chevron + '</span>' +
+              '<span class="obs-area__chev" aria-hidden="true"></span>' +
             '</div>' +
             '<div class="obs-area__body">' +
               peekQHTML(band.id, area.id, 0, items[0]) +
@@ -7424,23 +7525,24 @@ function logSiteVisit() {
   function shellHTML() {
     var C = OBS_DATA.common;
     return '<div class="obs">' +
-      '<header class="obs-head obs-hero" aria-labelledby="obs-hero-title">' +
-        '<div class="obs-hero__panel">' +
-          '<p class="obs-hero__eyebrow">냠콩 노트 · 발달 기록</p>' +
-          '<h2 class="obs-title obs-hero__title" id="obs-hero-title">우리 아이 <em>관찰 노트.</em></h2>' +
-          '<p class="obs-sub obs-hero__sub">월령별 발달을 천천히 살펴봐요</p>' +
+      '<header class="obs-head v21q-lead" aria-labelledby="obs-hero-title">' +
+        '<p class="v21q-lead__eyebrow">냠콩 노트 · 발달 기록</p>' +
+        '<h2 class="v21q-lead__title" id="obs-hero-title">우리 아이 관찰 노트.</h2>' +
+        '<p class="v21q-lead__sub">월령별 발달을 천천히 살펴봐요.</p>' +
+        '<div class="v21q-lead__foot">' +
+          '<span class="v21q-lead__hint">생년월일은 저장하지 않아요</span>' +
+          '<span class="v21q-lead__range" aria-hidden="true">01 — 06</span>' +
         '</div>' +
       '</header>' +
       '<div class="obs-intro">' +
         '<p class="obs-intro__main">' + esc(C.intro) + '</p>' +
-        '<p class="obs-intro__sub">' + esc(C.introSub) + '</p>' +
+        '<p class="obs-intro__sub">' + esc(String(C.introSub).replace(/\s*자세한 상담은.*$/, '')) + '</p>' +
       '</div>' +
       '<div class="obs-months" role="tablist" aria-label="월령 선택">' +
         OBS_DATA.bands.map(function (b) {
-          return '<button type="button" class="obs-month" role="tab" data-obs-band="' + b.id + '" aria-selected="false">' + esc(b.label) + '</button>';
+          return '<button type="button" class="obs-month" role="tab" data-obs-band="' + b.id + '" aria-selected="false"><span>' + esc(b.label) + '</span></button>';
         }).join('') +
       '</div>' +
-      '<p class="obs-months__help">' + esc(C.monthsHelp) + '</p>' +
       '<div class="obs-band" id="obs-band"></div>' +
       '<div class="obs-reset">' +
         '<button type="button" class="obs-reset__btn" data-obs-clear>기록 지우기</button>' +
@@ -7450,14 +7552,15 @@ function logSiteVisit() {
     '</div>';
   }
 
-  function areaHTML(band, area, isOpen) {
+  function areaHTML(band, area, isOpen, idx) {
     var bodyId = 'obs-a-' + band.id + '-' + area.id;
+    var no = ('0' + ((idx || 0) + 1)).slice(-2);
     return '<section class="obs-area' + (isOpen ? ' is-open' : '') + '" data-obs-area="' + area.id + '">' +
       '<button type="button" class="obs-area__head" data-obs-area-head aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + bodyId + '">' +
-        '<span class="obs-area__ico" aria-hidden="true">' + (IC[area.icon] || IC.cog) + '</span>' +
+        '<span class="obs-area__no" aria-hidden="true">' + no + '</span>' +
         '<span class="obs-area__name">' + esc(area.name) + '</span>' +
         '<span class="obs-area__count">관찰 ' + area.items.length + '개</span>' +
-        '<span class="obs-area__chev" aria-hidden="true">' + IC.chevron + '</span>' +
+        '<span class="obs-area__chev" aria-hidden="true"></span>' +
       '</button>' +
       '<div class="obs-area__body" id="' + bodyId + '"' + (isOpen ? '' : ' hidden') + '>' +
         area.items.map(function (it, i) { return qHTML(band.id, area.id, i, it); }).join('') +
@@ -7475,18 +7578,16 @@ function logSiteVisit() {
         '<span class="obs-q__text">' + esc(it.t) + '</span>' +
         '<span class="obs-q__more">이 무렵 이런 모습이에요 <span class="obs-q__chev" aria-hidden="true">' + IC.chevron + '</span></span>' +
       '</button>' +
+      '<div class="obs-q__explain" id="obs-x-' + qid + '" hidden>' +
+        '<p class="obs-x__txt">' + esc(it.d) + '</p>' +
+        '<p class="obs-x__txt obs-x__txt--p"><b class="obs-x__label obs-x__label--tip">이렇게 놀아 주세요</b>' + esc(it.p) + '</p>' +
+      '</div>' +
       '<div class="obs-q__chips" role="group" aria-label="' + esc(it.t) + ' 선택">' +
         chipHTML('yes', pick, '해봤어요', true) +
         chipHTML('almost', pick, '아직이에요', false) +
         chipHTML('curious', pick, '궁금해요', false) +
       '</div>' +
       '<div class="obs-q__fb">' + fbHTML(qid, pick, it) + '</div>' +
-      '<div class="obs-q__explain" id="obs-x-' + qid + '" hidden>' +
-        '<p class="obs-x__label">이 무렵 이런 모습이에요</p>' +
-        '<p class="obs-x__txt">' + esc(it.d) + '</p>' +
-        '<p class="obs-x__label obs-x__label--tip">이렇게 놀아 주세요</p>' +
-        '<p class="obs-x__txt">' + esc(it.p) + '</p>' +
-      '</div>' +
     '</div>';
   }
 
@@ -7513,23 +7614,21 @@ function logSiteVisit() {
     return html;
   }
 
+  /* v204 V2.1: 「천천히 지켜봐도 좋아요」 #F2EAE0 밀크 오트밀 띠 (승인 시안 02_curious_growth_v21.png) */
   function pairHTML(band) {
-    var cards = band.pairs.map(function (p) {
+    var items = band.pairs.map(function (p) {
       return '<div class="obs-pair">' +
-        '<div class="obs-pair__col obs-pair__col--wait">' +
-          '<div class="obs-pair__head"><span class="obs-pair__ico" aria-hidden="true">' + IC.heart + '</span>천천히 지켜봐도 좋아요</div>' +
-          '<p class="obs-pair__txt">' + esc(p.wait) + '</p>' +
-        '</div>' +
-        '<div class="obs-pair__col obs-pair__col--look">' +
-          '<div class="obs-pair__head"><span class="obs-pair__ico" aria-hidden="true">' + IC.search + '</span>한 번 함께 살펴봐요</div>' +
-          '<p class="obs-pair__txt">' + esc(p.look) + '</p>' +
-        '</div>' +
-        '<span class="obs-pair__mid" aria-hidden="true">↔</span>' +
+        '<p class="obs-pair__wait">' + esc(p.wait) + '</p>' +
+        '<div class="obs-pair__look"><b>한 번 함께 살펴봐요</b><span>' + esc(p.look) + '</span></div>' +
       '</div>';
     }).join('');
-    return '<section class="obs-pairs" aria-label="천천히 지켜봐도 좋아요 ↔ 한 번 함께 살펴봐요">' + cards +
+    return '<section class="obs-pairs" aria-label="천천히 지켜봐도 좋아요 ↔ 한 번 함께 살펴봐요">' +
+      '<div class="v21q-sechead obs-pairs__head">' +
+        '<h2>천천히 지켜봐도 좋아요</h2>' +
+        '<span class="v21q-en">GENTLE NOTE</span>' +
+      '</div>' +
+      items +
       '<div class="obs-regress" role="note">' +
-        '<span class="obs-regress__ico" aria-hidden="true">' + IC.alert + '</span>' +
         '<p class="obs-regress__txt"><b>이런 변화가 보이면</b> ' + esc(OBS_DATA.common.regress) + '</p>' +
       '</div>' +
     '</section>';
@@ -7673,10 +7772,10 @@ function logSiteVisit() {
   }
 
   function bandHTML(band) {
-    if (obsGuest()) return guideHTML(band) + gateHTML(band);
-    return guideHTML(band) +
-      '<div class="obs-areas">' + band.areas.map(function (a) {
-        return areaHTML(band, a, a.id === openAreaId);
+    if (obsGuest()) return guideHTML(band) + betweenHTML() + gateHTML(band);
+    return guideHTML(band) + betweenHTML() + areasHeadHTML(band) +
+      '<div class="obs-areas">' + band.areas.map(function (a, i) {
+        return areaHTML(band, a, a.id === openAreaId, i);
       }).join('') + '</div>' +
       curiousNoteHTML(band) +
       pairHTML(band) + mythHTML(band) + mealHTML(band) + playHTML(band);
