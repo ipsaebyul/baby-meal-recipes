@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=209-audit-polish'));
+  const res = await fetch(appAsset('storage.json?v=210-b-header-newlogo'));
   state.storage = await res.json();
 }
 
