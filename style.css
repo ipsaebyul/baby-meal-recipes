@@ -4769,7 +4769,6 @@ body.v21-home .fbar { display: none; }
   --v21-accent-ink: #7E422C;
   --v21-dot: #6A5B4F;
   position: relative; overflow: hidden;
-  min-height: 100vh; min-height: 100dvh; /* 결과가 적어도 종이 바탕이 화면을 가득 채웁니다 */
   background-color: var(--v21-paper);
   background-image: url("assets/home_v21/paper_a.webp");
   background-repeat: repeat;
@@ -5012,6 +5011,7 @@ body.v21-recipes #screen-detail { padding: 0; }
   --v21-accent-ink: #7E422C;
   --v21-dot: #6A5B4F;
   position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh; /* 검색 결과가 적어도 종이 바탕이 화면을 가득 채웁니다 */
   background-color: var(--v21-paper);
   background-image: url("assets/home_v21/paper_a.webp");
   background-repeat: repeat;
