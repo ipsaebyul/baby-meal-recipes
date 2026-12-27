@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=205-editorial-storage">
+<link rel="stylesheet" href="style.css?v=206-editorial-games">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -838,55 +838,167 @@
       </div>
     </section>
 
-    <!-- 화면 5: 미니게임 -->
-    <section id="screen-games" class="screen">
-      <p class="games-note" role="note"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-lock"/></svg><span>일부 기능은 로그인 후에 사용 가능합니다</span></p>
-      <div class="games-hero">
-        <img src="assets/hero_bedroom.webp" alt="햇살이 드는 아늑한 안방 일러스트" width="1520" height="520">
-        <h2>미니게임</h2>
-        <p class="tagline">잠시 쉬어볼까요?</p>
-      </div>
-      <div class="game-list">
-        <button type="button" class="game-card" data-game="mamarun">
-          <span class="game-card__ico game-card__ico--crown" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-crown"/></svg></span>
-          <span class="game-card__text">
-            <span class="game-card__name">맘마 인 원더랜드</span>
-            <span class="game-card__desc">카드 병정과 찻잔을 피해 하트 여왕의 나라를 달려 보세요</span>
-          </span>
-        </button>
-        <button type="button" class="game-card" data-game="ssukssuk">
-          <span class="game-card__ico game-card__ico--berry" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-berry"/></svg></span>
-          <span class="game-card__text">
-            <span class="game-card__name">쑥쑥 모아</span>
-            <span class="game-card__desc">같은 아기밥·과일 친구 두 개를 합쳐서 황금 별주먹밥까지 키워 보세요</span>
-          </span>
-        </button>
-        <button type="button" class="game-card" data-game="ssukssukpang">
-          <span class="game-card__ico game-card__ico--blueberry" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-blueberry"/></svg></span>
-          <span class="game-card__text">
-            <span class="game-card__name">쑥쑥팡</span>
-            <span class="game-card__desc">같은 아기밥 친구 세 개를 맞추는 60초 퍼즐</span>
-          </span>
-        </button>
-        <button type="button" class="game-card" data-game="ssukssukmoa">
-          <span class="game-card__ico game-card__ico--bubble" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-bubble"/></svg></span>
-          <span class="game-card__text">
-            <span class="game-card__name">쑥쑥빵빵</span>
-            <span class="game-card__desc">가로세로로 이어진 네 개 이상을 모아 터뜨리는 60초 퍼즐</span>
-          </span>
-        </button>
-        <button type="button" class="game-card" data-game="ssukssukbobble">
-          <span class="game-card__ico game-card__ico--beads" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-beads"/></svg></span>
-          <span class="game-card__text">
-            <span class="game-card__name">쑥쑥보글</span>
-            <span class="game-card__desc">같은 얼굴 세 개 이상 붙이면 터지는 구슬 쏘기</span>
-          </span>
-        </button>
-        <button type="button" class="game-card" data-game="ssukssukbattle">
-          <span class="game-card__ico game-card__ico--battle" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-battle"/></svg></span>
-          <span class="game-card__text"><span class="game-card__name">쑥쑥배틀보글</span>
-          <span class="game-card__desc">다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span></span>
-        </button>
+    <!-- 화면 5: 미니게임 — V2.1 에디토리얼 (v206 · 승인 시안 02_games_B_mykitchen_card_v21.png) -->
+    <section id="screen-games" class="screen" aria-label="미니게임">
+      <div class="v21g" id="games-v21">
+        <!-- 슬림 에디토리얼 헤더(84px): ← 홈 · 검색/메뉴 · 냠콩 마크 + 미니게임 · GAMES -->
+        <header class="v21g-head">
+          <div class="v21g-head__util">
+            <button type="button" class="v21g-back" id="v21g-home-btn"><svg class="v21g-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/></svg>홈</button>
+            <span class="v21g-head__ics">
+              <button type="button" class="v21-ico" id="v21g-search-btn" aria-label="레시피 검색"><svg class="v21g-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v21-ico" id="v21g-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21g-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            </span>
+          </div>
+          <div class="v21g-head__title">
+            <div class="v21g-head__name">
+              <img class="v21g-head__mark" src="assets/home_v21/nyamkong_mark.png" alt="" width="122" height="160">
+              <h2 class="v21g-head__h1">미니게임</h2>
+            </div>
+            <span class="v21g-head__en">GAMES</span>
+          </div>
+        </header>
+
+        <!-- 상단 마이 키친 엽서 미리보기 카드 (B안 · 4:3 무대 318×238.5 · app.js가 실제 mykitchen.js 저장 상태를 바인딩) -->
+        <section class="v21g-mkc" aria-label="마이 키친 미리보기">
+          <div class="v21g-mkc__top">
+            <p class="v21g-mkc__eyebrow">마이 키친 · MY KITCHEN</p>
+            <span class="v21g-mkc__room" id="v21g-mk-room">허브 주방</span>
+          </div>
+          <h2 class="v21g-mkc__title">내 주방 미리보기</h2>
+          <p class="v21g-mkc__sub">마음에 드는 주방과 아기 옷, 머리로 꾸며 봐요.</p>
+          <div class="v21g-stagewrap">
+            <span class="v21-tape" aria-hidden="true"></span>
+            <div class="v21g-stage">
+              <img class="v21g-scene" id="v21g-mk-bg" src="assets/mykitchen/bg/bg_greenhouse.webp" alt="허브 주방 배경" width="1024" height="768">
+              <span class="v21g-ava" id="v21g-mk-ava" aria-hidden="true">
+                <img class="v21g-layer v21g-body" data-layer="body" src="assets/mykitchen/parts/outfit_10_ivory_knit_set_stand.webp" alt="" width="384" height="384">
+                <img class="v21g-layer v21g-hair" data-layer="hair" src="assets/mykitchen/parts/hair_00_basic_short.webp" alt="" width="384" height="384">
+                <img class="v21g-layer v21g-face" data-layer="face" src="assets/mykitchen/parts/face_01_smile.webp" alt="" width="384" height="384">
+              </span>
+            </div>
+          </div>
+          <p class="v21g-mkc__cap" id="v21g-mk-cap">지금 꾸민 아기 · 니트 세트 · 기본 숏 헤어 · 순한 미소</p>
+          <div class="v21g-mkc__foot">
+            <button type="button" class="v21g-mkc__go" id="v21g-mk-go">내 주방 꾸미기 <span class="arr" aria-hidden="true">→</span></button>
+            <span class="v21g-mkc__pts"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg>보유 포인트 <b id="v21g-mk-points">1,240</b> P</span>
+          </div>
+        </section>
+
+        <!-- 미니게임 인덱스 머리 -->
+        <section class="v21g-idxsec" aria-label="미니게임 인덱스">
+          <div class="v21g-sechead">
+            <h2>미니게임 인덱스<small>6가지</small></h2>
+            <span class="v21g-en">GAMES</span>
+          </div>
+        </section>
+        <p class="v21g-idxnote">잠시 쉬어볼까요? 오늘 기분에 맞는 게임을 하나 골라 보세요.</p>
+
+        <!-- 6종 미니게임 에디토리얼 인덱스 (기존 data-game 6종 그대로 · 실제 bms-ico-* 아이콘 32px · 시작하기 →) -->
+        <section class="v21g-index" aria-label="미니게임 여섯 가지">
+          <ul class="v21g-list">
+            <li class="v21g-row">
+              <button type="button" class="v21g-btn" data-game="mamarun">
+                <span class="v21g-no" aria-hidden="true">01</span>
+                <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-crown"/></svg>
+                <span class="v21g-tx">
+                  <span class="v21g-top"><span class="v21g-name">맘마 인 원더랜드</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc">카드 병정과 찻잔을 피해 하트 여왕의 나라를 달려 보세요</span>
+                </span>
+              </button>
+            </li>
+            <li class="v21g-row">
+              <button type="button" class="v21g-btn" data-game="ssukssuk">
+                <span class="v21g-no" aria-hidden="true">02</span>
+                <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-berry"/></svg>
+                <span class="v21g-tx">
+                  <span class="v21g-top"><span class="v21g-name">쑥쑥 모아</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc">같은 아기밥·과일 친구 두 개를 합쳐서 황금 별주먹밥까지 키워 보세요</span>
+                </span>
+              </button>
+            </li>
+            <li class="v21g-row">
+              <button type="button" class="v21g-btn" data-game="ssukssukpang">
+                <span class="v21g-no" aria-hidden="true">03</span>
+                <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-blueberry"/></svg>
+                <span class="v21g-tx">
+                  <span class="v21g-top"><span class="v21g-name">쑥쑥팡</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc">같은 아기밥 친구 세 개를 맞추는 60초 퍼즐</span>
+                </span>
+              </button>
+            </li>
+            <li class="v21g-row">
+              <button type="button" class="v21g-btn" data-game="ssukssukmoa">
+                <span class="v21g-no" aria-hidden="true">04</span>
+                <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-bubble"/></svg>
+                <span class="v21g-tx">
+                  <span class="v21g-top"><span class="v21g-name">쑥쑥빵빵</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc">가로세로로 이어진 네 개 이상을 모아 터뜨리는 60초 퍼즐</span>
+                </span>
+              </button>
+            </li>
+            <li class="v21g-row">
+              <button type="button" class="v21g-btn" data-game="ssukssukbobble">
+                <span class="v21g-no" aria-hidden="true">05</span>
+                <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-beads"/></svg>
+                <span class="v21g-tx">
+                  <span class="v21g-top"><span class="v21g-name">쑥쑥보글</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc">같은 얼굴 세 개 이상 붙이면 터지는 구슬 쏘기</span>
+                </span>
+              </button>
+            </li>
+            <li class="v21g-row">
+              <button type="button" class="v21g-btn" data-game="ssukssukbattle">
+                <span class="v21g-no" aria-hidden="true">06</span>
+                <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-battle"/></svg>
+                <span class="v21g-tx">
+                  <span class="v21g-top"><span class="v21g-name">쑥쑥배틀보글</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc">다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <!-- #F2EAE0 놀이 기록 · 포인트 안내 띠 (마이페이지 카드 문구 그대로 · 점수→마이 키친 지갑 자동 입금 단정 금지) -->
+        <section class="v21g-band" aria-label="놀이 기록과 포인트 안내">
+          <div class="v21g-sechead">
+            <h2>놀이 기록 · 포인트</h2>
+            <span class="v21g-en">POINTS</span>
+          </div>
+          <p class="v21g-blead">점수 구간마다 <b>+500P</b> · 주 최대 <b>2,500P</b></p>
+          <ul class="v21g-blist">
+            <li>지난주 기록은 매주 월 04:00에 정산돼요.</li>
+            <li>아이템샵에서 새 아기옷·머리를 포인트로 살 수 있어요.</li>
+            <li>일부 기능은 로그인 후에 사용 가능합니다</li>
+          </ul>
+        </section>
+
+        <!-- 풋터 (홈 V2.1과 동일) -->
+        <footer class="v21-foot v21g-foot">
+          <p class="v21-foot__links"><a href="about.html">냠콩 소개</a><i aria-hidden="true">·</i><a href="recipes/">전체 레시피</a><i aria-hidden="true">·</i><a href="privacy.html">개인정보처리방침</a><i aria-hidden="true">·</i><a class="ext" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
+          <p class="v21-foot__note">냠콩 — 엄마, 걱정말아요. 무료로 운영해요.</p>
+        </footer>
+
+        <!-- V2.1 고정 4탭 바 (공유 .v21-tabbar · 미니게임 활성은 syncTopMenu가 data-nx로 표시) -->
+        <nav class="v21-tabbar" aria-label="주요 메뉴">
+          <button type="button" class="nx-tab" data-nx="home">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.3 10.2v7.6c0 .9.7 1.6 1.6 1.6h8.2c.9 0 1.6-.7 1.6-1.6v-7.6"/><path d="M10.2 19.4v-4.3h3.6v4.3"/></svg>
+            <span class="nx-tab__label">홈</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="recipes">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 11.4h15.6c0 4.4-3.5 7.6-7.8 7.6s-7.8-3.2-7.8-7.6Z"/><path d="M9 21h6"/><path d="M9.4 8.2c0-1.4 1.2-1.6 1.2-3M14 8.2c0-1.4 1.2-1.6 1.2-3"/></svg>
+            <span class="nx-tab__label">유아식 레시피</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="games">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 7.8h6.8c2.9 0 5 2.2 5.3 5.1.2 2.2-.8 3.8-2.4 3.8-1.1 0-1.8-.7-2.3-1.5H8c-.5.8-1.2 1.5-2.3 1.5-1.6 0-2.6-1.6-2.4-3.8.3-2.9 2.4-5.1 5.3-5.1Z"/><path d="M7.5 10.7v3.1M5.9 12.2h3.2"/><circle cx="15.3" cy="11.9" r=".65" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.4" r=".65" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">미니게임</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="qna">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-4 3.1v-3.1H5a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2Z"/><path d="M9.9 10.2a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.3" r=".55" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">궁금해요</span>
+          </button>
+        </nav>
       </div>
     </section>
 
@@ -2005,9 +2117,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v205-editorial-storage" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v206-editorial-games" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=205-editorial-storage"></script>
+<script src="app.js?v=206-editorial-games"></script>
 </body>
 </html>

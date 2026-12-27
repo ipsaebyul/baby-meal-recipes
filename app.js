@@ -1002,6 +1002,7 @@ async function initAuth() {
       state.fridge = [];
       if (window.MK) window.MK.setUser(null);
       if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그아웃 즉시 비로그인 게이트로
+      syncGamesV21();   // v206: 미니게임 마이 키친 미리보기도 로그아웃 계정 상태로
       guestGateApply();   // 로그아웃하면 게스트 체험이 이미 끝난 세션이라 게임을 다시 잠가요
       /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
@@ -1022,6 +1023,7 @@ async function onSignedIn(user) {
   state.user = user;
   if (window.MK) window.MK.setUser(user);
   if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그인 즉시 게이트를 걷고 전체 노트로
+  syncGamesV21();   // v206: 미니게임 마이 키친 미리보기도 로그인 계정 상태로
   guestGateApply();   // 비로그인 체험 게이트에 막혀 있었다면 로그인 즉시 풀어요
   state.recipes = [];
   state.rankingReady = false;
@@ -1225,6 +1227,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-qna', name === 'qna');
   /* v205: 보관기간은 V2.1 에디토리얼 껍질(슬림 헤더 + 밑줄 3탭 + 엽서 배너 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-storage', name === 'storage');
+  /* v206: 미니게임은 V2.1 에디토리얼 껍질(슬림 헤더 + 마이 키친 미리보기 카드 + 미니게임 인덱스 + 고정 4탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-games', name === 'games');
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -1250,6 +1254,7 @@ function showScreen(name, detailId) {
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
   if (name === 'mykitchen' && window.MK) window.MK.enter();
+  if (name === 'games') renderGamesV21();   // v206: 미니게임 V2.1 — 마이 키친 미리보기 카드를 저장 상태로 다시 채워요
   if (name === 'fridge') { renderFridge(); if (window.MK) window.MK.renderBanner(); }
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
   if (name === 'admin') { renderAdmin(); adminEnter(); }
@@ -2689,6 +2694,74 @@ async function renderStorage() {
   }
 }
 
+/* ---------- 렌더: 미니게임 — v206 V2.1 에디토리얼 (승인 시안 02_games_B_mykitchen_card_v21.png) ---------- */
+/* 상단 마이 키친 엽서 미리보기 카드: mykitchen.js 가 저장한 실제 상태(배경·옷·머리·표정·자세·위치·보유 포인트)를 그대로 바인딩해요.
+   · 상태는 MK._debug.state()/wallet()/catalog() 읽기 전용으로만 읽고, 아무것도 바꾸지 않아요.
+   · mykitchen.js 의 avaLayers 와 같은 규칙(기본 기저귀=base_<pose> · 오리 우주복=머리 __duck_<pose>)으로 3겹을 고르고,
+     기본값은 mykitchen.js 의 DEFAULT_EQUIPPED / DEFAULT_POS / FIRST_BALANCE 와 같아요. */
+const GAMES_MK_DEFAULT = {
+  equipped: { bg: 'bg_greenhouse', outfit: 'outfit_10_ivory_knit_set', hair: 'hair_00_basic_short', face: 'face_01_smile' },
+  pose: 'stand', pos: { x: 29.89, y: 43.20 }, balance: 1240
+};
+function gamesMkCatalogMap() {
+  const map = {};
+  try {
+    const cat = (window.MK && window.MK._debug && window.MK._debug.catalog()) || [];
+    cat.forEach(function (it) { if (it && it.id) map[it.id] = it; });
+  } catch (e) { /* 확인용 읽기가 없으면 기본값으로 */ }
+  return map;
+}
+function renderGamesV21() {
+  const root = document.getElementById('games-v21');
+  if (!root) return;
+  let st = null, wl = null;
+  try {
+    if (window.MK && window.MK._debug) { st = window.MK._debug.state(); wl = window.MK._debug.wallet(); }
+  } catch (e) { st = null; wl = null; }
+  const eq = Object.assign({}, GAMES_MK_DEFAULT.equipped, (st && st.equipped) || {});
+  const pose = st && st.pose === 'sit' ? 'sit' : 'stand';
+  const px = st && st.pos && Number.isFinite(Number(st.pos.x)) ? Number(st.pos.x) : GAMES_MK_DEFAULT.pos.x;
+  const py = st && st.pos && Number.isFinite(Number(st.pos.y)) ? Number(st.pos.y) : GAMES_MK_DEFAULT.pos.y;
+  const balance = wl && Number.isFinite(Number(wl.balance)) ? Number(wl.balance) : GAMES_MK_DEFAULT.balance;
+  const cat = gamesMkCatalogMap();
+  const labelOf = function (id, fallback) { const it = cat[id]; return (it && (it.short || it.name)) || fallback; };
+
+  /* 배경(주방) — equipped.bg → assets/mykitchen/bg/<id>.webp */
+  const bgEl = document.getElementById('v21g-mk-bg');
+  if (bgEl) {
+    const src = appAsset('assets/mykitchen/bg/' + eq.bg + '.webp');
+    if (bgEl.getAttribute('src') !== src) bgEl.setAttribute('src', src);
+    bgEl.alt = labelOf(eq.bg, '허브 주방') + ' 배경';
+  }
+  /* 아바타 3겹 (몸 → 머리 → 표정) */
+  const isBase = eq.outfit === 'outfit_base';
+  const isDuck = eq.outfit === 'outfit_02_duck_romper';
+  const layers = {
+    body: appAsset('assets/mykitchen/parts/' + (isBase ? 'base_' + pose : eq.outfit + '_' + pose) + '.webp'),
+    hair: appAsset('assets/mykitchen/parts/' + (isDuck ? eq.hair + '__duck_' + pose : eq.hair) + '.webp'),
+    face: appAsset('assets/mykitchen/parts/' + eq.face + '.webp')
+  };
+  const ava = document.getElementById('v21g-mk-ava');
+  if (ava) {
+    ava.style.left = px + '%';
+    ava.style.top = py + '%';
+    ava.classList.toggle('is-sit', pose === 'sit');
+    ava.querySelectorAll('[data-layer]').forEach(function (img) {
+      const src = layers[img.getAttribute('data-layer')];
+      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
+  }
+  /* 오른쪽 상단 배경 이름 · 하단 캡션(실제 장착 아이템 이름) · 보유 포인트 */
+  const roomEl = document.getElementById('v21g-mk-room');
+  if (roomEl) roomEl.textContent = labelOf(eq.bg, '허브 주방');
+  const capEl = document.getElementById('v21g-mk-cap');
+  if (capEl) capEl.textContent = '지금 꾸민 아기 · ' + labelOf(eq.outfit, '니트 세트') + ' · ' + labelOf(eq.hair, '기본 숏 헤어') + ' · ' + labelOf(eq.face, '순한 미소');
+  const ptsEl = document.getElementById('v21g-mk-points');
+  if (ptsEl) ptsEl.textContent = Math.round(balance).toLocaleString('ko-KR');
+}
+/* 로그인·로그아웃으로 계정 상태가 바뀔 때, 미니게임 화면이 열려 있으면 미리보기도 다시 그려요. */
+function syncGamesV21() { if (state.screen === 'games') renderGamesV21(); }
+
 /* ---------- 냉장고 동작 (로그인 계정에 저장) ---------- */
 async function addStock(name) {
   name = (name || '').trim();
@@ -3751,7 +3824,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21s-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21s-menu-btn, #v21g-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3761,7 +3834,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21s-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21s-menu-btn, #v21g-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -4221,6 +4294,21 @@ function bind() {
       renderStorageListV21();
       try { sInput.blur(); } catch (err) {}
     });
+  }
+  /* v206: V2.1 미니게임 헤더·마이 키친 미리보기 카드 동선 (← 홈 · 검색 · 메뉴 · 내 주방 꾸미기 → 마이키친 1탭 직행) */
+  const gamesV21 = document.getElementById('games-v21');
+  if (gamesV21) {
+    const gHome = document.getElementById('v21g-home-btn');
+    if (gHome) gHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    const gSearch = document.getElementById('v21g-search-btn');
+    if (gSearch) gSearch.addEventListener('click', nxSearchToRecipes);
+    const gMenu = document.getElementById('v21g-menu-btn');
+    if (gMenu) gMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+    const gMk = document.getElementById('v21g-mk-go');
+    if (gMk) gMk.addEventListener('click', () => { if (state.screen !== 'mykitchen') showScreen('mykitchen'); });
   }
   const detailShareBtn = document.getElementById('detail-share');
   if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);
@@ -5163,6 +5251,7 @@ function resetSignedOutState() {
   state.fridge = [];
   if (window.MK) window.MK.setUser(null);
   if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그아웃 즉시 비로그인 게이트로
+  syncGamesV21();   // v206: 미니게임 마이 키친 미리보기도 로그아웃 계정 상태로
   resetFavorites();
   fbResetState();
   resetRecoveryState();

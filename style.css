@@ -6030,3 +6030,153 @@ body.v21-storage #screen-storage { padding: 0; max-width: none; }
   #screen-storage .v21s-ichev { grid-column: 2; grid-row: 1; }
   #screen-storage .v21s-idetail { padding-right: 6px; }
 }
+
+/* ══════════ v206: V2.1 미니게임 (승인 시안 02_games_B_mykitchen_card_v21.png · games_B_mykitchen_card_v21.html) ══════════
+   · 모든 규칙을 body.v21-games(#screen-games) 아래로 좁혀 홈·레시피·냉장고·궁금해요·보관기간·마이 키친은 건드리지 않습니다.
+   · 홈/레시피/냉장고/궁금해요/보관기간 V2.1과 같은 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
+   · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 고정 4탭 바(.v21-tabbar) 공유 (미니게임 활성)
+   · 순검정·그림자·그라데이션·radius 4px 초과 0 · 본문 글자 최소 11.5px · 대비 6.5:1 이상 */
+body.v21-games { background-color: #EFE9DE; }
+body.v21-games #app { max-width: 560px; padding-bottom: 0; }
+body.v21-games .nx-head,
+body.v21-games .fbar,
+body.v21-games .tabbar { display: none; }
+body.v21-games #screen-games { padding: 0; max-width: none; }
+#screen-games [hidden] { display: none !important; }
+
+.v21g {
+  --v21-paper: #FAF6EE;
+  --v21-note: #FCF8F0;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh; /* 내용이 적어도 종이 바탕이 화면을 가득 채웁니다 */
+  background-color: var(--v21-paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--v21-ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 고정 4탭 바(61px + 안전영역) + 16px 여백 */
+  padding-bottom: 77px;
+  padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+.v21g .v21g-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21g .v21-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21g .v21-i [fill="currentColor"] { stroke: none; }
+.v21g img { display: block; }
+.v21g a { color: inherit; text-decoration: none; }
+.v21g button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ────────── 슬림 헤더 (84px · 레시피·냉장고·보관기간·궁금해요 V2.1과 동일) ────────── */
+#screen-games .v21g-head { padding: calc(11px + env(safe-area-inset-top, 0px)) 20px 12px; }
+#screen-games .v21g-head__util { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+#screen-games .v21g-back { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; font-size: 12.5px; line-height: 1.3; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-games .v21g-back .v21g-i { width: 14px; height: 14px; stroke-width: 1.5; }
+#screen-games .v21g-head__ics { display: inline-flex; align-items: center; gap: 13px; color: var(--v21-ink-soft); }
+#screen-games .v21g-head__ics .v21g-i { width: 19px; height: 19px; stroke-width: 1.35; }
+#screen-games .v21g-head__ics .v21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); background: none; border: 0; }
+#screen-games .v21g-head__title { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 7px; }
+#screen-games .v21g-head__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#screen-games .v21g-head__mark { height: 30px; width: auto; flex: none; }
+#screen-games .v21g-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 25px; line-height: 1.16; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-games .v21g-head__en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); padding-bottom: 4px; white-space: nowrap; }
+
+/* ────────── 상단 마이 키친 엽서 미리보기 카드 (B안 · #FCF8F0 노트 · 4:3 무대 · 아바타 39.11% 정사각) ────────── */
+#screen-games .v21g-mkc { margin: 11px 20px 0; padding: 12px 14px 11px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid #E2D6C4; border-radius: 2px; }
+#screen-games .v21g-mkc__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#screen-games .v21g-mkc__eyebrow { margin: 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .12em; color: var(--v21-accent-ink); }
+#screen-games .v21g-mkc__room { font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.01em; white-space: nowrap; }
+#screen-games .v21g-mkc__title { margin: 2px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 26px; line-height: 1.22; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-games .v21g-mkc__sub { margin: 1px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-games .v21g-stagewrap { position: relative; margin-top: 15px; border: 1px solid #D9CBB9; border-radius: 1px; background: #FBF2E4; }
+#screen-games .v21g-stage { position: relative; overflow: hidden; aspect-ratio: 4 / 3; line-height: 0; }
+#screen-games .v21g-scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#screen-games .v21g-ava { position: absolute; left: 29.89%; top: 43.20%; width: 39.11%; aspect-ratio: 1 / 1; display: block; pointer-events: none; }
+#screen-games .v21g-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+#screen-games .v21g-ava.is-sit .v21g-hair, #screen-games .v21g-ava.is-sit .v21g-face { transform: translateY(18.62%); }
+#screen-games .v21g-mkc__cap { margin: 7px 0 0; text-align: center; font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--v21-muted); }
+#screen-games .v21g-mkc__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #EADFCD; }
+#screen-games .v21g-mkc__go { padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .55); border-radius: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.01em; white-space: nowrap; }
+#screen-games .v21g-mkc__go .arr { font-family: "Jost", sans-serif; font-weight: 400; margin-left: 2px; }
+#screen-games .v21g-mkc__pts { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.005em; white-space: nowrap; }
+#screen-games .v21g-mkc__pts svg { width: 13px; height: 13px; flex: none; display: block; }
+#screen-games .v21g-mkc__pts b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-ink); letter-spacing: -.01em; }
+
+/* ────────── 공통 섹션 헤더 ────────── */
+#screen-games .v21g-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--v21-line); }
+#screen-games .v21g-sechead h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-games .v21g-sechead h2 small { margin-left: 4px; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: -.01em; color: var(--v21-muted); }
+#screen-games .v21g-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); white-space: nowrap; }
+
+/* ────────── 인덱스 머리 + 안내문 ────────── */
+#screen-games .v21g-idxsec { margin: 15px 20px 0; }
+#screen-games .v21g-idxnote { margin: 8px 20px 0; font-size: 11.5px; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* ────────── 6종 미니게임 에디토리얼 인덱스 (01~06 Cormorant 이탤릭 · 실제 bms-ico-* 32px · 시작하기 →) ────────── */
+#screen-games .v21g-index { margin: 9px 20px 0; }
+#screen-games .v21g-list { list-style: none; margin: 0; padding: 0; }
+#screen-games .v21g-row { border-top: 1px solid var(--v21-line); }
+#screen-games .v21g-row:last-child { border-bottom: 1px solid var(--v21-line); }
+#screen-games .v21g-btn { display: grid; grid-template-columns: 24px 32px minmax(0, 1fr); column-gap: 9px; align-items: start; width: 100%; padding: 10px 0 11px; background: none; border: 0; border-radius: 0; text-align: left; color: inherit; }
+#screen-games .v21g-no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.25; color: var(--v21-accent-ink); padding-top: 1px; }
+#screen-games .v21g-ico { display: block; width: 32px; height: 32px; }
+#screen-games .v21g-tx { min-width: 0; }
+#screen-games .v21g-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#screen-games .v21g-name { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15.5px; line-height: 1.32; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-games .v21g-go { flex: none; font-size: 12px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.01em; white-space: nowrap; }
+#screen-games .v21g-go .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
+#screen-games .v21g-desc { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.58; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+
+/* ────────── #F2EAE0 놀이 기록 · 포인트 안내 띠 (마이페이지 카드 문구 그대로) ────────── */
+#screen-games .v21g-band { margin-top: 16px; padding: 12px 20px 13px; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; }
+#screen-games .v21g-band .v21g-sechead { padding-bottom: 6px; border-bottom-color: #DDCFBC; }
+#screen-games .v21g-band .v21g-sechead h2 { font-size: 17px; }
+#screen-games .v21g-blead { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-games .v21g-blead b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-games .v21g-blist { list-style: none; margin: 5px 0 0; padding: 0; }
+#screen-games .v21g-blist li { position: relative; padding: 4px 0 4px 11px; font-size: 12px; line-height: 1.62; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-games .v21g-blist li::before { content: ""; position: absolute; left: 0; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: var(--v21-accent); }
+
+/* ────────── 풋터 ────────── */
+#screen-games .v21g-foot { padding: 16px 20px 12px; }
+
+/* ────────── 고정 4탭 바 (공유 .v21-tabbar 모양 — 미니게임 활성) ────────── */
+#screen-games .v21-tabbar .nx-tab { position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 2px 0; background: none; border: 0; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3; color: var(--v21-muted); }
+#screen-games .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+#screen-games .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+#screen-games .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+#screen-games .v21-tabbar .nx-tab.is-active::after { content: ""; display: block; position: static; transform: none; width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent); }
+
+/* v201 캐럿·선택 방지를 미니게임 V2.1 크롬에도 적용 (안내문·띠 본문 선택은 아래에서 보호) */
+.v21g-head, .v21g-head *, .v21g-mkc, .v21g-mkc *,
+.v21g-idxsec, .v21g-idxsec *, .v21g-btn, .v21g-btn *,
+.v21g-band .v21g-sechead, .v21g-band .v21g-sechead *, .v21g-blead, .v21g-blead *,
+.v21g-foot, .v21g-foot * {
+  -webkit-user-select: none; user-select: none;
+}
+.v21g-idxnote, .v21g-idxnote *, .v21g-blist, .v21g-blist * {
+  -webkit-user-select: text; user-select: text; caret-color: auto;
+}
+
+/* 좁은 폰(320~359px): 여백을 줄여 마이 키친 카드·게임 인덱스가 한 화면에 들어오게 (다른 V2.1 화면과 같은 방식) */
+@media (max-width: 359px) {
+  body.v21-games .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+  #screen-games .v21g-head { padding-left: 14px; padding-right: 14px; }
+  #screen-games .v21g-head__h1 { font-size: 23px; }
+  #screen-games .v21g-mkc, #screen-games .v21g-idxsec, #screen-games .v21g-idxnote, #screen-games .v21g-index { margin-left: 14px; margin-right: 14px; }
+  #screen-games .v21g-band { padding-left: 14px; padding-right: 14px; }
+  #screen-games .v21g-foot { padding-left: 14px; padding-right: 14px; }
+  #screen-games .v21g-btn { grid-template-columns: 22px 32px minmax(0, 1fr); column-gap: 7px; }
+  #screen-games .v21g-mkc__cap { font-size: 11.5px; }
+}
