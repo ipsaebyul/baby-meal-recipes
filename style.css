@@ -4769,6 +4769,7 @@ body.v21-home .fbar { display: none; }
   --v21-accent-ink: #7E422C;
   --v21-dot: #6A5B4F;
   position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh; /* 결과가 적어도 종이 바탕이 화면을 가득 채웁니다 */
   background-color: var(--v21-paper);
   background-image: url("assets/home_v21/paper_a.webp");
   background-repeat: repeat;
@@ -5225,4 +5226,35 @@ body.v21-recipes #screen-detail { padding: 0; }
   #screen-detail #detail-body .ingredient-shop { margin-left: 14px; margin-right: 14px; }
   #screen-detail #detail-body .v21d-source, #screen-detail #detail-body .cookbox { margin-left: 14px; margin-right: 14px; }
   #screen-detail .v21d-backrow { margin-left: 14px; margin-right: 14px; }
+}
+
+/* ══════════ v201: PC 클릭 시 UI 크롬 캐럿(|)·선택 강조 방지 ══════════
+   · 사용자 추가 승인(12-27): 로고·헤더·그림·탭바·버튼·링크·배지 등 UI 크롬을 클릭해도 캐럿이 깜빡이지 않게.
+   · 입력창(input·textarea·contenteditable)과 레시피 본문(재료 목록·만드는 법·엄마의 메모)은 선택·복사 그대로. */
+body { caret-color: transparent; }
+input, textarea, select, [contenteditable="true"], [contenteditable=""] { caret-color: auto; }
+
+.nx-head, .nx-head *, .nx-drawer, .nx-drawer *, .fbar, .fbar *, .tabbar, .tabbar *,
+.v21-mast, .v21-mast *, .v21-hero, .v21-hero *, .v21-photo, .v21-tape, .v21-foot, .v21-foot *,
+.v21-note__pic, .v21-note__label, .v21-note__date, .v21-note__cat, .v21-note__go, .v21-note__cap,
+.v21-kicker, .v21-en, .v21-rank, .v21-thumb, .v21-toc, .v21-toc *,
+.v21r-head, .v21r-head *, .v21r-hero, .v21r-hero *, .v21r-cats, .v21r-cats *,
+.v21r-meta, .v21r-meta *, .v21r-pager, .v21r-pager *, .v21r-foot, .v21r-foot *, .v21r-extra, .v21r-extra *,
+.v21d-head, .v21d-head *, .v21d-note__pic, .v21d-note__head, .v21d-note__head *,
+.v21d-memo__head, .v21d-memo__head *, .v21d-checks, .v21d-checks *, .v21d-store, .v21d-store *,
+.v21d-sec__head, .v21d-sec__head *, .v21d-backrow, .v21d-backrow *,
+.badge, .chip, .btn, .pager-btn, .nx-tab, .game-card, .guide-card, .shortcut-card, .card-art, .detail-art,
+button, a, [role="button"], img, svg {
+  -webkit-user-select: none; user-select: none;
+}
+
+/* 입력창과 레시피 본문은 언제나 선택·복사할 수 있어요 */
+input, textarea, select, [contenteditable="true"], [contenteditable=""] {
+  -webkit-user-select: text; user-select: text;
+}
+#screen-detail .v21d-ing, #screen-detail .v21d-ing *,
+#screen-detail .v21d-steps, #screen-detail .v21d-steps *,
+#screen-detail .v21d-memo__hand, #screen-detail .v21d-memo__body,
+#screen-detail .v21d-source, #screen-detail .v21d-source * {
+  -webkit-user-select: text; user-select: text; caret-color: auto;
 }
