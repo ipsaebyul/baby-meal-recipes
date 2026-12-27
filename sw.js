@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v208-muse-quick-fixes';
+const CACHE = 'baby-meal-v209-audit-polish';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
   './about.html',
-  './style.css?v=208-muse-quick-fixes',
+  './style.css?v=209-audit-polish',
   './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
@@ -39,8 +39,8 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=208-muse-quick-fixes',
-  './mykitchen.js?v=191-spa-path-fix',
+  './app.js?v=209-audit-polish',
+  './mykitchen.js?v=209-audit-polish',
   './update.js?v=1',
   './mamarun.js?v=6',
   './mamarun.css?v=3',

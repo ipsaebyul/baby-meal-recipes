@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=208-muse-quick-fixes">
+<link rel="stylesheet" href="style.css?v=209-audit-polish">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -257,7 +257,7 @@
           <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 9.4c3 0 5 2 4.6 4.8-.5 3.2-2.9 6.6-4.6 9.2-1.7-2.6-4.1-6-4.6-9.2-.4-2.8 1.6-4.8 4.6-4.8z"/><path d="M12 9.6c0-1.9.8-3.3 2.4-4.2M12 9.6c-.7-1.9-1.8-3-3.4-3.4"/></svg></span>보관기간
         </button>
         <button type="button" class="nx-drawer__item" data-nx-go="feedback">
-          <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.8" width="16.8" height="12.4" rx="2.6"/><path d="m4.8 8 7.2 5.2L19.2 8"/></svg></span>문의하기
+          <span class="nx-drawer__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.8" width="16.8" height="12.4" rx="2.6"/><path d="m4.8 8 7.2 5.2L19.2 8"/></svg></span>1:1 비공개 의견함
         </button>
       </nav>
     </div>
@@ -963,8 +963,8 @@
                 <span class="v21g-no" aria-hidden="true">06</span>
                 <svg class="v21g-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#bms-ico-battle"/></svg>
                 <span class="v21g-tx">
-                  <span class="v21g-top"><span class="v21g-name">쑥쑥배틀보글</span><span class="v21g-go">시작하기 <span class="arr" aria-hidden="true">→</span></span></span>
-                  <span class="v21g-desc">다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span>
+                  <span class="v21g-top"><span class="v21g-name">쑥쑥배틀보글</span><span class="v21g-go"><span class="v21g-go__t" id="v21g-battle-go">로그인 후 도전</span> <span class="arr" aria-hidden="true">→</span></span></span>
+                  <span class="v21g-desc"><span class="v21g-need" id="v21g-battle-need">로그인 필요</span> 다른 사람이 남긴 구슬 공격을 막고 한 턴 더 버텨 보세요</span>
                 </span>
               </button>
             </li>
@@ -1876,6 +1876,22 @@
     </div>
   </div>
 
+  <!-- v209: 기한 지난 동일 재료 교체 확인 모달 (냉장고 직접 추가 · 레시피 상세 「장 봤어요」 공용) -->
+  <div id="stock-replace-modal" class="modal del-modal" hidden>
+    <div class="modal-card del-card" role="alertdialog" aria-modal="true" aria-labelledby="srp-title" aria-describedby="srp-desc">
+      <button type="button" id="srp-close" class="modal-x" aria-label="닫기">×</button>
+      <span class="del-icon srp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 4.2 3.4 19h17.2L12 4.2z"/><path d="M12 9.8v4.4"/><circle cx="12" cy="16.6" r=".8" fill="currentColor" stroke="none"/></svg></span>
+      <h2 id="srp-title" class="modal-title">기한 지난 재료가 있어요</h2>
+      <p id="srp-desc" class="modal-desc">냉장고에 같은 이름의 기한 지난 재료가 있어요.<br>새로 산 재료로 교체할까요?</p>
+      <ul id="srp-list" class="del-list"></ul>
+      <p class="del-warn">교체하면 기존 재료의 기한을 <b>오늘 기준 새 기한</b>으로 바꿔요.<br>그대로 두면 기존 재료가 냉장고에 남아요.</p>
+      <div class="del-btns">
+        <button type="button" id="srp-cancel" class="btn btn-ghost">그대로 둘게요</button>
+        <button type="button" id="srp-confirm" class="btn btn-primary">새 재료로 교체</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 이런것도 있어요! 가이드 모달 (목록 + 단계별 안내) -->
   <div id="guide-modal" class="modal guide-modal" hidden>
     <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
@@ -2138,9 +2154,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v208-muse-quick-fixes" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v209-audit-polish" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=208-muse-quick-fixes"></script>
+<script src="mykitchen.js?v=209-audit-polish"></script>
+<script src="app.js?v=209-audit-polish"></script>
 </body>
 </html>

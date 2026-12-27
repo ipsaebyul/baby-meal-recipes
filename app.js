@@ -88,6 +88,7 @@ const state = {
   rankingReady: false,
   detailOrigin: 'recipes',
   detailId: null,
+  mkOrigin: 'fridge',        // v209: 마이 키친 복귀 목적지 (games | fridge)
   storage: null,           // 보관기간 데이터 (storage.json)
   user: null,              // 로그인한 계정 (없으면 null)
   fridge: [],              // 로그인한 계정의 냉장고 재료 이름
@@ -371,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=208-muse-quick-fixes'));
+  const res = await fetch(appAsset('storage.json?v=209-audit-polish'));
   state.storage = await res.json();
 }
 
@@ -555,7 +556,7 @@ function setAuthNote(text) {
 
 /* 열려 있는 오버레이(모달·시트·드로어·게임)가 있을 때만 body 스크롤을 잒급니다. */
 function syncBodyLock() {
-  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #tpw-confirm-modal, #temp-pw-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
+  const open = [...document.querySelectorAll('#auth-modal, #qna-modal, #guide-modal, #pw-modal, #reset-modal, #recovery-modal, #delete-modal, #kick-modal, #tpw-confirm-modal, #temp-pw-modal, #stock-replace-modal, #avatar-sheet, #install-sheet, #nx-drawer, #admin-sheet')]
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
@@ -1174,6 +1175,8 @@ function closeTopOverlay() {
   if (tpwConfirmModal && !tpwConfirmModal.hidden) { closeTempPwConfirm(); return true; }
   const kickModal = document.getElementById('kick-modal');
   if (kickModal && !kickModal.hidden) { closeKickModal(); return true; }
+  const stockReplaceModal = document.getElementById('stock-replace-modal');
+  if (stockReplaceModal && !stockReplaceModal.hidden) { closeStockReplaceModal(true); return true; }
   const deleteModal = document.getElementById('delete-modal');
   if (deleteModal && !deleteModal.hidden) { closeDeleteModal(); return true; }
   const adminSheet = document.getElementById('admin-sheet');
@@ -1242,6 +1245,8 @@ function showScreen(name, detailId) {
   }
   if (state.screen === 'admin' && name !== 'admin') closeAdminSheet(false);
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
+  /* v209: 마이 키친 복귀 경로 — 미니게임에서 들어왔으면 「← 미니게임」, 그 밖(냉장고 등)에서는 「← 냉장고」 */
+  if (name === 'mykitchen' && !navFromPop && state.screen !== 'mykitchen') state.mkOrigin = state.screen === 'games' ? 'games' : 'fridge';
   state.screen = name;
   state.detailId = detailId || null;
   document.body.classList.toggle('v21-home', name === HOME_SCREEN);
@@ -1279,13 +1284,25 @@ function showScreen(name, detailId) {
   if (name === HOME_SCREEN) renderHome();
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
-  if (name === 'mykitchen' && window.MK) window.MK.enter();
+  if (name === 'mykitchen') { updateMkBack(); if (window.MK) window.MK.enter(); }
   if (name === 'games') renderGamesV21();   // v206: 미니게임 V2.1 — 마이 키친 미리보기 카드를 저장 상태로 다시 채워요
   if (name === 'fridge') { renderFridge(); if (window.MK) window.MK.renderBanner(); }
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
   if (name === 'admin') { renderAdmin(); adminEnter(); }
   syncTopMenu(name);
   window.scrollTo(0, 0);
+}
+
+/* v209: 마이 키친 상단 뒤로가기 — 들어온 화면에 맞춰 라벨·목적지를 함께 바꿔요 (미니게임 ↔ 냉장고). */
+function mkBackScreen() { return state.mkOrigin === 'games' ? 'games' : 'fridge'; }
+window.mkBackScreen = mkBackScreen;
+function updateMkBack() {
+  const btn = document.getElementById('mk-back');
+  if (!btn) return;
+  const to = mkBackScreen();
+  const span = btn.querySelector('span');
+  if (span) span.textContent = to === 'games' ? '미니게임' : '냉장고';
+  btn.setAttribute('aria-label', to === 'games' ? '미니게임으로 돌아가기' : '우리집 냉장고로 돌아가기');
 }
 
 /* 첫 화면 인기·신규 레시피는 로그인 여부와 상관없이 보여 줍니다. */
@@ -2387,7 +2404,9 @@ function renderDetail() {
     return;
   }
   applyRecipeMeta(r);
-  const fridge = state.user ? fridgeNames() : [];
+  /* v209: 기한 지난 재고만 있어도 「부족한 재료·장 봤어요」 영역을 보여 주고, 교체 확인으로 이어요 (피에트로 nc-0dc0b4c4) */
+  const hasStock = !!(state.user && state.fridge.length > 0);
+  const fridge = hasStock ? fridgeNames() : [];
   const a = analyzeRecipe(r, fridge);
   const ingN = (r.ingredients || []).length;
   const stepN = (r.steps || []).length;
@@ -2395,7 +2414,7 @@ function renderDetail() {
 
   const ingredientsHtml = (r.ingredients || []).map(i => {
     /* 비로그인 게스트나 빈 냉장고일 때는 보유 여부를 알 수 없으니 '(없음)' 표시를 붙이지 않아요. */
-    const missing = fridge.length > 0 && !isFreeIngredient(i) && !fridge.some(s => matches(s, i.name));
+    const missing = hasStock && !isFreeIngredient(i) && !fridge.some(s => matches(s, i.name));
     const missTag = missing ? ' <em class="v21d-ing__miss">(없음)</em>' : '';
     return `<li class="v21d-ing__row${missing ? ' is-miss' : ''}">
         <button type="button" class="v21d-ing__btn" data-ing-check aria-pressed="false">
@@ -2411,7 +2430,7 @@ function renderDetail() {
   ).join('');
 
   let cookBox = '';
-  if (fridge.length > 0) {
+  if (hasStock) {
     if (a.makeable) {
       cookBox = `
         <div class="cookbox cookbox-ok">
@@ -2464,7 +2483,9 @@ function renderDetail() {
         <span class="v21d-en">INGREDIENTS</span>
       </div>
       <ul class="v21d-ing">${ingredientsHtml}</ul>
-      ${fridge.length > 0 ? '<p class="v21d-legend">표시가 없는 재료는 냉장고에 있어요.</p>' : ''}
+      ${hasStock ? (fridge.length > 0
+        ? '<p class="v21d-legend">표시가 없는 재료는 냉장고에 있어요.</p>'
+        : '<p class="v21d-legend">기한 지난 재료는 (없음)으로 표시했어요.「장 봤어요」로 새 재료를 채울 수 있어요.</p>') : ''}
     </section>
 
     <section class="v21d-sec" aria-labelledby="detail-steps-title">
@@ -2772,15 +2793,135 @@ function renderGamesV21() {
   if (capEl) capEl.textContent = '지금 꾸민 아기 · ' + labelOf(eq.outfit, '니트 세트') + ' · ' + labelOf(eq.hair, '기본 숏 헤어') + ' · ' + labelOf(eq.face, '순한 미소');
   const ptsEl = document.getElementById('v21g-mk-points');
   if (ptsEl) ptsEl.textContent = Math.round(balance).toLocaleString('ko-KR');
+  /* v209: 배틀보글 행에만 시작 전 로그인 표기 — 게스트에게만 보이고, 로그인하면 「시작하기」로 돌아와요 */
+  const battleNeed = document.getElementById('v21g-battle-need');
+  const battleGo = document.getElementById('v21g-battle-go');
+  if (battleNeed) battleNeed.hidden = !!state.user;
+  if (battleGo) battleGo.textContent = state.user ? '시작하기' : '로그인 후 도전';
 }
 /* 로그인·로그아웃으로 계정 상태가 바뀔 때, 미니게임 화면이 열려 있으면 미리보기도 다시 그려요. */
 function syncGamesV21() { if (state.screen === 'games') renderGamesV21(); }
 
 /* ---------- 냉장고 동작 (로그인 계정에 저장) ---------- */
+/* v209: 같은 이름 재고를 기한(지남/남음)으로 나눠 찾아요 (피에트로 nc-0dc0b4c4).
+   기한 지난 재고는 추천에서 빠지지만 냉장고에는 남아 있어요. 같은 이름을 새로 넣을 때는
+   자동 삭제·덮어쓰기 없이 「기한 지난 재료가 있어요 → 새로 산 재료로 교체할까요?」 확인을 거쳐요. */
+function stockRowsNamed(name) {
+  const key = norm(name);
+  return (state.fridge || []).filter(f => f && norm(f.name) === key);
+}
+function expiredStockRows(name) {
+  return stockRowsNamed(name).filter(f => { const d = daysLeft(f.expires_on); return d !== null && d < 0; });
+}
+function liveStockRows(name) {
+  return stockRowsNamed(name).filter(f => { const d = daysLeft(f.expires_on); return !(d !== null && d < 0); });
+}
+
+/* 교체 확인 모달 상태 */
+let stockReplaceState = null;   // { items: [{ oldName, expires_on }], onConfirm, onCancel, trigger, busy }
+
+function openStockReplaceModal(items, opts) {
+  const modal = document.getElementById('stock-replace-modal');
+  if (!modal || !items || !items.length) return;
+  stockReplaceState = Object.assign({ items, trigger: document.activeElement, busy: false }, opts || {});
+  const list = document.getElementById('srp-list');
+  if (list) {
+    list.innerHTML = items.map(it => {
+      const label = expiryLabel(it.expires_on) || '기한 지남';
+      return `<li><b>${escHtml(it.oldName)}</b> <em>${escHtml(label)}</em></li>`;
+    }).join('');
+  }
+  const confirm = document.getElementById('srp-confirm');
+  const cancel = document.getElementById('srp-cancel');
+  if (confirm) confirm.disabled = false;
+  if (cancel) cancel.disabled = false;
+  modal.hidden = false;
+  syncBodyLock();
+  if (cancel) { try { cancel.focus({ preventScroll: true }); } catch (e) { cancel.focus(); } }
+}
+function closeStockReplaceModal(cancel) {
+  const modal = document.getElementById('stock-replace-modal');
+  const st = stockReplaceState;
+  if (!modal || modal.hidden) return;
+  if (st && st.busy) return;
+  stockReplaceState = null;
+  modal.hidden = true;
+  syncBodyLock();
+  if (cancel && st && typeof st.onCancel === 'function') { try { st.onCancel(); } catch (e) {} }
+  const trigger = st && st.trigger;
+  if (trigger && typeof trigger.focus === 'function' && document.contains(trigger) && trigger.getClientRects().length) {
+    try { trigger.focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+async function confirmStockReplace() {
+  const modal = document.getElementById('stock-replace-modal');
+  const st = stockReplaceState;
+  if (!modal || modal.hidden || !st || st.busy) return;
+  st.busy = true;
+  const confirm = document.getElementById('srp-confirm');
+  const cancel = document.getElementById('srp-cancel');
+  if (confirm) confirm.disabled = true;
+  if (cancel) cancel.disabled = true;
+  let ok = false;
+  try { ok = (await (typeof st.onConfirm === 'function' ? st.onConfirm() : false)) !== false; } catch (e) { ok = false; }
+  st.busy = false;
+  if (confirm) confirm.disabled = false;
+  if (cancel) cancel.disabled = false;
+  closeStockReplaceModal(false);
+  return ok;
+}
+
+/* 실제 DB에서 한 줄의 기한을 새 기한으로 바꿔요. 정말 바뀌었는지는 호출 쪽에서 DB 재조회(loadFridgeFromDB)로 확인해요.
+   ① UPDATE 먼저 — RLS로 0행이면 ② 이미 허용된 DELETE → INSERT 순서로 교체. 둘 다 실패하면 false(성공 안내 금지). */
+async function replaceExpiredStockRow(oldName, newExp, oldExp) {
+  if (!state.user || !sb) return false;
+  const uid = state.user.id;
+  try {
+    const { data, error } = await sb.from('fridge_items')
+      .update({ expires_on: newExp })
+      .eq('user_id', uid).eq('name', oldName)
+      .select('name, expires_on');
+    if (!error && Array.isArray(data) && data.length > 0) return true;
+  } catch (e) { /* 아래 delete → insert 로 시도 */ }
+  try {
+    const del = await sb.from('fridge_items').delete().eq('user_id', uid).eq('name', oldName);
+    if (del.error) return false;
+    const ins = await sb.from('fridge_items').insert({ user_id: uid, name: oldName, expires_on: newExp });
+    if (!ins.error) return true;
+    /* 새로 넣지 못했으면 기존 행이라도 되돌려 둬요(원래 기한 그대로). */
+    try { await sb.from('fridge_items').insert({ user_id: uid, name: oldName, expires_on: oldExp || null }); } catch (e) {}
+    return false;
+  } catch (e) { return false; }
+}
+
+/* DB에서 다시 읽은 state.fridge 기준으로 해당 이름이 실제로 '쓸 수 있는' 재고가 되었는지 */
+function stockNowUsable(name) {
+  return (state.fridge || []).some(f => norm(f.name) === norm(name) && (() => { const d = daysLeft(f.expires_on); return d === null || d >= 0; })());
+}
+
 async function addStock(name) {
   name = (name || '').trim();
   if (!name || !state.user) return;
-  if (state.fridge.some(f => norm(f.name) === norm(name))) return;
+  /* v209: 이미 있는 재료 — 기한이 남아 있으면 그대로 안내만 해요(무응답 금지) */
+  if (liveStockRows(name).length) { toast('이미 냉장고에 있는 재료예요.'); return; }
+  const expired = expiredStockRows(name);
+  if (expired.length) {
+    openStockReplaceModal(expired.map(f => ({ oldName: f.name, expires_on: f.expires_on })), {
+      onConfirm: async () => {
+        const exp = expiryFor(name);
+        let wrote = true;
+        for (const f of expired) { if (!(await replaceExpiredStockRow(f.name, exp, f.expires_on))) wrote = false; }
+        await loadFridgeFromDB();          // 실제 DB 저장 결과를 다시 읽어 화면에 반영
+        renderFridge(); renderList();
+        if (state.screen === 'detail') renderDetail();
+        const ok = wrote && expired.every(f => stockNowUsable(f.name));
+        toast(ok ? '기한 지난 재료를 새 재료로 교체했어요.' : '재료를 교체하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return ok;
+      },
+      onCancel: () => { toast('기존 재료를 그대로 두었어요.'); },
+    });
+    return;
+  }
   const exp = expiryFor(name);
   const row = { user_id: state.user.id, name, expires_on: exp };
   const { error } = await sb.from('fridge_items')
@@ -2789,6 +2930,7 @@ async function addStock(name) {
   state.fridge.push({ name, expires_on: exp });
   renderFridge();
   renderList();
+  if (state.screen === 'detail') renderDetail();
 }
 
 async function removeStock(name) {
@@ -2848,13 +2990,43 @@ async function fillMissing(id) {
   /* v207: 부족 재료 판단도 추천·상세와 같은 공통 헬퍼(기한 지남 제외) 기준으로 */
   const a = analyzeRecipe(r, fridgeNames());
   if (a.missing.length === 0) return;
-  const rows = a.missing.map(i => ({ user_id: state.user.id, name: i.name, expires_on: expiryFor(i.name) }));
-  const { error } = await sb.from('fridge_items')
-    .upsert(rows, { onConflict: 'user_id,name', ignoreDuplicates: true });
-  if (error) { toast('재료를 채우지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
-  a.missing.forEach(i => state.fridge.push({ name: i.name, expires_on: expiryFor(i.name) }));
-  renderFridge(); renderList(); renderDetail();
-  toast('부족한 재료를 냉장고에 채웠어요.');
+  const fresh = [];
+  const expiredDups = [];
+  a.missing.forEach(i => {
+    const ex = expiredStockRows(i.name);
+    if (ex.length) ex.forEach(f => expiredDups.push({ oldName: f.name, expires_on: f.expires_on, ingName: i.name }));
+    else fresh.push(i);
+  });
+  if (expiredDups.length) {
+    /* v209: 기한 지난 동일 재료가 있으면 채우기 전에 확인 — 확인 없이는 DB에 쓰지 않아요 (피에트로 nc-0dc0b4c4) */
+    openStockReplaceModal(expiredDups.map(x => ({ oldName: x.oldName, expires_on: x.expires_on })), {
+      onConfirm: async () => writeFillMissing(r, fresh, expiredDups),
+      onCancel: () => { toast('기존 재료를 그대로 두었어요.'); },
+    });
+    return;
+  }
+  await writeFillMissing(r, a.missing, []);
+}
+
+async function writeFillMissing(r, fresh, expiredDups) {
+  let wrote = true;
+  if (fresh.length) {
+    const rows = fresh.map(i => ({ user_id: state.user.id, name: i.name, expires_on: expiryFor(i.name) }));
+    const { error } = await sb.from('fridge_items')
+      .upsert(rows, { onConflict: 'user_id,name', ignoreDuplicates: true });
+    if (error) wrote = false;
+  }
+  for (const ex of expiredDups) {
+    if (!(await replaceExpiredStockRow(ex.oldName, expiryFor(ex.ingName), ex.expires_on))) wrote = false;
+  }
+  await loadFridgeFromDB();                // 실제 DB 저장 결과를 다시 읽어 화면에 반영
+  renderFridge(); renderList();
+  if (state.screen === 'detail') renderDetail();
+  const a2 = analyzeRecipe(r, fridgeNames());
+  const allUsable = fresh.every(i => stockNowUsable(i.name)) && expiredDups.every(x => stockNowUsable(x.oldName));
+  const ok = wrote && a2.missing.length === 0 && allUsable;
+  toast(ok ? '부족한 재료를 냉장고에 채웠어요.' : '재료를 채우지 못했어요. 잠시 후 다시 시도해 주세요.');
+  return ok;
 }
 
 /* ---------- 이런것도 있어요! 안내서 ---------- */
@@ -3894,9 +4066,76 @@ function focusGameClose(rootId) {
   if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { /* 구형 브라우저 */ } }
 }
 
+/* ---------- v209: 게임 모달 키보드 접근성 (피에트로 nc-e2db6d37) ----------
+   게임 창(#gyeongdan·#mamarun·#sinsupang·#sinsumoa·#bobble)이 열려 있는 동안
+   ① 배경 화면·헤더·탭 바는 inert ② Tab/Shift+Tab 은 게임 창 안에서만 순환
+   ③ Esc·닫기 버튼·브라우저 뒤로가기로 닫히면 방금 누른 원래 게임 카드로 초점을 돌려보내요. */
+const GAME_FOCUS_KEEP = ['guest-gate', 'auth-modal', 'reset-modal', 'recovery-modal', 'nyam-update-notice'];
+const gameA11y = { rootId: null, card: null, observer: null };
+
+function gameBackgroundSiblings(root) {
+  const keep = new Set([root]);
+  GAME_FOCUS_KEEP.forEach(id => { const el = document.getElementById(id); if (el) keep.add(el); });
+  const out = [];
+  let node = root;
+  while (node && node.parentElement && node !== document.body) {
+    const parent = node.parentElement;
+    for (const sib of parent.children) {
+      if (sib === node || keep.has(sib)) continue;
+      out.push(sib);
+    }
+    node = parent;
+  }
+  return out;
+}
+function setGameBackgroundInert(rootId) {
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  gameBackgroundSiblings(root).forEach(el => {
+    if (el.hasAttribute('data-game-inert')) return;
+    el.setAttribute('data-game-inert', '1');
+    try { el.inert = true; } catch (e) { el.setAttribute('inert', ''); }
+  });
+}
+function clearGameBackgroundInert() {
+  document.querySelectorAll('[data-game-inert]').forEach(el => {
+    el.removeAttribute('data-game-inert');
+    try { el.inert = false; } catch (e) {}
+    el.removeAttribute('inert');
+  });
+}
+function endGameModal() {
+  if (!gameA11y.rootId) return;
+  if (gameA11y.observer) { try { gameA11y.observer.disconnect(); } catch (e) {} }
+  const card = gameA11y.card;
+  gameA11y.rootId = null; gameA11y.card = null; gameA11y.observer = null;
+  clearGameBackgroundInert();
+  if (card && typeof card.focus === 'function' && document.contains(card) && card.getClientRects().length) {
+    try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); }
+  }
+}
+function beginGameModal(rootId, card) {
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  if (gameA11y.rootId && gameA11y.rootId !== rootId) endGameModal();
+  if (!gameA11y.rootId) {
+    gameA11y.rootId = rootId;
+    gameA11y.card = card || null;
+  }
+  setGameBackgroundInert(rootId);
+  if (!gameA11y.observer && window.MutationObserver) {
+    gameA11y.observer = new MutationObserver(() => {
+      const r = document.getElementById(gameA11y.rootId || '');
+      if (!r || r.hidden) endGameModal();
+    });
+    gameA11y.observer.observe(root, { attributes: true, attributeFilter: ['hidden'] });
+  }
+}
+
 function openSsukssuk() {
   if (!window.YM_GYEONGDAN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
   window.YM_GYEONGDAN.open(spoonGameOptions('merge'));
+  beginGameModal('gyeongdan', document.querySelector('[data-game="ssukssuk"]'));
   focusGameClose('gyeongdan');
   guestGateKick();
 }
@@ -3920,6 +4159,7 @@ function openBobbleBattle() {
     };
   }
   window.YM_BOBBLE.open(options);
+  beginGameModal('bobble', document.querySelector('[data-game="ssukssukbattle"]'));
   focusGameClose('bobble');
   guestGateKick();
 }
@@ -4156,12 +4396,21 @@ function bind() {
     if (kickModalEl && !kickModalEl.hidden) { trapFocus(kickModalEl, e); return; }
     const deleteModalEl = document.getElementById('delete-modal');
     if (deleteModalEl && !deleteModalEl.hidden) { trapFocus(deleteModalEl, e); return; }
+    const stockReplaceEl = document.getElementById('stock-replace-modal');
+    if (stockReplaceEl && !stockReplaceEl.hidden) { trapFocus(stockReplaceEl, e); return; }
     const adminSheet = document.getElementById('admin-sheet');
     if (adminSheet && !adminSheet.hidden) { trapFocus(adminSheet, e); return; }
     const authModal = document.getElementById('auth-modal');
     if (authModal && !authModal.hidden) { trapFocus(authModal, e); return; }
     const qnaModalEl = document.getElementById('qna-modal');
     if (qnaModalEl && !qnaModalEl.hidden) { trapFocus(qnaModalEl, e); return; }
+    /* v209: 게임 모달이 열려 있으면 Tab 이 그 모달 안에서만 돌아요 (게스트 체험 게이트가 덮으면 그 안에서) */
+    if (gameA11y.rootId) {
+      const gateEl = document.getElementById('guest-gate');
+      const gameRootEl = document.getElementById(gameA11y.rootId);
+      if (gateEl && !gateEl.hidden) { trapFocus(gateEl.querySelector('.g-gate__card') || gateEl, e); return; }
+      if (gameRootEl && !gameRootEl.hidden) { trapFocus(gameRootEl, e); return; }
+    }
     const d = document.getElementById('nx-drawer');
     if (!d || d.hidden) return;
     const items = [...d.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled && b.getClientRects().length);
@@ -4255,7 +4504,14 @@ function bind() {
     const essayList = document.getElementById('qna-essay-list');
     if (essayList) essayList.addEventListener('click', e => {
       const fold = e.target.closest('[data-qna-fold]');
-      if (fold) { closeQnaEssayItem(fold.closest('.v21q-essay')); return; }
+      if (fold) {
+        /* v209: 인라인 「접기 ↑」를 누르면 포커스가 BODY로 튀지 않고 그 글 머리 버튼으로 돌아와요 (피에트로 nc-0dc0b4c4) */
+        const item = fold.closest('.v21q-essay');
+        closeQnaEssayItem(item);
+        const headEl = item && item.querySelector('.v21q-ehead');
+        if (headEl) { try { headEl.focus({ preventScroll: true }); } catch (err) { headEl.focus(); } }
+        return;
+      }
       const more = e.target.closest('[data-qna-open]');
       if (more) { openQna(more.dataset.qnaOpen); return; }
       const head = e.target.closest('[data-qna-essay-head]');
@@ -4366,6 +4622,7 @@ function bind() {
   if (mamarunCard) mamarunCard.addEventListener('click', () => {
     if (!window.YM_MAMARUN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_MAMARUN.open({ onToast: toast });
+    beginGameModal('mamarun', mamarunCard);
     focusGameClose('mamarun');
     guestGateKick();
   });
@@ -4375,6 +4632,7 @@ function bind() {
   if (pangCard) pangCard.addEventListener('click', () => {
     if (!window.YM_SINSUPANG) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_SINSUPANG.open(spoonGameOptions('pang'));
+    beginGameModal('sinsupang', pangCard);
     focusGameClose('sinsupang');
     guestGateKick();
   });
@@ -4382,6 +4640,7 @@ function bind() {
   if (moaCard) moaCard.addEventListener('click', () => {
     if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_SINSUMOA.open(spoonGameOptions('bangbang'));
+    beginGameModal('sinsumoa', moaCard);
     focusGameClose('sinsumoa');
     guestGateKick();
   });
@@ -4391,6 +4650,7 @@ function bind() {
   if (bobbleCard) bobbleCard.addEventListener('click', () => {
     if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
     window.YM_BOBBLE.open(spoonGameOptions('bobble'));
+    beginGameModal('bobble', bobbleCard);
     focusGameClose('bobble');
     guestGateKick();
   });
@@ -4485,14 +4745,23 @@ function bind() {
     fridgeAddForm.addEventListener('submit', e => {
       e.preventDefault();
       if (!input || !String(input.value || '').trim()) { if (input) input.focus(); return; }
-      addStock(input.value); input.value = ''; input.focus();
+      const v = input.value;
+      input.value = '';
+      addStock(v);
+      /* v209: 교체 확인 모달이 열렸으면 모달의 「그대로 둘게요」로 초점을 옮겨요 */
+      const srpOpen = document.getElementById('stock-replace-modal') && !document.getElementById('stock-replace-modal').hidden;
+      if (input && !srpOpen) input.focus();
     });
   } else if (input) {
     document.getElementById('fridge-add-btn').addEventListener('click', () => {
-      addStock(input.value); input.value = ''; input.focus();
+      const v = input.value;
+      input.value = '';
+      addStock(v);
+      const srpOpen = document.getElementById('stock-replace-modal') && !document.getElementById('stock-replace-modal').hidden;
+      if (!srpOpen) input.focus();
     });
     input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { addStock(input.value); input.value = ''; }
+      if (e.key === 'Enter') { const v = input.value; input.value = ''; addStock(v); }
     });
   }
 
@@ -4654,6 +4923,17 @@ function bind() {
     if (e.target.id === 'recovery-modal') closeRecoveryCard(true);
   });
   document.getElementById('recovery-copy').addEventListener('click', copyRecoveryCode);
+  /* v209: 기한 지난 동일 재료 교체 확인 모달 — 확인을 누를 때만 DB에 써요 */
+  const srpModal = document.getElementById('stock-replace-modal');
+  if (srpModal) {
+    const srpConfirm = document.getElementById('srp-confirm');
+    const srpCancel = document.getElementById('srp-cancel');
+    const srpClose = document.getElementById('srp-close');
+    if (srpConfirm) srpConfirm.addEventListener('click', confirmStockReplace);
+    if (srpCancel) srpCancel.addEventListener('click', () => closeStockReplaceModal(true));
+    if (srpClose) srpClose.addEventListener('click', () => closeStockReplaceModal(true));
+    srpModal.addEventListener('click', e => { if (e.target.id === 'stock-replace-modal') closeStockReplaceModal(true); });
+  }
 }
 
 /* ---------- 마이페이지 ---------- */
@@ -7653,7 +7933,7 @@ function logSiteVisit() {
    - 점수·합계·등급·평균 비교는 화면 어디에도 두지 않아요. */
 (function () {
   'use strict';
-  var OBS_DATA = {"bands":[{"id":"b4","label":"4~6개월","guide":"4~6개월 · 2차 영유아건강검진을 받아요. 이 시기에는 K-DST를 하지 않고 키·몸무게·머리둘레와 영양·수면·안전 교육을 받아요. K-DST는 9~12개월(3차 검진)부터 시작돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"엎드려 놓으면 고개를 들어요","d":"엎드린 자세에서 고개를 들어 올리는 건 목·등 근육이 자라고 있다는 첫 신호예요.","p":"깨어 있을 때 보호자 배나 단단한 바닥에 엎드려 놀게 하고, 얼굴을 마주 보며 이름을 불러 주세요."},{"t":"손을 짚고 잠깐 앉아 있어요","d":"손으로 바닥을 짚고 몸을 세우는 연습은 앉기와 균형의 출발점이에요.","p":"베개나 보호자 무릎에 기대 앉게 두고, 앞에 장난감을 두어 손을 짚을 수 있게 해 주세요."},{"t":"뒤집기를 시도해요","d":"뒤집기는 목·등·허리 근육이 몸을 대각선으로 돌리는 첫 큰 운동이에요.","p":"양옆으로 아이가 좋아하는 장난감을 두고, 손이 조금 닿을 듯 말 듯한 곳에 두어 몸을 돌리게 해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"딸랑이를 쥐고 흔들어요","d":"손에 힘을 주고 쥐는 ‘쥐기’가 자리 잡고 있다는 신호예요. 소리와 함께 손과 귀가 함께 자라요.","p":"가볍고 잡기 쉬운 딸랑이를 손가락 사이로 쥐여 주고, 흔들면 소리가 난다는 걸 함께 즐겨 주세요."},{"t":"손에 잡힌 걸 입으로 가져가요","d":"입으로 가져가는 건 손과 입을 함께 쓰며 세상을 알아 가는 방법이에요.","p":"손에 들어갈 수 있는 크기의 안전한 장난감을 깨끗이 씻어 주고, 삼킬 수 있는 작은 물건은 치워 주세요."},{"t":"두 손을 모아요","d":"양손을 가운데로 모으는 건 몸이 한가운데를 향해 움직이기 시작했다는 신호예요.","p":"아이 손에 꼭 맞는 장난감을 두 손으로 만질 수 있게 가운데에 쥐여 주세요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"소리 나는 곳을 쳐다봐요","d":"귀와 눈이 함께 일하는 ‘소리-시선 연결’이 자라는 신호예요.","p":"시야 밖에서 다정하게 이름을 불러 보고, 아이가 고개를 돌리면 활짝 웃어 주세요."},{"t":"움직이는 장난감을 눈으로 따라가요","d":"눈으로 움직임을 따라가는 건 시선과 뇌가 함께 자라고 있다는 신호예요.","p":"얼굴 앞 30cm 정도에서 장난감을 천천히 좌우로 움직이며, 아이 눈이 따라오는지 살펴보세요."},{"t":"거울 속 얼굴을 보고 좋아해요","d":"거울 속 얼굴을 보며 좋아하는 건 ‘사람 얼굴’에 관심이 커지고 있다는 신호예요.","p":"아기용 깨지지 않는 거울 앞에 세우고 “누구지?” 하고 다정하게 말을 걸어 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"“아”, “우” 같은 소리를 내요","d":"“아”, “우” 같은 옹알이는 말의 재료를 연습하는 첫 소리예요.","p":"아이와 눈을 맞추고 “아~”, “우~” 하고 길게 소리 내어 주세요."},{"t":"어르면 소리로 대답해요","d":"주고받는 대화의 첫걸음이에요.","p":"아이가 내는 소리를 한 번 따라 해 주고, 아이가 대답할 때까지 잠깐 기다려 주세요."},{"t":"소리 내어 웃어요","d":"소리 내어 웃는 건 기쁨을 함께 나누는 사회적 웃음이 자라고 있다는 신호예요.","p":"까꿍이나 살살 간지럼처럼 반복해서 아이가 웃는 놀이를 찾아 자주 해 주세요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"눈을 맞추고 웃어요","d":"눈을 맞추고 웃는 건 사람과 관계를 맺는 힘이 자라고 있다는 신호예요.","p":"아이 얼굴 가까이에서 눈을 맞추고, 웃어 주면 활짝 응답해 주세요."},{"t":"안아 주려 하면 팔을 벌려요","d":"안아 주려 할 때 팔을 벌리는 건 기대와 애착이 자라고 있다는 신호예요.","p":"안아 올리기 전에 “안아 줄게~” 하고 먼저 말을 걸고 잠깐 기다려 주세요."}]},{"id":"self","name":"식사·돌봄 관찰","icon":"self","items":[{"t":"이유식 숟가락을 입에 대면 받아먹어요","d":"이유식 시작을 살피는 첫 신호예요. 혀가 숟가락을 자꾸 밀어내면 아직 조금 이른 거예요.","p":"하루 한 숟갈부터, 아이 표정을 살피며 천천히 늘려요."},{"t":"배고프면 소리나 몸짓으로 알려요","d":"배고픔을 소리나 몸짓으로 알리는 건 엄마 아빠와 소통하는 첫 표현이에요.","p":"배고픔·배부름 신호를 살펴보고, 신호에 맞춰 천천히 응답해 주세요."},{"t":"손을 입으로 가져가요","d":"손을 입으로 가져가는 건 입 주변 감각을 살피고 스스로를 달래는 모습이에요.","p":"손을 자주 씻어 주고, 입에 넣어도 안전한 치발기를 함께 쥐여 주세요."}]}],"pairs":[{"wait":"뒤집기와 앉기는 아이마다 시작 시기가 달라요. 몸을 양옆으로 돌리고, 배로 엎드려 고개를 들고, 손을 짚고 앉으려는 시도가 보인다면 아이만의 속도로 준비 중일 수 있어요.","look":"6개월이 지나도 목을 잘 가누지 못하거나, 손을 짚고 앉기 어려워하고, 몸을 거의 움직이지 않을 때 한 번 함께 살펴봐요."},{"wait":"옹알이가 적어도 눈을 맞추고 웃고, 소리 나는 쪽을 쳐다보고, 어르면 소리로 답한다면 말의 씨앗이 자라고 있어요.","look":"소리 나는 쪽을 잘 쳐다보지 않거나, 눈을 맞추기 어렵거나, 웃음·옹알이가 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“운동이 빠르면 말이 늦다”","fact":"연구에서는 대근육·소근육 발달과 언어 발달이 서로 떨어져 있기보다 함께 자라는 쪽으로 보고돼요.","nyam":"‘걸음이 빠르니 말은 나중에’ 같은 안심 대사는 쓰지 않아요. 영역은 각각 따로 살펴봐요."},{"q":"“쌍둥이라서, 두 언어라서, 둘째라서 말이 늦다”","fact":"국내 전문의는 이 민간 이야기들을 말 트임의 원인으로 보지 않아요. 미숙아·청력 문제·반복 중이염·가족력·구개열 등이 상담 때 함께 여쭤보는 요인이에요.","nyam":"원인을 추측하는 문구는 넣지 않아요. 걱정되는 점은 검진 때 질문으로 정리해 드려요."}],"meals":["철분이 부족해지기 쉬운 때예요. 철분이 풍부한 이유식을 챙기고, 철분제는 소아청소년과 선생님과 상의해요.","첫 이유식은 부드럽게 으깬 한 가지 재료부터 한 숟갈씩 시작해요.","이유식과 함께 모유 수유는 24개월까지 이어 갈 수 있어요.","유축 모유는 상온에서 4시간 안에 먹여요.","잠은 등을 대고 바로 눕혀 재우고, 깨어 있을 때는 엎드려 놀게 해 주세요.","만 2세 전에는 영상·스마트폰 노출을 줄여요."],"plays":{"items":[{"name":"거울 놀이","desc":"아기용 깨지지 않는 거울을 세우고 “누구지?” 하고 말해요","tag":"사회성·인지","icon":"mirror"},{"name":"배 위 엎드려 놀기","desc":"보호자 배에 엎드려 고개를 들어 봐요","tag":"목·등 대근육","icon":"tummy"},{"name":"손뼉 노래","desc":"“짝짜꿍” 노래 부르며 손뼉을 보여 줘요","tag":"언어·사회성","icon":"clap"},{"name":"통 두드리기","desc":"빈 통을 두드려 “쿵쿵” 소리를 들려줘요","tag":"소근육·인지","icon":"drum"}],"safety":"엎드려 놀 땐 곁에서 보고, 잠은 등을 대고 재워요. 소파·침대 위에 혼자 두지 않아요. 작은 소품은 치워요.","between":null}},{"id":"b9","label":"9~12개월","guide":"9~12개월 · 3차 영유아건강검진(생후 9~12개월)에서 K-DST를 처음 받아요. 이유식 3회, 컵 사용, 구강·양치 상담도 함께 받아요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"기어서 원하는 곳으로 가요","d":"기기는 팔과 다리를 번갈아 쓰며 몸 전체를 움직이는 큰 운동이에요.","p":"좋아하는 장난감을 조금 멀리 두고, 기어서 가져오는 놀이를 함께해요."},{"t":"가구를 잡고 일어서요","d":"서기와 걷기는 잡고 서기 → 잡고 옆으로 걷기 → 잠깐 혼자 서기 → 첫걸음 순서로 자라요.","p":"낮은 식탁이나 소파 옆에 서게 두고, 아이가 잡을 것을 충분히 주세요."},{"t":"잡고 옆으로 걸어요","d":"가구를 잡고 옆으로 발을 옮기는 건 다리와 균형이 함께 자라는 모습이에요.","p":"소파나 낮은 식탁을 따라 아이가 좋아하는 장난감을 조금 앞에 두며 옆으로 걸어 보게 해 주세요."},{"t":"잠깐 혼자 서요","d":"손을 떼고 잠깐 서는 건 균형 감각이 한 걸음 자랐다는 신호예요.","p":"양손을 잡아 주었다가 한 손만 잡고, 반짝 혼자 서는 순간을 함께 기뻐해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"엄지와 검지로 작은 과자를 집어요","d":"엄지와 검지로 집는 ‘집게 잡기’는 손 근육과 뇌가 함께 자라는 미세 운동이에요.","p":"식탁에서 작은 과자를 그릇에 조금 담아 손으로 집어 먹게 해 주세요."},{"t":"컵 손잡이를 잡아요","d":"손잡이를 잡고 컵을 들어 보는 건 손의 힘과 손목 조절이 자라는 신호예요.","p":"손잡이가 있는 아기용 컵에 물을 조금 담아 건네 주고, 함께 들어 보게 해 주세요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"숨긴 장난감을 찾아요","d":"보이지 않아도 ‘저기 있겠구나’ 하고 찾는 건 기억하고 생각하는 힘이 자라는 신호예요.","p":"손수건이나 컵 뒤에 장난감을 숨겼다가 “어디 갔지?” 하며 함께 찾아 봐요."},{"t":"상자에서 물건을 꺼내요","d":"넣고 빼는 놀이는 물건이 사라지고 다시 나타난다는 걸 배우는 놀이예요.","p":"상자에 장난감을 넣어 주고, 꺼낼 때마다 이름을 한 번씩 말해 주세요."},{"t":"버튼을 눌러 소리를 내요","d":"눌렀을 때 소리가 나는 걸 알아채는 건 ‘내가 한 일’과 ‘결과’를 잇는 생각이 자라는 신호예요.","p":"소리 나는 장난감의 버튼을 아이 손으로 함께 눌러 보고, 소리가 나면 같이 웃어 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"자음이 섞인 옹알이를 해요(“맘마”, “다다”)","d":"‘맘마’, ‘다다’처럼 자음이 섞인 옹알이는 말소리를 연습하는 단계예요.","p":"아이가 “맘마”라고 하면 “맘마! 맛있는 맘마!”처럼 한 번 더 이어 말해 주세요."},{"t":"이름을 부르면 쳐다봐요","d":"이름을 부르면 돌아보는 건 자신의 이름을 알아듣기 시작했다는 신호예요.","p":"아이의 시선 밖에서도 이름을 부드럽게 불러 보고, 돌아보면 활짝 웃어 주세요."},{"t":"“안 돼” 하면 잠깐 멈춰요","d":"‘안 돼’를 알아듣고 잠깐 멈추는 건 말의 뜻을 이해하기 시작했다는 신호예요.","p":"다칠 수 있는 행동을 할 때는 짧게 “안 돼” 하고, 안전한 곳으로 옮겨 주세요."},{"t":"원하는 걸 손가락으로 가리켜요","d":"가리키기는 “이거 신기해요, 같이 봐요”를 배우는 아주 중요한 몸짓이에요.","p":"아이가 가리킨 것을 꼭 따라 봐 주고, “공이구나!” 하고 이름을 한 번 붙여 주세요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"낯가림을 해요","d":"낯가림은 엄마 아빠와 다른 사람을 구분하는 애착이 자라는 증거예요.","p":"낯선 사람 앞에서 꼭 안아 주고, 그 사람이 먼저 다정하게 인사하게 해 주세요."},{"t":"까꿍·짝짜꿍을 따라 해요","d":"까꿍·짝짜꿍을 따라 하는 건 보고 배우는 힘과 함께 노는 즐거움이 자라는 신호예요.","p":"손수건으로 얼굴을 가렸다가 “까꿍!” 하고 보여 주며 반복해서 놀아 주세요."}]},{"id":"self","name":"식사·돌봄 관찰","icon":"self","items":[{"t":"손으로 과자를 집어 먹어요","d":"손으로 집어 먹는 건 스스로 먹기로 가는 첫걸음이에요.","p":"손에 쥐기 쉬운 크기로 잘라 아기 식탁 위에 올려 주고, 곁에서 지켜봐 주세요."},{"t":"손잡이 컵을 잡고 마시려 해요","d":"컵으로 마시려는 시도는 빨기에서 마시기로 넘어가는 연습이에요.","p":"손잡이 컵에 물을 조금 담아 주고, 조금 쏟아도 괜찮은 자리에서 연습해요."},{"t":"숟가락을 잡으려 해요","d":"숟가락에 관심을 보이는 건 스스로 먹고 싶다는 마음이 자라고 있다는 신호예요.","p":"아이 손에 숟가락을 하나 더 쥐여 주고, 어른이 떠 먹이는 숟가락과 번갈아 사용해요."}]}],"pairs":[{"wait":"기어 다니기와 잡고 서기는 아이마다 속도가 달라요. 기어서 이동하고, 가구를 잡고 일어서고, 옆으로 발을 옮기는 모습이 보인다면 걷기를 향해 준비 중이에요.","look":"12개월이 지나도 기지 못하거나, 가구를 잡고 일어서기 어렵거나, 다리에 힘이 없어 보일 때 한 번 함께 살펴봐요."},{"wait":"옹알이가 아직 짧아도, 이름을 부르면 쳐다보고, 가리키고, 까꿍을 좋아한다면 말과 관계의 씨앗이 자라고 있어요.","look":"이름을 불러도 대부분 쳐다보지 않거나, 가리키기·손 흔들기 같은 몸짓이 거의 없거나, 옹알이가 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“손짓·가리키기로 다 해결하면 말이 늦는다”","fact":"가리키기 같은 몸짓은 말이 늦을 때도 예후를 좋게 하는 소중한 소통 강점이에요. 다만 몸짓만으로 대화가 끝나지 않게 어른이 단어를 붙여 주는 게 중요해요.","nyam":"아이가 가리킬 때 “공이구나!”처럼 이름을 함께 말해 주면, 손짓이 말로 이어지는 다리가 돼요."},{"q":"“여아는 말이 남아보다 빠르다”","fact":"연구마다 다르고, 평균 차이도 생각보다 작아요. 같은 성별 아이들 사이의 개인차가 훨씬 커요.","nyam":"‘남아는 느리다 / 여아는 빠르다’ 문구를 쓰지 않아요. 성별을 고르는 칸도 두지 않아요."}],"meals":["이유식은 하루 3번, 곡류·채소·과일·달걀·생선·고기를 골고루 넣어요.","9개월부터는 컵으로 마시는 연습을 시작해요. 젖병은 돌 이후 조금씩 줄이고 컵으로 옮겨요.","질감은 으깬 음식에서 잘게 썬 부드러운 덩어리로 한 단계 올려요.","주스는 하루 반 컵 정도까지, 탄산·단 음료는 피해요. 첫 생일 전에는 꿀을 먹이지 않아요.","양치는 하루 두 번. 잠자기 전 밤중 수유는 충치·귀 감염과 이어질 수 있어요.","아이의 배고픔·배부름 신호를 살펴보고, 억지로 먹이지 않아요."],"plays":{"items":[{"name":"까꿍 놀이","desc":"손수건 뒤에 장난감을 숨겼다 “까꿍!” 하고 꺼내요","tag":"인지·사회성","icon":"peek"},{"name":"공 굴리기","desc":"마주 앉아 공을 굴려 주고받아요","tag":"대근육·사회성","icon":"ball"},{"name":"통에 넣고 빼기","desc":"통에 장난감을 넣고 꺼내며 이름을 말해요","tag":"소근육·언어","icon":"box"},{"name":"목욕 물놀이","desc":"컵으로 물을 퍼서 따라 부으며 놀아요","tag":"소근육·인지","icon":"bath"}],"safety":"목욕 중엔 잠깐이라도 자리를 뜨지 않고 손 닿는 곳에 있어요. 목욕 의자도 안전장치는 아니에요. 잡고 서는 가구는 고정하고, 미끄러운 바닥은 닦아 둬요. 작은 부품은 치워요.","between":{"label":"사이 시기 (12~18개월)","items":[{"name":"그림책 가리키기","desc":"엄마가 먼저 짚으며 이름을 말해 주면, 아이도 따라 짚어 봐요","tag":"언어·인지","icon":"book"},{"name":"이름 부르고 오기","desc":"“이리 와서 안아 줄게” 하면 걸어오거나 기어 와요","tag":"대근육·사회성","icon":"come"}],"safety":"걷고 오르기 시작해요. 계단 앞은 막고, 서랍장·TV는 벽에 고정해요. 작은 소품은 치워요."}}},{"id":"b18","label":"18~24개월","guide":"18~24개월 · 4차 영유아건강검진에서 K-DST를 받아요. 18개월부터는 자조(스스로 하기) 영역이 더해지고, 구강검진(18~29개월)과 대소변 가리기 상담도 함께 진행돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"뒤뚱거리며 달려요","d":"걷기에서 달리기로 넘어가는 건 다리 힘과 균형이 한 단계 자랐다는 신호예요.","p":"넓고 안전한 곳에서 “이리 와~” 하며 아이가 좋아하는 속도로 달려 보게 해 주세요."},{"t":"서 있는 공을 차요","d":"서 있는 공을 차는 건 한 다리로 균형을 잡으며 다리를 뻗는 운동이에요.","p":"부드러운 공을 바닥에 두고, 아이 발이 공에 닿을 때마다 “쿵!” 하고 함께 소리 내어 주세요."},{"t":"잡고 계단을 올라가요","d":"계단을 오르는 건 다리 힘과 한 발씩 번갈아 쓰는 능력이 자라는 모습이에요.","p":"보호자가 손을 잡고 아이 속도에 맞춰 한 칸씩 올라가고, 계단 앞은 늘 곁에서 함께해요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"크레용으로 낙서해요","d":"크레용으로 끄적이는 건 손으로 힘을 조절해 흔적을 남기는 첫 그리기예요.","p":"벽이나 책상에 붙는 큰 종이를 붙이고, 짧고 굵은 크레용으로 마음껏 끄적이게 해 주세요."},{"t":"블록을 여러 개 쌓아요","d":"블록을 위로 쌓는 건 손을 조절하고 균형을 맞추는 힘이 함께 자라는 놀이예요.","p":"큰 블록을 손에 쥐여 주고, 아이가 쌓으면 함께 박수쳐 주며 다시 쌓아 봐요."},{"t":"숟가락으로 먹어요","d":"숟가락으로 떠먹는 건 손목과 손가락 조절이 한 단계 자랐다는 신호예요.","p":"미끄럼 방지 숟가락을 하나 더 주고, 흘려도 괜찮은 자리에서 연습해요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"몸짓 없이 한 가지 지시를 따라요","d":"말만으로 “컵 줘” 같은 한 가지 지시를 따르는 건 말의 뜻을 이해하고 행동으로 옮기는 힘을 보여 줘요.","p":"짧고 분명한 말로 한 가지씩 부탁해 보고, 해내면 크게 칭찬해 주세요."},{"t":"신체 부위를 가리켜요","d":"이름과 몸 부위를 잇는 ‘말-의미 연결’이 자라고 있어요.","p":"옷을 입히며 “발! 손!” 하고 놀이처럼 말해 주세요."},{"t":"동물 그림과 소리를 이어요","d":"동물 그림을 보고 “멍멍”, “야옹”을 떠올리는 건 알고 있는 것을 생각해 내는 힘이에요.","p":"그림책을 보며 “강아지는 멍멍!” 하고 소리와 그림을 함께 짚어 주세요."},{"t":"다른 방에서 물건을 가져와요","d":"다른 공간에 있는 물건을 가져오는 건 기억하고 찾아가는 힘이 자라는 모습이에요.","p":"아이가 좋아하는 장난감 하나를 다른 방에 두고, “공 가져와 줄래?” 하고 부탁해 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"“엄마·아빠” 말고도 여러 낱말을 말해요","d":"낱말 수는 아이마다 차이가 커요. 수로 비교하기보다 이해하고 표현하는 낱말이 늘고 있는지를 함께 봐 주세요.","p":"하루에 한 가지 물건 이름을 정해 식사·목욕·산책 때 반복해서 들려주세요."},{"t":"그림책의 사물 이름을 말해요","d":"그림 속 사물의 이름을 말하는 건 이름과 물건을 잇는 힘이 자란다는 신호예요.","p":"그림책을 보며 “이게 뭐야?” 하고 천천히 기다렸다가 아이 말을 따라 되풀이해 주세요."},{"t":"두 단어를 이어 말해요(“엄마 우유”)","d":"낱말과 낱말을 잇는 ‘두 단어 문장’은 생각을 말로 조합하기 시작했다는 신호예요.","p":"아이가 “엄마 우유”라고 하면 “엄마가 우유 줘!”처럼 한두 마디 더 붙여 완전한 문장으로 들려주세요."},{"t":"“내 거”라고 말해요","d":"“내 거”라는 말은 내 것과 남의 것을 구분하기 시작했다는 신호예요.","p":"아이 물건을 건넬 때 “이건 우리 아기 거야” 하고 말해 주고, 친구 물건을 만질 땐 부드럽게 나눠 써요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"책 읽어 달라고 가져와요","d":"책을 가져와 함께 읽어 달라고 하는 건 관계를 맺고 함께 즐기는 마음이 자라는 신호예요.","p":"아이 손이 닿는 낮은 곳에 그림책을 두고, 책을 가져오면 하던 일을 멈추고 함께 봐 주세요."},{"t":"시키면 인사해요","d":"“안녕” 하고 인사하는 건 사회적 약속을 보며 배우고 있다는 신호예요.","p":"어른이 먼저 “안녕!” 하고 크게 인사해 보이며, 아이가 따라 하면 칭찬해 주세요."},{"t":"가리키며 보여 주려 해요","d":"무엇인가를 가리키며 보여 주려는 건 “같이 봐요” 하고 관심을 나누는 힘이 자라는 신호예요.","p":"아이가 가리킨 쪽을 함께 보고, “와, 비행기구나!” 하고 이름을 붙여 주세요."},{"t":"아픈 사람을 달래 주려 해요","d":"다른 사람의 기분에 관심을 보이는 건 마음이 자라는 소중한 신호예요.","p":"가족이 다쳤을 때 “아야, 괜찮아?” 하는 모습을 보여 주고, 아이 다독임을 함께 따라 해요."}]},{"id":"self","name":"자조·식사","icon":"self","items":[{"t":"컵을 혼자 들고 마셔요","d":"컵을 혼자 들고 마시는 건 손의 힘과 마시는 양을 조절하는 힘이 자라는 신호예요.","p":"컵에 물을 조금만 담아 건네 주고, 쏟아도 괜찮은 자리에서 연습해요."},{"t":"모자를 쓰고 벗어요","d":"모자를 쓰고 벗는 건 옷을 입고 벗는 첫 연습이에요.","p":"산책 전에 “모자 써 볼까?” 하고 아이 손에 모자를 쥐여 주며 함께 써 봐요."},{"t":"신발을 벗어요","d":"신발을 벗으려 하는 건 스스로 옷을 벗는 자조 기능이 자라는 신호예요.","p":"집에 들어와 앉아서 “신발 벗자~” 하고 아이가 직접 벗어 볼 수 있게 기다려 주세요."},{"t":"손 물기를 닦아요","d":"손을 닦는 건 무슨 일이 일어나는지 알고 따라 하는 힘이 자라는 모습이에요.","p":"손 씻은 뒤 수건을 아이 손에 쥐여 주고, “닦아 봐요” 하며 함께 닦아 주세요."}]}],"pairs":[{"wait":"조심성이 큰 아이는 충분히 준비됐다고 느낄 때 다음 단계를 시작해요. 걷기만 천천히 시작해도, 붙잡고 서고 오르고 이동하는 모습이 활발하다면 아이만의 속도로 준비 중일 수 있어요. 기기 단계를 짧게 지나가거나 거의 하지 않고 바로 잡고 서는 아기도 있어요. 순서보다, 몸 양쪽을 고르게 쓰며 움직임이 조금씩 늘고 있는지 함께 봐 주세요.","look":"돌이 지나도 붙잡고 서기 어렵거나, 18개월이 지나도 혼자 걷지 못하거나, 한쪽 팔·다리를 덜 쓰고 몸을 똑바로 세우기 어려워 보일 때 한 번 함께 살펴봐요."},{"wait":"말이 조금 늦어도, 가리키고, 눈을 맞추고, 이름을 부르면 돌아보고, 엄마 아빠 표정을 살피고, 흉내 놀이를 좋아한다면 말은 조금 늦게 트일 수 있어요. 지금은 말보다 몸짓·표정·소리로 먼저 세상과 이야기하는 중이에요.","look":"18~24개월이 되어도 간단한 지시를 알아듣지 못하거나, 두 단어를 이어 말하지 않거나, 다른 사람의 시선을 따라 보며 관심을 나누는 모습이 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“남아니까 말이 늦어도 기다려 보면 된다”","fact":"성별과 상관없이, 마음에 걸리면 한 번 상담해 보세요. ‘기다려 보자’는 말이 오히려 시기를 놓칠 수 있어요.","nyam":"‘남아라서 괜찮겠지’ 하고 미루지 않고, 이해·눈맞춤·가리키기·흉내 놀이를 함께 살펴봐요."},{"q":"“또래 평균보다 단어 수가 적으면 문제래요”","fact":"평균이 아니라 ‘이 또래 아이 대부분이 보여 주는 모습’을 기준으로 봐요. 한 항목이 적다고 바로 문제는 아니에요.","nyam":"단어 수 합격·불합격 숫자를 보여 주지 않고, ‘이 또래 대부분의 아이가 하는 모습’으로만 안내해요."}],"meals":["완료기 일반식 하루 3번 + 간식 2번, 다섯 가지 식품군을 골고루 넣어요.","간은 하지 않거나 아주 싱겁게. 단 음식·당이 든 음료는 줄여요.","주스는 하루 반 컵 정도까지, 탄산·단 음료는 피해요.","씹는 음식을 싫어하면 잘게 썬 것부터 다시 시작해요.","젖병은 돌 이후 조금씩 줄이고 컵으로 옮겨요. 저지방·무지방 우유는 2세 전에는 권하지 않아요.","식사 외에 비타민 D 말고는 보충제가 필요하지 않아요. 건강기능식품은 선생님과 상의해요."],"plays":{"items":[{"name":"동물 흉내 놀이","desc":"“강아지는 멍멍!” 소리와 몸짓을 따라 해요","tag":"언어·상상력","icon":"paw"},{"name":"같은 것끼리 모으기","desc":"큰 장난감을 같은 것끼리 모아요. 사과는 사과끼리, 바나나는 바나나끼리도 좋아요","tag":"인지·소근육","icon":"sort"},{"name":"노래에 맞춰 춤","desc":"좋아하는 노래에 맞춰 손잡고 흔들어요","tag":"대근육·사회성","icon":"music"},{"name":"그림책 다음 장","desc":"“다음엔 뭐가 나올까?” 하며 같이 넘겨요","tag":"언어·사회성","icon":"book"}],"safety":"작은 과자·블록은 삼키지 않게 지켜보고, 계단·높은 곳은 막아 두세요. 과일로 놀 땐 포도·방울토마토는 4등분해요.","between":{"label":"사이 시기 (24~30개월)","items":[{"name":"두 발 점프","desc":"손잡고 같이 “쿵쿵” 뛰어 봐요","tag":"대근육·균형","icon":"jump"},{"name":"모양 퍼즐","desc":"큰 동그라미·세모 조각을 끼워 맞춰요","tag":"소근육·인지","icon":"puzzle"}],"safety":"뛰는 앞뒤 장애물을 치우고, 낙상 없게 곁에서 봐요."}}},{"id":"b30","label":"30~36개월","guide":"30~36개월 · 5차 영유아건강검진에서 K-DST를 받아요. 키·몸무게 확인과 대소변 가리기 상담, 구강검진(30~41개월)이 함께 진행돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"두 발로 제자리에서 뛰어요","d":"두 발을 동시에 떼고 착지하는 건 다리 힘과 균형이 한 단계 자랐다는 신호예요.","p":"손잡고 같이 “쿵쿵” 뛰어 보고, 안전한 매트 위에서 함께 즐겨요."},{"t":"잡고 계단을 한 칸씩 올라요","d":"한 칸씩 번갈아 계단을 오르는 건 다리 힘과 한 발씩 쓰는 능력이 자라는 모습이에요.","p":"난간이나 어른 손을 잡고, 아이 속도에 맞춰 한 칸씩 천천히 올라가요."},{"t":"머리 위로 공을 던져요","d":"머리 위로 공을 던지는 건 팔을 위로 들고 힘을 조절하는 대근육 놀이예요.","p":"부드러운 공을 아이 손 위로 건네고, “던져 볼까?” 하며 바구니나 상자에 던져 보게 해 주세요."},{"t":"세발자전거를 타려 해요","d":"세발자전거 페달을 밟으려 하는 건 다리 힘과 눈-발 협응이 자라는 신호예요.","p":"평평하고 안전한 곳에서 보호자가 곁에 서서 천천히 페달을 밟아 보게 해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"문손잡이를 돌려요","d":"문손잡이를 돌려 여는 건 손목을 돌리고 힘을 조절하는 소근육 놀이예요.","p":"집 안 문손잡이를 함께 돌려 보며 “열었네!” 하고 칭찬해 주세요."},{"t":"가위로 자르려 해요","d":"손가락 힘과 양손 협응이 자라는 놀이예요.","p":"뾰족하지 않은 어린이 가위로 어른이 잡아 주는 종이를 잘라 보게 해 주세요. 가위질은 꼭 어른이 함께해요."},{"t":"블록을 높이 쌓아요","d":"블록을 높이 쌓고 균형을 잡는 건 손 조절과 공간 감각이 함께 자라는 놀이예요.","p":"큰 블록을 여러 개 준비해 “더 높이!” 하며 무너지지 않게 천천히 쌓아 보게 해 주세요."},{"t":"동그라미를 따라 그려요","d":"동그라미를 따라 그리는 건 손으로 둥근 선을 조절하는 힘이 자라는 신호예요.","p":"어른이 큰 동그라미를 그려 주고, 손을 잡아 따라 그린 뒤 혼자 그려 보게 해 주세요."},{"t":"단추를 풀어요","d":"단추를 푸는 건 손가락으로 작은 것을 잡고 움직이는 세밀한 조절이에요.","p":"큰 단추가 달린 옷을 입고 “단추 풀어 볼까?” 하고 함께 해 봐요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"같은 색끼리 모아요","d":"색·모양·크기를 구분하기 시작해요.","p":"색 블록이나 큰 장난감을 “빨간 것 여기, 파란 것 여기” 하며 같은 것끼리 모아 보게 해 주세요."},{"t":"많다·적다를 알아요","d":"‘더 많다’, ‘더 적다’를 알아차리는 건 수 개념의 첫걸음이에요.","p":"간식 두 그릇에 양을 다르게 담아 “어느 쪽이 많을까?” 하고 함께 비교해 봐요."},{"t":"쉬운 조각 퍼즐을 맞춰 보려 해요","d":"퍼즐 조각을 맞추는 건 모양과 자리를 기억하고 맞춰 보는 생각이 자라는 놀이예요.","p":"조각이 크고 쉬운 퍼즐부터 시작해, 한 조각씩 맞출 때마다 함께 기뻐해 주세요."},{"t":"“안에 넣어” 같은 말을 따라 해요","d":"어른이 한 말을 따라 하는 건 말의 뜻을 이해하고 표현하는 힘이 자라는 신호예요.","p":"통에 블록을 넣으며 “안에 넣어”라고 말해 주고, 아이가 따라 하면 크게 칭찬해 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"물으면 이름을 말해요","d":"이름을 물으면 말하는 건 자신에 대해 아는 것과 말을 잇는 힘이 자라는 신호예요.","p":"거울 앞에서 “우리 이름 뭐야?” 하고 물어보고, 아이가 말하면 함께 되풀이해 주세요."},{"t":"“~했어요”로 말해요","d":"“먹었어요”, “놀았어요”처럼 지난 일을 말하는 건 기억을 말로 꺼내는 힘이에요.","p":"하루를 마치며 “오늘 뭐 했어?” 하고 짧게 묻고, 아이 말을 받아 한 문장으로 이어 주세요."},{"t":"간단한 대화를 주고받아요","d":"묻고 답하는 대화가 오고 가기 시작해요.","p":"“오늘 누구 만났어?”처럼 짧게 묻고, 아이 대답을 한 번 더 되풀이해 주세요."},{"t":"가족 호칭을 바르게 써요","d":"가족을 부르는 말을 바르게 쓰는 건 사람과 관계를 말로 잇는 힘이에요.","p":"가족 사진을 보며 “이분은 누구야?” 하고 엄마·아빠·할머니·할아버지를 함께 불러 봐요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"또래에게 다가가 함께 놀아요","d":"또래에게 다가가 함께 노는 건 친구와 관계를 시작하는 소중한 모습이에요.","p":"또래가 있는 곳에서 “같이 놀아 볼까?” 하고 아이가 먼저 다가갈 수 있게 기다려 주세요."},{"t":"기분을 말로 표현해요","d":"“기뻐요”, “화났어요”를 말로 표현하는 건 감정을 말로 다루는 힘이 자라는 신호예요.","p":"아이 표정을 따라 “지금 신났구나!” 하고 감정에 이름을 붙여 말해 주세요."},{"t":"친구를 도와주려 해요","d":"다른 사람을 돕고 싶어 하는 마음은 사회성이 자라는 따뜻한 신호예요.","p":"가족이 무언가를 들 때 “같이 도와줄까?” 하고 아이가 작은 일을 도울 수 있게 해 주세요."}]},{"id":"self","name":"자조·식사","icon":"self","items":[{"t":"흘리면 휴지로 닦아요","d":"흘린 걸 닦는 건 손 근육, 순서 기억, 스스로 하려는 마음이 함께 자라는 장면이에요.","p":"식탁 위에 작은 휴지를 아이 손이 닿는 곳에 두어요."},{"t":"바지를 올려요","d":"바지를 올리는 건 스스로 옷을 입는 자조 기능이 자라는 신호예요.","p":"바지를 발목까지 올려 주고, “이제 올려 볼까?” 하며 마무리를 아이가 하게 해 주세요."},{"t":"낮에 소변을 가려요","d":"낮에 소변을 가리는 건 몸의 신호를 알아차리고 조절하는 힘이 자라는 모습이에요.","p":"일정한 시간마다 변기에 앉아 보게 하고, 성공 여부와 상관없이 “앉아 봤네!” 하고 칭찬해 주세요."},{"t":"양말을 신어요","d":"양말을 신으려 하는 건 손과 발을 함께 쓰며 스스로 해 보려는 마음이에요.","p":"양말을 발끝까지 끼워 주고, “당겨 볼까?” 하며 아이가 마무리하게 해 주세요."},{"t":"도움 없이 혼자 먹어요","d":"혼자 먹으려 하는 건 스스로 먹는 즐거움과 손 조절이 함께 자라는 신호예요.","p":"먹기 쉬운 크기로 잘라 한 접시에 담아 주고, 조금 흘려도 곁에서 지켜봐 주세요."}]}],"pairs":[{"wait":"30~36개월에도 기저귀를 떼는 시기는 아이마다 달라요. 변기에 관심을 보이고, 바지를 올리려 하고, 흘리면 닦으려 한다면 준비가 되고 있는 중이에요.","look":"30개월 무렵 헐렁한 옷을 스스로 벗으려는 모습이 거의 없을 때, 또는 혼자 먹기·컵 마시기 같은 자조 행동이 거의 없을 때 한 번 함께 살펴봐요."},{"wait":"인형에게 밥을 먹이고, 어른 흉내를 내며 노는 건 상상 놀이와 사회성이 함께 자라는 신호예요.","look":"역할놀이·흉내 놀이가 거의 없거나, 또래에게 관심이 거의 없거나, 다른 사람의 표정에 반응이 적을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“가족 중에 늦게 말 트인 사람이 있으면 괜찮다”","fact":"가족력은 참고가 될 수 있지만, ‘기다려도 된다’는 보장은 아니에요.","nyam":"가족력이 있으면 더 신경 써서 관찰하고, 상담 때 말씀해 주세요."},{"q":"“말만 늦고 이해를 잘하면 괜찮다”","fact":"이해가 좋으면 예후가 좋은 편이지만, 눈맞춤·가리키며 보여 주기·이름 반응·흉내 놀이도 함께 봐야 해요.","nyam":"단어 수 대신 ‘함께 살펴볼 모습’으로 안내해요."}],"meals":["하루 세 끼를 일정한 시간·자리에 앉아 규칙적으로 먹어요.","통곡물을 조금씩 섞어요(흰쌀밥에 현미·보리 조금).","단 음식은 줄이고, 가족과 함께 먹는 시간을 가져요.","흘린 음식은 휴지·냅킨으로 닦는 연습을 함께 해요.","낮 소변·대변을 변기에서 하는 연습을 해요.","기저귀를 떼는 시기는 아이마다 달라요. 실수를 두려워하지 않게 “괜찮아”부터 말해 주세요."],"plays":{"items":[{"name":"인형 밥 먹이기","desc":"인형에게 숟가락으로 “냠냠” 먹여 주는 흉내를 내요","tag":"상상력·사회성","icon":"doll"},{"name":"큰 컵·작은 컵 심부름","desc":"“큰 컵 가져와” 하면 찾아서 가져와요","tag":"언어·인지","icon":"cup"},{"name":"동그라미 색칠","desc":"어른이 그린 동그라미 안을 색칠해요","tag":"소근육·인지","icon":"crayon"},{"name":"음악 멈추기","desc":"노래가 멈추면 “얼음!” 하고 멈춰 서요","tag":"대근육·자기조절","icon":"freeze"}],"safety":"크레용은 입에 넣지 않게 곁에서 봐요. 뛰어놀 땐 모서리·문틈을 막아 두세요.","between":null}}],"common":{"regress":"예전에 보이던 말·손짓·눈맞춤이 갑자기 줄거나 사라진 경우에는 다음 검진을 기다리지 않고 바로 이야기해 주세요.","commonSafety":"놀이는 늘 어른이 곁에서 함께해요. 휴지심에 쏙 들어가는 작은 물건, 동전 모양 건전지, 자석, 풍선 조각은 손 닿지 않게 둬요.","foot":"집에서 살펴보는 참고용이에요. 발달을 평가하거나 진단하지 않아요. 자세한 상담은 소아청소년과 전문의와 진행해 주세요.","intro":"아이마다 자라는 속도와 모습은 조금씩 달라요. 오늘은 우리 아이가 보여주는 모습을 천천히 살펴볼까요?","introSub":"이 노트는 집에서 살펴보는 참고용이에요. 발달을 평가하거나 진단하지 않아요. 자세한 상담은 소아청소년과 전문의와 진행해 주세요.","monthsHelp":"7~8개월 · 13~17개월 · 25~29개월 아기는 바로 앞 시기를 골라 천천히 살펴봐요. 이전 단계를 마무리하고 다음 단계를 준비하는 소중한 다리 시기예요. 생년월일은 저장하지 않아요.","reaction":{"yes":"좋아요. 아이가 보여준 소중한 성장 모습이에요.","almost":"괜찮아요. 아직은 아이가 자기 속도로 준비 중일 수 있어요.","curious":"궁금한 마음도 아이를 잘 살펴보고 있다는 뜻이에요. 검진 때 편하게 여쭤봐도 좋아요."},"tipBtn":"부담 없이 이렇게 놀아볼까요?","areaFoot":"아이마다 발달 속도는 달라요. 이 질문은 채점표가 아니라 관찰의 출발점이에요.","resetNote":"체크한 내용은 이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요. 오래 안 쓰면 브라우저에 따라 기록이 지워질 수 있어요."}};
+  var OBS_DATA = {"bands":[{"id":"b4","label":"4~6개월","guide":"4~6개월 · 2차 영유아건강검진을 받아요. 이 시기에는 K-DST를 하지 않고 키·몸무게·머리둘레와 영양·수면·안전 교육을 받아요. K-DST는 9~12개월(3차 검진)부터 시작돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"엎드려 놓으면 고개를 들어요","d":"엎드린 자세에서 고개를 들어 올리는 건 목·등 근육이 자라고 있다는 첫 신호예요.","p":"깨어 있을 때 보호자 배나 단단한 바닥에 엎드려 놀게 하고, 얼굴을 마주 보며 이름을 불러 주세요."},{"t":"손을 짚고 잠깐 앉아 있어요","d":"손으로 바닥을 짚고 몸을 세우는 연습은 앉기와 균형의 출발점이에요.","p":"베개나 보호자 무릎에 기대 앉게 두고, 앞에 장난감을 두어 손을 짚을 수 있게 해 주세요."},{"t":"뒤집기를 시도해요","d":"뒤집기는 목·등·허리 근육이 몸을 대각선으로 돌리는 첫 큰 운동이에요.","p":"양옆으로 아이가 좋아하는 장난감을 두고, 손이 조금 닿을 듯 말 듯한 곳에 두어 몸을 돌리게 해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"딸랑이를 쥐고 흔들어요","d":"손에 힘을 주고 쥐는 ‘쥐기’가 자리 잡고 있다는 신호예요. 소리와 함께 손과 귀가 함께 자라요.","p":"가볍고 잡기 쉬운 딸랑이를 손가락 사이로 쥐여 주고, 흔들면 소리가 난다는 걸 함께 즐겨 주세요."},{"t":"손에 잡힌 걸 입으로 가져가요","d":"입으로 가져가는 건 손과 입을 함께 쓰며 세상을 알아 가는 방법이에요.","p":"손에 들어갈 수 있는 크기의 안전한 장난감을 깨끗이 씻어 주고, 삼킬 수 있는 작은 물건은 치워 주세요."},{"t":"두 손을 모아요","d":"양손을 가운데로 모으는 건 몸이 한가운데를 향해 움직이기 시작했다는 신호예요.","p":"아이 손에 꼭 맞는 장난감을 두 손으로 만질 수 있게 가운데에 쥐여 주세요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"소리 나는 곳을 쳐다봐요","d":"귀와 눈이 함께 일하는 ‘소리-시선 연결’이 자라는 신호예요.","p":"시야 밖에서 다정하게 이름을 불러 보고, 아이가 고개를 돌리면 활짝 웃어 주세요."},{"t":"움직이는 장난감을 눈으로 따라가요","d":"눈으로 움직임을 따라가는 건 시선과 뇌가 함께 자라고 있다는 신호예요.","p":"얼굴 앞 30cm 정도에서 장난감을 천천히 좌우로 움직이며, 아이 눈이 따라오는지 살펴보세요."},{"t":"거울 속 얼굴을 보고 좋아해요","d":"거울 속 얼굴을 보며 좋아하는 건 ‘사람 얼굴’에 관심이 커지고 있다는 신호예요.","p":"아기용 깨지지 않는 거울 앞에 세우고 “누구지?” 하고 다정하게 말을 걸어 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"“아”, “우” 같은 소리를 내요","d":"“아”, “우” 같은 옹알이는 말의 재료를 연습하는 첫 소리예요.","p":"아이와 눈을 맞추고 “아~”, “우~” 하고 길게 소리 내어 주세요."},{"t":"어르면 소리로 대답해요","d":"주고받는 대화의 첫걸음이에요.","p":"아이가 내는 소리를 한 번 따라 해 주고, 아이가 대답할 때까지 잠깐 기다려 주세요."},{"t":"소리 내어 웃어요","d":"소리 내어 웃는 건 기쁨을 함께 나누는 사회적 웃음이 자라고 있다는 신호예요.","p":"까꿍이나 살살 간지럼처럼 반복해서 아이가 웃는 놀이를 찾아 자주 해 주세요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"눈을 맞추고 웃어요","d":"눈을 맞추고 웃는 건 사람과 관계를 맺는 힘이 자라고 있다는 신호예요.","p":"아이 얼굴 가까이에서 눈을 맞추고, 웃어 주면 활짝 응답해 주세요."},{"t":"안아 주려 하면 팔을 벌려요","d":"안아 주려 할 때 팔을 벌리는 건 기대와 애착이 자라고 있다는 신호예요.","p":"안아 올리기 전에 “안아 줄게~” 하고 먼저 말을 걸고 잠깐 기다려 주세요."}]},{"id":"self","name":"식사·돌봄 관찰","icon":"self","items":[{"t":"이유식 숟가락을 입에 대면 받아먹어요","d":"이유식 시작을 살피는 첫 신호예요. 혀가 숟가락을 자꾸 밀어내면 아직 조금 이른 거예요.","p":"하루 한 숟갈부터, 아이 표정을 살피며 천천히 늘려요."},{"t":"배고프면 소리나 몸짓으로 알려요","d":"배고픔을 소리나 몸짓으로 알리는 건 엄마 아빠와 소통하는 첫 표현이에요.","p":"배고픔·배부름 신호를 살펴보고, 신호에 맞춰 천천히 응답해 주세요."},{"t":"손을 입으로 가져가요","d":"손을 입으로 가져가는 건 입 주변 감각을 살피고 스스로를 달래는 모습이에요.","p":"손을 자주 씻어 주고, 입에 넣어도 안전한 치발기를 함께 쥐여 주세요."}]}],"pairs":[{"wait":"뒤집기와 앉기는 아이마다 시작 시기가 달라요. 몸을 양옆으로 돌리고, 배로 엎드려 고개를 들고, 손을 짚고 앉으려는 시도가 보인다면 아이만의 속도로 준비 중일 수 있어요.","look":"6개월이 지나도 목을 잘 가누지 못하거나, 손을 짚고 앉기 어려워하고, 몸을 거의 움직이지 않을 때 한 번 함께 살펴봐요."},{"wait":"옹알이가 적어도 눈을 맞추고 웃고, 소리 나는 쪽을 쳐다보고, 어르면 소리로 답한다면 말의 씨앗이 자라고 있어요.","look":"소리 나는 쪽을 잘 쳐다보지 않거나, 눈을 맞추기 어렵거나, 웃음·옹알이가 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“운동이 빠르면 말이 늦다”","fact":"연구에서는 대근육·소근육 발달과 언어 발달이 서로 떨어져 있기보다 함께 자라는 쪽으로 보고돼요.","nyam":"‘걸음이 빠르니 말은 나중에’ 같은 안심 대사는 쓰지 않아요. 영역은 각각 따로 살펴봐요."},{"q":"“쌍둥이라서, 두 언어라서, 둘째라서 말이 늦다”","fact":"국내 전문의는 이 민간 이야기들을 말 트임의 원인으로 보지 않아요. 미숙아·청력 문제·반복 중이염·가족력·구개열 등이 상담 때 함께 여쭤보는 요인이에요.","nyam":"원인을 추측하는 문구는 넣지 않아요. 걱정되는 점은 검진 때 질문으로 정리해 드려요."}],"meals":["철분이 부족해지기 쉬운 때예요. 철분이 풍부한 이유식을 챙기고, 철분제는 소아청소년과 선생님과 상의해요.","첫 이유식은 부드럽게 으깬 한 가지 재료부터 한 숟갈씩 시작해요.","이유식과 함께 모유 수유는 24개월까지 이어 갈 수 있어요.","유축 모유는 상온에서 4시간 안에 먹여요.","잠은 등을 대고 바로 눕혀 재우고, 깨어 있을 때는 엎드려 놀게 해 주세요.","만 2세 전에는 영상·스마트폰 노출을 줄여요."],"plays":{"items":[{"name":"거울 놀이","desc":"아기용 깨지지 않는 거울을 세우고 “누구지?” 하고 말해요","tag":"사회성·인지","icon":"mirror"},{"name":"배 위 엎드려 놀기","desc":"보호자 배에 엎드려 고개를 들어 봐요","tag":"목·등 대근육","icon":"tummy"},{"name":"손뼉 노래","desc":"“짝짜꿍” 노래 부르며 손뼉을 보여 줘요","tag":"언어·사회성","icon":"clap"},{"name":"통 두드리기","desc":"빈 통을 두드려 “쿵쿵” 소리를 들려줘요","tag":"소근육·인지","icon":"drum"}],"safety":"엎드려 놀 땐 곁에서 보고, 잠은 등을 대고 재워요. 소파·침대 위에 혼자 두지 않아요. 작은 소품은 치워요.","between":null}},{"id":"b9","label":"9~12개월","guide":"9~12개월 · 3차 영유아건강검진(생후 9~12개월)에서 K-DST를 처음 받아요. 이유식 3회, 컵 사용, 구강·양치 상담도 함께 받아요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"기어서 원하는 곳으로 가요","d":"기기는 팔과 다리를 번갈아 쓰며 몸 전체를 움직이는 큰 운동이에요.","p":"좋아하는 장난감을 조금 멀리 두고, 기어서 가져오는 놀이를 함께해요."},{"t":"가구를 잡고 일어서요","d":"서기와 걷기는 잡고 서기 → 잡고 옆으로 걷기 → 잠깐 혼자 서기 → 첫걸음 순서로 자라요.","p":"낮은 식탁이나 소파 옆에 서게 두고, 아이가 잡을 것을 충분히 주세요."},{"t":"잡고 옆으로 걸어요","d":"가구를 잡고 옆으로 발을 옮기는 건 다리와 균형이 함께 자라는 모습이에요.","p":"소파나 낮은 식탁을 따라 아이가 좋아하는 장난감을 조금 앞에 두며 옆으로 걸어 보게 해 주세요."},{"t":"잠깐 혼자 서요","d":"손을 떼고 잠깐 서는 건 균형 감각이 한 걸음 자랐다는 신호예요.","p":"양손을 잡아 주었다가 한 손만 잡고, 반짝 혼자 서는 순간을 함께 기뻐해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"엄지와 검지로 작은 과자를 집어요","d":"엄지와 검지로 집는 ‘집게 잡기’는 손 근육과 뇌가 함께 자라는 미세 운동이에요.","p":"식탁에서 작은 과자를 그릇에 조금 담아 손으로 집어 먹게 해 주세요."},{"t":"컵 손잡이를 잡아요","d":"손잡이를 잡고 컵을 들어 보는 건 손의 힘과 손목 조절이 자라는 신호예요.","p":"손잡이가 있는 아기용 컵에 물을 조금 담아 건네 주고, 함께 들어 보게 해 주세요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"숨긴 장난감을 찾아요","d":"보이지 않아도 ‘저기 있겠구나’ 하고 찾는 건 기억하고 생각하는 힘이 자라는 신호예요.","p":"손수건이나 컵 뒤에 장난감을 숨겼다가 “어디 갔지?” 하며 함께 찾아 봐요."},{"t":"상자에서 물건을 꺼내요","d":"넣고 빼는 놀이는 물건이 사라지고 다시 나타난다는 걸 배우는 놀이예요.","p":"상자에 장난감을 넣어 주고, 꺼낼 때마다 이름을 한 번씩 말해 주세요."},{"t":"버튼을 눌러 소리를 내요","d":"눌렀을 때 소리가 나는 걸 알아채는 건 ‘내가 한 일’과 ‘결과’를 잇는 생각이 자라는 신호예요.","p":"소리 나는 장난감의 버튼을 아이 손으로 함께 눌러 보고, 소리가 나면 같이 웃어 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"자음이 섞인 옹알이를 해요(“맘마”, “다다”)","d":"‘맘마’, ‘다다’처럼 자음이 섞인 옹알이는 말소리를 연습하는 단계예요.","p":"아이가 “맘마”라고 하면 “맘마! 맛있는 맘마!”처럼 한 번 더 이어 말해 주세요."},{"t":"이름을 부르면 쳐다봐요","d":"이름을 부르면 돌아보는 건 자신의 이름을 알아듣기 시작했다는 신호예요.","p":"아이의 시선 밖에서도 이름을 부드럽게 불러 보고, 돌아보면 활짝 웃어 주세요."},{"t":"“안 돼” 하면 잠깐 멈춰요","d":"‘안 돼’를 알아듣고 잠깐 멈추는 건 말의 뜻을 이해하기 시작했다는 신호예요.","p":"다칠 수 있는 행동을 할 때는 짧게 “안 돼” 하고, 안전한 곳으로 옮겨 주세요."},{"t":"원하는 걸 손가락으로 가리켜요","d":"가리키기는 “이거 신기해요, 같이 봐요”를 배우는 아주 중요한 몸짓이에요.","p":"아이가 가리킨 것을 꼭 따라 봐 주고, “공이구나!” 하고 이름을 한 번 붙여 주세요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"낯가림을 해요","d":"낯가림은 엄마 아빠와 다른 사람을 구분하는 애착이 자라는 증거예요.","p":"낯선 사람 앞에서 꼭 안아 주고, 그 사람이 먼저 다정하게 인사하게 해 주세요."},{"t":"까꿍·짝짜꿍을 따라 해요","d":"까꿍·짝짜꿍을 따라 하는 건 보고 배우는 힘과 함께 노는 즐거움이 자라는 신호예요.","p":"손수건으로 얼굴을 가렸다가 “까꿍!” 하고 보여 주며 반복해서 놀아 주세요."}]},{"id":"self","name":"식사·돌봄 관찰","icon":"self","items":[{"t":"손으로 과자를 집어 먹어요","d":"손으로 집어 먹는 건 스스로 먹기로 가는 첫걸음이에요.","p":"손에 쥐기 쉬운 크기로 잘라 아기 식탁 위에 올려 주고, 곁에서 지켜봐 주세요."},{"t":"손잡이 컵을 잡고 마시려 해요","d":"컵으로 마시려는 시도는 빨기에서 마시기로 넘어가는 연습이에요.","p":"손잡이 컵에 물을 조금 담아 주고, 조금 쏟아도 괜찮은 자리에서 연습해요."},{"t":"숟가락을 잡으려 해요","d":"숟가락에 관심을 보이는 건 스스로 먹고 싶다는 마음이 자라고 있다는 신호예요.","p":"아이 손에 숟가락을 하나 더 쥐여 주고, 어른이 떠 먹이는 숟가락과 번갈아 사용해요."}]}],"pairs":[{"wait":"기어 다니기와 잡고 서기는 아이마다 속도가 달라요. 기어서 이동하고, 가구를 잡고 일어서고, 옆으로 발을 옮기는 모습이 보인다면 걷기를 향해 준비 중이에요.","look":"12개월이 지나도 기지 못하거나, 가구를 잡고 일어서기 어렵거나, 다리에 힘이 없어 보일 때 한 번 함께 살펴봐요."},{"wait":"옹알이가 아직 짧아도, 이름을 부르면 쳐다보고, 가리키고, 까꿍을 좋아한다면 말과 관계의 씨앗이 자라고 있어요.","look":"이름을 불러도 대부분 쳐다보지 않거나, 가리키기·손 흔들기 같은 몸짓이 거의 없거나, 옹알이가 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“손짓·가리키기로 다 해결하면 말이 늦는다”","fact":"가리키기 같은 몸짓은 말이 늦을 때도 예후를 좋게 하는 소중한 소통 강점이에요. 다만 몸짓만으로 대화가 끝나지 않게 어른이 단어를 붙여 주는 게 중요해요.","nyam":"아이가 가리킬 때 “공이구나!”처럼 이름을 함께 말해 주면, 손짓이 말로 이어지는 다리가 돼요."},{"q":"“여아는 말이 남아보다 빠르다”","fact":"연구마다 다르고, 평균 차이도 생각보다 작아요. 같은 성별 아이들 사이의 개인차가 훨씬 커요.","nyam":"‘남아는 느리다 / 여아는 빠르다’ 문구를 쓰지 않아요. 성별을 고르는 칸도 두지 않아요."}],"meals":["이유식은 하루 3번, 곡류·채소·과일·달걀·생선·고기를 골고루 넣어요.","9개월부터는 컵으로 마시는 연습을 시작해요. 젖병은 돌 이후 조금씩 줄이고 컵으로 옮겨요.","질감은 으깬 음식에서 잘게 썬 부드러운 덩어리로 한 단계 올려요.","주스는 하루 반 컵 정도까지, 탄산·단 음료는 피해요. 첫 생일 전에는 꿀을 먹이지 않아요.","양치는 하루 두 번. 잠자기 전 밤중 수유는 충치·귀 감염과 이어질 수 있어요.","아이의 배고픔·배부름 신호를 살펴보고, 억지로 먹이지 않아요."],"plays":{"items":[{"name":"까꿍 놀이","desc":"손수건 뒤에 장난감을 숨겼다 “까꿍!” 하고 꺼내요","tag":"인지·사회성","icon":"peek"},{"name":"공 굴리기","desc":"마주 앉아 공을 굴려 주고받아요","tag":"대근육·사회성","icon":"ball"},{"name":"통에 넣고 빼기","desc":"통에 장난감을 넣고 꺼내며 이름을 말해요","tag":"소근육·언어","icon":"box"},{"name":"목욕 물놀이","desc":"컵으로 물을 퍼서 따라 부으며 놀아요","tag":"소근육·인지","icon":"bath"}],"safety":"목욕 중엔 잠깐이라도 자리를 뜨지 않고 손 닿는 곳에 있어요. 목욕 의자도 안전장치는 아니에요. 잡고 서는 가구는 고정하고, 미끄러운 바닥은 닦아 둬요. 작은 부품은 치워요.","between":{"label":"사이 시기 (12~18개월)","items":[{"name":"그림책 가리키기","desc":"엄마가 먼저 짚으며 이름을 말해 주면, 아이도 따라 짚어 봐요","tag":"언어·인지","icon":"book"},{"name":"이름 부르고 오기","desc":"“이리 와서 안아 줄게” 하면 걸어오거나 기어 와요","tag":"대근육·사회성","icon":"come"}],"safety":"걷고 오르기 시작해요. 계단 앞은 막고, 서랍장·TV는 벽에 고정해요. 작은 소품은 치워요."}}},{"id":"b18","label":"18~24개월","guide":"18~24개월 · 4차 영유아건강검진에서 K-DST를 받아요. 18개월부터는 자조(스스로 하기) 영역이 더해지고, 구강검진(18~29개월)과 대소변 가리기 상담도 함께 진행돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"뒤뚱거리며 달려요","d":"걷기에서 달리기로 넘어가는 건 다리 힘과 균형이 한 단계 자랐다는 신호예요.","p":"넓고 안전한 곳에서 “이리 와~” 하며 아이가 좋아하는 속도로 달려 보게 해 주세요."},{"t":"서 있는 공을 차요","d":"서 있는 공을 차는 건 한 다리로 균형을 잡으며 다리를 뻗는 운동이에요.","p":"부드러운 공을 바닥에 두고, 아이 발이 공에 닿을 때마다 “쿵!” 하고 함께 소리 내어 주세요."},{"t":"잡고 계단을 올라가요","d":"계단을 오르는 건 다리 힘과 한 발씩 번갈아 쓰는 능력이 자라는 모습이에요.","p":"보호자가 손을 잡고 아이 속도에 맞춰 한 칸씩 올라가고, 계단 앞은 늘 곁에서 함께해요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"크레용으로 낙서해요","d":"크레용으로 끄적이는 건 손으로 힘을 조절해 흔적을 남기는 첫 그리기예요.","p":"벽이나 책상에 붙는 큰 종이를 붙이고, 짧고 굵은 크레용으로 마음껏 끄적이게 해 주세요."},{"t":"블록을 여러 개 쌓아요","d":"블록을 위로 쌓는 건 손을 조절하고 균형을 맞추는 힘이 함께 자라는 놀이예요.","p":"큰 블록을 손에 쥐여 주고, 아이가 쌓으면 함께 박수쳐 주며 다시 쌓아 봐요."},{"t":"숟가락으로 먹어요","d":"숟가락으로 떠먹는 건 손목과 손가락 조절이 한 단계 자랐다는 신호예요.","p":"미끄럼 방지 숟가락을 하나 더 주고, 흘려도 괜찮은 자리에서 연습해요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"몸짓 없이 한 가지 지시를 따라요","d":"말만으로 “컵 줘” 같은 한 가지 지시를 따르는 건 말의 뜻을 이해하고 행동으로 옮기는 힘을 보여 줘요.","p":"짧고 분명한 말로 한 가지씩 부탁해 보고, 해내면 크게 칭찬해 주세요."},{"t":"신체 부위를 가리켜요","d":"이름과 몸 부위를 잇는 ‘말-의미 연결’이 자라고 있어요.","p":"옷을 입히며 “발! 손!” 하고 놀이처럼 말해 주세요."},{"t":"동물 그림과 소리를 이어요","d":"동물 그림을 보고 “멍멍”, “야옹”을 떠올리는 건 알고 있는 것을 생각해 내는 힘이에요.","p":"그림책을 보며 “강아지는 멍멍!” 하고 소리와 그림을 함께 짚어 주세요."},{"t":"다른 방에서 물건을 가져와요","d":"다른 공간에 있는 물건을 가져오는 건 기억하고 찾아가는 힘이 자라는 모습이에요.","p":"아이가 좋아하는 장난감 하나를 다른 방에 두고, “공 가져와 줄래?” 하고 부탁해 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"“엄마·아빠” 말고도 여러 낱말을 말해요","d":"낱말 수는 아이마다 차이가 커요. 수로 비교하기보다 이해하고 표현하는 낱말이 늘고 있는지를 함께 봐 주세요.","p":"하루에 한 가지 물건 이름을 정해 식사·목욕·산책 때 반복해서 들려주세요."},{"t":"그림책의 사물 이름을 말해요","d":"그림 속 사물의 이름을 말하는 건 이름과 물건을 잇는 힘이 자란다는 신호예요.","p":"그림책을 보며 “이게 뭐야?” 하고 천천히 기다렸다가 아이 말을 따라 되풀이해 주세요."},{"t":"두 단어를 이어 말해요(“엄마 우유”)","d":"낱말과 낱말을 잇는 ‘두 단어 문장’은 생각을 말로 조합하기 시작했다는 신호예요.","p":"아이가 “엄마 우유”라고 하면 “엄마가 우유 줘!”처럼 한두 마디 더 붙여 완전한 문장으로 들려주세요."},{"t":"“내 거”라고 말해요","d":"“내 거”라는 말은 내 것과 남의 것을 구분하기 시작했다는 신호예요.","p":"아이 물건을 건넬 때 “이건 우리 아기 거야” 하고 말해 주고, 친구 물건을 만질 땐 부드럽게 나눠 써요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"책 읽어 달라고 가져와요","d":"책을 가져와 함께 읽어 달라고 하는 건 관계를 맺고 함께 즐기는 마음이 자라는 신호예요.","p":"아이 손이 닿는 낮은 곳에 그림책을 두고, 책을 가져오면 하던 일을 멈추고 함께 봐 주세요."},{"t":"시키면 인사해요","d":"“안녕” 하고 인사하는 건 사회적 약속을 보며 배우고 있다는 신호예요.","p":"어른이 먼저 “안녕!” 하고 크게 인사해 보이며, 아이가 따라 하면 칭찬해 주세요."},{"t":"가리키며 보여 주려 해요","d":"무엇인가를 가리키며 보여 주려는 건 “같이 봐요” 하고 관심을 나누는 힘이 자라는 신호예요.","p":"아이가 가리킨 쪽을 함께 보고, “와, 비행기구나!” 하고 이름을 붙여 주세요."},{"t":"아픈 사람을 달래 주려 해요","d":"다른 사람의 기분에 관심을 보이는 건 마음이 자라는 소중한 신호예요.","p":"가족이 다쳤을 때 “아야, 괜찮아?” 하는 모습을 보여 주고, 아이 다독임을 함께 따라 해요."}]},{"id":"self","name":"자조·식사","icon":"self","items":[{"t":"컵을 혼자 들고 마셔요","d":"컵을 혼자 들고 마시는 건 손의 힘과 마시는 양을 조절하는 힘이 자라는 신호예요.","p":"컵에 물을 조금만 담아 건네 주고, 쏟아도 괜찮은 자리에서 연습해요."},{"t":"모자를 쓰고 벗어요","d":"모자를 쓰고 벗는 건 옷을 입고 벗는 첫 연습이에요.","p":"산책 전에 “모자 써 볼까?” 하고 아이 손에 모자를 쥐여 주며 함께 써 봐요."},{"t":"신발을 벗어요","d":"신발을 벗으려 하는 건 스스로 옷을 벗는 자조 기능이 자라는 신호예요.","p":"집에 들어와 앉아서 “신발 벗자~” 하고 아이가 직접 벗어 볼 수 있게 기다려 주세요."},{"t":"손 물기를 닦아요","d":"손을 닦는 건 무슨 일이 일어나는지 알고 따라 하는 힘이 자라는 모습이에요.","p":"손 씻은 뒤 수건을 아이 손에 쥐여 주고, “닦아 봐요” 하며 함께 닦아 주세요."}]}],"pairs":[{"wait":"조심성이 큰 아이는 충분히 준비됐다고 느낄 때 다음 단계를 시작해요. 걷기만 천천히 시작해도, 붙잡고 서고 오르고 이동하는 모습이 활발하다면 아이만의 속도로 준비 중일 수 있어요. 기기 단계를 짧게 지나가거나 거의 하지 않고 바로 잡고 서는 아기도 있어요. 순서보다, 몸 양쪽을 고르게 쓰며 움직임이 조금씩 늘고 있는지 함께 봐 주세요.","look":"돌이 지나도 붙잡고 서기 어렵거나, 18개월이 지나도 혼자 걷지 못하거나, 한쪽 팔·다리를 덜 쓰고 몸을 똑바로 세우기 어려워 보일 때 한 번 함께 살펴봐요."},{"wait":"말이 조금 늦어도, 가리키고, 눈을 맞추고, 이름을 부르면 돌아보고, 엄마 아빠 표정을 살피고, 흉내 놀이를 좋아한다면 말은 조금 늦게 트일 수 있어요. 지금은 말보다 몸짓·표정·소리로 먼저 세상과 이야기하는 중이에요.","look":"18~24개월이 되어도 간단한 지시를 알아듣지 못하거나, 두 단어를 이어 말하지 않거나, 다른 사람의 시선을 따라 보며 관심을 나누는 모습이 거의 없을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“남아니까 말이 늦어도 기다려 보면 된다”","fact":"성별과 상관없이, 마음에 걸리면 한 번 상담해 보세요. ‘기다려 보자’는 말이 오히려 시기를 놓칠 수 있어요.","nyam":"‘남아라서 괜찮겠지’ 하고 미루지 않고, 이해·눈맞춤·가리키기·흉내 놀이를 함께 살펴봐요."},{"q":"“또래 평균보다 단어 수가 적으면 문제래요”","fact":"평균이 아니라 ‘이 또래 아이 대부분이 보여 주는 모습’을 기준으로 봐요. 한 항목이 적다고 바로 문제는 아니에요.","nyam":"단어 수 합격·불합격 숫자를 보여 주지 않고, ‘이 또래 대부분의 아이가 하는 모습’으로만 안내해요."}],"meals":["완료기 일반식 하루 3번 + 간식 2번, 다섯 가지 식품군을 골고루 넣어요.","간은 하지 않거나 아주 싱겁게. 단 음식·당이 든 음료는 줄여요.","주스는 하루 반 컵 정도까지, 탄산·단 음료는 피해요.","씹는 음식을 싫어하면 잘게 썬 것부터 다시 시작해요.","젖병은 돌 이후 조금씩 줄이고 컵으로 옮겨요. 저지방·무지방 우유는 2세 전에는 권하지 않아요.","식사 외에 비타민 D 말고는 보충제가 필요하지 않아요. 건강기능식품은 선생님과 상의해요."],"plays":{"items":[{"name":"동물 흉내 놀이","desc":"“강아지는 멍멍!” 소리와 몸짓을 따라 해요","tag":"언어·상상력","icon":"paw"},{"name":"같은 것끼리 모으기","desc":"큰 장난감을 같은 것끼리 모아요. 사과는 사과끼리, 바나나는 바나나끼리도 좋아요","tag":"인지·소근육","icon":"sort"},{"name":"노래에 맞춰 춤","desc":"좋아하는 노래에 맞춰 손잡고 흔들어요","tag":"대근육·사회성","icon":"music"},{"name":"그림책 다음 장","desc":"“다음엔 뭐가 나올까?” 하며 같이 넘겨요","tag":"언어·사회성","icon":"book"}],"safety":"작은 과자·블록은 삼키지 않게 지켜보고, 계단·높은 곳은 막아 두세요. 과일로 놀 땐 포도·방울토마토는 4등분해요.","between":{"label":"사이 시기 (24~30개월)","items":[{"name":"두 발 점프","desc":"손잡고 같이 “쿵쿵” 뛰어 봐요","tag":"대근육·균형","icon":"jump"},{"name":"모양 퍼즐","desc":"큰 동그라미·세모 조각을 끼워 맞춰요","tag":"소근육·인지","icon":"puzzle"}],"safety":"뛰는 앞뒤 장애물을 치우고, 낙상 없게 곁에서 봐요."}}},{"id":"b30","label":"30~36개월","guide":"30~36개월 · 5차 영유아건강검진에서 K-DST를 받아요. 키·몸무게 확인과 대소변 가리기 상담, 구강검진(30~41개월)이 함께 진행돼요. 이 화면은 그 검사가 아니라, 집에서 살펴보는 참고 노트예요.","areas":[{"id":"gross","name":"대근육운동","icon":"gross","items":[{"t":"두 발로 제자리에서 뛰어요","d":"두 발을 동시에 떼고 착지하는 건 다리 힘과 균형이 한 단계 자랐다는 신호예요.","p":"손잡고 같이 “쿵쿵” 뛰어 보고, 안전한 매트 위에서 함께 즐겨요."},{"t":"잡고 계단을 한 칸씩 올라요","d":"한 칸씩 번갈아 계단을 오르는 건 다리 힘과 한 발씩 쓰는 능력이 자라는 모습이에요.","p":"난간이나 어른 손을 잡고, 아이 속도에 맞춰 한 칸씩 천천히 올라가요."},{"t":"머리 위로 공을 던져요","d":"머리 위로 공을 던지는 건 팔을 위로 들고 힘을 조절하는 대근육 놀이예요.","p":"부드러운 공을 아이 손 위로 건네고, “던져 볼까?” 하며 바구니나 상자에 던져 보게 해 주세요."},{"t":"세발자전거를 타려 해요","d":"세발자전거 페달을 밟으려 하는 건 다리 힘과 눈-발 협응이 자라는 신호예요.","p":"평평하고 안전한 곳에서 보호자가 곁에 서서 천천히 페달을 밟아 보게 해 주세요."}]},{"id":"fine","name":"소근육운동","icon":"fine","items":[{"t":"문손잡이를 돌려요","d":"문손잡이를 돌려 여는 건 손목을 돌리고 힘을 조절하는 소근육 놀이예요.","p":"집 안 문손잡이를 함께 돌려 보며 “열었네!” 하고 칭찬해 주세요."},{"t":"가위로 자르려 해요","d":"손가락 힘과 양손 협응이 자라는 놀이예요.","p":"뾰족하지 않은 어린이 가위로 어른이 잡아 주는 종이를 잘라 보게 해 주세요. 가위질은 꼭 어른이 함께해요."},{"t":"블록을 높이 쌓아요","d":"블록을 높이 쌓고 균형을 잡는 건 손 조절과 공간 감각이 함께 자라는 놀이예요.","p":"큰 블록을 여러 개 준비해 “더 높이!” 하며 무너지지 않게 천천히 쌓아 보게 해 주세요."},{"t":"동그라미를 따라 그려요","d":"동그라미를 따라 그리는 건 손으로 둥근 선을 조절하는 힘이 자라는 신호예요.","p":"어른이 큰 동그라미를 그려 주고, 손을 잡아 따라 그린 뒤 혼자 그려 보게 해 주세요."},{"t":"단추를 풀어요","d":"단추를 푸는 건 손가락으로 작은 것을 잡고 움직이는 세밀한 조절이에요.","p":"큰 단추가 달린 옷을 입고 “단추 풀어 볼까?” 하고 함께 해 봐요."}]},{"id":"cog","name":"인지","icon":"cog","items":[{"t":"같은 색끼리 모아요","d":"색·모양·크기를 구분하기 시작해요.","p":"색 블록이나 큰 장난감을 “빨간 것 여기, 파란 것 여기” 하며 같은 것끼리 모아 보게 해 주세요."},{"t":"많다·적다를 알아요","d":"‘더 많다’, ‘더 적다’를 알아차리는 건 수 개념의 첫걸음이에요.","p":"간식 두 그릇에 양을 다르게 담아 “어느 쪽이 많을까?” 하고 함께 비교해 봐요."},{"t":"쉬운 조각 퍼즐을 맞춰 보려 해요","d":"퍼즐 조각을 맞추는 건 모양과 자리를 기억하고 맞춰 보는 생각이 자라는 놀이예요.","p":"조각이 크고 쉬운 퍼즐부터 시작해, 한 조각씩 맞출 때마다 함께 기뻐해 주세요."},{"t":"“안에 넣어” 같은 말을 따라 해요","d":"어른이 한 말을 따라 하는 건 말의 뜻을 이해하고 표현하는 힘이 자라는 신호예요.","p":"통에 블록을 넣으며 “안에 넣어”라고 말해 주고, 아이가 따라 하면 크게 칭찬해 주세요."}]},{"id":"lang","name":"언어","icon":"lang","items":[{"t":"물으면 이름을 말해요","d":"이름을 물으면 말하는 건 자신에 대해 아는 것과 말을 잇는 힘이 자라는 신호예요.","p":"거울 앞에서 “우리 이름 뭐야?” 하고 물어보고, 아이가 말하면 함께 되풀이해 주세요."},{"t":"“~했어요”로 말해요","d":"“먹었어요”, “놀았어요”처럼 지난 일을 말하는 건 기억을 말로 꺼내는 힘이에요.","p":"하루를 마치며 “오늘 뭐 했어?” 하고 짧게 묻고, 아이 말을 받아 한 문장으로 이어 주세요."},{"t":"간단한 대화를 주고받아요","d":"묻고 답하는 대화가 오고 가기 시작해요.","p":"“오늘 누구 만났어?”처럼 짧게 묻고, 아이 대답을 한 번 더 되풀이해 주세요."},{"t":"가족 호칭을 바르게 써요","d":"가족을 부르는 말을 바르게 쓰는 건 사람과 관계를 말로 잇는 힘이에요.","p":"가족 사진을 보며 “이분은 누구야?” 하고 엄마·아빠·할머니·할아버지를 함께 불러 봐요."}]},{"id":"social","name":"사회성","icon":"social","items":[{"t":"또래에게 다가가 함께 놀아요","d":"또래에게 다가가 함께 노는 건 친구와 관계를 시작하는 소중한 모습이에요.","p":"또래가 있는 곳에서 “같이 놀아 볼까?” 하고 아이가 먼저 다가갈 수 있게 기다려 주세요."},{"t":"기분을 말로 표현해요","d":"“기뻐요”, “화났어요”를 말로 표현하는 건 감정을 말로 다루는 힘이 자라는 신호예요.","p":"아이 표정을 따라 “지금 신났구나!” 하고 감정에 이름을 붙여 말해 주세요."},{"t":"친구를 도와주려 해요","d":"다른 사람을 돕고 싶어 하는 마음은 사회성이 자라는 따뜻한 신호예요.","p":"가족이 무언가를 들 때 “같이 도와줄까?” 하고 아이가 작은 일을 도울 수 있게 해 주세요."}]},{"id":"self","name":"자조·식사","icon":"self","items":[{"t":"흘리면 휴지로 닦아요","d":"흘린 걸 닦는 건 손 근육, 순서 기억, 스스로 하려는 마음이 함께 자라는 장면이에요.","p":"식탁 위에 작은 휴지를 아이 손이 닿는 곳에 두어요."},{"t":"바지를 올려요","d":"바지를 올리는 건 스스로 옷을 입는 자조 기능이 자라는 신호예요.","p":"바지를 발목까지 올려 주고, “이제 올려 볼까?” 하며 마무리를 아이가 하게 해 주세요."},{"t":"낮에 소변을 가려요","d":"낮에 소변을 가리는 건 몸의 신호를 알아차리고 조절하는 힘이 자라는 모습이에요.","p":"일정한 시간마다 변기에 앉아 보게 하고, 성공 여부와 상관없이 “앉아 봤네!” 하고 칭찬해 주세요."},{"t":"양말을 신어요","d":"양말을 신으려 하는 건 손과 발을 함께 쓰며 스스로 해 보려는 마음이에요.","p":"양말을 발끝까지 끼워 주고, “당겨 볼까?” 하며 아이가 마무리하게 해 주세요."},{"t":"도움 없이 혼자 먹어요","d":"혼자 먹으려 하는 건 스스로 먹는 즐거움과 손 조절이 함께 자라는 신호예요.","p":"먹기 쉬운 크기로 잘라 한 접시에 담아 주고, 조금 흘려도 곁에서 지켜봐 주세요."}]}],"pairs":[{"wait":"30~36개월에도 기저귀를 떼는 시기는 아이마다 달라요. 변기에 관심을 보이고, 바지를 올리려 하고, 흘리면 닦으려 한다면 준비가 되고 있는 중이에요.","look":"30개월 무렵 헐렁한 옷을 스스로 벗으려는 모습이 거의 없을 때, 또는 혼자 먹기·컵 마시기 같은 자조 행동이 거의 없을 때 한 번 함께 살펴봐요."},{"wait":"인형에게 밥을 먹이고, 어른 흉내를 내며 노는 건 상상 놀이와 사회성이 함께 자라는 신호예요.","look":"역할놀이·흉내 놀이가 거의 없거나, 또래에게 관심이 거의 없거나, 다른 사람의 표정에 반응이 적을 때 한 번 함께 살펴봐요."}],"myths":[{"q":"“가족 중에 늦게 말 트인 사람이 있으면 괜찮다”","fact":"가족력은 참고가 될 수 있지만, ‘기다려도 된다’는 보장은 아니에요.","nyam":"가족력이 있으면 더 신경 써서 관찰하고, 상담 때 말씀해 주세요."},{"q":"“말만 늦고 이해를 잘하면 괜찮다”","fact":"이해가 좋으면 예후가 좋은 편이지만, 눈맞춤·가리키며 보여 주기·이름 반응·흉내 놀이도 함께 봐야 해요.","nyam":"단어 수 대신 ‘함께 살펴볼 모습’으로 안내해요."}],"meals":["하루 세 끼를 일정한 시간·자리에 앉아 규칙적으로 먹어요.","통곡물을 조금씩 섞어요(흰쌀밥에 현미·보리 조금).","단 음식은 줄이고, 가족과 함께 먹는 시간을 가져요.","흘린 음식은 휴지·냅킨으로 닦는 연습을 함께 해요.","낮 소변·대변을 변기에서 하는 연습을 해요.","기저귀를 떼는 시기는 아이마다 달라요. 실수를 두려워하지 않게 “괜찮아”부터 말해 주세요."],"plays":{"items":[{"name":"인형 밥 먹이기","desc":"인형에게 숟가락으로 “냠냠” 먹여 주는 흉내를 내요","tag":"상상력·사회성","icon":"doll"},{"name":"큰 컵·작은 컵 심부름","desc":"“큰 컵 가져와” 하면 찾아서 가져와요","tag":"언어·인지","icon":"cup"},{"name":"동그라미 색칠","desc":"어른이 그린 동그라미 안을 색칠해요","tag":"소근육·인지","icon":"crayon"},{"name":"음악 멈추기","desc":"노래가 멈추면 “얼음!” 하고 멈춰 서요","tag":"대근육·자기조절","icon":"freeze"}],"safety":"크레용은 입에 넣지 않게 곁에서 봐요. 뛰어놀 땐 모서리·문틈을 막아 두세요.","between":null}}],"common":{"regress":"예전에 보이던 말·손짓·눈맞춤이 갑자기 줄거나 사라진 경우에는 다음 검진을 기다리지 않고 바로 이야기해 주세요.","commonSafety":"놀이는 늘 어른이 곁에서 함께해요. 휴지심에 쏙 들어가는 작은 물건, 동전 모양 건전지, 자석, 풍선 조각은 손 닿지 않게 둬요.","foot":"집에서 살펴보는 참고용이에요. 발달을 평가하거나 진단하지 않아요. 자세한 상담은 소아청소년과 전문의와 진행해 주세요.","intro":"아이마다 자라는 속도와 모습은 조금씩 달라요. 오늘은 우리 아이가 보여주는 모습을 천천히 살펴볼까요?","introSub":"이 노트는 집에서 살펴보는 참고용이에요. 발달을 평가하거나 진단하지 않아요. 자세한 상담은 소아청소년과 전문의와 진행해 주세요.","monthsHelp":"7~8개월 · 13~17개월 · 25~29개월 아기는 바로 앞 시기를 골라 천천히 살펴봐요. 이전 단계를 마무리하고 다음 단계를 준비하는 소중한 다리 시기예요. 생년월일은 저장하지 않아요.","reaction":{"yes":"좋아요. 아이가 보여준 소중한 성장 모습이에요.","almost":"괜찮아요. 아직은 아이가 자기 속도로 준비 중일 수 있어요.","curious":"궁금한 마음도 아이를 잘 살펴보고 있다는 뜻이에요. 검진 때 편하게 여쭤봐도 좋아요."},"tipBtn":"부담 없이 이렇게 놀아볼까요?","areaFoot":"아이마다 발달 속도는 달라요. 이 질문은 채점표가 아니라 관찰의 출발점이에요.","resetNote":"관찰 노트 기록은 이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요. 오래 안 쓰면 브라우저에 따라 기록이 지워질 수 있어요."}};
   var STORE_KEY = 'nyam-obs-note-v1';
   var DEFAULT_BAND = 'b18';
   var PICK_VALUES = ['yes', 'almost', 'curious'];
@@ -7824,16 +8104,17 @@ function logSiteVisit() {
         '</div>' +
         '<div class="g2-panel">' +
           '<h3 class="g2-title">나머지 문항도 천천히 이어 볼까요?</h3>' +
-          '<p class="g2-lead">첫 문항은 그냥 눌러 보셔도 좋아요. 문항 설명과 나머지 기록은 로그인하면 차곡차곡 남아요.</p>' +
+          '<p class="g2-lead">첫 문항은 그냥 눌러 보셔도 좋아요. 문항 설명과 나머지 문항은 로그인하면 이어서 볼 수 있어요.</p>' +
           '<ul class="g2-list">' +
-            '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>체크한 내용은 내 노트에 차곡차곡 담겨요</span></li>' +
+            '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>체크한 내용은 관찰 노트에 차곡차곡 담겨요</span></li>' +
             '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>월령별 추천 놀이와 이유식 팁을 함께 볼 수 있어요</span></li>' +
             '<li><span class="g2-chk">' + GATE_IC.check + '</span><span>지난 체크는 나중에 다시 꺼내 볼 수 있어요</span></li>' +
           '</ul>' +
-          /* v207: 서버(계정)에 저장되는 냉장고와 달리 관찰 체크는 이 기기 브라우저에만 남아요 (피에트로 nc-c85a904b · nc-11bdd54a) */
-          '<p class="g2-store">관찰 체크는 계정이 아니라 <b>이 기기에 기록돼요</b>. 이 브라우저에서 계정을 바꿔도 같은 기록이 보여요.</p>' +
-          '<button type="button" class="g2-btn" data-obs-gate="login"><span class="g2-btn__ico" aria-hidden="true">' + GATE_IC.kk + '</span><span>카카오로 이어서 기록하기</span></button>' +
-          '<button type="button" class="g2-alt" data-obs-gate="signup"><span>닉네임으로 가볍게 남겨 두기</span></button>' +
+          /* v207: 서버(계정)에 저장되는 냉장고와 달리 관찰 체크는 이 기기 브라우저에만 남아요 (피에트로 nc-c85a904b · nc-11bdd54a)
+             v209: 화면 안 저장 위치 문구를 한 문장으로 통일 (뮤즈 bc-747d7702) — 「관찰 노트 기록은 이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요.」 */
+          '<p class="g2-store">관찰 노트 기록은 <b>이 브라우저에 저장돼요</b>. 계정을 바꿔도 같은 기록이 보여요.</p>' +
+          '<button type="button" class="g2-btn" data-obs-gate="login"><span class="g2-btn__ico" aria-hidden="true">' + GATE_IC.kk + '</span><span>카카오로 로그인하고 이어 보기</span></button>' +
+          '<button type="button" class="g2-alt" data-obs-gate="signup"><span>닉네임으로 가볍게 시작하기</span></button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -8049,7 +8330,7 @@ function logSiteVisit() {
         }).join('') +
       '</ul>' +
       '<p class="obs-ask__note">' +
-        '이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요. 소아과 진료 전 <b>‘질문 복사하기’</b>로 메모에 챙겨 가세요.' +
+        '관찰 노트 기록은 이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요. 소아과 진료 전 <b>‘질문 복사하기’</b>로 메모에 챙겨 가세요.' +
       '</p>' +
       '<div class="obs-ask__btns">' +
         '<button type="button" class="obs-ask__btn obs-ask__btn--copy" data-obs-ask-copy>질문 복사하기</button>' +
@@ -8179,7 +8460,7 @@ function logSiteVisit() {
     updateQuestion(qid);
     refreshCuriousNote();
     if (obsGuest() && !had && obsState.picks[qid] && typeof toast === 'function') {
-      toast('좋아요! 이어서 기록해 두면 나머지 문항도 함께 남아요.');
+      toast('좋아요! 관찰 노트 기록은 이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요.');
     }
   }
 
@@ -8223,7 +8504,7 @@ function logSiteVisit() {
     }
     if ((el = t.closest('[data-obs-ask-copy]'))) { copyCuriousNote(); return; }
     if ((el = t.closest('[data-obs-ask-keep]'))) {
-      if (typeof toast === 'function') toast('이 기기에 안전하게 남아 있어요. 진료 전 복사해서 챙겨 가세요!');
+      if (typeof toast === 'function') toast('관찰 노트 기록은 이 브라우저에 저장돼요. 계정을 바꿔도 같은 기록이 보여요. 진료 전 복사해서 챙겨 가세요!');
       return;
     }
     if ((el = t.closest('[data-obs-tip]'))) {

@@ -1,6 +1,7 @@
-/* 냠콩 「마이 키친」 (v172) — 상단 「← 냉장고」 돌아가기 버튼 · 아바타 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔
+/* 냠콩 「마이 키친」 (v172) — 상단 「← 냉장고 / ← 미니게임」 돌아가기 버튼 · 아바타 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔
    - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P). 각 종류 맨 앞에 배치.
    - v166: 상단 헤더에 「← 냉장고」 알약 버튼(#mk-back)을 두어 한 번에 우리집 냉장고로 돌아가요(showScreen('fridge')).
+   - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요.
    - 포인트도 이 기기의 '새싹 포인트' 지갑을 써요(처음 1,240P 선물). 실제 계정 포인트(spoon_private.point_ledger)와의
      동기화 초안은 supabase/my-kitchen.sql 에 있어요(아직 실행 전). */
@@ -576,7 +577,10 @@
     if (!root || !root.contains(e.target)) return;
     const t = e.target.closest('button');
     if (!t) return;
-    if (t.id === 'mk-back') { if (typeof window.showScreen === 'function') window.showScreen('fridge'); return; }
+    if (t.id === 'mk-back') {
+      if (typeof window.showScreen === 'function') window.showScreen(typeof window.mkBackScreen === 'function' ? window.mkBackScreen() : 'fridge');
+      return;
+    }
     if (t.id === 'mk-done') { done(); return; }
     if (t.hasAttribute('data-mk-tab')) { setTab(t.getAttribute('data-mk-tab')); return; }
     if (t.hasAttribute('data-mk-drawer')) { setDrawer(t.getAttribute('data-mk-drawer')); return; }

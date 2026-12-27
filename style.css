@@ -6246,3 +6246,16 @@ body.v21-qna #screen-qna .obs-area__foot { margin-top: 0; padding: 10px 0 0 16px
   #screen-qna .v21q-essay { padding-left: 13px; padding-right: 10px; }
   #screen-qna .v21q-eread { padding-right: 0; padding-left: 26px; }
 }
+
+/* ══════════ v209: 피에트로 v207 재검수 5건 · 뮤즈 01:02 검수 4건 ══════════ */
+/* ③ 배틀보글 행에만 보이는 작은 로그인 안내 (게스트 전용 · 로그인하면 숨김) */
+#screen-games .v21g-need { display: inline-block; margin-right: 5px; padding: 1px 5px 2px; border: 1px solid var(--v21-line); border-radius: 2px; background: #F6EFE4; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; line-height: 1.35; letter-spacing: -.01em; color: var(--v21-accent-ink); vertical-align: 1px; }
+#screen-games .v21g-need[hidden] { display: none; }
+
+/* ① 기한 지난 동일 재료 교체 확인 모달 — 회원 탈퇴 확인 모달(.del-modal) 틀을 그대로 이어요 */
+#stock-replace-modal { overflow-y: auto; align-items: flex-start; }
+#stock-replace-modal .modal-card { margin: auto; }
+#stock-replace-modal .del-list { max-height: 30vh; overflow-y: auto; }
+#stock-replace-modal .del-list li b { font-weight: 800; color: #5E5148; }
+#stock-replace-modal .del-list li em { font-style: normal; font-size: 11.5px; color: #8A6A5C; }
+#stock-replace-modal #srp-confirm[disabled] { opacity: .7; }
