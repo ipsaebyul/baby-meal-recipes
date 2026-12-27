@@ -371,7 +371,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=207-pietro-audit-fixes'));
+  const res = await fetch(appAsset('storage.json?v=208-muse-quick-fixes'));
   state.storage = await res.json();
 }
 
@@ -559,6 +559,9 @@ function syncBodyLock() {
     .some(el => !el.hidden) ||
     [...document.querySelectorAll('.gyeongdan, .survival, .sinsumoa, .sinsupang')].some(el => !el.hidden);
   document.body.classList.toggle('is-locked', open);
+  /* v208: 모달이 열려 있는 동안에는 토스트를 화면 위쪽으로 올려 회원가입·개인정보 안내 문구를 가리지 않게 해요. */
+  const modalOpen = [...document.querySelectorAll('.modal')].some(el => !el.hidden);
+  document.body.classList.toggle('modal-open', modalOpen);
 }
 
 let authReturnFocus = null;
@@ -1289,14 +1292,12 @@ function showScreen(name, detailId) {
 const registrationDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit',
 });
-/* v198: V2.1 에디토리얼 홈 — KST 날짜·계절 호·히어로 캡션(접속마다 1장 고른 v190 사계절 그림에 맞춤) */
-const HOME_HERO_CAPS = {
-  garden: '정원 마당 — 냠콩이와 아기',
-  spring: '봄 마당 — 냠콩이와 아기',
-  summer: '여름 마당 — 냠콩이와 아기',
-  autumn: '가을 마당 — 냠콩이와 아기',
-  winter: '겨울 마당 — 냠콩이와 아기',
-};
+/* v198: V2.1 에디토리얼 홈 — KST 날짜·호수 머리말·히어로 캡션
+   v208: 머리말을 계절 중립 「오늘도 괜찮아요 · 냠콩이의 작은 부엌」으로 고정.
+   히어로는 v190 사계절 그림(접속마다 1장)이 그대로 돌고, 캡션은 어느 계절 그림에도 맞는 한 문장으로 고정해
+   새로고침 때 캡션이 바뀌었다 돌아오는 불안정을 없앴어요. (그림 설명 aria-label만 계절에 맞춰 바꿉니다) */
+const HOME_ISSUE_TEXT = '오늘도 괜찮아요 · 냠콩이의 작은 부엌';
+const HOME_HERO_CAP = '작은 마당 — 냠콩이와 아기';
 const HOME_HERO_ALTS = {
   garden: '정원 마당에서 냠콩이와 아기가 노는 그림',
   spring: '봄 마당에서 냠콩이와 아기가 노는 그림',
@@ -1322,14 +1323,13 @@ function renderHomeV21Meta() {
   if (dateEl) dateEl.textContent = `${String(t.m).padStart(2, '0')}. ${String(t.d).padStart(2, '0')}. ${String(t.dow || '').toUpperCase()}`;
   const noteDate = document.getElementById('today-recipe-date');
   if (noteDate) noteDate.textContent = `${t.m}월 ${t.d}일 · 오늘`;
-  const season = t.m >= 3 && t.m <= 5 ? '봄' : t.m >= 6 && t.m <= 8 ? '여름' : t.m >= 9 && t.m <= 11 ? '가을' : '겨울';
   const issue = document.getElementById('v21-issue');
-  if (issue) issue.textContent = `${t.y} ${season} · 작은 부엌`;
+  if (issue) issue.textContent = HOME_ISSUE_TEXT;
   let key = '';
   try { key = document.documentElement.getAttribute('data-home-hero') || ''; } catch (e) {}
-  if (!HOME_HERO_CAPS[key]) key = 'garden';
+  if (!HOME_HERO_ALTS[key]) key = 'garden';
   const cap = document.getElementById('v21-hero-cap');
-  if (cap) cap.textContent = HOME_HERO_CAPS[key];
+  if (cap) cap.textContent = HOME_HERO_CAP;
   const img = document.getElementById('v21-hero-img');
   if (img) img.setAttribute('aria-label', HOME_HERO_ALTS[key]);
 }
@@ -4328,6 +4328,10 @@ function bind() {
     const gMk = document.getElementById('v21g-mk-go');
     if (gMk) gMk.addEventListener('click', () => { if (state.screen !== 'mykitchen') showScreen('mykitchen'); });
   }
+  /* v208: V2.1 슬림 헤더의 「마이페이지」 1탭 아이콘 — 로그인 상태면 마이페이지로, 게스트면 기존처럼 토스트와 로그인 모달로 안내해요. */
+  document.querySelectorAll('[data-v21-mypage]').forEach(mpBtn => mpBtn.addEventListener('click', () => {
+    if (state.screen !== 'mypage') showScreen('mypage');
+  }));
   const detailShareBtn = document.getElementById('detail-share');
   if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);
   const detailFavSlotEl = document.getElementById('detail-fav-slot');

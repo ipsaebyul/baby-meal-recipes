@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v207-pietro-audit-fixes';
+const CACHE = 'baby-meal-v208-muse-quick-fixes';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
   './about.html',
-  './style.css?v=207-pietro-audit-fixes',
+  './style.css?v=208-muse-quick-fixes',
   './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
@@ -39,7 +39,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=207-pietro-audit-fixes',
+  './app.js?v=208-muse-quick-fixes',
   './mykitchen.js?v=191-spa-path-fix',
   './update.js?v=1',
   './mamarun.js?v=6',
@@ -67,7 +67,7 @@ const SHELL = [
   './assets/minigame_room_wide_a_2x.webp',
   './assets/qna_sprout_spoon.webp',
   './assets/home_hero_garden.webp?v=190-hero5-crisp',
-  './assets/home_hero_qna.webp',
+  './assets/home_hero_qna.webp?v=208-muse-quick-fixes',
   './assets/home_mom_banner_mom_hug.webp?v=167-mom-meal-banner',
   './assets/header_sky_hills.webp',
   './assets/hero_kitchen.webp?v=202-paper-fill',
