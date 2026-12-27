@@ -91,6 +91,7 @@ const state = {
   storage: null,           // 보관기간 데이터 (storage.json)
   user: null,              // 로그인한 계정 (없으면 null)
   fridge: [],              // 로그인한 계정의 냉장고 재료 이름
+  fridgeCat: '채소',       // v203: 재료 고르기 체크 칩의 활성 분류 탭
   authMode: 'login',       // login | signup
   authBusy: false,
   /* 1:1 비공개 의견함 (v142) */
@@ -990,6 +991,7 @@ async function initAuth() {
     await loadData();
     renderFilters(); renderRecipeGate(); renderList();
     renderHome();
+    renderFridge();   // v203: 레시피가 준비되면 냉장고 화면의 '전체 레시피 N가지 보기'·실측 결과도 채워요
     if (state.screen === 'detail') renderDetail();
   }
   sb.auth.onAuthStateChange(async (event, session) => {
@@ -1217,6 +1219,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-home', name === HOME_SCREEN);
   /* v200: 유아식 레시피 목록·상세는 V2.1 에디토리얼 껍질(슬림 헤더 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-recipes', name === 'recipes' || name === 'detail');
+  /* v203: 우리집 냉장고는 V2.1 에디토리얼 껍질(슬림 헤더 + 밑줄 3탭 + 고정 4탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-fridge-page', name === 'fridge');
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -1242,7 +1246,7 @@ function showScreen(name, detailId) {
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
   if (name === 'mykitchen' && window.MK) window.MK.enter();
-  if (name === 'fridge' && window.MK) window.MK.renderBanner();
+  if (name === 'fridge') { renderFridge(); if (window.MK) window.MK.renderBanner(); }
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
   if (name === 'admin') { renderAdmin(); adminEnter(); }
   syncTopMenu(name);
@@ -1618,11 +1622,88 @@ function renderRecipeGate() {
   if (fav) fav.hidden = !state.user;
 }
 
-/* ---------- 렌더: 냉장고 ---------- */
+/* ---------- 렌더: 냉장고 (v203 V2.1 에디토리얼 — 승인 시안 01_fridge_v21.png) ---------- */
+/* v203: 재료 고르기 체크 칩 — 라이브 레시피의 실제 재료에서 분류별 자주 쓰는 8개를 뽑아요. */
+const FRIDGE_CHIP_CATS = ['채소', '단백질', '유제품·곡물', '양념'];
+const FRIDGE_CHIP_LIMIT = 8;
+const FRIDGE_CHIP_PRIORITY = {
+  '채소': ['양파', '당근', '감자', '애호박', '대파', '시금치', '브로콜리', '무', '새송이버섯', '팽이버섯', '표고버섯', '양송이버섯', '버섯', '양배추', '알배추', '배추', '단호박', '방울토마토', '토마토', '파프리카', '가지', '오이', '고구마', '연근', '우엉', '부추', '쪽파', '파', '콩나물', '숙주', '아스파라거스', '봄동', '청경채', '상추', '깻잎'],
+  '단백질': ['달걀', '계란', '두부', '새우', '닭다리살', '돼지등갈비', '연어', '참치캔', '소고기', '다진 소고기', '돼지고기 다짐육', '닭안심', '순두부', '흰살생선', '대게살', '크래미', '생닭', '깐 메추리알', '달걀노른자', '황태채', '소시지', '다진 닭고기', '닭고기 다짐육', '소고기다짐육', '소고기 사태', '소고기 불고기용', '돼지고기 앞다리살', '양지고기'],
+  '유제품·곡물': ['우유', '무염버터', '아기치즈', '밥', '쌀가루', '쌀밥', '감자전분', '쌀', '버터', '전분', '진밥', '오트밀', '밀가루', '부침가루', '식빵', '소면', '우동면', '파스타 건면', '당면', '모차렐라', '아기 요거트', '그릭요거트', '옥수수콘', '전분가루', '베이킹파우더'],
+  '양념': ['올리브유', '참기름', '아기간장', '현미유', '다진 마늘', '배도라지즙', '소금', '들깨가루', '간장', '올리브오일', '배즙', '식초', '통깨', '통마늘', '아기 된장', '아기 케첩', '올리고당', '깨', '아가베시럽', '들기름', '마늘', '설탕', '매실청', '월계수잎', '통후추', '토마토소스', '토마토 퓨레', '아기용 카레가루', '다시마 맛간장', '백간장', '아기 조림용 간장', '간마늘', '마늘 가루', '알룰로스'],
+};
+const FRIDGE_CHIP_SKIP = new Set(['면수', '채수']);
+const FRIDGE_PROTEIN_RE = /(달걀|계란|노른자|메추리|두부|새우|닭|돼지|고기|연어|참치|생선|대게|크래미|소시지|황태)/;
+const FRIDGE_DAIRY_RE = /(우유|분유|버터|치즈|모차렐라|요거트|쌀|밥|오트밀|밀가루|부침가루|전분|베이킹|식빵|소면|우동|파스타|당면|옥수수콘)/;
+const FRIDGE_SEASON_RE = /(유$|오일|기름|간장|된장|케첩|마늘|소금|설탕|올리고당|아가베|알룰로스|식초|깨|즙|매실청|월계수잎|통후추|퓨레|소스|카레)/;
+const FRIDGE_ROW_LIMIT = 4;
+
+function fridgeChipCategory(name) {
+  const n = norm(name);
+  if (FRIDGE_PROTEIN_RE.test(n)) return '단백질';
+  if (FRIDGE_DAIRY_RE.test(n)) return '유제품·곡물';
+  if (FRIDGE_SEASON_RE.test(n)) return '양념';
+  return '채소';
+}
+/* 분류별 체크 칩 8개 (빈도 높은 순 → 동점이면 시안 우선순위 순) */
+function fridgeChipGroups() {
+  const groups = {};
+  FRIDGE_CHIP_CATS.forEach(c => { groups[c] = []; });
+  if (!state.recipes || !state.recipes.length) return groups;
+  const counts = new Map();
+  state.recipes.forEach((r, ri) => {
+    (r.ingredients || []).forEach((ing, ii) => {
+      if (isFreeIngredient(ing)) return;
+      const base = String(ing.name || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+      if (!base) return;
+      const key = norm(base);
+      if (!key || FRIDGE_CHIP_SKIP.has(key) || key.length > 8) return;
+      if (!counts.has(key)) counts.set(key, { name: base, count: 0, first: ri * 1000 + ii });
+      counts.get(key).count += 1;
+    });
+  });
+  FRIDGE_CHIP_CATS.forEach(cat => {
+    const prio = FRIDGE_CHIP_PRIORITY[cat].map(norm);
+    const idx = name => { const i = prio.indexOf(norm(name)); return i === -1 ? 9999 : i; };
+    groups[cat] = [...counts.values()]
+      .filter(v => fridgeChipCategory(v.name) === cat)
+      .sort((a, b) => b.count - a.count || idx(a.name) - idx(b.name) || a.first - b.first)
+      .slice(0, FRIDGE_CHIP_LIMIT)
+      .map(v => v.name);
+  });
+  return groups;
+}
+function renderFridgeChips() {
+  const wrap = document.getElementById('fridge-chips');
+  const tabs = document.getElementById('fridge-cat-tabs');
+  if (!wrap || !tabs) return;
+  const cat = FRIDGE_CHIP_CATS.includes(state.fridgeCat) ? state.fridgeCat : FRIDGE_CHIP_CATS[0];
+  tabs.querySelectorAll('[data-fcat]').forEach(b => {
+    const on = b.dataset.fcat === cat;
+    b.classList.toggle('is-on', on);
+    if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  });
+  const list = fridgeChipGroups()[cat] || [];
+  if (!list.length) {
+    wrap.innerHTML = state.recipeStatus === 'loading' ? '<li class="v21f-chips__wait">재료를 불러오는 중이에요…</li>' : '';
+    return;
+  }
+  wrap.innerHTML = list.map(name => {
+    /* v203: 칩의 선택 표시는 같은 이름(띄어쓰기만 무시)일 때만 — 「감자」 재고가 「감자전분」 칩을 켜지 않게 */
+    const on = state.fridge.some(f => norm(f.name) === norm(name));
+    return `<li><button type="button" class="v21f-chip${on ? ' is-on' : ''}" data-chip="${escHtml(name)}" aria-pressed="${on}"><span class="v21f-chip__cb" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.2 6.3 4.8 8.8 9.8 3.2"/></svg></span><span class="v21f-chip__tx">${escHtml(name)}</span></button></li>`;
+  }).join('');
+}
+
 function renderFridge() {
   renderTodayRecipeCard();
   const gate = document.getElementById('fridge-gate');
   const inner = document.getElementById('fridge-inner');
+  const totalBtn = document.getElementById('goto-recipes');
+  if (totalBtn) {
+    const n = state.recipeStatus === 'ready' ? state.recipes.length : 0;
+    totalBtn.innerHTML = (n > 0 ? `전체 레시피 ${n}가지 보기` : '전체 레시피 보기') + ' <span class="arr" aria-hidden="true">→</span>';
+  }
   if (!state.user) {
     gate.hidden = false;
     inner.hidden = true;
@@ -1641,76 +1722,124 @@ function renderFridge() {
     return da - db;
   });
 
+  /* 담은 재료 노트 박스 — 얇은 선 태그 (× 누르면 삭제 · 기한이 있으면 날짜를 함께) */
+  const countEl = document.getElementById('fridge-count-n');
+  if (countEl) countEl.textContent = String(fridge.length);
   const listEl = document.getElementById('fridge-list');
+  const emptyEl = document.getElementById('fridge-empty');
+  const clearBtn = document.getElementById('fridge-clear-all');
   if (fridge.length === 0) {
-    listEl.innerHTML = '<p class="empty">아직 비어 있어요. 위에서 재료를 넣어 보세요.</p>';
+    listEl.innerHTML = '';
+    if (emptyEl) emptyEl.hidden = false;
+    if (clearBtn) clearBtn.hidden = true;
   } else {
     listEl.innerHTML = fridge.map(f => {
       const cls = expiryClass(f.expires_on);
       const label = expiryLabel(f.expires_on);
-      const dateHtml = f.expires_on
-        ? `<span class="chip-date ${cls}">${label}</span>`
-        : '';
       const where = whereFor(f.name);
-      const whereHtml = (where && (where.includes('실온') || where.includes('상온')))
-        ? `<span class="chip-where">${where}</span>`
-        : '';
-      return `<span class="chip chip-stock ${cls}">${f.name}${whereHtml}${dateHtml}<button class="chip-x" data-remove="${f.name}" aria-label="${f.name} 빼기">×</button></span>`;
+      const whereTxt = (where && (where.includes('실온') || where.includes('상온'))) ? '실온 ' : '';
+      const dateHtml = label ? `<span class="v21f-tag__dt ${cls}">${whereTxt}${label}</span>` : '';
+      return `<li class="v21f-tag ${cls}"><span class="v21f-tag__nm">${escHtml(f.name)}</span>${dateHtml}<button class="v21f-tag__x" type="button" data-remove="${escHtml(f.name)}" aria-label="${escHtml(f.name)} 빼기">×</button></li>`;
     }).join('');
+    if (emptyEl) emptyEl.hidden = true;
+    if (clearBtn) clearBtn.hidden = false;
   }
 
-  /* 기한 임박/지남 알림 카드 */
+  /* 기한 임박(오늘~3일)/지남 안내 — 있을 때만 깔끔한 한 줄 */
   const soon = fridge.filter(f => { const d = daysLeft(f.expires_on); return d !== null && d >= 0 && d <= 3; });
   const over = fridge.filter(f => { const d = daysLeft(f.expires_on); return d !== null && d < 0; });
   const alertEl = document.getElementById('fridge-alert');
   let alertHtml = '';
   if (over.length) {
-    alertHtml += `<p class="fa-line fa-over">😢 기한이 지났어요: ${over.map(f => f.name).join(', ')} — 상태를 확인해 보세요.</p>`;
+    alertHtml += `<p class="v21f-fa v21f-fa--over">기한이 지났어요: ${escHtml(over.map(f => f.name).join(', '))} — 상태를 확인해 보세요.</p>`;
   }
   if (soon.length) {
-    alertHtml += `<p class="fa-line fa-soon">⏰ 빨리 써야 해요: ${soon.map(f => `${f.name} ${expiryLabel(f.expires_on)}`).join(', ')}</p>`;
+    alertHtml += `<p class="v21f-fa">빨리 써야 해요: ${escHtml(soon.map(f => `${f.name} ${expiryLabel(f.expires_on)}`).join(', '))}</p>`;
   }
   alertEl.innerHTML = alertHtml;
   alertEl.hidden = !alertHtml;
 
   const names = fridgeNames();
-  const makeable = state.recipes.filter(r => analyzeRecipe(r, names).makeable).length;
-  const partial = state.recipes.filter(r => {
-    const a = analyzeRecipe(r, names);
-    return !a.makeable && a.matched > 0;
-  }).length;
-  const summaryEl = document.getElementById('fridge-summary');
-  summaryEl.innerHTML = fridge.length === 0
-    ? ''
-    : `냉장고 재료만으로 <strong>바로 만들 수 있는 레시피 ${makeable}개</strong>, ` +
-      `재료가 일부 겹치는 레시피 ${partial}개예요.` +
-      '<p class="fridge-legend">날짜는 보관기간 탭의 생재료 기준으로 자동 계산해요. 기간이 범위면 짧은 쪽(안전한 쪽)으로 잡았어요. 조리한 이유식·큐브는 냉장 24시간·냉동 1주일 이내에 먹여요.</p>';
   if (fridge.length === 0) state.overlapOnly = false;
+  renderFridgeChips();
+  renderFridgeSummary(names);
   renderFridgeRecipes(names);
   renderFilters();
   updateTabBadge();
 }
 
-/* 냉장고 화면에 지금 만들 수 있는 레시피를 바로 표시 */
+/* 만들 수 있는 레시피 요약 한 줄 (analyzeRecipe 실측) */
+function renderFridgeSummary(names) {
+  const sumEl = document.getElementById('fridge-summary');
+  if (!sumEl) return;
+  if (state.recipeStatus === 'loading') { sumEl.textContent = '레시피를 불러오는 중이에요…'; return; }
+  if (state.recipeStatus === 'error') { sumEl.textContent = '레시피를 불러오지 못했어요. 새로고침 해 주세요.'; return; }
+  if (!names.length) { sumEl.textContent = '재료를 넣으면 만들 수 있는 레시피를 알려드려요.'; return; }
+  const makeable = state.recipes.filter(r => analyzeRecipe(r, names).makeable).length;
+  const partial = state.recipes.filter(r => { const a = analyzeRecipe(r, names); return !a.makeable && a.matched > 0; }).length;
+  sumEl.innerHTML = `냉장고 재료만으로 <b>바로 만들 수 있어요 ${makeable}가지</b>, 재료가 일부 겹치는 레시피 <b>${partial}가지</b>예요.`;
+}
+
+/* 냉장고 화면 인덱스 행 — 실제 analyzeRecipe() 결과를 1px 선 리스트로 */
+function fridgeRowHtml({ r, a }) {
+  const ingN = (r.ingredients || []).length;
+  const stepN = (r.steps || []).length;
+  let status = '';
+  if (a.makeable) {
+    status = '<span class="v21f-rst v21f-rst--ok"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 7.4 5.4 10.6 12 3.4"/></svg>바로 만들 수 있어요</span>';
+  } else {
+    const miss = a.missing;
+    const shown = miss.slice(0, 2).map(i => `<b>${escHtml(i.name)}</b>`).join(' · ');
+    status = `<span class="v21f-rst v21f-rst--miss">부족: ${shown}${miss.length > 2 ? ` 외 ${miss.length - 2}개` : ` ${miss.length}개`}</span>`;
+  }
+  const soonTxt = urgentNote(r, state.fridge).replace(/^⏰\s*/, '');
+  const soonHtml = soonTxt ? `<span class="v21f-rurg">기한 임박: ${escHtml(soonTxt)}</span>` : '';
+  return `<li class="v21f-rrow">
+      <a class="card-link v21f-rrow__a" href="${recipePath(r.id)}" data-open="${escHtml(r.id)}">
+        <span class="v21f-rthumb"><img src="${iconFor(r)}" alt="${escHtml(r.name)} 그림" width="50" height="50" loading="lazy" decoding="async"></span>
+        <span class="v21f-rinfo">
+          <span class="v21f-rtt">${escHtml(r.name)}</span>
+          ${status}
+          <span class="v21f-rds"><span class="cat">${escHtml(r.category)}</span><span class="dot" aria-hidden="true">·</span>재료 ${ingN}가지<span class="dot" aria-hidden="true">·</span>${stepN}단계</span>
+          ${soonHtml}
+        </span>
+        <span class="v21f-rarr" aria-hidden="true">→</span>
+      </a>
+    </li>`;
+}
+
+/* 냉장고 화면에 지금 만들 수 있는/재료가 겹치는 레시피를 바로 표시 (맨 위 4줄) */
 function renderFridgeRecipes(names) {
   const wrap = document.getElementById('fridge-recipes');
   if (!wrap) return;
-  if (names.length === 0) { wrap.innerHTML = ''; return; }
   if (state.recipeStatus === 'loading') {
-    wrap.innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
+    wrap.innerHTML = '<li class="v21f-rempty">레시피를 불러오는 중이에요…</li>';
     return;
   }
-  if (state.recipeStatus === 'error') { wrap.innerHTML = ''; return; }
-  const urgent = state.recipes.map(r => ({ r, days: recipeUrgency(r, state.fridge) }))
-    .filter(item => item.days !== null)
-    .sort((a, b) => a.days - b.days || analyzeRecipe(b.r, names).matched - analyzeRecipe(a.r, names).matched);
-  const urgentHtml = urgent.length ? '<h3 class="fridge-sub">유통기한 임박 재료로 만들어요 (오늘~3일)</h3>' +
-    urgent.map(item => recipeCardHtml(item.r, names)).join('') : '';
-  const ready = state.recipes.filter(r => analyzeRecipe(r, names).makeable);
-  const readyHtml = ready.length
-    ? '<h3 class="fridge-sub">지금 만들 수 있어요</h3>' + sortByFridge(ready, names, state.fridge).map(r => recipeCardHtml(r, names)).join('')
-    : '<p class="empty">아직 재료가 다 갖춰진 레시피가 없어요. 재료를 더 넣어 보세요.</p>';
-  wrap.innerHTML = urgentHtml + readyHtml;
+  if (state.recipeStatus === 'error') {
+    wrap.innerHTML = '<li class="v21f-rempty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</li>';
+    return;
+  }
+  if (!names.length) {
+    wrap.innerHTML = '<li class="v21f-rempty">냉장고에 재료를 넣으면 만들 수 있는 레시피를 알려드려요.</li>';
+    return;
+  }
+  const makeable = [], partial = [];
+  state.recipes.forEach(r => {
+    const a = analyzeRecipe(r, names);
+    if (!a.matched) return;
+    const item = { r, a, u: recipeUrgency(r, state.fridge) };
+    (a.makeable ? makeable : partial).push(item);
+  });
+  const byName = (x, y) => String(x.r.name).localeCompare(String(y.r.name), 'ko');
+  makeable.sort((x, y) => y.a.matched - x.a.matched || byName(x, y));
+  partial.sort((x, y) => x.a.missing.length - y.a.missing.length || y.a.matched - x.a.matched || byName(x, y));
+  /* 12/12 확정 규칙 ①: 기한이 가장 임박한 재료가 든 레시피 한 자리를 맨 위로 */
+  const urgent = [...makeable, ...partial].filter(x => x.u !== null)
+    .sort((x, y) => x.u - y.u || y.a.matched - x.a.matched || x.a.missing.length - y.a.missing.length);
+  let rows = [...makeable, ...partial];
+  if (urgent.length) rows = [urgent[0], ...rows.filter(x => x !== urgent[0])];
+  wrap.innerHTML = rows.slice(0, FRIDGE_ROW_LIMIT).map(fridgeRowHtml).join('');
 }
 
 /* 냉장고 탭에 임박 표시 점 + 하단 플로팅 바 뱃지 */
@@ -2427,6 +2556,28 @@ async function removeStock(name) {
   renderFridge();
   renderList();
   if (state.screen === 'detail') renderDetail();
+}
+
+/* v203: 재료 고르기 체크 칩 — 누르면 냉장고에 넣고, 이미 있는 재료면 빼요 */
+async function toggleFridgeChip(name) {
+  if (!state.user) return;
+  const owned = state.fridge.filter(f => norm(f.name) === norm(name));
+  if (owned.length) {
+    for (const f of owned) await removeStock(f.name);
+  } else {
+    await addStock(name);
+  }
+}
+
+/* v203: 전체 비우기 — 이 계정의 냉장고 재료를 모두 비워요 */
+async function clearAllStock() {
+  if (!state.user || !state.fridge.length) return;
+  const { error } = await sb.from('fridge_items')
+    .delete().eq('user_id', state.user.id);
+  if (error) { toast('냉장고를 비우지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+  state.fridge = [];
+  renderFridge(); renderList();
+  toast('냉장고를 비웠어요.');
 }
 
 async function cookRecipe(id) {
@@ -3324,7 +3475,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail';
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail' || name === 'fridge';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -3384,7 +3535,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3394,7 +3545,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -3764,6 +3915,26 @@ function bind() {
       if (input) { try { input.blur(); } catch (err) {} }
     });
   }
+  /* v203: V2.1 우리집 냉장고 헤더·서브탭 동선 (← 홈 · 검색 · 메뉴 · 냉장고/레시피/보관기간) */
+  const fridgeV21 = document.getElementById('fridge-v21');
+  if (fridgeV21) {
+    const fHome = document.getElementById('v21f-home-btn');
+    if (fHome) fHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    const fSearch = document.getElementById('v21f-search-btn');
+    if (fSearch) fSearch.addEventListener('click', nxSearchToRecipes);
+    const fMenu = document.getElementById('v21f-menu-btn');
+    if (fMenu) fMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+    fridgeV21.addEventListener('click', e => {
+      const go = e.target.closest('[data-v21f-go]');
+      if (!go) return;
+      const target = go.dataset.v21fGo;
+      if (target === 'fridge') { try { window.scrollTo(0, 0); } catch (err) {} return; }
+      if (state.screen !== target) showScreen(target);
+    });
+  }
   const detailShareBtn = document.getElementById('detail-share');
   if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);
   const detailFavSlotEl = document.getElementById('detail-fav-slot');
@@ -3910,17 +4081,41 @@ function bind() {
   }
   /* v158: 냉장고 제목 아코디언(기본 접힘) — v161 부터 「마이 키친」 배너 클릭은 MK(fridge-banner)가 마이 키친 화면으로 이어요. */
 
+  /* v203: 직접 재료 입력 — 폼 제출(넣기 버튼·Enter 모두 submit)로 기존 addStock에 이어요 */
   const input = document.getElementById('fridge-input');
-  document.getElementById('fridge-add-btn').addEventListener('click', () => {
-    addStock(input.value); input.value = ''; input.focus();
-  });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { addStock(input.value); input.value = ''; }
-  });
+  const fridgeAddForm = document.getElementById('fridge-add-form');
+  if (fridgeAddForm) {
+    fridgeAddForm.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!input || !String(input.value || '').trim()) { if (input) input.focus(); return; }
+      addStock(input.value); input.value = ''; input.focus();
+    });
+  } else if (input) {
+    document.getElementById('fridge-add-btn').addEventListener('click', () => {
+      addStock(input.value); input.value = ''; input.focus();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { addStock(input.value); input.value = ''; }
+    });
+  }
 
   document.getElementById('fridge-list').addEventListener('click', e => {
     const btn = e.target.closest('[data-remove]');
     if (btn) removeStock(btn.dataset.remove);
+  });
+  const fridgeClearAll = document.getElementById('fridge-clear-all');
+  if (fridgeClearAll) fridgeClearAll.addEventListener('click', clearAllStock);
+  const fridgeCatTabs = document.getElementById('fridge-cat-tabs');
+  if (fridgeCatTabs) fridgeCatTabs.addEventListener('click', e => {
+    const btn = e.target.closest('[data-fcat]');
+    if (!btn) return;
+    state.fridgeCat = btn.dataset.fcat;
+    renderFridgeChips();
+  });
+  const fridgeChips = document.getElementById('fridge-chips');
+  if (fridgeChips) fridgeChips.addEventListener('click', e => {
+    const btn = e.target.closest('[data-chip]');
+    if (btn) toggleFridgeChip(btn.dataset.chip);
   });
 
   document.getElementById('search').addEventListener('input', e => {

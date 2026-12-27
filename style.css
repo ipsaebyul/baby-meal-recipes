@@ -4949,16 +4949,16 @@ body.v21-home .fbar { display: none; }
   background-color: var(--v21-paper, #FAF6EE); background-image: url("assets/home_v21/paper_a.webp");
   background-repeat: repeat;
 }
-#screen-home .v21-tabbar .nx-tab, #screen-recipes .v21-tabbar .nx-tab, #screen-detail .v21-tabbar .nx-tab {
+#screen-home .v21-tabbar .nx-tab, #screen-recipes .v21-tabbar .nx-tab, #screen-detail .v21-tabbar .nx-tab, #screen-fridge .v21-tabbar .nx-tab {
   position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   gap: 2px; padding: 2px 0; border: 0; background: none;
   font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3;
   color: var(--v21-muted);
 }
-#screen-home .v21-tabbar .nx-tab .v21-i, #screen-recipes .v21-tabbar .nx-tab .v21-i, #screen-detail .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
-#screen-home .v21-tabbar .nx-tab .nx-tab__label, #screen-recipes .v21-tabbar .nx-tab .nx-tab__label, #screen-detail .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
-#screen-home .v21-tabbar .nx-tab.is-active, #screen-recipes .v21-tabbar .nx-tab.is-active, #screen-detail .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
-#screen-home .v21-tabbar .nx-tab.is-active::after, #screen-recipes .v21-tabbar .nx-tab.is-active::after, #screen-detail .v21-tabbar .nx-tab.is-active::after {
+#screen-home .v21-tabbar .nx-tab .v21-i, #screen-recipes .v21-tabbar .nx-tab .v21-i, #screen-detail .v21-tabbar .nx-tab .v21-i, #screen-fridge .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+#screen-home .v21-tabbar .nx-tab .nx-tab__label, #screen-recipes .v21-tabbar .nx-tab .nx-tab__label, #screen-detail .v21-tabbar .nx-tab .nx-tab__label, #screen-fridge .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+#screen-home .v21-tabbar .nx-tab.is-active, #screen-recipes .v21-tabbar .nx-tab.is-active, #screen-detail .v21-tabbar .nx-tab.is-active, #screen-fridge .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+#screen-home .v21-tabbar .nx-tab.is-active::after, #screen-recipes .v21-tabbar .nx-tab.is-active::after, #screen-detail .v21-tabbar .nx-tab.is-active::after, #screen-fridge .v21-tabbar .nx-tab.is-active::after {
   content: ""; display: block; position: static; transform: none;
   width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent);
 }
@@ -5257,4 +5257,206 @@ input, textarea, select, [contenteditable="true"], [contenteditable=""] {
 #screen-detail .v21d-memo__hand, #screen-detail .v21d-memo__body,
 #screen-detail .v21d-source, #screen-detail .v21d-source * {
   -webkit-user-select: text; user-select: text; caret-color: auto;
+}
+
+/* ══════════ v203: V2.1 우리집 냉장고 (승인 시안 01_fridge_v21.png) ══════════
+   · 모든 규칙을 body.v21-fridge-page(#screen-fridge) 아래로 좁혀 다른 화면·기존 컴포넌트를 건드리지 않습니다.
+   · 홈/레시피 V2.1과 같은 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
+   · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 고정 4탭 바(.v21-tabbar) 공유 */
+body.v21-fridge-page { background-color: #EFE9DE; }
+body.v21-fridge-page #app { max-width: 560px; padding-bottom: 0; }
+body.v21-fridge-page .nx-head,
+body.v21-fridge-page .fbar,
+body.v21-fridge-page .tabbar { display: none; }
+body.v21-fridge-page #screen-fridge { padding: 0; }
+#screen-fridge [hidden] { display: none !important; }
+
+.v21f {
+  --v21-paper: #FAF6EE;
+  --v21-note: #FCF8F0;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh;
+  background-color: var(--v21-paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--v21-ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 고정 4탭 바(61px + 안전영역) + 16px 여백 */
+  padding-bottom: 77px;
+  padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+.v21f .v21f-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21f .v21-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21f .v21-i [fill="currentColor"] { stroke: none; }
+.v21f img { display: block; }
+.v21f a { color: inherit; text-decoration: none; }
+.v21f button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ────────── 슬림 헤더 (84px · 유아식 레시피 V2.1과 동일) ────────── */
+#screen-fridge .v21f-head { padding: calc(11px + env(safe-area-inset-top, 0px)) 20px 12px; }
+#screen-fridge .v21f-head__util { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+#screen-fridge .v21f-back { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; font-size: 12.5px; line-height: 1.3; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-fridge .v21f-back .v21f-i { width: 14px; height: 14px; stroke-width: 1.5; }
+#screen-fridge .v21f-head__ics { display: inline-flex; align-items: center; gap: 13px; color: var(--v21-ink-soft); }
+#screen-fridge .v21f-head__ics .v21f-i { width: 19px; height: 19px; stroke-width: 1.35; }
+#screen-fridge .v21f-head__ics .v21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); background: none; border: 0; }
+#screen-fridge .v21f-head__title { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 7px; }
+#screen-fridge .v21f-head__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#screen-fridge .v21f-head__mark { height: 30px; width: auto; flex: none; }
+#screen-fridge .v21f-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 25px; line-height: 1.16; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-fridge .v21f-head__en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); padding-bottom: 4px; white-space: nowrap; }
+
+/* ────────── 1px 밑줄 서브탭 3개 (냉장고 · 레시피 · 보관기간) ────────── */
+#screen-fridge .v21f-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px; border-bottom: 1px solid var(--v21-line); }
+#screen-fridge .v21f-subtabs button { position: relative; padding: 0; background: none; border: 0; font-size: 13px; line-height: 1.3; color: var(--v21-muted); text-align: center; letter-spacing: .01em; }
+#screen-fridge .v21f-subtabs button span { display: inline-block; padding: 3px 2px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-fridge .v21f-subtabs button.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: var(--v21-ink); letter-spacing: -.01em; }
+#screen-fridge .v21f-subtabs button.is-on span { border-bottom-color: var(--v21-accent); }
+
+/* ────────── 부엌 배너 엽서 (1024×439 원비율 · 크롭 0) ────────── */
+#screen-fridge .v21f-hero { padding: 9px 20px 0; }
+#screen-fridge .v21f-photo__img { width: 100%; height: auto; aspect-ratio: 1024 / 439; border-radius: 1px; }
+#screen-fridge .v21f-hero__cap { margin-top: 7px; text-align: center; font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--v21-muted); }
+
+/* ────────── 마이 키친 꾸미기 → + 보유 포인트 (얇은 선 줄) ────────── */
+#screen-fridge .v21f-mkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 11px 20px 0; padding: 8px 0 9px; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); }
+#screen-fridge .v21f-mk { display: inline-flex; align-items: baseline; gap: 3px; padding: 0; background: none; border: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.01em; white-space: nowrap; }
+#screen-fridge .v21f-mk .arr { font-family: "Jost", sans-serif; font-weight: 400; margin-left: 2px; }
+#screen-fridge .v21f-pts { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1.3; color: var(--v21-muted); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#screen-fridge .v21f-pts svg { width: 13px; height: 13px; flex: none; display: block; }
+#screen-fridge .v21f-pts b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--v21-ink); }
+
+/* ────────── 비로그인 게이트 (종이·노트 톤) ────────── */
+#screen-fridge .v21f-gate { margin: 14px 20px 0; padding: 26px 18px 24px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid #E2D6C4; border-radius: 2px; text-align: center; }
+#screen-fridge .v21f-gate__kicker { margin: 0; font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-accent-ink); }
+#screen-fridge .v21f-gate__title { margin: 8px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 19px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-fridge .v21f-gate__desc { margin: 8px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-fridge .v21f-gate__btn { margin-top: 16px; min-height: 44px; padding: 0 26px; background: #7E422C; border: 1px solid #7E422C; border-radius: 2px; color: #FFFCF6; font-size: 13.5px; letter-spacing: -.01em; }
+
+/* ────────── 담은 재료 요약 띠 (#FCF8F0 노트 박스) ────────── */
+#screen-fridge .v21f-basket { margin: 12px 20px 0; padding: 10px 13px 11px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid #E2D6C4; border-radius: 2px; }
+#screen-fridge .v21f-basket__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #EADFCD; }
+#screen-fridge .v21f-basket__lead { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 18px; line-height: 1.25; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-fridge .v21f-basket__lead b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--v21-accent-ink); letter-spacing: -.01em; margin-left: 2px; }
+#screen-fridge .v21f-basket__clear { padding: 0 0 1px; background: none; border: 0; border-bottom: 1px solid #C8B7A3; font-size: 11.5px; line-height: 1.3; color: var(--v21-muted); letter-spacing: -.01em; white-space: nowrap; }
+#screen-fridge .v21f-btags { list-style: none; margin: 9px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; }
+#screen-fridge .v21f-tag { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; min-height: 26px; padding: 2px 4px 2px 8px; border: 1px solid #D9CBB9; border-radius: 2px; background: rgba(255, 252, 246, .55); font-size: 12.5px; line-height: 1.15; color: var(--v21-ink-soft); letter-spacing: -.02em; }
+#screen-fridge .v21f-tag__nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-fridge .v21f-tag__dt { flex: none; font-size: 11.5px; letter-spacing: -.02em; color: var(--v21-muted); white-space: nowrap; }
+#screen-fridge .v21f-tag__dt.exp-soon, #screen-fridge .v21f-tag__dt.exp-today, #screen-fridge .v21f-tag__dt.exp-over { color: var(--v21-accent-ink); font-weight: 700; }
+#screen-fridge .v21f-tag.exp-soon { border-color: #C0937A; background: var(--v21-band); }
+#screen-fridge .v21f-tag.exp-today, #screen-fridge .v21f-tag.exp-over { border-color: var(--v21-accent); background: var(--v21-band); }
+#screen-fridge .v21f-tag.exp-over .v21f-tag__nm { text-decoration: line-through; text-decoration-color: #B8A491; }
+#screen-fridge .v21f-tag__x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin: -2px 0 -2px -1px; padding: 0; background: none; border: 0; font-size: 14px; line-height: 1; color: var(--v21-accent-ink); }
+#screen-fridge .v21f-basket__empty { margin: 9px 0 1px; font-size: 12.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.01em; }
+
+/* ────────── 직접 재료 입력 + 넣기 (얇은 선 검색 줄) ────────── */
+#screen-fridge .v21f-add { display: flex; align-items: center; gap: 8px; margin: 0 20px; padding: 10px 0 11px; border-bottom: 1px solid var(--v21-line); color: var(--v21-ink-soft); }
+#screen-fridge .v21f-add .v21f-i { width: 15px; height: 15px; stroke-width: 1.3; flex: none; }
+#screen-fridge .v21f-add__input { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--v21-ink); font-family: inherit; font-size: 16px; line-height: 1.2; letter-spacing: -.01em; outline: none; -webkit-appearance: none; appearance: none; }
+#screen-fridge .v21f-add__input::placeholder { color: var(--v21-muted); opacity: 1; font-size: 13px; letter-spacing: -.01em; }
+#screen-fridge .v21f-add__go { flex: none; margin: -8px 0; padding: 10px 2px; background: none; border: 0; font-size: 11.5px; line-height: 1.2; letter-spacing: .12em; color: var(--v21-accent-ink); white-space: nowrap; }
+#screen-fridge .v21f-add:focus-within { border-color: #CBB9A2; }
+
+/* ────────── 기한 임박/지남 안내 ────────── */
+#screen-fridge .v21f-alert { margin: 9px 20px 0; }
+#screen-fridge .v21f-alert .v21f-fa { margin: 0; font-size: 12px; line-height: 1.55; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-fridge .v21f-alert .v21f-fa + .v21f-fa { margin-top: 2px; }
+#screen-fridge .v21f-alert .v21f-fa--over { color: var(--v21-accent-ink); }
+
+/* ────────── 재료 고르기 (1px 밑줄 분류 탭 + 얇은 테두리 체크 칩) ────────── */
+#screen-fridge .v21f-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--v21-line); }
+#screen-fridge .v21f-sechead h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-fridge .v21f-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); white-space: nowrap; }
+#screen-fridge .v21f-pick { margin: 14px 20px 0; }
+#screen-fridge .v21f-ptabs { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 2px; border-bottom: 1px solid var(--v21-line); }
+#screen-fridge .v21f-ptabs button { position: relative; padding: 0; background: none; border: 0; font-size: 12.5px; line-height: 1.3; color: var(--v21-muted); text-align: center; letter-spacing: .005em; white-space: nowrap; }
+#screen-fridge .v21f-ptabs button span { display: inline-block; padding: 5px 1px 9px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-fridge .v21f-ptabs button.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--v21-ink); letter-spacing: -.01em; }
+#screen-fridge .v21f-ptabs button.is-on span { border-bottom-color: var(--v21-accent); }
+#screen-fridge .v21f-chips { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#screen-fridge .v21f-chips > li { min-width: 0; }
+#screen-fridge .v21f-chips__wait { grid-column: 1 / -1; font-size: 12px; line-height: 1.5; color: var(--v21-muted); }
+#screen-fridge .v21f-chip { display: flex; align-items: center; gap: 4px; width: 100%; height: 32px; padding: 0 4px; background: transparent; border: 1px solid #D9CBB9; border-radius: 2px; font-size: 12.5px; line-height: 1.2; color: var(--v21-ink-soft); letter-spacing: -.02em; white-space: nowrap; text-align: left; }
+#screen-fridge .v21f-chip__cb { width: 11px; height: 11px; border: 1px solid #B7A38C; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; flex: none; background: #FFFCF6; }
+#screen-fridge .v21f-chip__cb svg { width: 9px; height: 9px; display: none; fill: none; stroke: var(--v21-accent); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#screen-fridge .v21f-chip__tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-fridge .v21f-chip.is-on { background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; border-color: #C0937A; color: var(--v21-ink); }
+#screen-fridge .v21f-chip.is-on .v21f-chip__cb { border-color: var(--v21-accent); }
+#screen-fridge .v21f-chip.is-on .v21f-chip__cb svg { display: block; }
+
+/* ────────── 만들 수 있는 레시피 (#F2EAE0 밀크 오트밀 띠 + 1px 선 인덱스) ────────── */
+#screen-fridge .v21f-result { margin-top: 15px; }
+#screen-fridge .v21f-rband { padding: 11px 20px 10px; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; }
+#screen-fridge .v21f-rband .v21f-sechead { padding-bottom: 6px; border-bottom-color: #DDCFBC; }
+#screen-fridge .v21f-rband .v21f-sechead h2 { font-size: 17px; }
+#screen-fridge .v21f-rsum { margin: 7px 0 0; font-size: 12px; line-height: 1.55; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-fridge .v21f-rsum b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-fridge .v21f-rlist { list-style: none; margin: 0 20px; padding: 0; }
+#screen-fridge .v21f-rrow { border-top: 1px solid var(--v21-line); }
+#screen-fridge .v21f-rrow:last-child { border-bottom: 1px solid var(--v21-line); }
+#screen-fridge .v21f-rrow__a { display: grid; grid-template-columns: 50px 1fr 13px; column-gap: 12px; align-items: center; padding: 10px 0; color: inherit; text-decoration: none; }
+#screen-fridge .v21f-rthumb { display: block; width: 50px; height: 50px; }
+#screen-fridge .v21f-rthumb img { width: 50px; height: 50px; object-fit: contain; }
+#screen-fridge .v21f-rinfo { display: block; min-width: 0; }
+#screen-fridge .v21f-rtt { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-fridge .v21f-rst { margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--v21-accent-ink); letter-spacing: -.015em; }
+#screen-fridge .v21f-rst svg { display: inline-block; width: 12px; height: 12px; margin: -1px 3px 0 0; vertical-align: middle; fill: none; stroke: var(--v21-accent); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#screen-fridge .v21f-rst b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; letter-spacing: -.01em; }
+#screen-fridge .v21f-rds { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.4; color: var(--v21-muted); letter-spacing: -.005em; }
+#screen-fridge .v21f-rds .cat { color: var(--v21-ink-soft); }
+#screen-fridge .v21f-rds .dot { margin: 0 4px; color: var(--v21-dot); }
+#screen-fridge .v21f-rurg { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.4; color: var(--v21-accent-ink); letter-spacing: -.005em; }
+#screen-fridge .v21f-rarr { font-family: "Jost", sans-serif; font-size: 13px; color: var(--v21-muted); justify-self: end; }
+#screen-fridge .v21f-rempty { list-style: none; padding: 16px 0 14px; border-bottom: 1px solid var(--v21-line); font-size: 12.5px; line-height: 1.55; color: var(--v21-muted); text-align: center; letter-spacing: -.01em; }
+#screen-fridge .v21f-rlegend { margin: 11px 20px 0; font-size: 11.5px; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-fridge .v21f-lk { padding: 0 0 1px; background: none; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .5); font-size: inherit; line-height: inherit; color: var(--v21-accent-ink); letter-spacing: inherit; }
+#screen-fridge .v21f-rmore { margin: 14px 20px 0; text-align: center; }
+#screen-fridge .v21f-rmore button { display: inline-block; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid var(--v21-ink); font-size: 13px; line-height: 1.3; color: var(--v21-ink); letter-spacing: -.02em; white-space: nowrap; }
+#screen-fridge .v21f-rmore .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
+#screen-fridge .v21f-foot { padding: 18px 20px 12px; }
+
+/* v201 캐럿·선택 방지 규칙을 냉장고 V2.1 크롬에도 적용 (입력창 입력은 protected) */
+.v21f-head, .v21f-head *, .v21f-hero, .v21f-hero *, .v21f-subtabs, .v21f-subtabs *,
+.v21f-mkrow, .v21f-mkrow *, .v21f-basket, .v21f-basket *, .v21f-add, .v21f-add *,
+.v21f-alert, .v21f-alert *, .v21f-pick, .v21f-pick *, .v21f-rband, .v21f-rband *,
+.v21f-rlist, .v21f-rlist *, .v21f-rlegend, .v21f-rmore, .v21f-rmore *, .v21f-foot, .v21f-foot *,
+.v21f-gate, .v21f-gate * {
+  -webkit-user-select: none; user-select: none;
+}
+.v21f input { -webkit-user-select: text; user-select: text; }
+
+/* 좁은 폰(320~359px): 여백을 줄여 한 줄에 들어오게 (홈·레시피 V2.1과 같은 방식) */
+@media (max-width: 359px) {
+  body.v21-fridge-page .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+  #screen-fridge .v21f-head { padding-left: 14px; padding-right: 14px; }
+  #screen-fridge .v21f-head__h1 { font-size: 23px; }
+  #screen-fridge .v21f-hero { padding-left: 14px; padding-right: 14px; }
+  #screen-fridge .v21f-subtabs, #screen-fridge .v21f-mkrow, #screen-fridge .v21f-basket, #screen-fridge .v21f-add,
+  #screen-fridge .v21f-gate, #screen-fridge .v21f-alert, #screen-fridge .v21f-pick, #screen-fridge .v21f-rlist,
+  #screen-fridge .v21f-rlegend, #screen-fridge .v21f-rmore { margin-left: 14px; margin-right: 14px; }
+  #screen-fridge .v21f-rband { padding-left: 14px; padding-right: 14px; }
+  #screen-fridge .v21f-foot { padding-left: 14px; padding-right: 14px; }
+  #screen-fridge .v21f-chips { gap: 5px 4px; }
+  #screen-fridge .v21f-chip { padding: 0 2px; gap: 2px; font-size: 11.5px; letter-spacing: -.03em; }
+  #screen-fridge .v21f-chip__cb { width: 10px; height: 10px; }
+}
+/* 360~379px: 5글자 칩(돼지등갈비·배도라지즙)도 잘리지 않게 칩 여백만 살짝 줄여요 */
+@media (max-width: 379px) {
+  #screen-fridge .v21f-chips { gap: 5px 4px; }
+  #screen-fridge .v21f-chip { padding: 0 2px; gap: 2px; font-size: 11.5px; letter-spacing: -.03em; }
+  #screen-fridge .v21f-chip__cb { width: 10px; height: 10px; }
 }

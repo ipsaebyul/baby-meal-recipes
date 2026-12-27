@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=202-paper-fill">
+<link rel="stylesheet" href="style.css?v=203-editorial-fridge">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -435,64 +435,138 @@
     </section>
 
 
-    <!-- 화면 1: 냉장고 -->
-    <section id="screen-fridge" class="screen">
-      <!-- v158: 제목 아코디언(기본 접힘) — 제목/안내 배지를 누르면 설명 펼침 -->
-      <div class="fridge-head">
-        <div class="fridge-head__row">
-          <button type="button" id="fridge-title-toggle" class="fridge-title-toggle" aria-expanded="false" aria-controls="fridge-desc-panel">
-            <span class="screen-title fridge-title-toggle__label" role="heading" aria-level="2">우리집 냉장고</span>
-            <span class="fridge-title-toggle__badge">
-              <span class="fridge-title-toggle__badge-text">안내</span>
-              <svg class="fridge-title-toggle__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6.2 8 10.2 12 6.2"/></svg>
+    <!-- 화면 1: 우리집 냉장고 — V2.1 에디토리얼 (v203 · 승인 시안 01_fridge_v21.png) -->
+    <section id="screen-fridge" class="screen" aria-label="우리집 냉장고">
+      <div class="v21f" id="fridge-v21">
+        <!-- 슬림 에디토리얼 헤더(84px): ← 홈 · 검색/메뉴 · 냠콩 마크 + 우리집 냉장고 · FRIDGE -->
+        <header class="v21f-head">
+          <div class="v21f-head__util">
+            <button type="button" class="v21f-back" id="v21f-home-btn"><svg class="v21f-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/></svg>홈</button>
+            <span class="v21f-head__ics">
+              <button type="button" class="v21-ico" id="v21f-search-btn" aria-label="레시피 검색"><svg class="v21f-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v21-ico" id="v21f-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21f-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
             </span>
-          </button>
-          <span class="mk-pt" id="mk-fridge-points" aria-label="마이 키친 포인트"><svg aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg><b id="mk-fridge-points-num">1,240</b>P</span>
+          </div>
+          <div class="v21f-head__title">
+            <div class="v21f-head__name">
+              <img class="v21f-head__mark" src="assets/home_v21/nyamkong_mark.png" alt="" width="122" height="160">
+              <h2 class="v21f-head__h1">우리집 냉장고</h2>
+            </div>
+            <span class="v21f-head__en">FRIDGE</span>
+          </div>
+        </header>
+
+        <!-- 1px 밑줄 서브탭 3개: 냉장고(활성 테라코타 2px) · 레시피 · 보관기간 -->
+        <nav class="v21f-subtabs" aria-label="냉장고 메뉴">
+          <button type="button" class="is-on" aria-current="true" data-v21f-go="fridge"><span>냉장고</span></button>
+          <button type="button" data-v21f-go="recipes"><span>레시피</span></button>
+          <button type="button" data-v21f-go="storage"><span>보관기간</span></button>
+        </nav>
+
+        <!-- 부엌 배너 엽서 (assets/fridge_kitchen_banner.webp · 1024×439 원비율 · 크롭 0) -->
+        <section class="v21f-hero" aria-label="부엌 배너">
+          <figure class="v21-photo">
+            <span class="v21-tape" aria-hidden="true"></span>
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=203-editorial-fridge" alt="냉장고와 싱크대, 민트빛 수납장이 있는 부엌 그림" width="1024" height="439" decoding="async">
+          </figure>
+          <p class="v21f-hero__cap">냉장고 속 재료로 오늘의 한 그릇</p>
+        </section>
+
+        <!-- 마이 키친 꾸미기 → + 보유 포인트 (V2.1 얇은 선 줄 · 클릭 시 마이 키친 화면) -->
+        <div class="v21f-mkrow">
+          <button type="button" class="v21f-mk" id="fridge-banner" aria-label="마이 키친 꾸미기 — 마이 키친으로 이동">마이 키친 꾸미기 <span class="arr" aria-hidden="true">→</span></button>
+          <span class="v21f-pts" id="mk-fridge-points" aria-label="마이 키친 포인트"><svg aria-hidden="true" focusable="false"><use href="#mk-ic-sprout"/></svg><b id="mk-fridge-points-num">1,240</b> P</span>
         </div>
-        <p class="fridge-sub">포인트로 꾸민 우리 아기 냉장고</p>
-        <div id="fridge-desc-panel" class="fridge-desc-panel" aria-hidden="true" inert>
-          <div class="fridge-desc-panel__inner">
-            <p>냉장고에 있는 재료를 넣어두면, 지금 만들 수 있는 레시피를 알려드려요. 로그인하면 계정에 저장돼서 폰·컴퓨터 어디서든 똑같이 볼 수 있어요.</p>
+
+        <!-- 로그인 전 안내 (V2.1 종이·노트 톤) -->
+        <div id="fridge-gate" class="v21f-gate" hidden>
+          <p class="v21f-gate__kicker">MY FRIDGE</p>
+          <p class="v21f-gate__title">로그인하고 내 냉장고를 저장해요</p>
+          <p class="v21f-gate__desc">로그인하면 재료가 계정에 저장되고<br>냉장고에 맞는 레시피를 추천해 드려요.</p>
+          <button type="button" id="gate-login-btn" class="v21f-gate__btn">로그인 / 회원가입</button>
+        </div>
+
+        <!-- 로그인 후 냉장고 -->
+        <div id="fridge-inner" hidden>
+          <!-- 담은 재료 요약 띠 (#FCF8F0 노트 박스) -->
+          <section class="v21f-basket" aria-label="담은 재료">
+            <div class="v21f-basket__head">
+              <span class="v21f-basket__lead">지금 냉장고에 <b id="fridge-count-n">0</b>가지</span>
+              <button type="button" class="v21f-basket__clear" id="fridge-clear-all">전체 비우기</button>
+            </div>
+            <ul class="v21f-btags" id="fridge-list"></ul>
+            <p class="v21f-basket__empty" id="fridge-empty" hidden>아직 비어 있어요. 아래에서 재료를 골라 넣어 보세요.</p>
+          </section>
+
+          <!-- 직접 재료 입력 + 넣기 (V2.1 얇은 선 줄 · 기존 addStock 연동) -->
+          <form class="v21f-add" id="fridge-add-form" role="search" aria-label="재료 직접 넣기">
+            <svg class="v21f-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>
+            <input type="text" id="fridge-input" class="v21f-add__input" placeholder="재료 이름 입력 (예: 당근)" aria-label="냉장고에 넣을 재료 이름" autocomplete="off" enterkeyhint="done">
+            <button type="submit" id="fridge-add-btn" class="v21f-add__go">넣기</button>
+          </form>
+
+          <!-- 기한 임박/지남 안내 (있을 때만 깔끔한 한 줄) -->
+          <div id="fridge-alert" class="v21f-alert" hidden></div>
+
+          <!-- 재료 고르기: 1px 밑줄 분류 탭 + 얇은 테두리 체크 칩 -->
+          <section class="v21f-pick" id="fridge-pick" aria-label="재료 고르기">
+            <div class="v21f-sechead">
+              <h2>재료 고르기</h2>
+              <span class="v21f-en">INGREDIENTS</span>
+            </div>
+            <nav class="v21f-ptabs" id="fridge-cat-tabs" aria-label="재료 분류">
+              <button type="button" class="is-on" data-fcat="채소" aria-current="true"><span>채소</span></button>
+              <button type="button" data-fcat="단백질"><span>단백질</span></button>
+              <button type="button" data-fcat="유제품·곡물"><span>유제품·곡물</span></button>
+              <button type="button" data-fcat="양념"><span>양념</span></button>
+            </nav>
+            <ul class="v21f-chips" id="fridge-chips"></ul>
+          </section>
+
+          <!-- 만들 수 있는 레시피: #F2EAE0 밀크 오트밀 띠 + 1px 선 인덱스 -->
+          <section class="v21f-result" aria-label="만들 수 있는 레시피">
+            <div class="v21f-rband">
+              <div class="v21f-sechead">
+                <h2>만들 수 있는 레시피</h2>
+                <span class="v21f-en">RECIPES</span>
+              </div>
+              <p class="v21f-rsum" id="fridge-summary" role="status" aria-live="polite"></p>
+            </div>
+            <ul class="v21f-rlist" id="fridge-recipes"></ul>
+          </section>
+
+          <p class="v21f-rlegend">기한은 <button type="button" class="v21f-lk" data-v21f-go="storage">보관기간</button> 탭의 생재료 기준으로 자동으로 계산해요. 조리한 이유식·큐브는 냉장 24시간 · 냉동 1주일 이내에 먹여요.</p>
+
+          <div class="v21f-rmore">
+            <button type="button" id="goto-recipes">전체 레시피 보기 <span class="arr" aria-hidden="true">→</span></button>
           </div>
         </div>
-      </div>
 
-      <!-- v161: 「마이 키친」 미니 프리뷰 배너 (2.33:1) — 실제 아바타가 보이고 누르면 마이 키친으로 -->
-      <button type="button" id="fridge-banner" class="mk-banner" aria-label="우리 아기 마이 키친 꾸미기 — 마이 키친으로 이동">
-        <img class="mk-banner__scene" id="mk-banner-scene" src="assets/mykitchen/banner/bg_greenhouse.webp" alt="" decoding="async">
-        <span class="mk-banner__ava mk-ava is-sit" id="mk-banner-ava" aria-hidden="true">
-          <span class="mk-ava__shadow"></span>
-          <img class="mk-ava__layer mk-ava__body" data-layer="body" src="assets/mykitchen/parts/outfit_10_ivory_knit_set_sit.webp" alt="">
-          <img class="mk-ava__layer mk-ava__hair" data-layer="hair" src="assets/mykitchen/parts/hair_00_basic_short.webp" alt="">
-          <img class="mk-ava__layer mk-ava__face" data-layer="face" src="assets/mykitchen/parts/face_01_smile.webp" alt="">
-        </span>
-        <span class="mk-banner__name" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mk-ic-heart"/></svg>우리 아기</span>
-        <span class="mk-banner__chip" aria-hidden="true">
-          <svg class="mk-house" viewBox="0 0 24 24"><path d="M4.2 11.2 12 5l7.8 6.2"/><path d="M6.4 10.4V19h11.2v-8.6"/><path d="M10.2 19v-4.6h3.6V19"/></svg>
-          마이 키친 꾸미기
-          <svg class="mk-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-        </span>
-      </button>
+        <!-- 풋터 (홈 V2.1과 동일) -->
+        <footer class="v21-foot v21f-foot">
+          <p class="v21-foot__links"><a href="about.html">냠콩 소개</a><i aria-hidden="true">·</i><a href="recipes/">전체 레시피</a><i aria-hidden="true">·</i><a href="privacy.html">개인정보처리방침</a><i aria-hidden="true">·</i><a class="ext" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
+          <p class="v21-foot__note">냠콩 — 엄마, 걱정말아요. 무료로 운영해요.</p>
+        </footer>
 
-      <!-- 로그인 전 안내 -->
-      <div id="fridge-gate" class="gate" hidden>
-        <img src="icons/fridge.svg" alt="냉장고 일러스트" class="gate-art">
-        <p class="gate-title">로그인하고 내 냉장고를 저장해요</p>
-        <p class="gate-desc">로그인하면 재료가 계정에 저장되고<br>냉장고에 맞는 레시피를 추천해 드려요.</p>
-        <button type="button" id="gate-login-btn" class="btn btn-primary">로그인 / 회원가입</button>
-      </div>
-
-      <!-- 로그인 후 냉장고 -->
-      <div id="fridge-inner" hidden>
-        <div class="fridge-add">
-          <input type="text" id="fridge-input" placeholder="재료 이름 (예: 당근)" aria-label="냉장고에 넣을 재료 이름">
-          <button type="button" id="fridge-add-btn" class="btn btn-primary">넣기</button>
-        </div>
-        <div id="fridge-alert" class="fridge-alert" hidden></div>
-        <div id="fridge-list" class="fridge-list"></div>
-        <div id="fridge-summary" class="fridge-summary"></div>
-        <div id="fridge-recipes" class="recipe-list fridge-recipes"></div>
-        <button type="button" id="goto-recipes" class="btn btn-ghost">전체 레시피 보러 가기 →</button>
+        <!-- V2.1 고정 4탭 바 (홈·레시피와 같은 규칙 공유 · 유아식 레시피 활성) -->
+        <nav class="v21-tabbar" aria-label="주요 메뉴">
+          <button type="button" class="nx-tab" data-nx="home">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.3 10.2v7.6c0 .9.7 1.6 1.6 1.6h8.2c.9 0 1.6-.7 1.6-1.6v-7.6"/><path d="M10.2 19.4v-4.3h3.6v4.3"/></svg>
+            <span class="nx-tab__label">홈</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="recipes">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 11.4h15.6c0 4.4-3.5 7.6-7.8 7.6s-7.8-3.2-7.8-7.6Z"/><path d="M9 21h6"/><path d="M9.4 8.2c0-1.4 1.2-1.6 1.2-3M14 8.2c0-1.4 1.2-1.6 1.2-3"/></svg>
+            <span class="nx-tab__label">유아식 레시피</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="games">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 7.8h6.8c2.9 0 5 2.2 5.3 5.1.2 2.2-.8 3.8-2.4 3.8-1.1 0-1.8-.7-2.3-1.5H8c-.5.8-1.2 1.5-2.3 1.5-1.6 0-2.6-1.6-2.4-3.8.3-2.9 2.4-5.1 5.3-5.1Z"/><path d="M7.5 10.7v3.1M5.9 12.2h3.2"/><circle cx="15.3" cy="11.9" r=".65" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.4" r=".65" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">미니게임</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="qna">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-4 3.1v-3.1H5a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2Z"/><path d="M9.9 10.2a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.3" r=".55" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">궁금해요</span>
+          </button>
+        </nav>
       </div>
     </section>
 
@@ -1773,9 +1847,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v202-paper-fill" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v203-editorial-fridge" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=202-paper-fill"></script>
+<script src="app.js?v=203-editorial-fridge"></script>
 </body>
 </html>
