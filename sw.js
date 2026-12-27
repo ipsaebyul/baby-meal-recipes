@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v204-editorial-curious';
+const CACHE = 'baby-meal-v205-editorial-storage';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
   './about.html',
-  './style.css?v=204-editorial-curious',
+  './style.css?v=205-editorial-storage',
   './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
@@ -39,7 +39,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=204-editorial-curious',
+  './app.js?v=205-editorial-storage',
   './mykitchen.js?v=191-spa-path-fix',
   './update.js?v=1',
   './mamarun.js?v=6',
@@ -72,7 +72,7 @@ const SHELL = [
   './assets/header_sky_hills.webp',
   './assets/hero_kitchen.webp?v=202-paper-fill',
   './assets/fridge_kitchen_banner.webp?v=203-editorial-fridge',
-  './assets/hero_storage.webp',
+  './assets/hero_storage.webp?v=205-editorial-storage',
   './assets/hero_bedroom.webp',
   './assets/hero_living.webp',
   './assets/today_recipe.png',

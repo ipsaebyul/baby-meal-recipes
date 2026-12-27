@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=204-editorial-curious">
+<link rel="stylesheet" href="style.css?v=205-editorial-storage">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -734,15 +734,109 @@
       </div>
     </section>
 
-    <!-- 화면 4: 야채 보관기간 -->
-    <section id="screen-storage" class="screen">
-      <h2 class="screen-title">야채 보관기간</h2>
-      <p class="screen-desc">자주 쓰는 야채(생재료), 언제까지 쓸 수 있을까요? 냉장고에 재료를 넣으면 이 기준으로 먹는 기한을 알려드려요. 아기에게 먹일 조리식·이유식 기준은 맨 위에서 확인해요.</p>
-      <div class="storage-hero"><img src="assets/hero_storage.webp" alt="햇살 드는 주방에서 냉장고 속 재료를 살피는 엄마와 아기 일러스트" width="1520" height="520" loading="lazy" decoding="async"></div>
-      <div id="storage-body"></div>
-      <p id="storage-source" class="storage-source"></p>
-    </section>
+    <!-- 화면 4: 야채 보관기간 — V2.1 에디토리얼 (v205 · 승인 시안 02_storage_v21_with_banner.png) -->
+    <section id="screen-storage" class="screen" aria-label="보관기간">
+      <div class="v21s" id="storage-v21">
+        <!-- 슬림 에디토리얼 헤더(84px): ← 홈 · 검색/메뉴 · 냠콩 마크 + 보관기간 · STORAGE -->
+        <header class="v21s-head">
+          <div class="v21s-head__util">
+            <button type="button" class="v21s-back" id="v21s-home-btn"><svg class="v21s-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/></svg>홈</button>
+            <span class="v21s-head__ics">
+              <button type="button" class="v21-ico" id="v21s-search-btn" aria-label="레시피 검색"><svg class="v21s-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v21-ico" id="v21s-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21s-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            </span>
+          </div>
+          <div class="v21s-head__title">
+            <div class="v21s-head__name">
+              <img class="v21s-head__mark" src="assets/home_v21/nyamkong_mark.png" alt="" width="122" height="160">
+              <h2 class="v21s-head__h1">보관기간</h2>
+            </div>
+            <span class="v21s-head__en">STORAGE</span>
+          </div>
+        </header>
 
+        <!-- 1px 밑줄 서브탭 3개: 냉장고 · 레시피 · 보관기간(활성 테라코타 2px) -->
+        <nav class="v21s-subtabs" aria-label="보관기간 메뉴">
+          <button type="button" data-v21s-go="fridge"><span>냉장고</span></button>
+          <button type="button" data-v21s-go="recipes"><span>레시피</span></button>
+          <button type="button" class="is-on" aria-current="true"><span>보관기간</span></button>
+        </nav>
+
+        <!-- 보관기간 엽서 배너 (assets/hero_storage.webp · 1520×520 원비율 2.923:1 · 크롭 0) -->
+        <section class="v21s-hero" aria-label="보관기간 배너">
+          <figure class="v21-photo">
+            <span class="v21-tape" aria-hidden="true"></span>
+            <img class="v21s-photo__img" src="assets/hero_storage.webp?v=205-editorial-storage" alt="햇살 드는 주방에서 냉장고 속 재료를 살피는 엄마와 아기 일러스트" width="1520" height="520" decoding="async">
+          </figure>
+          <p class="v21s-hero__cap">냉장고 속 재료, 오늘의 보관 순서</p>
+        </section>
+
+        <!-- 리드 노트 (#FCF8F0 + 손글씨) -->
+        <section class="v21s-lead" aria-label="보관기간 안내">
+          <p class="v21s-lead__eyebrow">냠콩 보관 노트 · 채소와 이유식</p>
+          <h2 class="v21s-lead__title">언제까지 먹일까요?</h2>
+          <p class="v21s-lead__sub">조리한 이유식·큐브는 <b>냉장 24시간 · 냉동 1주일 이내</b>예요.</p>
+          <div class="v21s-lead__foot">
+            <a class="v21s-lead__link" id="storage-kdca-link" href="https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5212" target="_blank" rel="noopener">질병관리청 기준 보기 <span class="arr" aria-hidden="true">→</span></a>
+            <span class="v21s-lead__hint" id="storage-hint">생재료 21가지 · 5분류</span>
+          </div>
+        </section>
+
+        <!-- 검색 줄 (얇은 1px 밑줄 · 레시피 V2.1과 동일) -->
+        <form class="v21s-search" id="storage-search-form" role="search" aria-label="보관기간 검색">
+          <svg class="v21s-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg>
+          <input type="text" id="storage-search" class="v21s-search__input" placeholder="재료 이름으로 찾기 (예: 시금치)" aria-label="보관기간 재료 검색" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="v21s-search__go" id="storage-search-go">찾기</button>
+        </form>
+
+        <!-- 밑줄 분류 탭 (전체 + storage.json의 다섯 분류 그대로 — app.js가 채워요) -->
+        <nav class="v21s-ctabs" id="storage-cats" aria-label="보관 분류"></nav>
+
+        <!-- 보관 기간 인덱스 -->
+        <section class="v21s-idxsec" aria-label="보관 기간 인덱스">
+          <div class="v21s-sechead">
+            <h2>보관 기간 인덱스<small id="storage-count">21가지</small></h2>
+            <span class="v21s-en">INDEX</span>
+          </div>
+        </section>
+        <p class="v21s-idxnote" id="storage-idxnote"></p>
+        <div class="v21s-idx" id="storage-index"></div>
+
+        <!-- 장 본 뒤 소진 순서 (storage.json order 블록) -->
+        <section class="v21s-order" id="storage-order" aria-label="장 본 뒤 소진 순서"></section>
+
+        <!-- #F2EAE0 기준 · 주의 띠 + 보관 팁 (storage.json note 블록) -->
+        <section class="v21s-band" id="storage-band" aria-label="기준과 주의"></section>
+
+        <p class="v21s-refnote" id="storage-source"></p>
+
+        <!-- 풋터 (홈 V2.1과 동일) -->
+        <footer class="v21-foot v21s-foot">
+          <p class="v21-foot__links"><a href="about.html">냠콩 소개</a><i aria-hidden="true">·</i><a href="recipes/">전체 레시피</a><i aria-hidden="true">·</i><a href="privacy.html">개인정보처리방침</a><i aria-hidden="true">·</i><a class="ext" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
+          <p class="v21-foot__note">냠콩 — 엄마, 걱정말아요. 무료로 운영해요.</p>
+        </footer>
+
+        <!-- V2.1 고정 4탭 바 (홈·레시피와 같은 규칙 공유 · 유아식 레시피 활성) -->
+        <nav class="v21-tabbar" aria-label="주요 메뉴">
+          <button type="button" class="nx-tab" data-nx="home">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.3 10.2v7.6c0 .9.7 1.6 1.6 1.6h8.2c.9 0 1.6-.7 1.6-1.6v-7.6"/><path d="M10.2 19.4v-4.3h3.6v4.3"/></svg>
+            <span class="nx-tab__label">홈</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="recipes">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 11.4h15.6c0 4.4-3.5 7.6-7.8 7.6s-7.8-3.2-7.8-7.6Z"/><path d="M9 21h6"/><path d="M9.4 8.2c0-1.4 1.2-1.6 1.2-3M14 8.2c0-1.4 1.2-1.6 1.2-3"/></svg>
+            <span class="nx-tab__label">유아식 레시피</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="games">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 7.8h6.8c2.9 0 5 2.2 5.3 5.1.2 2.2-.8 3.8-2.4 3.8-1.1 0-1.8-.7-2.3-1.5H8c-.5.8-1.2 1.5-2.3 1.5-1.6 0-2.6-1.6-2.4-3.8.3-2.9 2.4-5.1 5.3-5.1Z"/><path d="M7.5 10.7v3.1M5.9 12.2h3.2"/><circle cx="15.3" cy="11.9" r=".65" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.4" r=".65" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">미니게임</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="qna">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-4 3.1v-3.1H5a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2Z"/><path d="M9.9 10.2a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.3" r=".55" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">궁금해요</span>
+          </button>
+        </nav>
+      </div>
+    </section>
 
     <!-- 화면 5: 미니게임 -->
     <section id="screen-games" class="screen">
@@ -1911,9 +2005,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v204-editorial-curious" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v205-editorial-storage" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=204-editorial-curious"></script>
+<script src="app.js?v=205-editorial-storage"></script>
 </body>
 </html>

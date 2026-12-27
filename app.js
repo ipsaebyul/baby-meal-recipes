@@ -367,7 +367,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=196'));
+  const res = await fetch(appAsset('storage.json?v=205-editorial-storage'));
   state.storage = await res.json();
 }
 
@@ -1223,6 +1223,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-fridge-page', name === 'fridge');
   /* v204: 궁금해요는 V2.1 에디토리얼 껍질(슬림 헤더 + 밑줄 2탭 + 고정 4탭 바)로 보여 줍니다. (보관함·의견함은 기존 화면 그대로) */
   document.body.classList.toggle('v21-qna', name === 'qna');
+  /* v205: 보관기간은 V2.1 에디토리얼 껍질(슬림 헤더 + 밑줄 3탭 + 엽서 배너 + 고정 4탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-storage', name === 'storage');
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -2480,57 +2482,210 @@ function renderDetail() {
   appendIngredientShopping(detail.querySelector('#detail-shop-slot') || detail, r.ingredients, r.id);
 }
 
-/* ---------- 렌더: 야채 보관기간 ---------- */
+/* ---------- 렌더: 야채 보관기간 — v205 V2.1 에디토리얼 (승인 시안 02_storage_v21_with_banner.png) ---------- */
+/* storage.json의 실제 데이터(그룹·21가지 item·order·note·source)를 그대로 바인딩해요.
+   · 우측 냉장·냉동 표 = item.periods (각 item.text의 보관 기간을 짧게 옮긴 값 · 없으면 text에서 읽어요)
+   · 펼친 상세 = item.text를 ' — ' 기준으로 본문과 보관 팁으로 나눠 표시 */
+const STORAGE_V21 = { cat: '전체', query: '', open: null, ready: false, groups: [] };
+
+function storagePeriodsOf(it) {
+  if (Array.isArray(it.periods) && it.periods.length) return it.periods;
+  /* periods가 없는 예전 데이터 폴백: text 앞머리의 '냉장 3~5일 · 냉동 1주일 이내' 꼴을 짧게 읽어요 */
+  const txt = String(it.text || '');
+  const out = [];
+  const re = /(냉장|실온|생냉동|냉동)\s*([0-9]+(?:\s*[~-]\s*[0-9]+)?(?:일|주|개월)|[0-9]+주~[^\s·]+)/g;
+  let m;
+  while ((m = re.exec(txt)) && out.length < 3) {
+    let v = m[2];
+    if (m[1] === '냉동' && v === '1주일') v = '1주';
+    out.push([m[1], v]);
+  }
+  return out;
+}
+function storagePeriodsHTML(it) {
+  const segs = storagePeriodsOf(it);
+  return segs.map(function (p, i) {
+    const cls = i < segs.length - 1 ? 'ik' : 'ifz';
+    return '<span class="seg">' + escHtml(p[0]) + ' <b class="' + cls + '">' + escHtml(p[1]) + '</b></span>';
+  }).join('<span class="sep" aria-hidden="true">·</span>');
+}
+function storageDetailHTML(it) {
+  const txt = String(it.text || '');
+  const at = txt.indexOf(' — ');
+  const main = at >= 0 ? txt.slice(0, at) : txt;
+  const tip = at >= 0 ? txt.slice(at + 3) : '';
+  return '<p class="v21s-itxt">' + escHtml(main) + '</p>' +
+    (tip ? '<div class="v21s-itip"><b>보관 팁</b><span>' + escHtml(tip) + '</span></div>' : '');
+}
+function renderStorageCatsV21() {
+  const nav = document.getElementById('storage-cats');
+  if (!nav) return;
+  const cats = ['전체'].concat(STORAGE_V21.groups.map(g => g.title));
+  nav.innerHTML = cats.map(function (c) {
+    const on = c === STORAGE_V21.cat;
+    return '<button type="button" class="v21s-ctab' + (on ? ' is-on' : '') + '" data-storage-cat="' + escHtml(c) + '"' +
+      (on ? ' aria-current="true"' : '') + '><span>' + escHtml(c) + '</span></button>';
+  }).join('');
+}
+function renderStorageListV21() {
+  const idxEl = document.getElementById('storage-index');
+  if (!idxEl) return;
+  const q = String(STORAGE_V21.query || '').trim().toLowerCase();
+  const cat = STORAGE_V21.cat;
+  const shown = [];
+  STORAGE_V21.groups.forEach(function (g) {
+    if (cat !== '전체' && g.title !== cat) return;
+    const items = (g.items || []).filter(function (it) {
+      if (!q) return true;
+      return (String(it.name) + ' ' + g.title + ' ' + String(it.text || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    if (items.length) shown.push({ g: g, items: items });
+  });
+  let total = 0; shown.forEach(function (x) { total += x.items.length; });
+  const countEl = document.getElementById('storage-count');
+  if (countEl) countEl.textContent = total + '가지';
+  let n = 0;
+  let html = '';
+  shown.forEach(function (x) {
+    const g = x.g;
+    const note = g.note ? '<span class="v21s-gnote">' + escHtml(g.note) + '</span>' : '';
+    const rows = x.items.map(function (it) {
+      n += 1;
+      const open = !!it.name && it.name === STORAGE_V21.open;
+      const did = 'storage-d-' + n;
+      return '<li class="v21s-irow' + (open ? ' is-open' : '') + '" data-storage-item="' + escHtml(it.name) + '">' +
+        '<button type="button" class="v21s-ibtn" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + did + '">' +
+          '<span class="v21s-iname">' + escHtml(it.name) + '</span>' +
+          '<span class="v21s-ival">' + storagePeriodsHTML(it) + '</span>' +
+          '<span class="v21s-ichev" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="v21s-idetail" id="' + did + '"' + (open ? '' : ' hidden') + '>' + (open ? storageDetailHTML(it) : '') + '</div>' +
+      '</li>';
+    }).join('');
+    html += '<div class="v21s-grp">' +
+      '<div class="v21s-ghead">' +
+        '<img class="v21s-gicon" src="' + escHtml(appAsset(g.icon || '')) + '" alt="" width="26" height="26">' +
+        '<h3>' + escHtml(g.title) + '</h3>' + note +
+      '</div>' +
+      '<ul class="v21s-ilist">' + rows + '</ul>' +
+    '</div>';
+  });
+  if (!shown.length) {
+    const label = q ? '‘' + escHtml(String(STORAGE_V21.query).trim()) + '’' : escHtml(cat);
+    html = '<p class="v21s-empty">' + label + '에 맞는 재료가 없어요.<br>다른 이름으로 찾아보거나 전체를 다시 볼 수 있어요.<br>' +
+      '<button type="button" class="v21s-empty__btn" data-storage-reset>전체 보기</button></p>';
+  }
+  idxEl.innerHTML = html;
+}
+function findStorageItem(name) {
+  let hit = null;
+  STORAGE_V21.groups.forEach(function (g) {
+    (g.items || []).forEach(function (it) { if (it.name === name) hit = { group: g, item: it }; });
+  });
+  return hit;
+}
+function setStorageRowOpen(row, open) {
+  if (!row) return;
+  const btn = row.querySelector('.v21s-ibtn');
+  const det = row.querySelector('.v21s-idetail');
+  const hit = findStorageItem(row.dataset.storageItem);
+  row.classList.toggle('is-open', open);
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (det) {
+    if (open && !det.innerHTML.trim() && hit) det.innerHTML = storageDetailHTML(hit.item);
+    det.hidden = !open;
+  }
+}
+function toggleStorageRow(name) {
+  const rows = Array.prototype.slice.call(document.querySelectorAll('#storage-index .v21s-irow'));
+  const target = rows.filter(function (r) { return r.dataset.storageItem === name; })[0];
+  if (!target) return;
+  const willOpen = !target.classList.contains('is-open');
+  rows.forEach(function (r) { if (r !== target && r.classList.contains('is-open')) setStorageRowOpen(r, false); });
+  setStorageRowOpen(target, willOpen);
+  STORAGE_V21.open = willOpen ? name : null;
+}
+function resetStorageFilterV21() {
+  STORAGE_V21.cat = '전체';
+  STORAGE_V21.query = '';
+  const input = document.getElementById('storage-search');
+  if (input) input.value = '';
+  renderStorageCatsV21();
+  renderStorageListV21();
+}
+
 async function renderStorage() {
-  const wrap = document.getElementById('storage-body');
+  const idxEl = document.getElementById('storage-index');
   try {
     if (!state.storage) await loadStorage();
     const data = state.storage;
-    wrap.innerHTML = (data.blocks || []).map(block => {
-      const head = `
-        <div class="st-head">
-          <img class="st-icon" src="${appAsset(block.icon)}" alt="">
-          <div>
-            <h3 class="st-title">${block.title}</h3>
-            ${block.note ? `<p class="st-note">${block.note}</p>` : ''}
-          </div>
-        </div>`;
-      if (block.type === 'note') {
-        return `<section class="st-block">${head}
-          <ul class="st-lines">${block.lines.map(l => `<li>${l}</li>`).join('')}</ul>
-        </section>`;
-      }
-      if (block.type === 'group') {
-        return `<section class="st-block">${head}
-          <ul class="st-items">${block.items.map(i =>
-            `<li class="st-item"><span class="st-name">${i.name}</span><span class="st-text">${i.text}</span></li>`
-          ).join('')}</ul>
-        </section>`;
-      }
-      if (block.type === 'order') {
-        return `<section class="st-block">${head}
-          <ol class="st-order">${block.steps.map((s, i) =>
-            `<li class="st-step"><span class="st-num">${i + 1}</span>
-               <span class="st-when">${s.when}</span><span class="st-what">${s.what}</span></li>`
-          ).join('')}</ol>
-        </section>`;
-      }
-      return '';
-    }).join('');
+    const blocks = data.blocks || [];
+    const groups = blocks.filter(function (b) { return b.type === 'group'; });
+    STORAGE_V21.groups = groups;
+
+    /* 리드 노트: 질병관리청 기준 링크(storage.json source_url) · 생재료 N가지 · N분류 */
+    const kdca = document.getElementById('storage-kdca-link');
+    if (kdca) {
+      if (data.source_url) kdca.href = data.source_url; else kdca.removeAttribute('href');
+      kdca.target = '_blank'; kdca.rel = 'noopener';
+    }
+    const totalItems = groups.reduce(function (n, g) { return n + (g.items || []).length; }, 0);
+    const hint = document.getElementById('storage-hint');
+    if (hint) hint.textContent = '생재료 ' + totalItems + '가지 · ' + groups.length + '분류';
+
+    /* 인덱스 안내문: storage.json '생재료 보관 기간은 아래 목록에' note 블록 원문 + 질병관리청 기준 굵게 */
+    const rawNote = blocks.filter(function (b) { return b.type === 'note' && /생재료/.test(b.title || ''); })[0];
+    const idxnote = document.getElementById('storage-idxnote');
+    if (idxnote && rawNote) {
+      idxnote.innerHTML = escHtml((rawNote.lines || []).join(' '))
+        .replace(/냉장 24시간 · 냉동 1주일 이내/g, '<b>냉장 24시간 · 냉동 1주일 이내</b>');
+    }
+
+    /* 장 본 뒤 소진 순서: storage.json order 블록 */
+    const order = blocks.filter(function (b) { return b.type === 'order'; })[0];
+    const orderEl = document.getElementById('storage-order');
+    if (orderEl && order) {
+      orderEl.innerHTML = '<div class="v21s-sechead"><h2>' + escHtml(order.title || '장 본 뒤 소진 순서') + '</h2><span class="v21s-en">ORDER</span></div>' +
+        '<ol class="v21s-olist">' + (order.steps || []).map(function (s, i) {
+          return '<li><span class="v21s-ono">' + String(i + 1).padStart(2, '0') + '</span><span class="v21s-otx"><span class="v21s-owhen">' + escHtml(s.when) + '</span><span class="v21s-owhat">' + escHtml(s.what) + '</span></span></li>';
+        }).join('') + '</ol>';
+    }
+
+    /* #F2EAE0 기준 · 주의 띠 + 보관 팁: storage.json note 블록(큐브 안전 기준 · 보관 팁) 원문 그대로 */
+    const cube = blocks.filter(function (b) { return b.type === 'note' && /큐브/.test(b.title || ''); })[0] || blocks[0];
+    const tips = blocks.filter(function (b) { return b.type === 'note' && /보관 팁/.test(b.title || ''); })[0] || blocks[blocks.length - 1];
+    const bandEl = document.getElementById('storage-band');
+    if (bandEl) {
+      const cubeLines = (cube && cube.lines) || [];
+      const first = String(cubeLines[0] || '');
+      const m = first.match(/^(질병관리청 안전 기준): (.*)$/);
+      const listA = (m ? '<li><b>' + escHtml(m[1]) + '</b> — ' + escHtml(m[2]) + '</li>' : (first ? '<li>' + escHtml(first) + '</li>' : '')) +
+        cubeLines.slice(1).map(function (l) { return '<li>' + escHtml(l) + '</li>'; }).join('');
+      const listB = ((tips && tips.lines) || []).map(function (l) { return '<li>' + escHtml(l) + '</li>'; }).join('');
+      bandEl.innerHTML = '<div class="v21s-sechead"><h2>기준 · 주의</h2><span class="v21s-en">SAFETY</span></div>' +
+        '<p class="v21s-blead">조리한 이유식·큐브·채수는 <b>냉장 24시간 · 냉동 1주일 이내</b></p>' +
+        '<ul class="v21s-blist">' + listA + '</ul>' +
+        '<div class="v21s-bsub"><h3>' + escHtml((tips && tips.title) || '보관 팁') + '</h3><span class="v21s-en">TIPS</span></div>' +
+        '<ul class="v21s-blist">' + listB + '</ul>';
+    }
+
+    /* 출처·풋터 노트 */
     const srcEl = document.getElementById('storage-source');
     if (srcEl) {
-      srcEl.textContent = data.source || '';
-      if (data.source_url) {
-        const link = document.createElement('a');
-        link.href = data.source_url;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = data.source_label || '출처 보기';
-        srcEl.append(' ', link);
-      }
+      srcEl.innerHTML = escHtml(data.source || '') +
+        (data.source_url ? ' <a class="v21s-lk" href="' + escHtml(data.source_url) + '" target="_blank" rel="noopener">' + escHtml(data.source_label || '출처 보기') + '</a>' : '');
     }
+
+    /* 첫 항목(시금치) 기본 펼침 · 분류 탭은 storage.json 그룹 제목 그대로 */
+    if (!STORAGE_V21.ready) {
+      STORAGE_V21.ready = true;
+      const firstItem = groups[0] && groups[0].items && groups[0].items[0];
+      STORAGE_V21.open = firstItem ? firstItem.name : null;
+    }
+    renderStorageCatsV21();
+    renderStorageListV21();
   } catch (e) {
-    wrap.innerHTML = '<p class="empty">보관기간 정보를 불러오지 못했어요. 새로고침 해 주세요.</p>';
+    if (idxEl) idxEl.innerHTML = '<p class="v21s-empty">보관기간 정보를 불러오지 못했어요. 새로고침 해 주세요.</p>';
   }
 }
 
@@ -3536,7 +3691,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail' || name === 'fridge';
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail' || name === 'fridge' || name === 'storage';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -3596,7 +3751,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21s-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3606,7 +3761,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21s-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -4016,6 +4171,56 @@ function bind() {
       if (head) toggleQnaEssay(head.dataset.qnaEssayHead);
     });
     initQnaEssays();
+  }
+  /* v205: V2.1 보관기간 헤더·서브탭·검색·분류 탭·행 펼침 동선 (← 홈 · 검색 · 메뉴 · 냉장고/레시피/보관기간 · 검색/분류 필터 · 시금치 기본 펼침) */
+  const storageV21 = document.getElementById('storage-v21');
+  if (storageV21) {
+    const sHome = document.getElementById('v21s-home-btn');
+    if (sHome) sHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    const sSearch = document.getElementById('v21s-search-btn');
+    if (sSearch) sSearch.addEventListener('click', nxSearchToRecipes);
+    const sMenu = document.getElementById('v21s-menu-btn');
+    if (sMenu) sMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+    storageV21.addEventListener('click', e => {
+      const go = e.target.closest('[data-v21s-go]');
+      if (go) {
+        const target = go.dataset.v21sGo;
+        if (target === 'storage') { try { window.scrollTo(0, 0); } catch (err) {} return; }
+        if (state.screen !== target) showScreen(target);
+        return;
+      }
+      const cat = e.target.closest('[data-storage-cat]');
+      if (cat) {
+        STORAGE_V21.cat = cat.dataset.storageCat || '전체';
+        renderStorageCatsV21();
+        renderStorageListV21();
+        return;
+      }
+      if (e.target.closest('[data-storage-reset]')) { resetStorageFilterV21(); return; }
+    });
+    const sIdx = document.getElementById('storage-index');
+    if (sIdx) sIdx.addEventListener('click', e => {
+      const btn = e.target.closest('.v21s-ibtn');
+      if (!btn) return;
+      const row = btn.closest('.v21s-irow');
+      if (row) toggleStorageRow(row.dataset.storageItem);
+    });
+    const sForm = document.getElementById('storage-search-form');
+    const sInput = document.getElementById('storage-search');
+    if (sInput) sInput.addEventListener('input', () => {
+      STORAGE_V21.query = sInput.value || '';
+      renderStorageListV21();
+    });
+    if (sForm) sForm.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!sInput) return;
+      STORAGE_V21.query = sInput.value || '';
+      renderStorageListV21();
+      try { sInput.blur(); } catch (err) {}
+    });
   }
   const detailShareBtn = document.getElementById('detail-share');
   if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);

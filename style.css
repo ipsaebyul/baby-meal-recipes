@@ -5817,3 +5817,216 @@ body.v21-qna #screen-qna .g2-alt:active { transform: none; }
   body.v21-qna #screen-qna .obs-chip { font-size: 11.5px; letter-spacing: -.02em; }
   body.v21-qna #screen-qna .g2-title { font-size: 17px; }
 }
+
+/* ══════════ v205: V2.1 보관기간 (승인 시안 02_storage_v21_with_banner.png · storage_v21_banner.html) ══════════
+   · 모든 규칙을 body.v21-storage(#screen-storage) 아래로 좁혀 홈·레시피·냉장고·궁금해요·미니게임·마이 키친은 건드리지 않습니다.
+   · 홈/레시피/냉장고/궁금해요 V2.1과 같은 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
+   · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 고정 4탭 바(.v21-tabbar) 공유 (유아식 레시피 활성)
+   · 순검정·그림자·그라데이션·radius 4px 초과 0 · 본문 글자 최소 11.5px · 대비 6.5:1 이상 */
+body.v21-storage { background-color: #EFE9DE; }
+body.v21-storage #app { max-width: 560px; padding-bottom: 0; }
+body.v21-storage .nx-head,
+body.v21-storage .fbar,
+body.v21-storage .tabbar { display: none; }
+body.v21-storage #screen-storage { padding: 0; max-width: none; }
+#screen-storage [hidden] { display: none !important; }
+
+.v21s {
+  --v21-paper: #FAF6EE;
+  --v21-note: #FCF8F0;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh; /* 내용이 적어도 종이 바탕이 화면을 가득 채웁니다 */
+  background-color: var(--v21-paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--v21-ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 고정 4탭 바(61px + 안전영역) + 16px 여백 */
+  padding-bottom: 77px;
+  padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+.v21s .v21s-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21s .v21-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21s .v21-i [fill="currentColor"] { stroke: none; }
+.v21s img { display: block; }
+.v21s a { color: inherit; text-decoration: none; }
+.v21s button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ────────── 슬림 헤더 (84px · 레시피·냉장고·궁금해요 V2.1과 동일) ────────── */
+#screen-storage .v21s-head { padding: calc(11px + env(safe-area-inset-top, 0px)) 20px 12px; }
+#screen-storage .v21s-head__util { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+#screen-storage .v21s-back { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; border: 0; font-size: 12.5px; line-height: 1.3; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-storage .v21s-back .v21s-i { width: 14px; height: 14px; stroke-width: 1.5; }
+#screen-storage .v21s-head__ics { display: inline-flex; align-items: center; gap: 13px; color: var(--v21-ink-soft); }
+#screen-storage .v21s-head__ics .v21s-i { width: 19px; height: 19px; stroke-width: 1.35; }
+#screen-storage .v21s-head__ics .v21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); background: none; border: 0; }
+#screen-storage .v21s-head__title { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 7px; }
+#screen-storage .v21s-head__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#screen-storage .v21s-head__mark { height: 30px; width: auto; flex: none; }
+#screen-storage .v21s-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 25px; line-height: 1.16; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-storage .v21s-head__en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); padding-bottom: 4px; white-space: nowrap; }
+
+/* ────────── 1px 밑줄 서브탭 3개 (냉장고 · 레시피 · 보관기간) ────────── */
+#screen-storage .v21s-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 20px; border-bottom: 1px solid var(--v21-line); }
+#screen-storage .v21s-subtabs button { position: relative; padding: 0; background: none; border: 0; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--v21-muted); text-align: center; letter-spacing: .01em; }
+#screen-storage .v21s-subtabs button span { display: inline-block; padding: 3px 2px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-storage .v21s-subtabs button.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: var(--v21-ink); letter-spacing: -.01em; }
+#screen-storage .v21s-subtabs button.is-on span { border-bottom-color: var(--v21-accent); }
+
+/* ────────── 보관기간 엽서 배너 (hero_storage.webp 1520×520 원비율 2.923:1 · 크롭 0) ────────── */
+#screen-storage .v21s-hero { padding: 9px 20px 0; }
+#screen-storage .v21s-photo__img { width: 100%; height: auto; aspect-ratio: 1520 / 520; border-radius: 1px; }
+#screen-storage .v21s-hero__cap { margin-top: 7px; text-align: center; font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: var(--v21-muted); }
+
+/* ────────── 리드 노트 (#FCF8F0 + 손글씨) ────────── */
+#screen-storage .v21s-lead { margin: 11px 20px 0; padding: 11px 14px 10px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid #E2D6C4; border-radius: 2px; }
+#screen-storage .v21s-lead__eyebrow { margin: 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .12em; color: var(--v21-accent-ink); }
+#screen-storage .v21s-lead__title { margin: 2px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 27px; line-height: 1.22; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-storage .v21s-lead__sub { margin: 1px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-storage .v21s-lead__sub b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-storage .v21s-lead__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #EADFCD; }
+#screen-storage .v21s-lead__link { padding: 0 0 2px; border-bottom: 1px solid rgba(126, 66, 44, .55); font-size: 12.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; }
+#screen-storage .v21s-lead__link .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
+#screen-storage .v21s-lead__hint { font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: -.005em; white-space: nowrap; }
+
+/* ────────── 검색 줄 (얇은 1px 밑줄 · 레시피 V2.1과 동일) ────────── */
+#screen-storage .v21s-search { display: flex; align-items: center; gap: 8px; margin: 12px 20px 0; padding: 10px 0 11px; border-bottom: 1px solid var(--v21-line); color: var(--v21-ink-soft); }
+#screen-storage .v21s-search .v21s-i { width: 15px; height: 15px; stroke-width: 1.3; flex: none; }
+#screen-storage .v21s-search__input { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--v21-ink); font-family: inherit; font-size: 16px; line-height: 1.2; letter-spacing: -.01em; outline: none; -webkit-appearance: none; appearance: none; }
+#screen-storage .v21s-search__input::placeholder { color: var(--v21-muted); opacity: 1; font-size: 13px; letter-spacing: -.01em; }
+#screen-storage .v21s-search__go { flex: none; margin: -8px 0; padding: 10px 2px; background: none; border: 0; font-size: 11.5px; line-height: 1.2; letter-spacing: .12em; color: var(--v21-accent-ink); white-space: nowrap; }
+#screen-storage .v21s-search:focus-within { border-color: #CBB9A2; }
+
+/* ────────── 밑줄 분류 탭 (전체 + storage.json 다섯 분류 그대로 · 알약 금지) ────────── */
+#screen-storage .v21s-ctabs { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 20px; border-bottom: 1px solid var(--v21-line); }
+#screen-storage .v21s-ctabs:empty { display: none; }
+#screen-storage .v21s-ctabs button { position: relative; padding: 0; background: none; border: 0; font-family: inherit; font-size: 11.5px; font-weight: 400; line-height: 1.3; color: var(--v21-muted); text-align: center; letter-spacing: -.02em; white-space: nowrap; }
+#screen-storage .v21s-ctabs button span { display: inline-block; padding: 5px 0 9px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-storage .v21s-ctabs button.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--v21-ink); letter-spacing: -.02em; }
+#screen-storage .v21s-ctabs button.is-on span { border-bottom-color: var(--v21-accent); }
+
+/* ────────── 공통 섹션 헤더 ────────── */
+#screen-storage .v21s-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--v21-line); }
+#screen-storage .v21s-sechead h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-storage .v21s-sechead h2 small { margin-left: 4px; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: -.01em; color: var(--v21-muted); }
+#screen-storage .v21s-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); white-space: nowrap; }
+
+/* ────────── 인덱스 머리 + 안내문 ────────── */
+#screen-storage .v21s-idxsec { margin: 15px 20px 0; }
+#screen-storage .v21s-idxnote { margin: 8px 20px 0; font-size: 11.5px; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-storage .v21s-idxnote b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+
+/* ────────── 인덱스 그룹 (21가지 식재료 · 우측 정렬 냉장·냉동 표) ────────── */
+#screen-storage .v21s-idx { margin: 2px 20px 0; }
+#screen-storage .v21s-grp { margin-top: 2px; }
+#screen-storage .v21s-ghead { display: flex; align-items: center; gap: 7px; padding: 13px 0 7px; }
+#screen-storage .v21s-gicon { width: 26px; height: 26px; flex: none; }
+#screen-storage .v21s-ghead h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-accent-ink); white-space: nowrap; }
+#screen-storage .v21s-gnote { margin-left: auto; font-size: 11.5px; line-height: 1.45; color: var(--v21-muted); letter-spacing: -.01em; text-align: right; }
+#screen-storage .v21s-ilist { list-style: none; margin: 0; padding: 0; }
+#screen-storage .v21s-irow { border-top: 1px solid var(--v21-line); }
+#screen-storage .v21s-irow:last-child { border-bottom: 1px solid var(--v21-line); }
+#screen-storage .v21s-ibtn { display: grid; grid-template-columns: 1fr auto 13px; column-gap: 8px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; border-radius: 0; text-align: left; color: inherit; }
+#screen-storage .v21s-iname { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15.5px; line-height: 1.32; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+#screen-storage .v21s-ival { font-size: 12px; line-height: 1.35; color: var(--v21-ink-soft); letter-spacing: -.01em; white-space: nowrap; text-align: right; }
+#screen-storage .v21s-ival .ik { font-weight: 400; color: var(--v21-ink-soft); }
+#screen-storage .v21s-ival .ifz { font-weight: 400; color: var(--v21-accent-ink); }
+#screen-storage .v21s-ival .sep { margin: 0 4px; color: var(--v21-muted); }
+#screen-storage .v21s-ichev { font-family: "Jost", sans-serif; font-size: 13px; line-height: 1.4; color: var(--v21-muted); justify-self: end; }
+#screen-storage .v21s-ichev::before { content: "→"; }
+#screen-storage .v21s-irow.is-open .v21s-ichev { color: var(--v21-accent-ink); }
+#screen-storage .v21s-irow.is-open .v21s-ichev::before { content: "▾"; }
+#screen-storage .v21s-idetail { padding: 0 21px 13px 0; }
+#screen-storage .v21s-itxt { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-storage .v21s-itip { margin-top: 9px; padding: 1px 0 1px 10px; border-left: 2px solid var(--v21-accent); }
+#screen-storage .v21s-itip b { display: block; font-weight: 400; font-size: 11.5px; line-height: 1.5; letter-spacing: .06em; color: var(--v21-accent-ink); }
+#screen-storage .v21s-itip span { display: block; margin-top: 1px; font-size: 12px; line-height: 1.65; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-storage .v21s-idx .v21s-empty { margin: 0; padding: 18px 0 16px; border-bottom: 1px solid var(--v21-line); font-size: 12.5px; line-height: 1.6; color: var(--v21-muted); text-align: center; letter-spacing: -.01em; }
+#screen-storage .v21s-empty b { font-family: "Gowun Batang", serif; font-weight: 700; color: var(--v21-ink); }
+#screen-storage .v21s-empty__btn { display: inline-block; margin-top: 8px; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid var(--v21-ink); border-radius: 0; font-size: 12.5px; line-height: 1.3; color: var(--v21-ink); letter-spacing: -.02em; white-space: nowrap; }
+
+/* ────────── 장 본 뒤 소진 순서 (Cormorant 번호 인덱스) ────────── */
+#screen-storage .v21s-order { margin: 18px 20px 0; }
+#screen-storage .v21s-olist { list-style: none; margin: 0; padding: 0; }
+#screen-storage .v21s-olist li { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; align-items: start; padding: 10px 0; border-top: 1px solid var(--v21-line); }
+#screen-storage .v21s-olist li:first-child { border-top: 0; padding-top: 9px; }
+#screen-storage .v21s-olist li:last-child { border-bottom: 1px solid var(--v21-line); }
+#screen-storage .v21s-ono { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 18px; line-height: 1.25; color: var(--v21-accent-ink); padding-top: 1px; }
+#screen-storage .v21s-otx { min-width: 0; }
+#screen-storage .v21s-owhen { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-storage .v21s-owhat { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.55; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+
+/* ────────── #F2EAE0 기준 · 주의 띠 ────────── */
+#screen-storage .v21s-band { margin-top: 18px; padding: 13px 20px 15px; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; }
+#screen-storage .v21s-band .v21s-sechead { padding-bottom: 6px; border-bottom-color: #DDCFBC; }
+#screen-storage .v21s-band .v21s-sechead h2 { font-size: 17px; }
+#screen-storage .v21s-blead { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-storage .v21s-blead b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-storage .v21s-blist { list-style: none; margin: 6px 0 0; padding: 0; }
+#screen-storage .v21s-blist li { position: relative; padding: 5px 0 5px 11px; font-size: 12px; line-height: 1.62; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-storage .v21s-blist li::before { content: ""; position: absolute; left: 0; top: 13px; width: 4px; height: 4px; border-radius: 50%; background: var(--v21-accent); }
+#screen-storage .v21s-blist b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-storage .v21s-bsub { display: flex; align-items: baseline; justify-content: space-between; margin-top: 9px; padding-top: 9px; border-top: 1px solid #DDCFBC; }
+#screen-storage .v21s-bsub h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-storage .v21s-bsub .v21s-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); }
+
+/* ────────── 출처 노트 + 풋터 ────────── */
+#screen-storage .v21s-refnote { margin: 13px 20px 0; font-size: 11.5px; line-height: 1.65; color: var(--v21-muted); letter-spacing: -.01em; }
+#screen-storage .v21s-refnote .v21s-lk { color: var(--v21-accent-ink); padding-bottom: 1px; border-bottom: 1px solid rgba(126, 66, 44, .5); }
+#screen-storage .v21s-foot { padding: 16px 20px 12px; }
+
+/* ────────── 고정 4탭 바 (공유 .v21-tabbar 모양 — 유아식 레시피 활성) ────────── */
+#screen-storage .v21-tabbar .nx-tab { position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 2px 0; background: none; border: 0; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3; color: var(--v21-muted); }
+#screen-storage .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+#screen-storage .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+#screen-storage .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+#screen-storage .v21-tabbar .nx-tab.is-active::after { content: ""; display: block; position: static; transform: none; width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent); }
+
+/* v201 캐럿·선택 방지를 보관기간 V2.1 크롬에도 적용 (검색 입력창·본문 선택은 아래에서 보호) */
+.v21s-head, .v21s-head *, .v21s-subtabs, .v21s-subtabs *,
+.v21s-hero, .v21s-hero *, .v21s-lead, .v21s-lead *,
+.v21s-ctabs, .v21s-ctabs *, .v21s-idxsec, .v21s-idxsec *,
+.v21s-ghead, .v21s-ghead *, .v21s-ibtn, .v21s-ibtn *,
+.v21s-order, .v21s-order *, .v21s-band .v21s-sechead, .v21s-band .v21s-sechead *,
+.v21s-bsub, .v21s-bsub *, .v21s-foot, .v21s-foot * {
+  -webkit-user-select: none; user-select: none;
+}
+.v21s input { -webkit-user-select: text; user-select: text; caret-color: auto; }
+.v21s-idxnote, .v21s-idxnote *, .v21s-idetail, .v21s-idetail *, .v21s-blist, .v21s-blist *,
+.v21s-blead, .v21s-blead *, .v21s-refnote, .v21s-refnote * {
+  -webkit-user-select: text; user-select: text; caret-color: auto;
+}
+
+/* 좁은 폰(320~359px): 여백을 줄이고 분류 탭은 3열 2줄 · 표 행은 이름 아래 기간 줄로 접어 한 줄에 넣어요 (홈·레시피·냉장고·궁금해요 V2.1과 같은 방식) */
+@media (max-width: 359px) {
+  body.v21-storage .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+  #screen-storage .v21s-head { padding-left: 14px; padding-right: 14px; }
+  #screen-storage .v21s-head__h1 { font-size: 23px; }
+  #screen-storage .v21s-subtabs, #screen-storage .v21s-lead, #screen-storage .v21s-search,
+  #screen-storage .v21s-ctabs, #screen-storage .v21s-idxsec, #screen-storage .v21s-idxnote,
+  #screen-storage .v21s-idx, #screen-storage .v21s-order, #screen-storage .v21s-refnote { margin-left: 14px; margin-right: 14px; }
+  #screen-storage .v21s-hero { padding-left: 14px; padding-right: 14px; }
+  #screen-storage .v21s-band { padding-left: 14px; padding-right: 14px; }
+  #screen-storage .v21s-foot { padding-left: 14px; padding-right: 14px; }
+  #screen-storage .v21s-ctabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4px; }
+  #screen-storage .v21s-ctabs button { text-align: center; }
+  #screen-storage .v21s-ibtn { grid-template-columns: minmax(0, 1fr) 13px; row-gap: 1px; }
+  #screen-storage .v21s-iname { grid-column: 1; grid-row: 1; white-space: normal; font-size: 15px; }
+  #screen-storage .v21s-ival { grid-column: 1; grid-row: 2; text-align: left; white-space: normal; }
+  #screen-storage .v21s-ival .sep { margin: 0 3px; }
+  #screen-storage .v21s-ichev { grid-column: 2; grid-row: 1; }
+  #screen-storage .v21s-idetail { padding-right: 6px; }
+}
