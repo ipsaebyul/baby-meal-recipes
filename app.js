@@ -1214,6 +1214,7 @@ function showScreen(name, detailId) {
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   state.screen = name;
   state.detailId = detailId || null;
+  document.body.classList.toggle('v21-home', name === HOME_SCREEN);
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -1248,48 +1249,97 @@ function showScreen(name, detailId) {
 const registrationDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit',
 });
+/* v198: V2.1 에디토리얼 홈 — KST 날짜·계절 호·히어로 캡션(접속마다 1장 고른 v190 사계절 그림에 맞춤) */
+const HOME_HERO_CAPS = {
+  garden: '정원 마당 — 냠콩이와 아기',
+  spring: '봄 마당 — 냠콩이와 아기',
+  summer: '여름 마당 — 냠콩이와 아기',
+  autumn: '가을 마당 — 냠콩이와 아기',
+  winter: '겨울 마당 — 냠콩이와 아기',
+};
+const HOME_HERO_ALTS = {
+  garden: '정원 마당에서 냠콩이와 아기가 노는 그림',
+  spring: '봄 마당에서 냠콩이와 아기가 노는 그림',
+  summer: '여름 마당에서 냠콩이와 아기가 노는 그림',
+  autumn: '가을 마당에서 냠콩이와 아기가 노는 그림',
+  winter: '겨울 마당에서 냠콩이와 아기가 모닥불을 피우는 그림',
+};
+function kstCalendarParts(now) {
+  const d = now || new Date();
+  try {
+    const parts = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })
+      .formatToParts(d).forEach(p => { parts[p.type] = p.value; });
+    return { y: parts.year, m: Number(parts.month), d: Number(parts.day), dow: parts.weekday };
+  } catch (e) {
+    const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+    return { y: String(d.getFullYear()), m: d.getMonth() + 1, d: d.getDate(), dow };
+  }
+}
+function renderHomeV21Meta() {
+  const t = kstCalendarParts();
+  const dateEl = document.getElementById('v21-date');
+  if (dateEl) dateEl.textContent = `${String(t.m).padStart(2, '0')}. ${String(t.d).padStart(2, '0')}. ${String(t.dow || '').toUpperCase()}`;
+  const noteDate = document.getElementById('today-recipe-date');
+  if (noteDate) noteDate.textContent = `${t.m}월 ${t.d}일 · 오늘`;
+  const season = t.m >= 3 && t.m <= 5 ? '봄' : t.m >= 6 && t.m <= 8 ? '여름' : t.m >= 9 && t.m <= 11 ? '가을' : '겨울';
+  const issue = document.getElementById('v21-issue');
+  if (issue) issue.textContent = `${t.y} ${season} · 작은 부엌`;
+  let key = '';
+  try { key = document.documentElement.getAttribute('data-home-hero') || ''; } catch (e) {}
+  if (!HOME_HERO_CAPS[key]) key = 'garden';
+  const cap = document.getElementById('v21-hero-cap');
+  if (cap) cap.textContent = HOME_HERO_CAPS[key];
+  const img = document.getElementById('v21-hero-img');
+  if (img) img.setAttribute('aria-label', HOME_HERO_ALTS[key]);
+}
+
+/* v198: 홈 인기 레시피 TOP 3(조회수 높은 순 3개) + 목차의 실제 레시피 수 + 오늘의 레시피 노트 */
 function renderHome() {
+  renderHomeV21Meta();
   const visible = state.recipeStatus === 'ready' && state.rankingReady;
-  /* 인기·신규 레시피는 로그인 없이도 보여 주고, 게스트에게는 비차단 로그인 안내만 곁들여요. */
-  const loginBox = document.getElementById('home-login');
-  if (loginBox) loginBox.hidden = !!state.user || state.recipeStatus === 'loading';
-  const homeGrid = document.querySelector('.home-grid');
-  if (homeGrid) homeGrid.hidden = state.recipeStatus === 'loading';
-  const byOrder = (a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.id.localeCompare(b.id);
-  const registered = r => r.created_at ? Date.parse(r.created_at) : -Infinity;
+  const byOrder = (a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.id).localeCompare(String(b.id));
   const common = state.recipeStatus === 'loading' ? '불러오는 중이에요.'
     : !visible ? '목록을 불러오지 못했어요.' : '아직 레시피가 없어요.';
   const popular = visible ? [...state.recipes].filter(r => r.view_count > 0).sort((a, b) => b.view_count - a.view_count || byOrder(a, b)) : [];
-  const recent = visible ? [...state.recipes].filter(r => r.created_at).sort((a, b) => registered(b) - registered(a) || byOrder(a, b)) : [];
-  const groups = [
-    ['home-popular', popular, visible && state.recipes.length ? '조회수가 쌓이면 표시돼요.' : common, (r) => `조회 ${Number(r.view_count).toLocaleString('ko-KR')}`],
-    ['home-new', recent, visible && state.recipes.length ? '등록일이 기록된 레시피가 여기에 표시돼요.' : common, r => registrationDate.format(new Date(r.created_at))],
-  ];
-  groups.forEach(([id, recipes, empty, subtitle]) => {
-    const list = document.getElementById(id);
-    const status = document.getElementById(id + '-empty');
-    status.textContent = empty;
-    status.hidden = recipes.length > 0;
-    list.replaceChildren(...recipes.slice(0, 3).map((r, i) => {
+  const list = document.getElementById('home-popular');
+  const status = document.getElementById('home-popular-empty');
+  if (status) {
+    status.textContent = visible && state.recipes.length ? '조회수가 쌓이면 표시돼요.' : common;
+    status.hidden = popular.length > 0;
+  }
+  if (list) {
+    const dot = () => {
+      const s = document.createElement('span'); s.className = 'v21-dot'; s.setAttribute('aria-hidden', 'true'); s.textContent = '·'; return s;
+    };
+    list.replaceChildren(...popular.slice(0, 3).map((r, i) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
-      button.className = 'home-row';
+      button.className = 'v21-top-row';
       button.type = 'button';
       button.dataset.homeOpen = r.id;
-      const tag = document.createElement('span');
-      tag.className = 'home-tag';
-      tag.textContent = id === 'home-popular' ? i + 1 : '✿';
-      tag.setAttribute('aria-hidden', 'true');
-      const name = document.createElement('span');
-      name.className = 'home-name';
-      name.textContent = r.name;
-      const meta = document.createElement('small');
-      meta.textContent = subtitle(r);
-      button.append(tag, name, meta);
+      button.setAttribute('aria-label', `${i + 1}위 ${r.name} — 레시피 보기`);
+      const rank = document.createElement('span');
+      rank.className = 'v21-rank'; rank.textContent = String(i + 1); rank.setAttribute('aria-hidden', 'true');
+      const thumb = document.createElement('span');
+      thumb.className = 'v21-thumb'; thumb.setAttribute('aria-hidden', 'true');
+      const img = document.createElement('img');
+      img.src = iconFor(r); img.alt = ''; img.width = 42; img.height = 42; img.loading = 'lazy'; img.decoding = 'async';
+      thumb.append(img);
+      const text = document.createElement('span'); text.className = 'v21-top-txt';
+      const tt = document.createElement('span'); tt.className = 'v21-top-tt'; tt.textContent = r.name;
+      const ds = document.createElement('span'); ds.className = 'v21-top-ds';
+      if (r.category) ds.append(r.category, dot());
+      ds.append(`재료 ${(r.ingredients || []).length}가지`, dot(), `${(r.steps || []).length}단계`);
+      text.append(tt, ds);
+      const arr = document.createElement('span'); arr.className = 'v21-top-arr'; arr.setAttribute('aria-hidden', 'true'); arr.textContent = '→';
+      button.append(rank, thumb, text, arr);
       item.append(button);
       return item;
     }));
-  });
+  }
+  const countEl = document.getElementById('v21-recipe-count');
+  if (countEl && visible) countEl.textContent = String(state.recipes.length);
   renderTodayRecipeCard();
 }
 
@@ -1340,7 +1390,7 @@ function applyTodayPhoto() {
   const src = todayPhotoQueue.shift();
   const isIcon = /(^|\/)icons\//.test(src) || /\.svg(\?|$)/i.test(src);
   photo.classList.toggle('is-icon', isIcon);
-  const box = photo.closest('.recipe-panel__photo');
+  const box = photo.closest('.v21-note__pic, .recipe-panel__photo');
   if (box) box.classList.toggle('is-icon', isIcon);
   const resolved = appAsset(src);
   if (photo.getAttribute('src') !== resolved) photo.src = resolved;  // 이미 같은 그림이면 그대로 둠
@@ -1394,30 +1444,105 @@ function summarizeIngredientNames(names, max) {
   return `${names.slice(0, max).join(', ')} 외 ${names.length - max}개`;
 }
 
+/* v198: 「엄마의 레시피 노트」 — 메모를 문장으로 나눠 첫 문장은 손글씨 줄, 나머지는 보관·팁 줄로 */
+function memoPlainText(recipe) {
+  return String(recipe.memo || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function memoParts(recipe) {
+  const plain = memoPlainText(recipe);
+  const out = [];
+  let buf = '';
+  for (let i = 0; i < plain.length; i++) {
+    const ch = plain[i];
+    buf += ch;
+    if (/[.!?]/.test(ch) && (i === plain.length - 1 || /\s/.test(plain[i + 1] || ''))) { out.push(buf.trim()); buf = ''; }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.filter(Boolean);
+}
+/* 체크 3째 줄 — 조리 단계에서 도구+시간(예: 에어프라이어 13~20분)을 찾고, 없으면 주재료로 요약 */
+function recipeCookLabel(recipe) {
+  const steps = (recipe.steps || []).map(s => String(s));
+  const tools = ['에어프라이어', '전자레인지', '오븐', '밥솥', '찜기'];
+  for (const step of steps) {
+    const m = step.match(/\d+\s*(?:~\s*\d+)?\s*분(?:\s*\d+\s*초)?/);
+    if (!m) continue;
+    const time = m[0].replace(/\s+/g, '');
+    const tool = tools.find(t => step.includes(t));
+    return tool ? `${tool} ${time}` : `약 ${time}`;
+  }
+  const ings = (recipe.ingredients || []).map(i => displayIngredientName(i.name)).filter(Boolean);
+  const skip = /(밥|쌀|물|간장|버터|기름|오일|소금|설탕|올리고당|케첩|퓨레|즙|가루|시럽|소스|육수|참기름|들기름|올리브유|현미유|치즈)/;
+  const pool = ings.filter(n => !skip.test(n));
+  const nameFlat = String(recipe.name || '').replace(/\s+/g, '');
+  const hit = pool.find(n => {
+    const flat = n.replace(/\s+/g, '');
+    for (let len = Math.min(4, flat.length); len >= 2; len--) {
+      if (nameFlat.includes(flat.slice(0, len))) return true;
+    }
+    return false;
+  });
+  const main = hit || pool[0] || ings[0] || '';
+  return main ? `주재료 ${main}` : '';
+}
+
 function renderTodayRecipeCard() {
   const card = document.getElementById('today-recipe-card');
   if (!card) return;
   const photo = document.getElementById('today-recipe-photo');
-  const badge = document.getElementById('today-recipe-badge');
-  const badgeTxt = document.getElementById('today-recipe-badge-txt');
-  const sample = document.getElementById('today-recipe-sample');
   const titleEl = document.getElementById('today-recipe-title');
   const catEl = document.getElementById('today-recipe-cat');
   const checkEl = document.getElementById('today-recipe-check');
+  const ingEl = document.getElementById('today-recipe-ing-count');
+  const stepEl = document.getElementById('today-recipe-step-count');
+  const timeEl = document.getElementById('today-recipe-time');
+  const timeRow = document.getElementById('today-recipe-time-row');
   const haveRow = document.getElementById('today-recipe-have-row');
   const haveVal = document.getElementById('today-recipe-have');
   const needRow = document.getElementById('today-recipe-need-row');
   const needVal = document.getElementById('today-recipe-need');
+  const memoLine = document.getElementById('today-recipe-memo-line');
+  const memoEl = document.getElementById('today-recipe-memo');
   const noteEl = document.getElementById('today-recipe-note');
   const noteDesc = document.getElementById('today-recipe-note-desc');
-  const noteIng = document.getElementById('today-recipe-note-ing');
+  const dateEl = document.getElementById('today-recipe-date');
   if (!photo || !titleEl || !checkEl || !haveRow || !needRow || !noteEl) return;
 
-  const pick = pickTodayRecipe();
+  const fill = (r, mode) => {
+    card.dataset.homeRecipe = r.id;
+    delete card.dataset.homeGo;
+    card.setAttribute('aria-label', `${mode === 'fridge' ? '냉장고 맞춤 오늘의 레시피' : '오늘의 레시피'}: ${r.name} — 레시피 보기`);
+    setTodayPhotoArt(r);
+    titleEl.textContent = r.name;
+    if (catEl) {
+      const cat = r.category || '';
+      catEl.textContent = cat ? (mode === 'fridge' ? `냉장고 맞춤 · ${cat}` : `오늘의 ${cat}`) : (mode === 'fridge' ? '냉장고 맞춤' : '오늘의 레시피');
+      catEl.dataset.cat = cat;
+      catEl.hidden = false;
+    }
+    if (ingEl) ingEl.textContent = `재료 ${(r.ingredients || []).length}가지`;
+    if (stepEl) stepEl.textContent = `${(r.steps || []).length}단계`;
+    const cook = recipeCookLabel(r);
+    if (timeEl) timeEl.textContent = cook;
+    if (timeRow) timeRow.hidden = !cook;
+    const parts = memoParts(r);
+    if (memoLine && memoEl) {
+      const head = parts[0] || '';
+      memoEl.textContent = head;
+      memoLine.hidden = !head;
+    }
+    const tip = parts.slice(1).join(' ');
+    if (noteDesc) noteDesc.textContent = tip;
+    noteEl.hidden = !tip;
+    checkEl.hidden = false;
+  };
 
+  if (dateEl) { const t = kstCalendarParts(); dateEl.textContent = `${t.m}월 ${t.d}일 · 오늘`; }
+
+  const pick = pickTodayRecipe();
   if (!pick) {
     /* 로그인 전 · 냉장고 비었 · 겹치는 레시피 없음
-       → 공개된 실제 레시피 중 오늘 날짜로 고른 1개. 누르면 그 레시피 상세가 바로 열려요. */
+       → 공개된 실제 레시피 중 오늘 날짜(KST)로 고른 1개. 누르면 그 레시피 상세가 바로 열려요. */
     const daily = pickDailyRecipe();
     if (!daily) {
       /* 레시피를 아직 불러오는 중이거나 불러오지 못했을 때의 빈 안내 */
@@ -1425,61 +1550,27 @@ function renderTodayRecipeCard() {
       card.dataset.homeGo = 'recipes';
       card.removeAttribute('aria-label');
       setTodayPhotoArt(null);
-      if (badge) badge.hidden = true;
-      if (sample) sample.hidden = true;
       titleEl.textContent = state.recipeStatus === 'loading' ? '오늘의 레시피를 불러오는 중이에요' : TODAY_RECIPE_FALLBACK.title;
-      if (catEl) {
-        catEl.textContent = TODAY_RECIPE_FALLBACK.category;
-        catEl.dataset.cat = '';
-        catEl.hidden = true;
-      }
+      if (catEl) { catEl.textContent = TODAY_RECIPE_FALLBACK.category; catEl.dataset.cat = ''; catEl.hidden = true; }
+      if (timeRow) timeRow.hidden = true;
       checkEl.hidden = true;
+      haveRow.hidden = true;
+      needRow.hidden = true;
+      if (memoLine) memoLine.hidden = true;
       noteEl.hidden = false;
       if (noteDesc) noteDesc.textContent = state.recipeStatus === 'loading' ? '잠시만 기다려 주세요.' : TODAY_RECIPE_FALLBACK.desc;
-      if (noteIng) noteIng.textContent = '';
       return;
     }
-    const dailyIng = (daily.ingredients || []).map(i => displayIngredientName(i.name)).filter(Boolean);
-    card.dataset.homeRecipe = daily.id;
-    delete card.dataset.homeGo;
-    card.setAttribute('aria-label', `오늘의 레시피: ${daily.name} — 레시피 보기`);
-    setTodayPhotoArt(daily);
-    if (badge) badge.hidden = false;
-    if (badgeTxt) badgeTxt.textContent = '오늘의 레시피';
-    if (sample) sample.hidden = true;
-    titleEl.textContent = daily.name;
-    if (catEl) {
-      catEl.textContent = daily.category || '';
-      catEl.dataset.cat = daily.category || '';
-      catEl.hidden = !daily.category;
-    }
-    checkEl.hidden = true;
-    noteEl.hidden = false;
-    const summary = dailyRecipeSummary(daily);
-    if (noteDesc) noteDesc.textContent = summary || `${daily.category || '레시피'} · 오늘은 이 레시피 어때요?`;
-    if (noteIng) noteIng.textContent = dailyIng.length ? `주요 재료 ${summarizeIngredientNames(dailyIng, 3)}` : '';
+    fill(daily, 'daily');
+    haveRow.hidden = true;
+    needRow.hidden = true;
     return;
   }
 
   const { recipe: r, analysis: a } = pick;
+  fill(r, 'fridge');
   const haveNames = a.needed.filter(i => !a.missing.includes(i)).map(i => displayIngredientName(i.name)).filter(Boolean);
   const missingNames = a.missing.map(i => displayIngredientName(i.name)).filter(Boolean);
-
-  card.dataset.homeRecipe = r.id;
-  delete card.dataset.homeGo;
-  card.setAttribute('aria-label', `오늘의 이유식 레시피: ${r.name} — 레시피 보기`);
-  setTodayPhotoArt(r);
-  if (badge) badge.hidden = false;
-  if (sample) sample.hidden = true;
-  if (badgeTxt) badgeTxt.textContent = '냉장고 맞춤';
-  titleEl.textContent = r.name;
-  if (catEl) {
-    catEl.textContent = r.category || '';
-    catEl.dataset.cat = r.category || '';
-    catEl.hidden = !r.category;
-  }
-  checkEl.hidden = false;
-  noteEl.hidden = true;
   haveRow.hidden = haveNames.length === 0;
   if (haveVal) {
     haveVal.textContent = summarizeIngredientNames(haveNames, 2);
@@ -3150,8 +3241,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  const btn = document.getElementById('nx-menu-btn');
-  if (btn) btn.setAttribute('aria-expanded', 'true');
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3161,8 +3251,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  const btn = document.getElementById('nx-menu-btn');
-  if (btn) btn.setAttribute('aria-expanded', 'false');
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -3486,19 +3575,44 @@ function bind() {
   /* 🔍: 유아식 레시피 화면 → 검색창 포커스 */
   const nxSearchBtn = document.getElementById('nx-search-btn');
   if (nxSearchBtn) nxSearchBtn.addEventListener('click', nxSearchToRecipes);
-  document.getElementById('home-login-btn').addEventListener('click', () => openAuth('login'));
-  const shortcuts = document.querySelector('.home-shortcuts');
-  if (shortcuts) shortcuts.addEventListener('click', e => {
+  /* v198: V2.1 매거진 헤더의 메뉴·검색 버튼 — 기존 드로어·검색 이동과 같은 동작 */
+  const v21MenuBtn = document.getElementById('v21-menu-btn');
+  if (v21MenuBtn) v21MenuBtn.addEventListener('click', () => {
+    const d = document.getElementById('nx-drawer');
+    if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+  });
+  const v21SearchBtn = document.getElementById('v21-search-btn');
+  if (v21SearchBtn) v21SearchBtn.addEventListener('click', nxSearchToRecipes);
+  /* v198: 컴팩트 검색 줄 — 입력한 말로 레시피 화면 검색 결과를 바로 띄워요(빈 제출은 검색창으로). */
+  const v21SearchForm = document.getElementById('v21-search-form');
+  if (v21SearchForm) v21SearchForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = String(document.getElementById('v21-search-input')?.value || '').trim();
+    if (!q) { nxSearchToRecipes(); return; }
+    state.query = q; state.category = '전체'; state.favoriteOnly = false; state.overlapOnly = false; state.page = 1;
+    const searchEl = document.getElementById('search');
+    if (searchEl) searchEl.value = q;
+    showScreen('recipes');
+    renderFilters(); renderList();
+    if (searchEl) { try { searchEl.focus({ preventScroll: true }); } catch (err) { searchEl.focus(); } }
+  });
+  const homeLoginBtn = document.getElementById('home-login-btn');
+  if (homeLoginBtn) homeLoginBtn.addEventListener('click', () => openAuth('login'));
+  /* v198: V2.1 홈 안의 동선 — 오늘의 레시피 · 인기 TOP 3 · 냉장고/목차/엄마 마음/탭 이동 */
+  const homeRoot = document.getElementById('screen-home');
+  if (homeRoot) homeRoot.addEventListener('click', e => {
     const recipeCard = e.target.closest('[data-home-recipe]');
     if (recipeCard) {
       const id = recipeCard.dataset.homeRecipe;
       if (id) { openRecipe(id); return; }
     }
+    const row = e.target.closest('[data-home-open]');
+    if (row) { openRecipe(row.dataset.homeOpen); return; }
     const btn = e.target.closest('[data-home-go]');
     if (btn) {
       showScreen(btn.dataset.homeGo);
-      /* v176: 홈 「우리 아이 관찰 노트」 스트립 — 「궁금해요」 탭의 관찰 노트 서브탭으로 직행 */
-      if (btn.dataset.homeGo === 'qna' && btn.dataset.homeSub === 'note' && window.OBS) window.OBS.setSub('note');
+      /* 「궁금해요」로 갈 때: 관찰 노트는 관찰 노트 서브탭, 그 밖(엄마 마음 잠깐 쉬기)은 「엄마, 괜찮아요」 전체 글로 */
+      if (btn.dataset.homeGo === 'qna' && window.OBS) window.OBS.setSub(btn.dataset.homeSub === 'note' ? 'note' : 'all');
     }
   });
   const todayPhoto = document.getElementById('today-recipe-photo');
@@ -3507,10 +3621,6 @@ function bind() {
     const failed = todayPhoto.getAttribute('src');
     while (todayPhotoQueue.length && todayPhotoQueue[0] === failed) todayPhotoQueue.shift();
     if (todayPhotoQueue.length) applyTodayPhoto();
-  });
-  document.querySelector('.home-grid').addEventListener('click', e => {
-    const row = e.target.closest('[data-home-open]');
-    if (row) openRecipe(row.dataset.homeOpen);
   });
   const mamarunCard = document.querySelector('[data-game="mamarun"]');
   if (mamarunCard) mamarunCard.addEventListener('click', () => {

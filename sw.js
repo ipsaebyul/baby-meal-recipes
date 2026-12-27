@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v197-cube-text-align';
+const CACHE = 'baby-meal-v198-editorial-home';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
   './about.html',
-  './style.css?v=196-pietro-audit-fixes',
+  './style.css?v=198-editorial-home',
   './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
@@ -39,7 +39,7 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=197-cube-text-align',
+  './app.js?v=198-editorial-home',
   './mykitchen.js?v=191-spa-path-fix',
   './update.js?v=1',
   './mamarun.js?v=6',
@@ -55,6 +55,10 @@ const SHELL = [
   './config.js?v=194-about-seo',
   './manifest.webmanifest?v=4',
   './assets/nyamkong_logo.webp',
+  './assets/home_v21/nyamkong_mark.png',
+  './assets/home_v21/paper_a.webp',
+  './assets/home_v21/paper_note.webp',
+  './assets/home_v21/paper_band.webp',
   './assets/nyamkong_logo.png',
   './assets/guide_seasonal.png',
   './assets/guide_first_meal.png',

@@ -4743,3 +4743,235 @@ body.guest-gate-open #toast { z-index: 95; }
 }
 @media (prefers-reduced-motion: reduce) { .home-static-links a { transition: none; } }
 /* ---------- v194 끝 ---------- */
+
+/* ══════════ v198: V2.1 에디토리얼 홈 (승인 시안 05_V2_1_final.png) ══════════
+   · 모든 규칙을 #screen-home / body.v21-home 아래로 좁혀 다른 화면·기존 컴포넌트를 건드리지 않습니다.
+   · 종이 #FAF6EE · 밀크 오트밀 #F2EAE0 · 노트 #FCF8F0 · 가는 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
+   · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 구분점 #6A5B4F(대비 6.0:1 이상)
+   · 순검정·둥근 그림자 카드·그라데이션·`///`·실사 음식 사진 없음. 본문 글자 최소 11.5px. */
+body.v21-home { background-color: #EFE9DE; }
+body.v21-home #app { max-width: 560px; padding-bottom: 0; }
+body.v21-home .nx-head,
+body.v21-home .fbar { display: none; }
+
+#screen-home { padding: 0; }
+#screen-home .v21 {
+  --v21-paper: #FAF6EE;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  background-color: var(--v21-paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--v21-ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+#screen-home .v21 [hidden] { display: none !important; }
+#screen-home .v21 img { display: block; }
+#screen-home .v21 a { color: inherit; text-decoration: none; }
+#screen-home .v21 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+#screen-home .v21 .v21-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+#screen-home .v21 .v21-i [fill="currentColor"] { stroke: none; }
+
+/* ---------- Masthead (A안 · 위아래 쫀쫀) ---------- */
+.v21-mast { padding: calc(9px + env(safe-area-inset-top, 0px)) 20px 10px; }
+.v21-mast__util { display: flex; align-items: center; justify-content: space-between; height: 22px; color: var(--v21-ink-soft); }
+.v21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); }
+.v21-ico .v21-i { width: 19px; height: 19px; stroke-width: 1.35; }
+.v21-mast__date { font-family: "Jost", sans-serif; font-size: 11.5px; line-height: 1.2; letter-spacing: .2em; color: var(--v21-muted); }
+.v21-mast__brand { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 3px; }
+.v21-mast__mark { height: 34px; width: auto; }
+.v21-mast__word { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 42px; line-height: .98; letter-spacing: .02em; color: var(--v21-ink); }
+.v21-mast__issue { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; font-size: 11.5px; letter-spacing: .16em; color: var(--v21-muted); white-space: nowrap; }
+.v21-mast__issue i { display: block; flex: none; width: 22px; height: 1px; background: var(--v21-line); }
+
+/* ---------- Hero postcard (B안 · 테이프 + 16:9 원비율) ---------- */
+.v21-hero { padding: 11px 18px 0; }
+.v21-photo { position: relative; margin: 0; background: #FFFCF6; padding: 8px 8px 9px; border: 1px solid #E2D6C4; border-radius: 2px; }
+.v21-photo__img {
+  width: 100%; aspect-ratio: 1672 / 941; border-radius: 1px;
+  background-color: #A8D6F0;
+  background-image: var(--home-hero-bg, url("assets/home_hero_garden.webp?v=190-hero5-crisp"));
+  background-repeat: no-repeat; background-position: left center; background-size: cover;
+}
+.v21-tape {
+  position: absolute; left: 50%; top: -8px; width: 58px; height: 16px; margin-left: -29px; transform: rotate(-2.4deg);
+  background: rgba(198, 186, 148, .66);
+  -webkit-clip-path: polygon(0 6%, 4% 0, 100% 4%, 96% 18%, 100% 34%, 97% 52%, 100% 70%, 96% 86%, 100% 100%, 4% 96%, 0 84%, 3% 66%, 0 48%, 3% 30%, 0 14%);
+  clip-path: polygon(0 6%, 4% 0, 100% 4%, 96% 18%, 100% 34%, 97% 52%, 100% 70%, 96% 86%, 100% 100%, 4% 96%, 0 84%, 3% 66%, 0 48%, 3% 30%, 0 14%);
+}
+.v21-hero__cap { margin-top: 8px; text-align: center; font-size: 12px; letter-spacing: .02em; color: var(--v21-muted); }
+
+/* ---------- Fridge shortcut line (V2.1) ---------- */
+.v21-fridge {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 11px 18px 0; padding: 9px 0 0; border-top: 1px solid var(--v21-line);
+  line-height: 1.35; text-align: left; color: inherit;
+}
+.v21-fridge__lead { font-size: 12px; color: var(--v21-muted); letter-spacing: -.01em; }
+.v21-fridge__go {
+  font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: var(--v21-accent-ink);
+  letter-spacing: -.01em; white-space: nowrap; padding-bottom: 2px; border-bottom: 1px solid rgba(126, 66, 44, .55); line-height: 1.25;
+}
+.v21-fridge__go .arr { font-family: "Jost", sans-serif; font-weight: 400; margin-left: 2px; }
+
+/* ---------- Today note (B안 「엄마의 레시피 노트」 · V2.1 체크 3줄) ---------- */
+.v21-today { margin: 11px 18px 0; }
+.v21-note {
+  background-color: #FCF8F0; background-image: url("assets/home_v21/paper_note.webp");
+  border: 1px solid #E2D6C4; border-radius: 2px; padding: 12px 14px 11px;
+}
+.v21-note__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid #EADFCD; }
+.v21-note__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 19px; line-height: 1.2; color: var(--v21-ink); letter-spacing: -.01em; }
+.v21-note__date { font-size: 11.5px; letter-spacing: .08em; color: var(--v21-muted); white-space: nowrap; }
+.v21-note__main { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.v21-note__pic { width: 114px; height: 114px; flex: none; }
+.v21-note__pic img { width: 114px; height: 114px; object-fit: contain; }
+.v21-note__pic.is-icon img { filter: saturate(.9) sepia(.05); }
+.v21-note__info { flex: 1; min-width: 0; }
+.v21-note__cat { display: inline-block; font-size: 11.5px; line-height: 1.4; letter-spacing: .1em; color: var(--v21-accent-ink); }
+.v21-note__title { margin-top: 2px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 25px; line-height: 1.16; letter-spacing: -.02em; color: var(--v21-ink); }
+.v21-checks { list-style: none; margin-top: 7px; padding: 0; }
+.v21-checks li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.7; color: var(--v21-muted); letter-spacing: -.005em; }
+.v21-checks li > svg { width: 12px; height: 12px; flex: none; stroke: var(--v21-accent); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.v21-checks .v21-check-key { flex: none; letter-spacing: .02em; }
+.v21-checks .v21-check-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v21-pen { position: relative; display: inline-block; }
+.v21-pen > svg { position: absolute; left: -1px; bottom: -4px; width: calc(100% + 3px); height: 6px; overflow: visible; }
+.v21-pen > svg path { fill: none; stroke: var(--v21-accent); stroke-width: 1.5; stroke-linecap: round; opacity: .85; }
+.v21-note__memo { margin-top: 10px; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 19px; line-height: 1.3; color: var(--v21-ink); letter-spacing: .005em; }
+.v21-note__tip { margin-top: 7px; font-size: 12px; line-height: 1.62; color: var(--v21-muted); letter-spacing: -.01em; }
+.v21-note__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed #DCCFBC; }
+.v21-note__go {
+  font-size: 13px; color: var(--v21-ink); padding: 0 0 2px; border-bottom: 1px solid var(--v21-ink);
+  line-height: 1.25; letter-spacing: -.02em; white-space: nowrap; border-radius: 0;
+}
+.v21-note__go .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
+.v21-note__cap { font-size: 11.5px; letter-spacing: .03em; color: var(--v21-muted); white-space: nowrap; }
+
+/* ---------- Common section head ---------- */
+.v21-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.v21-kicker { font-size: 12px; letter-spacing: .13em; color: var(--v21-accent-ink); font-weight: 400; }
+.v21-kicker--muted { color: var(--v21-muted); }
+.v21-en { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .22em; color: var(--v21-muted); }
+
+/* ---------- Popular TOP 3 (얇은 선 리스트) ---------- */
+.v21-top { padding: 18px 20px 3px; }
+.v21-top-list { list-style: none; margin-top: 6px; padding: 0; }
+.v21-top-list li { border-top: 1px solid var(--v21-line); }
+.v21-top-list li:last-child { border-bottom: 1px solid var(--v21-line); }
+.v21-top-row {
+  display: grid; grid-template-columns: 15px 42px 1fr 13px; align-items: center; column-gap: 8px;
+  width: 100%; padding: 8px 0; text-align: left; color: inherit;
+}
+.v21-rank { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 16px; line-height: 1; color: var(--v21-accent-ink); text-align: center; }
+.v21-thumb { width: 42px; height: 42px; }
+.v21-thumb img { width: 42px; height: 42px; object-fit: contain; }
+.v21-top-txt { min-width: 0; display: block; }
+.v21-top-tt { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14.5px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+.v21-top-ds { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.4; color: var(--v21-muted); letter-spacing: -.01em; }
+.v21-top-ds .v21-dot { margin: 0 3px; color: var(--v21-dot); }
+.v21-top-arr { font-family: "Jost", sans-serif; font-size: 13px; color: var(--v21-muted); justify-self: end; }
+.v21-empty { font-size: 12px; line-height: 1.6; color: var(--v21-muted); padding: 10px 0 4px; }
+
+/* ---------- Mom band (A안 밀크 오트밀 #F2EAE0) ---------- */
+.v21-mom {
+  position: relative; margin-top: 13px; overflow: hidden; padding: 18px 20px;
+  background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat;
+}
+.v21-mom__art { position: absolute; right: 18px; top: 13px; width: 50px; height: 44px; color: var(--v21-ink-soft); opacity: .46; }
+.v21-mom__title { margin-top: 5px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 21px; line-height: 1.38; letter-spacing: -.02em; color: var(--v21-ink); position: relative; z-index: 1; }
+.v21-mom__body { margin-top: 4px; font-size: 12.5px; line-height: 1.48; color: var(--v21-ink-soft); letter-spacing: -.02em; position: relative; z-index: 1; max-width: 280px; }
+.v21-mom__links { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+.v21-mom__go { font-size: 13px; color: var(--v21-ink); padding: 0 0 2px; border-bottom: 1px solid #C8B7A3; letter-spacing: -.02em; line-height: 1.3; border-radius: 0; }
+.v21-mom__go .arr { font-family: "Jost", sans-serif; margin-left: 2px; color: var(--v21-accent-ink); }
+
+/* ---------- Contents (2열 얇은 선 목차) ---------- */
+.v21-toc { padding: 18px 20px 3px; }
+.v21-toc-list { list-style: none; margin-top: 6px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.v21-toc-list li { border-top: 1px solid var(--v21-line); }
+.v21-toc-list li:nth-last-child(-n+2) { border-bottom: 1px solid var(--v21-line); }
+.v21-toc-row { display: grid; grid-template-columns: 15px 1fr 10px; align-items: start; column-gap: 4px; width: 100%; padding: 8px 0; text-align: left; color: inherit; }
+.v21-toc-no { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 14px; line-height: 1.35; color: var(--v21-accent-ink); padding-top: 1px; }
+.v21-toc-txt { min-width: 0; }
+.v21-toc-tt { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.4; letter-spacing: -.02em; color: var(--v21-ink); }
+.v21-toc-ds { display: block; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; line-height: 1.4; color: var(--v21-muted); margin-top: 1px; letter-spacing: -.01em; }
+.v21-toc-arr { font-family: "Jost", sans-serif; font-size: 12px; color: var(--v21-muted); justify-self: end; padding-top: 1px; }
+
+/* ---------- Search strip (컴팩트 · 실제 검색 연동) ---------- */
+.v21-search {
+  display: flex; align-items: center; gap: 8px; margin: 11px 20px 0; padding: 9px 0;
+  border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); color: var(--v21-ink-soft);
+}
+.v21-search .v21-i { width: 15px; height: 15px; stroke-width: 1.3; }
+.v21-search__input {
+  flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent;
+  color: var(--v21-ink); font-family: inherit; font-size: 16px; line-height: 1.2; letter-spacing: -.01em;
+  outline: none; -webkit-appearance: none; appearance: none;
+}
+.v21-search__input::placeholder { color: var(--v21-muted); opacity: 1; font-size: 12.5px; letter-spacing: -.01em; }
+.v21-search__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.v21-search__go { flex: none; padding: 10px 2px; margin: -8px 0; font-size: 11.5px; line-height: 1.2; letter-spacing: .12em; color: var(--v21-accent-ink); }
+.v21-search:focus-within { border-color: #CBB9A2; }
+
+/* ---------- Footer ---------- */
+.v21-foot { padding: 9px 20px 10px; text-align: center; }
+.v21-foot__links { font-size: 11.5px; color: var(--v21-muted); letter-spacing: -.02em; line-height: 1.6; }
+.v21-foot__links i { font-style: normal; margin: 0 4px; color: var(--v21-dot); }
+.v21-foot__links a { padding: 2px 0; white-space: nowrap; }
+.v21-foot__note { margin-top: 1px; font-size: 11.5px; color: var(--v21-muted); letter-spacing: .02em; }
+
+/* ---------- Tab bar (A안 미니멀 라인 아이콘 4탭 — .nx-tab[data-nx] 위에 V2.1 모양만 덮음) ---------- */
+.v21-tabbar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--v21-line);
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--v21-paper); background-image: url("assets/home_v21/paper_a.webp");
+}
+#screen-home .v21-tabbar .nx-tab {
+  position: relative; min-height: 46px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 3px; padding: 4px 0 2px; border: 0; background: none;
+  font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3;
+  color: var(--v21-muted);
+}
+#screen-home .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+#screen-home .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+#screen-home .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+#screen-home .v21-tabbar .nx-tab.is-active::after {
+  content: ""; display: block; position: static; transform: none;
+  width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent);
+}
+
+/* 좁은 폰(320~359px): 여백을 줄여 체크 3줄·목차 제목이 한 줄에 들어오게 */
+@media (max-width: 359px) {
+  #screen-home .v21 .v21-mast { padding-left: 14px; padding-right: 14px; }
+  #screen-home .v21 .v21-hero { padding-left: 14px; padding-right: 14px; }
+  #screen-home .v21 .v21-fridge { margin-left: 14px; margin-right: 14px; }
+  #screen-home .v21 .v21-today { margin-left: 14px; margin-right: 14px; }
+  #screen-home .v21 .v21-note { padding-left: 11px; padding-right: 11px; }
+  #screen-home .v21 .v21-note__main { gap: 10px; }
+  #screen-home .v21 .v21-note__pic, #screen-home .v21 .v21-note__pic img { width: 96px; height: 96px; }
+  #screen-home .v21 .v21-note__title { font-size: 23px; }
+  #screen-home .v21 .v21-checks li { font-size: 12px; }
+  #screen-home .v21 .v21-top { padding-left: 14px; padding-right: 14px; }
+  #screen-home .v21 .v21-mom { padding-left: 14px; padding-right: 14px; }
+  #screen-home .v21 .v21-mom__art { right: 12px; }
+  #screen-home .v21 .v21-toc { padding-left: 14px; padding-right: 14px; }
+  #screen-home .v21 .v21-toc-list { column-gap: 10px; }
+  #screen-home .v21 .v21-toc-row { grid-template-columns: 13px 1fr 9px; column-gap: 3px; }
+  #screen-home .v21 .v21-toc-tt { font-size: 12.8px; }
+  #screen-home .v21 .v21-search { margin-left: 14px; margin-right: 14px; }
+  #screen-home .v21 .v21-foot { padding-left: 14px; padding-right: 14px; }
+  #screen-home .v21 .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+}
