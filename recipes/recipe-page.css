@@ -14,8 +14,10 @@ body {
 }
 a { color: var(--accent-deep); }
 a:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; }
+.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .rp-brand { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 800; color: var(--ink); text-decoration: none; font-size: 1.02rem; }
+.rp-app-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 34px; padding: 0.3rem 0.75rem; border: 1.5px solid var(--border-strong); border-radius: 999px; background: #FFFDF9; color: var(--accent-deep); font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.rp-app-link:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 .rp-brand img { width: 30px; height: 30px; border-radius: 9px; display: block; }
 .rp-main { max-width: 720px; margin: 0 auto; padding: 0.4rem 1.1rem 2.2rem; }
 .rp-art img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #FFFDF9;

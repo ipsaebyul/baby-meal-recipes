@@ -70,8 +70,10 @@ body {
 }
 a { color: var(--accent-deep); }
 a:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; }
+.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .rp-brand { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 800; color: var(--ink); text-decoration: none; font-size: 1.02rem; }
+.rp-app-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 34px; padding: 0.3rem 0.75rem; border: 1.5px solid var(--border-strong); border-radius: 999px; background: #FFFDF9; color: var(--accent-deep); font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.rp-app-link:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
 .rp-brand img { width: 30px; height: 30px; border-radius: 9px; display: block; }
 .rp-main { max-width: 720px; margin: 0 auto; padding: 0.4rem 1.1rem 2.2rem; }
 .rp-art img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #FFFDF9;
@@ -374,7 +376,7 @@ def render_page(r: dict, recipes: list[dict]) -> str:
         </ol>
       </section>{memo_block}{source_block}
     </article>{related_block}
-    <a class="rp-cta" href="../">냠콩에서 냉장고 재료로 오늘 만들 레시피 찾기 →</a>
+    <a class="rp-cta" href="../?recipe={esc(r['id'])}">냠콩 앱에서 이 레시피 보기 →</a>
   </main>
   <footer class="rp-foot">
     <p>냠콩 — 엄마, 걱정말아요. 우리 아기 첫 이유식·유아식 레시피</p>
@@ -456,12 +458,13 @@ def render_index_page(recipes: list[dict]) -> str:
 <body>
   <header class="rp-top">
     <a class="rp-brand" href="../"><img src="../assets/nyamkong_logo.webp" alt="" width="30" height="30">냠콩</a>
+    <a class="rp-app-link" href="../?go=recipes">앱에서 재료로 검색하기 →</a>
   </header>
   <main class="rp-main">
     <h1>레시피 전체 <span>{len(recipes)}</span>가지</h1>
     <p class="rp-lead">냉장고 재료로 오늘 만들 수 있는 아기 이유식·유아식 레시피를 한곳에 모았어요. 카테고리를 골라 재료와 만드는 법을 확인해 보세요.</p>
 {chr(10).join(groups)}
-    <a class="rp-cta" href="../">냠콩에서 냉장고 재료로 오늘 만들 레시피 찾기 →</a>
+    <a class="rp-cta" href="../?go=recipes">냠콩 앱에서 냉장고 재료로 레시피 검색하기 →</a>
   </main>
   <footer class="rp-foot">
     <p>냠콩 — 엄마, 걱정말아요. 우리 아기 첫 이유식·유아식 레시피</p>

@@ -257,6 +257,19 @@ body {
 
 .empty { color: var(--ink-soft); font-size: 0.9rem; padding: 1rem 0; }
 
+/* v196: 검색 결과 건수 · 빈 결과 안내와 [검색·필터 초기화] 버튼 */
+.recipe-count { font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); margin: 0 2px 0.55rem; }
+.recipe-count:empty { display: none; }
+.empty.empty--filter {
+  display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+  padding: 1.35rem 1rem 1.2rem; text-align: center;
+  border: 1.5px dashed var(--border-strong); border-radius: 16px; background: #FFFDF8;
+}
+.empty--filter .empty__title { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.empty--filter .empty__why { font-size: 0.82rem; color: var(--ink-soft); word-break: keep-all; }
+.empty--filter .empty__reset { min-height: 40px; padding: 0.45rem 0.9rem; font-size: 0.82rem; border-radius: 999px; }
+.empty--filter .empty__reset:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
+
 /* 상세 */
 .detail-art { margin: 0.8rem 0 0.7rem; }
 .detail-art img {
@@ -508,6 +521,7 @@ body {
   font-size: 0.75rem; color: var(--ink-soft);
   text-align: center; margin: 0.4rem 0 0.6rem;
 }
+.storage-source a { color: var(--accent-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- 냉장고 유통기한 ---------- */
 .chip-date { font-size: 0.72rem; margin-left: 0.3rem; opacity: 0.9; }
@@ -3587,11 +3601,23 @@ body.guest-gate-open #toast { z-index: 95; }
    · 1000px 이상은 가운데 560px 띠 대신 1120px 컬럼으로 넓히고, 카드 그리드·여백·줄바꿈을 PC 기준으로 맞춥니다. */
 @media (min-width: 1000px) {
   /* ── 공통 틀 ── */
-  #app { max-width: 1120px; padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+  /* v196: 오른쪽 여백에 세로 도크(62px)를 둘 자리를 남겨 둬요 — 1363·1280 등 일반 PC 폭에서는 1120px 그대로예요. */
+  #app { max-width: min(1120px, calc(100vw - 140px)); padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
   .screen { padding-left: 24px; padding-right: 24px; }
   #screen-home { padding-left: 24px; padding-right: 24px; }
   .page-deco { display: none; }
-  .fbar { width: min(calc(100% - 48px), 480px); }
+  /* v196: PC에서는 하단 고정 바(480×68)가 홈 카드(오늘의 레시피·관찰 노트)를 가리지 않도록
+     오른쪽 여백 기둥의 작은 세로 도크로 옮겨요. 모바일 바·safe-area 규칙은 그대로 둡니다. */
+  .fbar {
+    left: auto; right: 12px; top: auto; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: none;
+    width: 62px; padding: 6px; gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 22px;
+  }
+  .fbar__btn { height: 56px; padding: 0; justify-content: center; align-items: center; gap: 0; border-radius: 17px; }
+  .fbar__txt { display: none; }
+  .fbar__art { flex-basis: 44px; width: 44px; height: 44px; border-radius: 14px; }
 
   /* ── 상단 헤더·탭바 ── */
   .nx-head { --nx-art-h: 176px; margin: 10px calc(50% - 50vw) 12px; }

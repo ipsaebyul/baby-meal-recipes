@@ -33,7 +33,7 @@
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
   <!-- v190: 홈 히어로 5장(정원·봄·여름·가을·겨울) 중 직전과 다른 1장을 CSS 파싱 전에 골라 --home-hero-bg로 즉시 세팅 — 접속당 딱 1장만 내려받는다 -->
   <script>(function(){try{var n=['garden','spring','summer','autumn','winter'],last=-1;try{last=parseInt(localStorage.getItem('nyamkong_last_hero_idx'),10);}catch(e){}if(!(last>=0&&last<n.length))last=-1;var i=last<0?Math.floor(Math.random()*n.length):(function(r){return r>=last?r+1:r;})(Math.floor(Math.random()*(n.length-1)));try{localStorage.setItem('nyamkong_last_hero_idx',String(i));}catch(e){}document.documentElement.style.setProperty('--home-hero-bg','url("assets/home_hero_'+n[i]+'.webp?v=190-hero5-crisp")');}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=194-about-seo">
+<link rel="stylesheet" href="style.css?v=196-pietro-audit-fixes">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -281,7 +281,7 @@
 
       <div class="home-shortcuts home-shortcuts--v176" aria-label="바로가기">
         <!-- 오늘의 이유식 레시피 (냉장고 재료로 자동 추천) -->
-        <button type="button" class="shortcut-card shortcut-card--recipe" id="today-recipe-card" data-home-go="recipes">
+        <button type="button" class="shortcut-card shortcut-card--recipe" id="today-recipe-card" data-home-go="recipes" aria-label="오늘의 레시피 — 레시피 보기">
           <span class="shortcut-card__head">
             <span class="shortcut-card__headicon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#bms-ico-chef"/></svg></span>
             <span class="shortcut-card__headtext">오늘의 이유식 레시피 <span class="shortcut-card__chev" aria-hidden="true">›</span></span>
@@ -290,18 +290,18 @@
             <span class="recipe-panel__photo" id="today-recipe-photo-box">
               <span class="thumb__bg" aria-hidden="true"><img src="icons/swatch_bg3_stripes.svg" alt=""></span>
               <span class="thumb__art">
-                <img id="today-recipe-photo" src="assets/today_recipe.png" alt="오늘의 이유식" loading="lazy">
+                <img id="today-recipe-photo" src="assets/today_recipe.png" alt="오늘의 레시피" loading="lazy">
               </span>
-              <span class="recipe-sample" id="today-recipe-sample">예시 레시피</span>
+              <span class="recipe-sample" id="today-recipe-sample" hidden>예시 레시피</span>
               <span class="bubble-badge bubble-badge--best" id="today-recipe-badge" aria-hidden="true" hidden>
-                <span class="bubble-badge__txt" id="today-recipe-badge-txt">냉장고 맞춤</span>
+                <span class="bubble-badge__txt" id="today-recipe-badge-txt">오늘의 레시피</span>
               </span>
             </span>
             <span class="recipe-panel__info">
               <span class="rc-top">
                 <span class="rc-head">
-                  <span class="rc-title" id="today-recipe-title">단호박 닭고기 유아식</span>
-                  <span class="rc-cat" id="today-recipe-cat" data-cat="밥">밥</span>
+                  <span class="rc-title" id="today-recipe-title">오늘의 레시피</span>
+                  <span class="rc-cat" id="today-recipe-cat" data-cat="" hidden></span>
                 </span>
                 <span class="rc-check" id="today-recipe-check" hidden>
                   <span class="rc-check__row" id="today-recipe-have-row">
@@ -314,8 +314,8 @@
                   </span>
                 </span>
                 <span class="rc-note" id="today-recipe-note">
-                  <span class="rc-note__desc" id="today-recipe-note-desc">달콤한 단호박과 부드러운 닭고기의 조화!</span>
-                  <span class="rc-note__ing" id="today-recipe-note-ing">주요 재료 단호박 · 닭고기</span>
+                  <span class="rc-note__desc" id="today-recipe-note-desc">매일 다른 레시피를 골라 보여드려요.</span>
+                  <span class="rc-note__ing" id="today-recipe-note-ing"></span>
                 </span>
               </span>
               <span class="rc-foot">
@@ -543,6 +543,7 @@
         </div>
         <div id="category-filters" class="filters filters--main"></div>
         <div id="overlap-filters" class="rc-extra" hidden></div>
+        <p id="recipe-count" class="recipe-count" role="status" aria-live="polite"></p>
         <p id="fridge-hint" class="fridge-hint"></p>
         <div id="recipe-list" class="recipe-list"></div>
         <nav id="recipe-pager" class="pager" aria-label="레시피 페이지"></nav>
@@ -558,7 +559,7 @@
     <!-- 화면 4: 야채 보관기간 -->
     <section id="screen-storage" class="screen">
       <h2 class="screen-title">야채 보관기간</h2>
-      <p class="screen-desc">자주 쓰는 야채, 언제까지 쓸 수 있을까요? 냉장고에 재료를 넣으면 이 기준으로 먹는 기한을 알려드려요.</p>
+      <p class="screen-desc">자주 쓰는 야채(생재료), 언제까지 쓸 수 있을까요? 냉장고에 재료를 넣으면 이 기준으로 먹는 기한을 알려드려요. 아기에게 먹일 조리식·이유식 기준은 맨 위에서 확인해요.</p>
       <div class="storage-hero"><img src="assets/hero_storage.webp" alt="햇살 드는 주방에서 냉장고 속 재료를 살피는 엄마와 아기 일러스트" width="1520" height="520" loading="lazy" decoding="async"></div>
       <div id="storage-body"></div>
       <p id="storage-source" class="storage-source"></p>
@@ -1668,9 +1669,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v195-about-oat-pink" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v196-pietro-audit-fixes" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
 <script src="mykitchen.js?v=191-spa-path-fix"></script>
-<script src="app.js?v=194-about-seo"></script>
+<script src="app.js?v=196-pietro-audit-fixes"></script>
 </body>
 </html>

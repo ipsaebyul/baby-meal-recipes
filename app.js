@@ -161,6 +161,99 @@ const CATEGORY_ORDER = ['밥', '반찬', '국', '간식'];  // 필터 칩 순서
 const FRIDGE_KEY = 'baby-meal-fridge-v1';        // 로그인 전 기기 저장분 (계정 이사용)
 const MIGRATED_PREFIX = 'baby-meal-migrated-v1:';
 
+/* ---------- v196: 레시피 63개 재료·보관 문구 보완 (피에트로 검수 반영) ----------
+   · 조리 단계에 쓰는데 재료 목록에 없던 기름·오일을 분명한 이름과 분량(예: 현미유 · 소량 (팬용))으로 채웠어요.
+   · 단계에 '다진 마늘'로 적힌 레시피의 재료 표기를 맞췄어요.
+   · 아기용 조리식 보관 문구를 질병관리청 안전 기준(냉장 24시간 · 냉동 1주일 이내)에 맞췄어요.
+   recipes 테이블은 공개 키로는 읽기만 되므로(RLS), 앱이 내려받은 뒤 이 보완표를 적용해요.
+   정적 레시피 HTML 63장과 Recipe JSON-LD(recipeIngredient)도 같은 보완표를 적용한 스냅샷으로 다시 만들었어요. */
+const RECIPE_CONTENT_PATCHES = {
+  'yogurt-pancake': {
+    addIngredients: [{ name: '현미유', amount: '소량 (팬용)' }],
+  },
+  'janchi-guksu': {
+    addIngredients: [{ name: '현미유', amount: '약간 (팬용)' }],
+    replaceText: [['냉장 보관하고 하루 안에 먹어요.', '냉장 보관하고 24시간 안에 먹어요.']],
+  },
+  'dwaeji-sukju-bokkeum': {
+    addIngredients: [{ name: '올리브유', amount: '약간 (팬용)' }],
+    replaceText: [['냉장 보관하고 2~3일 안에 먹는 게 좋아요.', '냉장 보관하고 24시간 안에 먹는 게 좋아요.']],
+  },
+  'sigeumchi-oat-pancake': {
+    addIngredients: [{ name: '현미유', amount: '소량 (팬용)' }],
+    replaceText: [['냉동 보관하고 2주 안에 먹는 게 좋아요.', '냉동 보관하고 1주일 안에 먹는 게 좋아요.']],
+  },
+  'potato-cheese-stick': {
+    addIngredients: [{ name: '현미유', amount: '소량 (표면용)' }],
+  },
+  'chicken-tofu-wanja': {
+    addIngredients: [{ name: '현미유', amount: '소량 (팬용)' }],
+  },
+  'cream-potato-gnocchi': {
+    addIngredients: [{ name: '올리브유', amount: '소량 (팬용)' }],
+  },
+  'baby-shrimp-tomato-stew': {
+    renameIngredients: [{ from: '통마늘', to: '다진 마늘' }],
+  },
+  'baby-bulgogi': {
+    replaceText: [['익힌 불고기는 냉장 2일, 양념한 생고기는 한 번 먹을 양씩 냉동해 2주 안에 먹어요.', '익힌 불고기는 냉장 24시간 안에, 양념한 생고기는 한 번 먹을 양씩 냉동해 1주일 안에 먹어요.']],
+  },
+  'butter-carrot-stirfry': {
+    replaceText: [['냉장 보관하고 다음 날 전자레인지에 살짝 데워 줘도 좋아요.', '빨리 식혀 냉장 보관하고 24시간 안에 전자레인지에 살짝 데워 주세요.']],
+  },
+  'pear-balloonflower-potato-jorim': {
+    replaceText: [['냉장 보관하고 다음 날 전자레인지에 살짝 데워 줘도 좋아요.', '빨리 식혀 냉장 보관하고 24시간 안에 전자레인지에 살짝 데워 주세요.']],
+  },
+  'baechu-doenjang-guk': {
+    replaceText: [['냉장(4℃ 이하) 보관하고 2일 안에 먹어요.', '냉장(4℃ 이하) 보관하고 24시간 안에 먹어요.']],
+  },
+  'uueng-jorim': {
+    replaceText: [['냉장 3일 안에 먹고, 냉동은 1회분씩 소분해 2주 안에 먹어요.', '냉장 24시간 안에 먹고, 냉동은 1회분씩 소분해 1주일 안에 먹어요.']],
+  },
+  'gaji-lasagna': {
+    replaceText: [['냉장 2일 안에, 냉동하면 2주 안에 먹는 게 좋아요.', '냉장 24시간 안에, 냉동하면 1주일 안에 먹는 게 좋아요.']],
+  },
+  'neutari-bokkeum': {
+    replaceText: [['냉장 보관하고 이틀 안에 먹어요.', '냉장 보관하고 24시간 안에 먹어요.']],
+  },
+  'goguma-cheese-gyeranmari': {
+    replaceText: [['냉장 보관하고 하루 안에 먹어요.', '냉장 보관하고 24시간 안에 먹어요.']],
+  },
+  'sogogi-tomato-stew': {
+    replaceText: [['냉장(4℃ 이하) 1일, 냉동(-18℃ 이하) 1개월 이내에 먹여요.', '냉장(4℃ 이하) 24시간, 냉동(-18℃ 이하) 1주일 이내에 먹여요.']],
+  },
+  'chicken-cream-stew': {
+    replaceText: [['냉장(4℃ 이하) 1일, 냉동(-18℃ 이하) 1개월 이내에 먹여요.', '냉장(4℃ 이하) 24시간, 냉동(-18℃ 이하) 1주일 이내에 먹여요.']],
+  },
+  'jidori-udon': {
+    replaceText: [['냉장(4℃ 이하) 1일 이내에 먹이고', '냉장(4℃ 이하) 24시간 이내에 먹이고']],
+  },
+  'baby-soy-chicken': {
+    replaceText: [['아기용은 다음 날까지 먹여요.', '아기용은 24시간 안에 먹여요.']],
+  },
+};
+
+function applyRecipeContentPatches(recipes) {
+  (recipes || []).forEach(r => {
+    const patch = RECIPE_CONTENT_PATCHES[r.id];
+    if (!patch) return;
+    if (patch.addIngredients) {
+      r.ingredients = [...(r.ingredients || []), ...patch.addIngredients.map(i => ({ name: i.name, amount: i.amount }))];
+    }
+    if (patch.renameIngredients) {
+      r.ingredients = (r.ingredients || []).map(i => {
+        const hit = patch.renameIngredients.find(x => i.name === x.from);
+        return hit ? { ...i, name: hit.to } : i;
+      });
+    }
+    if (patch.replaceText) {
+      const swap = s => patch.replaceText.reduce((t, pair) => (t.includes(pair[0]) ? t.replace(pair[0], pair[1]) : t), s);
+      r.memo = swap(r.memo || '');
+      r.steps = (r.steps || []).map(swap);
+    }
+  });
+}
+
 /* ---------- 데이터 ---------- */
 /* 레시피는 누구나(비로그인 게스트 포함) Supabase에서 읽기 전용으로 받아와요.
    개인화 데이터(냉장고·즐겨찾기)는 로그인한 계정에서만 따로 불러옵니다. */
@@ -175,6 +268,7 @@ async function loadData() {
   state.recipeStatus = result.error ? 'error' : 'ready';
   if (result.error) { toast('레시피를 불러오지 못했어요. 새로고침 해 주세요.'); return; }
   state.recipes = result.data || [];
+  applyRecipeContentPatches(state.recipes);
   const found = [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
   state.categories = [...CATEGORY_ORDER, ...found.filter(c => !CATEGORY_ORDER.includes(c))];
 }
@@ -272,7 +366,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=2'));
+  const res = await fetch(appAsset('storage.json?v=196'));
   state.storage = await res.json();
 }
 
@@ -334,6 +428,8 @@ function fridgeNames() {
 
 /* ---------- 재료 매칭 ---------- */
 const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
+/* 화면에 사용자 입력(검색어 등)을 HTML로 끼워 넣을 때 그대로 글자로 보이게 */
+const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 /* 재고 이름과 재료 이름의 느슨한 매칭 (띄어쓰기·표기 차이 허용) */
 function matches(stockName, ingredientName) {
@@ -983,6 +1079,27 @@ const GAMES_SCREEN = 'games';
 let navFromPop = false;
 let exitArmUntil = 0;
 
+/* ---------- v196: /about · 정적 레시피 페이지에서 앱 화면으로 바로 들어오는 ?go= 경로 ----------
+   예: /?go=qna-note → 궁금해요 › 우리 아이 관찰 노트, /?go=recipes → 레시피 검색 화면.
+   주소의 ?go 값은 부팅 때 한 번 읽고 앱 기본 주소로 정리(replaceState)해요. */
+const GO_SCREENS = {
+  qna: { screen: 'qna' },
+  'qna-note': { screen: 'qna', sub: 'note' },
+  note: { screen: 'qna', sub: 'note' },
+  recipes: { screen: 'recipes' },
+  mykitchen: { screen: 'mykitchen' },
+  kitchen: { screen: 'mykitchen' },
+  feedback: { screen: 'feedback' },
+  storage: { screen: 'storage' },
+  fridge: { screen: 'fridge' },
+  games: { screen: 'games' },
+};
+function goTargetFromQuery() {
+  let key = '';
+  try { key = String(new URLSearchParams(location.search || '').get('go') || '').trim().toLowerCase(); } catch (e) { return null; }
+  return GO_SCREENS[key] || null;
+}
+
 /* ---------- SEO 2단계: 상세 화면 주소를 정적 페이지 /recipes/<id> 와 맞춰요 ----------
    nyamkong.com 정본은 /recipes/<id> 가 정적 HTML, GitHub Pages 미러는 /baby-meal-recipes/ 아래예요. */
 const SITE_BASE = location.pathname.startsWith('/baby-meal-recipes/') ? '/baby-meal-recipes/' : '/';
@@ -1176,14 +1293,42 @@ function renderHome() {
   renderTodayRecipeCard();
 }
 
-/* ---------- 메인 카드: 오늘의 이유식 레시피 (냉장고 재료 자동 추천) ---------- */
+/* ---------- 메인 카드: 오늘의 이유식 레시피 (냉장고 재료 자동 추천 / 비로그인·빈 냉장고는 오늘의 실제 레시피) ---------- */
 const TODAY_RECIPE_FALLBACK = {
-  title: '단호박 닭고기 유아식',
-  category: '밥',
-  desc: '달콤한 단호박과 부드러운 닭고기의 조화!',
-  ingredients: ['단호박', '닭고기'],
+  title: '오늘의 레시피',
+  category: '',
+  desc: '매일 다른 레시피를 골라 보여드려요.',
+  ingredients: [],
   photo: 'assets/today_recipe.png',
 };
+
+/* v196: 비로그인·빈 냉장고일 때 보여 줄 '오늘의 레시피' 고르기
+   · 공개된 실제 레시피(63개) 중 오늘 날짜(KST YYYY-MM-DD)로 정해지는 결정론적 인덱스로 1개를 골라요.
+   · 같은 날에는 새로고침해도 같은 레시피, 자정이 지나면 다음 레시피로 바뀌어요.
+   · 날짜(1970-01-01부터의 일수)를 그대로 인덱스로 써서 이틀 연속 같은 레시피가 나오지 않아요. */
+function kstDateKey(now) {
+  const d = now || new Date();
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  } catch (e) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+}
+function pickDailyRecipe(now) {
+  if (!state.recipes.length) return null;
+  const list = [...state.recipes].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.id).localeCompare(String(b.id)));
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(kstDateKey(now));
+  const dayNumber = m ? Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000) : 0;
+  return list[((dayNumber % list.length) + list.length) % list.length];
+}
+/* 오늘의 레시피 카드 한 줄 요약 — 메모의 첫 문장(HTML 태그·<br>는 걷어내고) */
+function dailyRecipeSummary(recipe) {
+  const plain = String(recipe.memo || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!plain) return '';
+  const m = plain.match(/^[^.!?]{6,}[.!?]/);
+  const first = (m ? m[0] : plain).trim();
+  return first.length > 64 ? first.slice(0, 62).trim() + '…' : first;
+}
 
 /* 오늘의 레시피 카드 그림: 레시피 사진 → 그 메뉴 일러스트 → 대표 사진 순서로 대신해요.
    사진이 없는 레시피는 메뉴별 일러스트(icon)가 뜨고, 그 일러스트도 못 불러오면 대표 사진으로 넘어가요. */
@@ -1271,23 +1416,48 @@ function renderTodayRecipeCard() {
   const pick = pickTodayRecipe();
 
   if (!pick) {
-    /* 로그인 전 · 냉장고 비었 · 겹치는 레시피 없음 → 예시 레시피 카드 (빈 체크리스트 대신 한 줄 소개) */
-    delete card.dataset.homeRecipe;
-    card.dataset.homeGo = 'recipes';
-    card.removeAttribute('aria-label');
-    setTodayPhotoArt(null);
-    if (badge) badge.hidden = true;
-    if (sample) sample.hidden = false;
-    titleEl.textContent = TODAY_RECIPE_FALLBACK.title;
+    /* 로그인 전 · 냉장고 비었 · 겹치는 레시피 없음
+       → 공개된 실제 레시피 중 오늘 날짜로 고른 1개. 누르면 그 레시피 상세가 바로 열려요. */
+    const daily = pickDailyRecipe();
+    if (!daily) {
+      /* 레시피를 아직 불러오는 중이거나 불러오지 못했을 때의 빈 안내 */
+      delete card.dataset.homeRecipe;
+      card.dataset.homeGo = 'recipes';
+      card.removeAttribute('aria-label');
+      setTodayPhotoArt(null);
+      if (badge) badge.hidden = true;
+      if (sample) sample.hidden = true;
+      titleEl.textContent = state.recipeStatus === 'loading' ? '오늘의 레시피를 불러오는 중이에요' : TODAY_RECIPE_FALLBACK.title;
+      if (catEl) {
+        catEl.textContent = TODAY_RECIPE_FALLBACK.category;
+        catEl.dataset.cat = '';
+        catEl.hidden = true;
+      }
+      checkEl.hidden = true;
+      noteEl.hidden = false;
+      if (noteDesc) noteDesc.textContent = state.recipeStatus === 'loading' ? '잠시만 기다려 주세요.' : TODAY_RECIPE_FALLBACK.desc;
+      if (noteIng) noteIng.textContent = '';
+      return;
+    }
+    const dailyIng = (daily.ingredients || []).map(i => displayIngredientName(i.name)).filter(Boolean);
+    card.dataset.homeRecipe = daily.id;
+    delete card.dataset.homeGo;
+    card.setAttribute('aria-label', `오늘의 레시피: ${daily.name} — 레시피 보기`);
+    setTodayPhotoArt(daily);
+    if (badge) badge.hidden = false;
+    if (badgeTxt) badgeTxt.textContent = '오늘의 레시피';
+    if (sample) sample.hidden = true;
+    titleEl.textContent = daily.name;
     if (catEl) {
-      catEl.textContent = TODAY_RECIPE_FALLBACK.category;
-      catEl.dataset.cat = TODAY_RECIPE_FALLBACK.category || '';
-      catEl.hidden = !TODAY_RECIPE_FALLBACK.category;
+      catEl.textContent = daily.category || '';
+      catEl.dataset.cat = daily.category || '';
+      catEl.hidden = !daily.category;
     }
     checkEl.hidden = true;
     noteEl.hidden = false;
-    if (noteDesc) noteDesc.textContent = TODAY_RECIPE_FALLBACK.desc;
-    if (noteIng) noteIng.textContent = `주요 재료 ${TODAY_RECIPE_FALLBACK.ingredients.join(' · ')}`;
+    const summary = dailyRecipeSummary(daily);
+    if (noteDesc) noteDesc.textContent = summary || `${daily.category || '레시피'} · 오늘은 이 레시피 어때요?`;
+    if (noteIng) noteIng.textContent = dailyIng.length ? `주요 재료 ${summarizeIngredientNames(dailyIng, 3)}` : '';
     return;
   }
 
@@ -1419,7 +1589,7 @@ function renderFridge() {
     ? ''
     : `냉장고 재료만으로 <strong>바로 만들 수 있는 레시피 ${makeable}개</strong>, ` +
       `재료가 일부 겹치는 레시피 ${partial}개예요.` +
-      '<p class="fridge-legend">날짜는 보관기간 탭 기준으로 자동 계산해요. 기간이 범위면 짧은 쪽(안전한 쪽)으로 잡았어요.</p>';
+      '<p class="fridge-legend">날짜는 보관기간 탭의 생재료 기준으로 자동 계산해요. 기간이 범위면 짧은 쪽(안전한 쪽)으로 잡았어요. 조리한 이유식·큐브는 냉장 24시간·냉동 1주일 이내에 먹여요.</p>';
   if (fridge.length === 0) state.overlapOnly = false;
   renderFridgeRecipes(names);
   renderFilters();
@@ -1463,24 +1633,32 @@ function updateTabBadge() {
 /* 하단 플로팅 바 뱃지 — 실제 냉장고 개수와 로그인 상태를 따라갑니다. */
 function renderBottomBar() {
   const count = document.getElementById('fridge-count');
-  if (count) count.textContent = '재료 ' + (state.fridge || []).length + '개';
+  const fridgeN = (state.fridge || []).length;
+  if (count) count.textContent = '재료 ' + fridgeN + '개';
   const who = document.getElementById('mypage-badge');
   const me = document.getElementById('mypage-btn');
+  const fridgeBtn = document.getElementById('fridge-shortcut');
+  /* v196: PC(≥1000px)에서는 바가 아이콘만 남는 세로 도크가 돼서 이름을 aria-label·title로도 적어 둬요 */
+  if (fridgeBtn) {
+    fridgeBtn.setAttribute('aria-label', `나의 냉장고 · 재료 ${fridgeN}개`);
+    fridgeBtn.title = `나의 냉장고 · 재료 ${fridgeN}개`;
+  }
   if (state.user) {
     const name = displayNameOf() || '내 계정';
     if (who) who.textContent = name + ' 님';
-    if (me) me.setAttribute('aria-label', name + ' · 마이페이지');
+    if (me) { me.setAttribute('aria-label', name + ' · 마이페이지'); me.title = `${name} · 마이페이지`; }
   } else {
     if (who) who.textContent = '로그인하기';
-    if (me) me.setAttribute('aria-label', '로그인 · 마이페이지');
+    if (me) { me.setAttribute('aria-label', '로그인 · 마이페이지'); me.title = '로그인 · 마이페이지'; }
   }
 }
 
 /* ---------- 렌더: 목록 ---------- */
 function renderFilters() {
   const wrap = document.getElementById('category-filters');
+  /* v196: 지금 고른 분류 칩을 보조기술에도 알려요 (aria-pressed) */
   const chips = ['전체', ...state.categories].map(c =>
-    `<button type="button" class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}">${c}</button>`
+    `<button type="button" class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}" aria-pressed="${state.category === c}">${c}</button>`
   );
   wrap.innerHTML = chips.join('');
   /* 겹치는 것만 — 둘째 줄 작은 보조 칩 (냉장고에 재료가 있을 때만) */
@@ -1531,12 +1709,15 @@ function renderList() {
     ? '즐겨찾기를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.' : '';
   const fridge = state.user ? fridgeNames() : [];
   const wrap = document.getElementById('recipe-list');
+  const countEl = document.getElementById('recipe-count');
   if (state.recipeStatus === 'loading') {
+    if (countEl) countEl.textContent = '';
     wrap.innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
     renderPager(0);
     return;
   }
   if (state.recipeStatus === 'error') {
+    if (countEl) countEl.textContent = '';
     wrap.innerHTML = '<p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p>';
     renderPager(0);
     return;
@@ -1574,6 +1755,19 @@ function renderList() {
     hint.classList.remove('on');
   }
 
+  /* v196: 결과 건수(총 N건)와 지금 걸려 있는 검색어·필터를 함께 안내해요 */
+  const activeConds = [];
+  const qTrim = String(state.query || '').trim();
+  if (qTrim) activeConds.push(`검색어 ‘${qTrim}’`);
+  if (state.category !== '전체') activeConds.push(`‘${state.category}’ 분류`);
+  if (state.favoriteOnly) activeConds.push('즐겨찾기만');
+  if (state.overlapOnly && fridge.length > 0) activeConds.push('겹치는 것만');
+  if (countEl) {
+    countEl.textContent = activeConds.length
+      ? `총 ${list.length}건 · ${activeConds.join(' · ')}`
+      : `총 ${list.length}건`;
+  }
+
   /* 페이지 나누기 (5개씩) */
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   if (state.page > totalPages) state.page = totalPages;
@@ -1581,12 +1775,26 @@ function renderList() {
   const pageItems = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
 
   if (list.length === 0) {
+    const favLoading = state.favoriteOnly && state.favoriteStatus !== 'ready' && state.favoriteStatus !== 'error';
+    const favEmpty = state.favoriteOnly && state.favoriteStatus === 'ready' && !state.favorites.size;
     const message = state.favoriteOnly && state.favoriteStatus !== 'ready'
       ? (state.favoriteStatus === 'error' ? '' : '즐겨찾기를 불러오는 중이에요.')
-      : state.favoriteOnly && state.favorites.size === 0
+      : favEmpty
         ? '아직 저장한 레시피가 없어요. 하트를 눌러 저장해 보세요.'
         : '맞는 레시피가 없어요.';
-    wrap.innerHTML = message ? `<p class="empty">${message}</p>` : '';
+    if (!message) {
+      wrap.innerHTML = '';
+    } else if (favLoading) {
+      wrap.innerHTML = `<p class="empty">${message}</p>`;
+    } else {
+      /* v196: 무엇 때문에 0건인지(검색어인지 분류 칩인지 …) 알려 주고, 작은 초기화 버튼을 둬요 */
+      const why = activeConds.length ? `${activeConds.join(', ')} 조건이 함께 걸려 있어요.` : '';
+      wrap.innerHTML = `<div class="empty empty--filter">
+          <p class="empty__title">${escHtml(message)}</p>
+          ${why ? `<p class="empty__why">${escHtml(why)}</p>` : ''}
+          <button type="button" class="btn btn-ghost empty__reset" data-reset-filter>검색·필터 초기화</button>
+        </div>`;
+    }
     renderPager(0);
     return;
   }
@@ -1944,7 +2152,18 @@ async function renderStorage() {
       }
       return '';
     }).join('');
-    document.getElementById('storage-source').textContent = data.source || '';
+    const srcEl = document.getElementById('storage-source');
+    if (srcEl) {
+      srcEl.textContent = data.source || '';
+      if (data.source_url) {
+        const link = document.createElement('a');
+        link.href = data.source_url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = data.source_label || '출처 보기';
+        srcEl.append(' ', link);
+      }
+    }
   } catch (e) {
     wrap.innerHTML = '<p class="empty">보관기간 정보를 불러오지 못했어요. 새로고침 해 주세요.</p>';
   }
@@ -3424,6 +3643,20 @@ function bind() {
 
   document.getElementById('search').addEventListener('input', e => {
     state.query = e.target.value; state.page = 1; renderList();
+  });
+
+  /* v196: 빈 결과의 [검색·필터 초기화] — 검색어·분류·즐겨찾기만·겹치는 것만을 모두 풀어요 */
+  document.getElementById('recipe-list').addEventListener('click', e => {
+    if (!e.target.closest('[data-reset-filter]')) return;
+    state.query = '';
+    state.category = '전체';
+    state.favoriteOnly = false;
+    state.overlapOnly = false;
+    state.page = 1;
+    const searchEl = document.getElementById('search');
+    if (searchEl) searchEl.value = '';
+    renderFilters(); renderList();
+    if (searchEl) searchEl.focus();
   });
 
   document.getElementById('favorites-filter').addEventListener('click', () => {
@@ -7179,16 +7412,31 @@ Promise.resolve().then(() => {
   /* 정적 레시피 페이지 주소(/recipes/<id>)나 예전 ?recipe=<id> 링크로 들어오면 그 상세를 바로 열어요 */
   const qsId = new URLSearchParams(location.search).get('recipe') || '';
   const deepId = recipeIdFromPath() || (/^[a-z0-9-]+$/.test(qsId) ? qsId : null);
+  const goTarget = deepId ? null : goTargetFromQuery();
   if (deepId) {
     try { history.replaceState({ s: 'detail', d: deepId }, '', recipePath(deepId)); } catch (e) {}
     navFromPop = true;
     showScreen('detail', deepId);
+  } else if (goTarget) {
+    /* v196: /about · 정적 레시피 허브에서 온 ?go=… — 해당 화면을 바로 열고 주소는 앱 기본 주소로 정리해요 */
+    try { history.replaceState({ s: goTarget.screen, d: null }, '', SITE_BASE); } catch (e) {}
+    navFromPop = true;
+    showScreen(goTarget.screen);
+    if (goTarget.sub && window.OBS) window.OBS.setSub(goTarget.sub);
   } else {
     navFromPop = true;
     showScreen(HOME_SCREEN);
+    /* v196: 다른 페이지(소개·정적 레시피 등)에서 홈으로 들어왔으면 뒤로가기가 그 페이지로 돌아가게 둬요.
+       새 탭·홈 화면 아이콘으로 바로 열었을 때만 '한 번 더 누르면 종료돼요' 안내용 항목을 둡니다. */
+    let cameFromPage = false;
+    try { cameFromPage = !!document.referrer && new URL(document.referrer).href !== location.href; } catch (e) { cameFromPage = false; }
     try {
-      history.replaceState({ s: HOME_SCREEN, d: null }, '');
-      history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '');
+      if (cameFromPage) {
+        history.replaceState({ s: HOME_SCREEN, d: null, trap: 1 }, '');
+      } else {
+        history.replaceState({ s: HOME_SCREEN, d: null }, '');
+        history.pushState({ s: HOME_SCREEN, d: null, trap: 1 }, '');
+      }
     } catch (e) {}
   }
   return initAuth();
