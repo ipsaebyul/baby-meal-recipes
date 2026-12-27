@@ -1215,6 +1215,8 @@ function showScreen(name, detailId) {
   state.screen = name;
   state.detailId = detailId || null;
   document.body.classList.toggle('v21-home', name === HOME_SCREEN);
+  /* v200: 유아식 레시피 목록·상세는 V2.1 에디토리얼 껍질(슬림 헤더 + 고정 4탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-recipes', name === 'recipes' || name === 'detail');
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
     try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
@@ -1227,9 +1229,11 @@ function showScreen(name, detailId) {
     t.classList.toggle('active', t.dataset.screen === tabFor);
   });
   if (name === 'detail') {
-    document.getElementById('detail-back').textContent =
-      state.detailOrigin === HOME_SCREEN ? '← 메인으로' :
-      state.detailOrigin === 'fridge' ? '← 냉장고로' : '← 레시피 목록';
+    const backText = state.detailOrigin === HOME_SCREEN ? '메인으로' :
+      state.detailOrigin === 'fridge' ? '냉장고로' : '레시피 목록';
+    const backLabel = document.getElementById('detail-back-label');
+    if (backLabel) backLabel.textContent = backText;
+    else document.getElementById('detail-back').textContent = '← ' + backText;
     renderDetail();
   } else {
     restoreHomeMeta();
@@ -1748,8 +1752,9 @@ function renderBottomBar() {
 function renderFilters() {
   const wrap = document.getElementById('category-filters');
   /* v196: 지금 고른 분류 칩을 보조기술에도 알려요 (aria-pressed) */
+  /* v200: 밑줄 분류 탭 (V2.1) — data-cat·aria-pressed 연동은 그대로 */
   const chips = ['전체', ...state.categories].map(c =>
-    `<button type="button" class="chip chip-filter${state.category === c ? ' active' : ''}" data-cat="${c}" aria-pressed="${state.category === c}">${c}</button>`
+    `<button type="button" class="v21r-cat${state.category === c ? ' is-on' : ''}" data-cat="${escHtml(c)}" aria-pressed="${state.category === c}"><span>${escHtml(c)}</span></button>`
   );
   wrap.innerHTML = chips.join('');
   /* 겹치는 것만 — 둘째 줄 작은 보조 칩 (냉장고에 재료가 있을 때만) */
@@ -1758,10 +1763,26 @@ function renderFilters() {
   const show = !!(state.user && state.fridge.length > 0);
   extra.hidden = !show;
   extra.innerHTML = show
-    ? `<button type="button" class="chip chip-extra${state.overlapOnly ? ' active' : ''}" data-overlap="1" aria-pressed="${state.overlapOnly}">` +
+    ? `<button type="button" class="v21r-extra__btn${state.overlapOnly ? ' is-on' : ''}" data-overlap="1" aria-pressed="${state.overlapOnly}">` +
       `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9.1" cy="12" r="5.3"/><circle cx="14.9" cy="12" r="5.3"/></svg>겹치는 것만</button>` +
-      `<span class="rc-extra__note">냉장고 재료와 겹치는 레시피만</span>`
+      `<span class="v21r-extra__note">냉장고 재료와 겹치는 레시피만</span>`
     : '';
+}
+
+/* v200: V2.1 잡지 인덱스 목록 행 — 목록 화면 전용 (냉장고 화면의 recipeCardHtml은 그대로 둡니다) */
+function recipeRowHtml(r) {
+  const ingN = (r.ingredients || []).length;
+  const stepN = (r.steps || []).length;
+  return `<li class="v21r-row" data-open="${escHtml(r.id)}">
+      <a class="card-link v21r-row__a" href="${recipePath(r.id)}">
+        <span class="v21r-thumb"><img src="${iconFor(r)}" alt="${escHtml(r.name)} 그림" width="50" height="50" loading="lazy" decoding="async"></span>
+        <span class="v21r-info">
+          <span class="v21r-tt">${escHtml(r.name)}</span>
+          <span class="v21r-ds"><span class="cat">${escHtml(r.category)}</span><span class="dot" aria-hidden="true">·</span>재료 ${ingN}가지<span class="dot" aria-hidden="true">·</span>${stepN}단계</span>
+        </span>
+        <span class="v21r-arr" aria-hidden="true">→</span>
+      </a>
+    </li>`;
 }
 
 function recipeCardHtml(r, fridge) {
@@ -1802,14 +1823,14 @@ function renderList() {
   const wrap = document.getElementById('recipe-list');
   const countEl = document.getElementById('recipe-count');
   if (state.recipeStatus === 'loading') {
-    if (countEl) countEl.textContent = '';
-    wrap.innerHTML = '<p class="empty">레시피를 불러오는 중이에요…</p>';
+    if (countEl) countEl.innerHTML = '';
+    wrap.innerHTML = '<li class="v21r-emptyli"><p class="empty">레시피를 불러오는 중이에요…</p></li>';
     renderPager(0);
     return;
   }
   if (state.recipeStatus === 'error') {
-    if (countEl) countEl.textContent = '';
-    wrap.innerHTML = '<p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p>';
+    if (countEl) countEl.innerHTML = '';
+    wrap.innerHTML = '<li class="v21r-emptyli"><p class="empty">레시피를 불러오지 못했어요. 새로고침 해 주세요.</p></li>';
     renderPager(0);
     return;
   }
@@ -1854,9 +1875,8 @@ function renderList() {
   if (state.favoriteOnly) activeConds.push('즐겨찾기만');
   if (state.overlapOnly && fridge.length > 0) activeConds.push('겹치는 것만');
   if (countEl) {
-    countEl.textContent = activeConds.length
-      ? `총 ${list.length}건 · ${activeConds.join(' · ')}`
-      : `총 ${list.length}건`;
+    const condHtml = activeConds.length ? `<span class="v21r-count__cond"> · ${escHtml(activeConds.join(' · '))}</span>` : '';
+    countEl.innerHTML = `총 <b>${list.length}</b>가지${condHtml}`;
   }
 
   /* 페이지 나누기 (5개씩) */
@@ -1876,47 +1896,42 @@ function renderList() {
     if (!message) {
       wrap.innerHTML = '';
     } else if (favLoading) {
-      wrap.innerHTML = `<p class="empty">${message}</p>`;
+      wrap.innerHTML = `<li class="v21r-emptyli"><p class="empty">${message}</p></li>`;
     } else {
       /* v196: 무엇 때문에 0건인지(검색어인지 분류 칩인지 …) 알려 주고, 작은 초기화 버튼을 둬요 */
       const why = activeConds.length ? `${activeConds.join(', ')} 조건이 함께 걸려 있어요.` : '';
-      wrap.innerHTML = `<div class="empty empty--filter">
+      wrap.innerHTML = `<li class="v21r-emptyli"><div class="empty empty--filter v21r-empty">
           <p class="empty__title">${escHtml(message)}</p>
           ${why ? `<p class="empty__why">${escHtml(why)}</p>` : ''}
-          <button type="button" class="btn btn-ghost empty__reset" data-reset-filter>검색·필터 초기화</button>
-        </div>`;
+          <button type="button" class="v21r-reset" data-reset-filter>검색·필터 초기화</button>
+        </div></li>`;
     }
     renderPager(0);
     return;
   }
-  wrap.innerHTML = pageItems.map(r => recipeCardHtml(r, fridge)).join('');
-  renderPager(totalPages);
+  wrap.innerHTML = pageItems.map(r => recipeRowHtml(r)).join('');
+  renderPager(totalPages, list.length, pageItems.length);
 }
 
 /* ---------- 렌더: 페이지 이동 ---------- */
-function renderPager(totalPages) {
+/* v200: V2.1 잡지 인덱스 페이지 줄 — `01 — 05  총 N가지` + `← 이전 페이지` / `다음 페이지 →` 동적 */
+function renderPager(totalPages, totalCount, shownCount) {
   const pager = document.getElementById('recipe-pager');
   if (!pager) return;
-  if (totalPages <= 1) { pager.innerHTML = ''; return; }
-  const cur = state.page;
-  let nums = [];
-  if (totalPages <= 7) {
-    for (let i = 1; i <= totalPages; i++) nums.push(i);
-  } else {
-    nums = [1];
-    const lo = Math.max(2, cur - 1), hi = Math.min(totalPages - 1, cur + 1);
-    if (lo > 2) nums.push('…');
-    for (let i = lo; i <= hi; i++) nums.push(i);
-    if (hi < totalPages - 1) nums.push('…');
-    nums.push(totalPages);
-  }
+  if (!totalPages || !totalCount) { pager.innerHTML = ''; return; }
+  const cur = Math.min(Math.max(1, state.page), totalPages);
+  const start = (cur - 1) * PAGE_SIZE + 1;
+  const end = start + Math.max(0, (shownCount || 0) - 1);
+  const pad = n => String(n).padStart(2, '0');
+  const prev = cur > 1
+    ? `<button type="button" class="v21r-pgbtn" data-page="prev"><span class="arr" aria-hidden="true">←</span> 이전 페이지</button>`
+    : '';
+  const next = cur < totalPages
+    ? `<button type="button" class="v21r-pgbtn" data-page="next">다음 페이지 <span class="arr" aria-hidden="true">→</span></button>`
+    : '';
   pager.innerHTML =
-    `<button class="pager-btn" data-page="prev"${cur === 1 ? ' disabled' : ''} aria-label="이전 페이지">‹</button>` +
-    nums.map(n => n === '…'
-      ? '<span class="pager-dots">…</span>'
-      : `<button class="pager-btn pager-num${n === cur ? ' cur' : ''}" data-page="${n}">${n}</button>`
-    ).join('') +
-    `<button class="pager-btn" data-page="next"${cur === totalPages ? ' disabled' : ''} aria-label="다음 페이지">›</button>`;
+    `<span class="v21r-pager__idx">${pad(start)} — ${pad(end)}<small>총 ${totalCount}가지</small></span>` +
+    ((prev || next) ? `<span class="v21r-pager__nav">${prev}${next}</span>` : '');
 }
 
 /* ---------- 렌더: 상세 ---------- */
@@ -2080,10 +2095,19 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
   const section = document.createElement('section');
   section.className = 'ingredient-shop';
   section.setAttribute('aria-labelledby', 'ingredient-shop-title');
+  /* v200: V2.1 컴팩트 섹션 머리 — `재료 사러가기` + 오른쪽 `COUPANG ↗` */
+  const head = document.createElement('div');
+  head.className = 'v21d-sec__head';
   const title = document.createElement('h3');
   title.id = 'ingredient-shop-title';
   title.textContent = '재료 사러가기';
+  const en = document.createElement('span');
+  en.className = 'v21d-en';
+  en.setAttribute('aria-hidden', 'true');
+  en.textContent = 'COUPANG ↗';
+  head.append(title, en);
   const hint = document.createElement('p');
+  hint.className = 'v21d-shop__lead';
   hint.textContent = names.some(name => externalIngredientRetailUrl(name, recipeId))
     ? '필요한 재료를 골라 판매처에서 확인해요.'
     : '필요한 재료를 골라 쿠팡에서 확인해요.';
@@ -2108,16 +2132,15 @@ function appendIngredientShopping(detail, ingredients, recipeId) {
     item.append(link);
     links.append(item);
   }
-  section.append(title, hint);
+  section.append(head, hint, links);
   if (links.querySelector('a[rel~="sponsored"]')) {
-    /* 쿠팡 파트너스 고지는 재료 박스 이 한 곳에만 표시해요. */
+    /* 쿠팡 파트너스 고지는 재료 박스 이 한 곳에만 표시해요. (원문 그대로 보존) */
     section.append(shopDisclosure());
     const support = document.createElement('p');
     support.className = 'ingredient-shop-disclosure-support';
     support.textContent = '가격은 똑같고 수수료는 사이트 운영 비용으로 사용해요';
     section.append(support);
   }
-  section.append(links);
   detail.append(section);
 }
 
@@ -2138,6 +2161,65 @@ const RECIPES_WITH_HIDDEN_SOURCE = new Set([
   'sogogi-miyeokguk',
   'yeongeun-deulkkae-jorim',
 ]);
+/* ---------- v200: V2.1 레시피 상세 도우미 ---------- */
+/* 상단 즐겨찾기 하트 — aria-label="저장" · 기존 data-favorite 토클 연동 */
+function v21FavoriteButton(recipeId) {
+  const guest = !state.user;
+  const pressed = !guest && state.favorites.has(recipeId);
+  const inactive = !guest && (state.favoriteStatus !== 'ready' || state.favoritePending.has(recipeId));
+  return `<button type="button" class="v21d-act recipe-heart" data-favorite="${escHtml(recipeId)}" aria-label="저장" aria-pressed="${pressed}"${inactive ? ' aria-disabled="true"' : ''}>${FAVORITE_HEART}</button>`;
+}
+
+/* 표지 세 번째 체크 줄: 단계에서 도구+시간을 찾고, 없으면 주재료 */
+function v21DetailThird(r) {
+  const steps = (r.steps || []).map(s => String(s || ''));
+  const toolRe = /(에어프라이어|전자레인지|프라이팬|후라이팬|밥솥|오븐|냄비|찜기|토스터기?|믹서기?|블렌더|팬)/;
+  const timeRe = /(\d+(?:\.\d+)?\s*(?:[~～\-–]\s*\d+(?:\.\d+)?)?\s*(?:시간|분|초))/;
+  let tool = '', time = '';
+  for (const s of steps) {
+    const tm = s.match(timeRe);
+    const tl = s.match(toolRe);
+    if (tm && tl) return `${tl[1]} ${tm[1].replace(/\s+/g, ' ')}`;
+    if (tm && !time) time = tm[1].replace(/\s+/g, ' ');
+    if (tl && !tool) tool = tl[1];
+  }
+  if (tool && time) return `${tool} ${time}`;
+  const first = (r.ingredients || [])[0];
+  const main = first ? String(first.name || '').replace(/\([^)]*\)/g, '').trim() : '';
+  return main ? `주재료 ${main}` : '';
+}
+
+/* 단계 문장: 끝의 괄호는 작은 팁으로, 온도·시간은 테라코타 강조 */
+function v21StepHtml(text) {
+  let t = escHtml(String(text || '').trim());
+  let tip = '';
+  const m = t.match(/^(.*?)\s*([(（][^()（）]*[)）])(\.?)$/);
+  if (m && m[1].trim()) {
+    t = m[1].replace(/\s+$/, '');
+    tip = m[2] + (m[3] || '');
+  }
+  t = t.replace(/(\d+\s*(?:℃|°C)(?:\s*에서)?(?:\s*\d+(?:\s*[~～]\s*\d+)?\s*분)?)/g, '<span class="v21d-hl">$1</span>');
+  if (!tip) return t;
+  return t + (/[.!?]$/.test(t) ? ' ' : '') + `<span class="v21d-step__tip">${tip}</span>`;
+}
+
+/* 메모: 첫 문장은 손글씨 강조, 나머지는 본문 */
+function v21MemoParts(memo) {
+  const raw = String(memo || '').trim();
+  if (!raw) return { hand: '', body: '' };
+  const m = raw.match(/^([\s\S]*?[.!?])(?:\s+|$)([\s\S]*)$/);
+  if (!m) return { hand: raw, body: '' };
+  return { hand: m[1].trim(), body: m[2].trim() };
+}
+
+/* 상세 상단 공유 버튼 — 정본 주소(/recipes/<id>)를 복사 */
+async function copyRecipeLink() {
+  const id = state.detailId || '';
+  if (!id) return;
+  const ok = await copyText('https://nyamkong.com/recipes/' + id);
+  toast(ok ? '레시피 링크를 복사했어요.' : '링크를 복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.');
+}
+
 function renderDetail() {
   const r = state.recipes.find(x => x.id === state.detailId);
   if (!r) {
@@ -2155,16 +2237,26 @@ function renderDetail() {
   applyRecipeMeta(r);
   const fridge = state.user ? fridgeNames() : [];
   const a = analyzeRecipe(r, fridge);
+  const ingN = (r.ingredients || []).length;
+  const stepN = (r.steps || []).length;
+  const third = v21DetailThird(r);
 
-  const ingredientsHtml = r.ingredients.map(i => {
+  const ingredientsHtml = (r.ingredients || []).map(i => {
     /* 비로그인 게스트나 빈 냉장고일 때는 보유 여부를 알 수 없으니 '(없음)' 표시를 붙이지 않아요. */
     const missing = fridge.length > 0 && !isFreeIngredient(i) && !fridge.some(s => matches(s, i.name));
-    const cls = missing ? 'ing ing-miss' : 'ing ing-have';
-    const tag = missing ? ' <em>(없음)</em>' : '';
-    return `<li class="${cls}">${i.name} ${i.amount}${tag}</li>`;
+    const missTag = missing ? ' <em class="v21d-ing__miss">(없음)</em>' : '';
+    return `<li class="v21d-ing__row${missing ? ' is-miss' : ''}">
+        <button type="button" class="v21d-ing__btn" data-ing-check aria-pressed="false">
+          <span class="v21d-ing__box" aria-hidden="true"></span>
+          <span class="v21d-ing__name">${escHtml(i.name)}${missTag}</span>
+          <span class="v21d-ing__amt">${escHtml(i.amount || '')}</span>
+        </button>
+      </li>`;
   }).join('');
 
-  const stepsHtml = r.steps.map(s => `<li>${s}</li>`).join('');
+  const stepsHtml = (r.steps || []).map((s, i) =>
+    `<li class="v21d-step"><span class="v21d-step__no" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="v21d-step__tx">${v21StepHtml(s)}</span></li>`
+  ).join('');
 
   let cookBox = '';
   if (fridge.length > 0) {
@@ -2183,27 +2275,78 @@ function renderDetail() {
     }
   }
 
-  const art = r.photo
-    ? `<div class="detail-art"><img src="${appAsset(r.photo)}" alt="${r.name} 사진"></div>`
-    : `<div class="detail-art"><img src="${iconFor(r)}" alt="${r.category} 일러스트"></div>`;
+  const picSrc = r.photo ? appAsset(r.photo) : iconFor(r);
+  const memo = v21MemoParts(r.memo);
+  const backLabel = state.detailOrigin === HOME_SCREEN ? '메인으로 돌아가기'
+    : state.detailOrigin === 'fridge' ? '냉장고로 돌아가기' : '목록으로 돌아가기';
+
+  const favSlot = document.getElementById('detail-fav-slot');
+  if (favSlot) favSlot.innerHTML = v21FavoriteButton(r.id);
 
   const detail = document.getElementById('detail-body');
   detail.innerHTML = `
-    ${art}
-    <div class="recipe-detail-heading"><h2 class="detail-title">${r.name}</h2>${favoriteButton(r.id, true)}</div>
-    <div class="badges">
-      <span class="badge badge-cat" data-cat="${r.category}">${r.category}</span>
-    </div>
-    <h3>재료</h3>
-    <ul class="ing-list">${ingredientsHtml}</ul>
-    ${fridge.length > 0 ? '<p class="legend">표시가 없는 재료는 냉장고에 있어요.</p>' : ''}
-    <h3>만드는 법</h3>
-    <ol class="step-list">${stepsHtml}</ol>
-    ${r.memo ? `<div class="memo"><h3>메모</h3><p>${r.memo}</p></div>` : ''}
-    ${r.source && !RECIPES_WITH_HIDDEN_SOURCE.has(r.id) ? `<p class="source">원문: <a href="${r.source}" target="_blank" rel="noopener">${r.source_label || r.source}</a></p>` : ''}
+    <section class="v21d-cover" aria-label="엄마의 레시피 노트">
+      <article class="v21d-note">
+        <div class="v21d-note__head">
+          <span class="v21d-note__label">엄마의 레시피 노트</span>
+          <span class="v21d-note__cap">그림 · 냠콩</span>
+        </div>
+        <div class="v21d-note__main">
+          <div class="v21d-note__pic"><img src="${picSrc}" alt="${escHtml(r.name)} 그림" width="124" height="124"></div>
+          <div class="v21d-note__info">
+            <span class="v21d-note__cat">${escHtml(r.category)}</span>
+            <h2 class="v21d-note__title detail-title">${escHtml(r.name)}</h2>
+            <ul class="v21d-checks">
+              <li><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 7.4 5.4 10.6 12 3.4"/></svg>재료 ${ingN}가지</li>
+              <li><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 7.4 5.4 10.6 12 3.4"/></svg>${stepN}단계</li>
+              ${third ? `<li><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 7.4 5.4 10.6 12 3.4"/></svg>${escHtml(third)}</li>` : ''}
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="v21d-sec" aria-labelledby="detail-ing-title">
+      <div class="v21d-sec__head">
+        <h3 id="detail-ing-title">재료</h3>
+        <span class="v21d-en">INGREDIENTS</span>
+      </div>
+      <ul class="v21d-ing">${ingredientsHtml}</ul>
+      ${fridge.length > 0 ? '<p class="v21d-legend">표시가 없는 재료는 냉장고에 있어요.</p>' : ''}
+    </section>
+
+    <section class="v21d-sec" aria-labelledby="detail-steps-title">
+      <div class="v21d-sec__head">
+        <h3 id="detail-steps-title">만드는 법</h3>
+        <span class="v21d-en">STEPS</span>
+      </div>
+      <ol class="v21d-steps">${stepsHtml}</ol>
+    </section>
+
+    ${memo.hand ? `<section class="v21d-memo" aria-label="엄마의 메모">
+      <div class="v21d-memo__head">
+        <span class="v21d-memo__label">엄마의 메모</span>
+        <span class="v21d-en">MEMO</span>
+      </div>
+      <p class="v21d-memo__hand"><span class="v21d-pen">${escHtml(memo.hand)}<svg viewBox="0 0 200 7" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 4.4C26 1.8 44 6 72 3.4c26-2.4 44 3 70 .6 18-1.7 38-1 54 1"/></svg></span></p>
+      ${memo.body ? `<p class="v21d-memo__body">${escHtml(memo.body)}</p>` : ''}
+      <div class="v21d-store">
+        <span class="v21d-store__k">보관</span>
+        <span class="v21d-store__v">냉장 24시간<i aria-hidden="true">·</i>냉동 1주일</span>
+        <span class="v21d-store__src">질병관리청 기준</span>
+      </div>
+    </section>` : ''}
+
+    ${r.source && !RECIPES_WITH_HIDDEN_SOURCE.has(r.id) ? `<p class="v21d-source">원문: <a href="${r.source}" target="_blank" rel="noopener">${escHtml(r.source_label || r.source)}</a></p>` : ''}
     ${cookBox}
+
+    <div id="detail-shop-slot"></div>
+
+    <div class="v21d-backrow">
+      <button type="button" class="v21d-backlink" data-detail-back><svg class="v21d-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/></svg>${backLabel}</button>
+    </div>
   `;
-  appendIngredientShopping(detail, r.ingredients, r.id);
+  appendIngredientShopping(detail.querySelector('#detail-shop-slot') || detail, r.ingredients, r.id);
 }
 
 /* ---------- 렌더: 야채 보관기간 ---------- */
@@ -3181,7 +3324,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen';
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -3241,7 +3384,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -3251,7 +3394,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -3596,6 +3739,35 @@ function bind() {
     renderFilters(); renderList();
     if (searchEl) { try { searchEl.focus({ preventScroll: true }); } catch (err) { searchEl.focus(); } }
   });
+  /* v200: V2.1 유아식 레시피 목록·상세 화면의 헤더 동선 */
+  const recipesV21 = document.getElementById('recipes-v21');
+  if (recipesV21) {
+    const homeBtn = document.getElementById('v21r-home-btn');
+    if (homeBtn) homeBtn.addEventListener('click', () => showScreen(HOME_SCREEN));
+    const rSearchBtn = document.getElementById('v21r-search-btn');
+    if (rSearchBtn) rSearchBtn.addEventListener('click', nxSearchToRecipes);
+    const rMenuBtn = document.getElementById('v21r-menu-btn');
+    if (rMenuBtn) rMenuBtn.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+    const rFridgeBtn = document.getElementById('v21r-fridge-link');
+    if (rFridgeBtn) rFridgeBtn.addEventListener('click', () => showScreen('fridge'));
+    /* 검색 줄의 `찾기` 제출 — 입력과 동시에 실시간으로도 걸러요 */
+    const rSearchForm = document.getElementById('recipes-search-form');
+    if (rSearchForm) rSearchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('search');
+      state.query = input ? input.value : '';
+      state.page = 1;
+      renderList();
+      if (input) { try { input.blur(); } catch (err) {} }
+    });
+  }
+  const detailShareBtn = document.getElementById('detail-share');
+  if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);
+  const detailFavSlotEl = document.getElementById('detail-fav-slot');
+  if (detailFavSlotEl) detailFavSlotEl.addEventListener('click', e => { handleFavoriteClick(e); });
   const homeLoginBtn = document.getElementById('home-login-btn');
   if (homeLoginBtn) homeLoginBtn.addEventListener('click', () => openAuth('login'));
   /* v198: V2.1 홈 안의 동선 — 오늘의 레시피 · 인기 TOP 3 · 냉장고/목차/엄마 마음/탭 이동 */
@@ -3836,6 +4008,16 @@ function bind() {
 
   document.getElementById('detail-body').addEventListener('click', e => {
     if (handleFavoriteClick(e)) return;
+    /* v200: 재료 체크박스 토글 · 하단 목록으로 돌아가기 */
+    const ingBtn = e.target.closest('[data-ing-check]');
+    if (ingBtn) {
+      const on = ingBtn.getAttribute('aria-pressed') === 'true';
+      ingBtn.setAttribute('aria-pressed', String(!on));
+      ingBtn.classList.toggle('is-checked', !on);
+      return;
+    }
+    const backRow = e.target.closest('[data-detail-back]');
+    if (backRow) { showScreen(state.detailOrigin); return; }
     const cook = e.target.closest('[data-cook]');
     if (cook) { cookRecipe(cook.dataset.cook); return; }
     const fill = e.target.closest('[data-fill]');
