@@ -4755,6 +4755,9 @@ body.v21-home .nx-head,
 body.v21-home .fbar { display: none; }
 
 #screen-home { padding: 0; }
+/* v199: 고정 하단 4탭 바(1px 선 + 8px 위 + 44px 탭 + max(8px, 안전영역) = 61px + 안전영역)에
+   풋터·검색 줄이 가리지 않도록 홈 아래 여백을 탭바 높이 + 16px로 둡니다. */
+#screen-home .v21 { padding-bottom: 77px; padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px)); }
 #screen-home .v21 {
   --v21-paper: #FAF6EE;
   --v21-ink: #3E332C;
@@ -4932,16 +4935,23 @@ body.v21-home .fbar { display: none; }
 .v21-foot__links a { padding: 2px 0; white-space: nowrap; }
 .v21-foot__note { margin-top: 1px; font-size: 11.5px; color: var(--v21-muted); letter-spacing: .02em; }
 
-/* ---------- Tab bar (A안 미니멀 라인 아이콘 4탭 — .nx-tab[data-nx] 위에 V2.1 모양만 덮음) ---------- */
+/* ---------- Tab bar (A안 미니멀 라인 아이콘 4탭 — .nx-tab[data-nx] 위에 V2.1 모양만 덮음) ----------
+   v199: 화면 하단 고정(fixed) — PC 1000px+ 중앙 컬럼 560px과 폭이 정확히 같습니다.
+   레이어: 본문 위, 드로어(80)·토스트(70)·시트(60)·모달(50) 아래 → z-index 40.
+   불투명 종이(#FAF6EE + 종이결)와 위쪽 1px 선으로 스크롤 중인 본문이 비치지 않게 하고,
+   아래 여백은 홈 인디케이터 안전영역만큼(max(8px, env(safe-area-inset-bottom)))만 둡니다. */
 .v21-tabbar {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 560px; z-index: 40;
   display: grid; grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--v21-line);
-  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-  background-color: var(--v21-paper); background-image: url("assets/home_v21/paper_a.webp");
+  border-top: 1px solid var(--v21-line, #E5DACB);
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom, 0px));
+  background-color: var(--v21-paper, #FAF6EE); background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
 }
 #screen-home .v21-tabbar .nx-tab {
-  position: relative; min-height: 46px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  gap: 3px; padding: 4px 0 2px; border: 0; background: none;
+  position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 2px; padding: 2px 0; border: 0; background: none;
   font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3;
   color: var(--v21-muted);
 }
