@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=212-logo-home-link'));
+  const res = await fetch(appAsset('storage.json?v=213-mypage-mixA-5tab'));
   state.storage = await res.json();
 }
 
@@ -3948,14 +3948,16 @@ var GAME_SCREENS = { games: true };
 function syncTopMenu(name) {
   var inGames = !!GAME_SCREENS[name];
   var inRecipes = [HOME_SCREEN, 'recipes', 'fridge', 'mykitchen', 'detail', 'storage'].indexOf(name) !== -1;
+  var onMypage = name === 'mypage';
   document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
     const key = b.dataset.nx;
+    /* v213: 하단 5탭 바 — 「마이」 탭은 마이페이지에서 활성(밑줄) */
     const active = key === 'qna' ? (name === 'qna' || name === 'feedback' || name === 'archive')
-      : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN) : name === HOME_SCREEN;
+      : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN)
+      : key === 'mypage' ? onMypage : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  var onMypage = name === 'mypage';
   /* 하단 플로팅 바 — 냉장고·보관기간·마이 키친이면 왼쪽, 마이페이지면 오른쪽 카드를 강조합니다. */
   var onFridge = name === 'fridge' || name === 'storage' || name === 'mykitchen';
   [[document.getElementById('fridge-shortcut'), onFridge],
@@ -5448,6 +5450,8 @@ function toggleMpAccordion(btn) {
   const open = btn.getAttribute('aria-expanded') === 'true';
   btn.setAttribute('aria-expanded', String(!open));
   if (panel) panel.hidden = open;
+  /* v213: 마이페이지 「계정·앱 설정」 아코디언 — 펼침/접힘 상태를 라벨에도 알려요 */
+  if (btn.classList.contains('v21a-acc')) btn.setAttribute('aria-label', open ? '계정·앱 설정 펼치기' : '계정·앱 설정 접기');
   const item = btn.closest('.d2-acc__item');
   if (item) item.classList.toggle('is-open', !open);
 }
@@ -5479,8 +5483,9 @@ function renderMypage() {
   /* v211: 1줄 슬림 프로필 — 닉네임(#mp-who-hi)은 이름만, 「님 · ✎ · 오늘도 반가워요」는 붙박이 마크업 */
   const hi = document.getElementById('mp-who-hi');
   if (hi) hi.textContent = authed ? name : '반가워요';
+  /* v213 믹스 A: 이름 아래 한 줄은 세이지 수첩 카드의 고정 문구 */
   const hi2 = document.getElementById('mp-who-hi2');
-  if (hi2) hi2.textContent = authed ? '오늘도 반가워요' : '우리 집 거실에 오신 걸 환영해요';
+  if (hi2) hi2.textContent = '오늘도 우리 아이의 속도로.';
   const sub = document.getElementById('mp-who-sub');
   if (sub) {
     sub.textContent = authed
