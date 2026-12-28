@@ -36,8 +36,8 @@
   <!-- v198: V2.1 에디토리얼 홈 웹폰트 (Gowun Batang · Gowun Dodum · Jost · Cormorant Garamond — 교보손글씨는 로컬 NyamKyobo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=213-mypage-mixA-5tab">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="style.css?v=214-qna-magazine">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -1022,7 +1022,7 @@
       </div>
     </section>
 
-    <!-- 화면 5-1: 궁금해요 — V2.1 에디토리얼 (v204 · 승인 시안 01_curious_momcare_v21.png · 02_curious_growth_v21.png) -->
+    <!-- 화면 5-1: 궁금해요 — v214 냠콩 매거진 A안 표지·목차 + D안 편지형 속지 (승인 시안 01_mag_A_with_icons.png · 02_mag_D_with_icons.png) -->
     <section id="screen-qna" class="screen screen--qna" aria-label="궁금해요">
       <div class="v21q" id="qna-v21">
         <!-- v210: V2.1 슬림 서브 헤더 — 새 마크(홈) + 화면 제목 · 검색/메뉴 -->
@@ -1048,141 +1048,56 @@
         </nav>
 
         <div id="qna-all" role="tabpanel" aria-labelledby="qna-sub-all">
-          <!-- v208: 궁금해요 엽서 배너 (assets/home_hero_qna.webp · 1672×941 원비율 16:9 · 크롭 0 · hero_kitchen·hero_storage와 같은 종이 프레임 + 마스킹 테이프) -->
-          <section class="v21q-hero" aria-label="궁금해요 배너">
-            <figure class="v21-photo">
-              <span class="v21-tape" aria-hidden="true"></span>
-              <img class="v21q-photo__img" src="assets/home_hero_qna.webp?v=208-muse-quick-fixes" alt="창가 카페 자리에서 따뜻한 커피 한 잔을 앞에 두고 잠시 쉬어 가는 엄마 그림" width="1672" height="941" decoding="async">
-            </figure>
-            <p class="v21q-hero__cap">혼자 끙끙대지 않아도 되는 곳</p>
+          <!-- v214: A안 표지 — 창가 그림을 프레임·마스킹 테이프 없이 전면 16:9(크롭 0)로 시원하게 -->
+          <section class="v21a-cover" aria-label="창가 일러스트">
+            <img class="v21a-cover__img" src="assets/home_hero_qna.webp?v=208-muse-quick-fixes" alt="창가 카페 자리에서 따뜻한 커피 한 잔을 앞에 두고 잠시 쉬어 가는 엄마 그림" width="1672" height="941" decoding="async">
           </section>
 
-          <!-- 리드 노트 (#FCF8F0 + 손글씨): 엄마, 괜찮아요. · 보관함 조용한 링크 -->
-          <section class="v21q-lead" aria-label="궁금해요 안내">
-            <p class="v21q-lead__eyebrow">냠콩 매거진 · 고민 나눔</p>
-            <h2 class="v21q-lead__title" id="qna-hero-title">엄마, 괜찮아요.</h2>
-            <p class="v21q-lead__sub">마음이 무거운 날, 한 편씩 천천히 읽어도 괜찮아요.</p>
-            <div class="v21q-lead__foot">
-              <button type="button" class="v21q-lead__link" id="qna-archive-entry">엄마 마음 보관함 · 지난 고민 2편 <span class="arr" aria-hidden="true">→</span></button>
-              <span class="v21q-lead__range" aria-hidden="true">01 — 08</span>
+          <!-- v214: A안 매스트헤드 — 종이 위에 바로 (박스 없음) -->
+          <section class="v21a-mast" aria-label="냠콩 매거진 이번 호">
+            <div class="v21a-mast__meta"><span class="v21a-eyebrow">냠콩 매거진 · 고민 나눔</span><span class="v21a-vol">Vol. 04 · 겨울밤</span></div>
+            <h2 class="v21a-title" id="qna-hero-title">엄마, 괜찮아요<span class="dot">.</span></h2>
+            <p class="v21a-sub">마음이 무거운 날, 한 편씩 천천히 읽어도 괜찮아요.</p>
+            <div class="v21a-foot">
+              <button type="button" class="v21a-link" id="qna-archive-entry">엄마 마음 보관함 · 지난 고민 2편 <span class="arr" aria-hidden="true">→</span></button>
+              <span class="v21a-range" aria-hidden="true">01 — 08</span>
             </div>
           </section>
 
-          <!-- 섹션 헤더: 이번 주의 고민 8편 · ESSAYS -->
-          <section class="v21q-listsec" aria-label="이번 주의 고민">
-            <div class="v21q-sechead">
-              <h2>이번 주의 고민<small>8편</small></h2>
-              <span class="v21q-en">ESSAYS</span>
-            </div>
+          <!-- v214: A안 목차 — Cormorant 이탤릭 번호 + 제목 + 카테고리 + 단일 톤(#93533A) 라인 아이콘 21px -->
+          <section class="v21a-toc" aria-label="이번 주의 고민 목차">
+            <div class="v21a-sechead"><h3>이번 주의 고민<small>8편</small></h3><span class="v21a-en">CONTENTS</span></div>
+            <ol class="v21a-list" id="qna-toc-list">
+            <li><button type="button" class="v21a-row" data-qna-letter="moment"><span class="v21a-row__no" aria-hidden="true">01</span><span class="v21a-row__txt"><span class="v21a-row__tt">아기를 낳았는데, 아직 엄마 같지 않아요</span><span class="v21a-row__meta">엄마 마음<span class="v21a-new" data-qna-new="moment">NEW</span></span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20v-5.6"/><path class="f" d="M12 14.6c-2.9-.2-4.8-1.9-5.1-4.7 3 .3 4.8 1.9 5.1 4.7Z"/><path class="f" d="M12 16.4c2.9-.2 4.8-1.9 5.1-4.7-3 .3-4.8 1.9-5.1 4.7Z"/><path d="M8.5 20h7"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="daycare"><span class="v21a-row__no" aria-hidden="true">02</span><span class="v21a-row__txt"><span class="v21a-row__tt">어린이집 입소, 뭘 준비해야 할까요?</span><span class="v21a-row__meta">엄마 마음<span class="v21a-new" data-qna-new="daycare">NEW</span></span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M6.8 10.6c0-2.9 2.3-5.2 5.2-5.2s5.2 2.3 5.2 5.2v7a2.1 2.1 0 0 1-2.1 2.1H8.9a2.1 2.1 0 0 1-2.1-2.1Z"/><path d="M9.6 5.7C9.6 4.1 10.6 3.2 12 3.2s2.4.9 2.4 2.5"/><path d="M6.9 11.7c1.6.9 3.3 1.3 5.1 1.3s3.5-.4 5.1-1.3"/><path class="f2" d="M9.8 14.9h4.4v2.6c0 .6-.4 1-1 1h-2.4c-.6 0-1-.4-1-1Z"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="skip"><span class="v21a-row__no" aria-hidden="true">03</span><span class="v21a-row__txt"><span class="v21a-row__tt">이유식, 며칠 빼먹었는데 어떻게 하죠?</span><span class="v21a-row__meta">엄마 마음</span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="f" x="5.2" y="6.9" width="13.6" height="12.3" rx="2"/><path d="M9 4.8v3.1M15 4.8v3.1"/><path d="M5.2 10.7h13.6"/><circle cx="12" cy="14.9" r=".9" fill="currentColor" stroke="none"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="formula"><span class="v21a-row__no" aria-hidden="true">04</span><span class="v21a-row__txt"><span class="v21a-row__tt">분유는 잘 먹는데 이유식은 잘 안 먹어요</span><span class="v21a-row__meta">안 먹어요</span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M5.8 11.4h5.6v6.4a1.8 1.8 0 0 1-1.8 1.8H7.6a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M7 11.4v-1.5h3.2v1.5"/><path d="M7 9.9c0-1.7.6-2.6 1.6-3.4 1 .8 1.6 1.7 1.6 3.4"/><path d="M7.5 14h2.2M7.5 16h2.2"/><ellipse class="f" cx="17.2" cy="8.2" rx="2.3" ry="2.9" transform="rotate(18 17.2 8.2)"/><path d="M16.2 11.1 14.9 18.9"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="effort"><span class="v21a-row__no" aria-hidden="true">05</span><span class="v21a-row__txt"><span class="v21a-row__tt">열심히 만드는데 아기가 너무 안 먹어요</span><span class="v21a-row__meta">엄마 마음</span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M4.7 12.3h14.6c0 3.5-3 6.1-7.3 6.1s-7.3-2.6-7.3-6.1Z"/><path d="M9.5 18.4l-.4 1.5h5.8l-.4-1.5"/><path d="M8.6 12.3c0-1.9 1.5-3.3 3.4-3.3s3.4 1.4 3.4 3.3"/><path class="f2" d="M15.8 5.2l3.4 1.3-.9 2.3-3.4-1.3Z"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="sweet"><span class="v21a-row__no" aria-hidden="true">06</span><span class="v21a-row__txt"><span class="v21a-row__tt">좋아하는 것만 먹고 금방 질려해요</span><span class="v21a-row__meta">안 먹어요</span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M12 4.4l2.2 4.6 5 .7-3.6 3.5.85 5L12 15.8l-4.45 2.4.85-5L4.8 9.7l5-.7Z"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="refuse"><span class="v21a-row__no" aria-hidden="true">07</span><span class="v21a-row__txt"><span class="v21a-row__tt">안 먹어도 괜찮은 날이 있어요</span><span class="v21a-row__meta">안 먹어요</span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M5.6 18.4c-.4-6 3.5-10.6 11.7-11.3.5 6.8-3.7 11.1-11.7 11.3Z"/><path d="M5.6 18.4c2.5-3.5 5.3-5.9 8.7-7.7"/></svg></span></button></li>
+            <li><button type="button" class="v21a-row" data-qna-letter="raft"><span class="v21a-row__no" aria-hidden="true">08</span><span class="v21a-row__txt"><span class="v21a-row__tt">맨밥·김만 먹는다면, 밥은 먹고 있잖아요</span><span class="v21a-row__meta">안 먹어요</span></span><span class="v21a-row__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M12 5c.8 0 1.5.4 2.1 1.4l4.3 7.3c1.1 1.9.1 4-2 4H7.6c-2.1 0-3.1-2.1-2-4l4.3-7.3C10.5 5.4 11.2 5 12 5Z"/><path class="f2" d="M9.9 12.8h4.2v3.6c0 .5-.4.9-.9.9h-2.4c-.5 0-.9-.4-.9-.9Z"/></svg></span></button></li>
+            </ol>
           </section>
 
-          <!-- 고민 에세이 01~08: 인라인 펼침(→/▾) · 펼친 칼럼은 app.js QNA_DATA로 채워요 · 펼친 글 아래 「접기 ↑」 -->
-          <ul class="v21q-elist" id="qna-essay-list">
-            <li class="v21q-essay is-open" data-qna-essay="moment">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="moment" aria-expanded="true" aria-controls="qna-e-moment">
-                <span class="v21q-eno" aria-hidden="true">01</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">엄마 마음<span class="v21q-new" data-qna-new="moment">NEW</span></span>
-                  <span class="v21q-ett">아기를 낳았는데, 아직 엄마 같지 않아요</span>
-                  <span class="v21q-esub">사랑이 바로 느껴지지 않아도 괜찮아요. 당신은 이미 엄마예요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-moment"></div>
-            </li>
+          <!-- v214: A안 속지 미리보기 — 01편 리드 3문장 + 수채화 스팟(spot_mug_flower) + 속지에서 이어 읽기 -->
+          <section class="v21a-prev" aria-label="속지 미리보기">
+            <div class="v21a-prev__top"><span class="v21a-en">SPREAD PREVIEW</span><span class="v21a-range" aria-hidden="true">01 / 08</span></div>
+            <div class="v21a-prev__body">
+              <div class="v21a-prev__txt">
+                <h3 class="v21a-prev__tt">아기를 낳았는데, 아직 엄마 같지 않아요</h3>
+                <p class="v21a-prev__p">낳자마자 벅찬 사랑이 밀려올 줄 알았는데, 막상 아기를 안고 있으면 낯설고 실감이 안 날 수 있어요. 그런 마음이 들면 미안해지고 나만 이상한가 싶어지죠. 이상한 게 아니에요.</p>
+                <button type="button" class="v21a-link v21a-prev__link" data-qna-letter="moment" data-qna-letter-from="preview">속지에서 이어 읽기 <span class="arr" aria-hidden="true">→</span></button>
+              </div>
+              <figure class="v21a-prev__spot"><img src="assets/spot_mug_flower.webp" alt="김이 모락모락 나는 따뜻한 머그잔과 작은 들꽃 한 송이 수채화" width="333" height="440" decoding="async"></figure>
+            </div>
+          </section>
+        </div>
 
-            <li class="v21q-essay" data-qna-essay="daycare">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="daycare" aria-expanded="false" aria-controls="qna-e-daycare">
-                <span class="v21q-eno" aria-hidden="true">02</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">엄마 마음<span class="v21q-new" data-qna-new="daycare">NEW</span></span>
-                  <span class="v21q-ett">어린이집 입소, 뭘 준비해야 할까요?</span>
-                  <span class="v21q-esub">다 사 두지 않아도 괜찮아요. 오리엔테이션에서 듣고 사도 늦지 않아요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-daycare" hidden></div>
-            </li>
+        <!-- v214: D안 편지형 속지 뷰 (글 클릭 시 이 안에 렌더 — app.js QNA_LETTER) -->
+        <div id="qna-letter" hidden></div>
 
-            <li class="v21q-essay" data-qna-essay="skip">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="skip" aria-expanded="false" aria-controls="qna-e-skip">
-                <span class="v21q-eno" aria-hidden="true">03</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">엄마 마음</span>
-                  <span class="v21q-ett">이유식, 며칠 빼먹었는데 어떻게 하죠?</span>
-                  <span class="v21q-esub">며칠 쉬어도 괜찮아요. 먹던 단계부터 다시 가볍게 시작하면 돼요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-skip" hidden></div>
-            </li>
-
-            <li class="v21q-essay" data-qna-essay="formula">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="formula" aria-expanded="false" aria-controls="qna-e-formula">
-                <span class="v21q-eno" aria-hidden="true">04</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">안 먹어요</span>
-                  <span class="v21q-ett">분유는 잘 먹는데 이유식은 잘 안 먹어요</span>
-                  <span class="v21q-esub">분유를 잘 먹는 아기도 이유식은 낯설 수 있어요. 엄마 잘못이 아니에요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-formula" hidden></div>
-            </li>
-
-            <li class="v21q-essay" data-qna-essay="effort">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="effort" aria-expanded="false" aria-controls="qna-e-effort">
-                <span class="v21q-eno" aria-hidden="true">05</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">엄마 마음</span>
-                  <span class="v21q-ett">열심히 만드는데 아기가 너무 안 먹어요</span>
-                  <span class="v21q-esub">속상한 게 당연해요. 오늘은 한 숟가락으로 마무리해도 괜찮아요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-effort" hidden></div>
-            </li>
-
-            <li class="v21q-essay" data-qna-essay="sweet">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="sweet" aria-expanded="false" aria-controls="qna-e-sweet">
-                <span class="v21q-eno" aria-hidden="true">06</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">안 먹어요</span>
-                  <span class="v21q-ett">좋아하는 것만 먹고 금방 질려해요</span>
-                  <span class="v21q-esub">단맛이나 익숙한 음식만 찾아도 괜찮아요. 엄마 잘못한 건 아니에요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-sweet" hidden></div>
-            </li>
-
-            <li class="v21q-essay" data-qna-essay="refuse">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="refuse" aria-expanded="false" aria-controls="qna-e-refuse">
-                <span class="v21q-eno" aria-hidden="true">07</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">안 먹어요</span>
-                  <span class="v21q-ett">안 먹어도 괜찮은 날이 있어요</span>
-                  <span class="v21q-esub">하루보다 일주일로 봐 주세요. 잘 먹은 날 한 번이면 충분해요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-refuse" hidden></div>
-            </li>
-
-            <li class="v21q-essay" data-qna-essay="raft">
-              <button type="button" class="v21q-ehead" data-qna-essay-head="raft" aria-expanded="false" aria-controls="qna-e-raft">
-                <span class="v21q-eno" aria-hidden="true">08</span>
-                <span class="v21q-etxt">
-                  <span class="v21q-etag">안 먹어요</span>
-                  <span class="v21q-ett">맨밥·김만 먹는다면, 밥은 먹고 있잖아요</span>
-                  <span class="v21q-esub">좋아하는 것 곁에 새 반찬을 한 숟가락만 살짝요.</span>
-                </span>
-                <span class="v21q-echev" aria-hidden="true"></span>
-              </button>
-              <div class="v21q-eread" id="qna-e-raft" hidden></div>
-            </li>
-          </ul>
-
+        <!-- v214: 표지·속지 공용 꼬리 (관찰 노트 탭에서는 숨김) -->
+        <div id="qna-tail">
           <!-- 1px 선: 1:1 비공개 의견함 (기존 화면 그대로 연결) -->
           <button type="button" class="v21q-qrow" id="qna-feedback-entry">
             <span class="v21q-qrow__txt">
@@ -1192,16 +1107,16 @@
             <span class="v21q-qrow__a" aria-hidden="true">→</span>
           </button>
 
-          <!-- 조용한 마음 상담전화 109 안내 줄 (순화 표현 유지) -->
+          <!-- 조용한 마음 상담전화 109 안내 줄 (순화 표현 유지 · v214 찻잔 아이콘 20px) -->
           <section class="v21q-help" aria-label="마음 상담 안내">
-            <p class="v21q-help__k">혼자 버티지 않아도 돼요</p>
+            <div class="v21a-help__head"><span class="v21a-help__ic" aria-hidden="true"><svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M5.4 10.7h11.2v3a4.5 4.5 0 0 1-4.5 4.5h-2.2a4.5 4.5 0 0 1-4.5-4.5Z"/><path d="M16.6 11.4h1.3a2.1 2.1 0 0 1 0 4.2h-1.5"/><path d="M8.8 7.9c-.6-.9.6-1.5 0-2.6M12.2 7.9c-.6-.9.6-1.5 0-2.6"/><path d="M5 19.2h11.8"/></svg></span><p class="v21q-help__k">혼자 버티지 않아도 돼요</p></div>
             <p class="v21q-help__t">마음이 너무 버거울 땐 보건소나 산부인과·소아청소년과에 이야기해 주세요. 24시간 열려 있는 <b>마음 상담전화 109</b>에도 편하게 기대셔도 돼요.</p>
           </section>
 
           <p class="v21q-refnote">내용은 참고용이에요. 성장과 질환에 대한 걱정은 소아청소년과 선생님과 함께 나눠 주세요.</p>
         </div>
 
-        <!-- 우리 아이 관찰 노트 (V2.1 · 접힘 아코디언) — 내용은 app.js OBS.init()이 채워요 -->
+                <!-- 우리 아이 관찰 노트 (V2.1 · 접힘 아코디언) — 내용은 app.js OBS.init()이 채워요 -->
         <div id="qna-note" role="tabpanel" aria-labelledby="qna-sub-note" hidden>
           <div id="obs-root"></div>
         </div>
@@ -1264,7 +1179,7 @@
       </div>
       <div class="q3-feed">
         <!-- 지난 고민 1 (기존 카드 7 → 보관함으로 이동) -->
-        <button type="button" class="q3-card q3-card--butter" data-qna-open="spoon" aria-haspopup="dialog">
+        <button type="button" class="q3-card q3-card--butter" data-qna-open="spoon">
           <span class="q3-card__txt">
             <span class="q-tag q-tag--mom">엄마 마음</span>
             <span class="q3-card__title">시판이든 집밥이든, 엄마 밥이에요</span>
@@ -1275,7 +1190,7 @@
         </button>
 
         <!-- 지난 고민 2 (기존 카드 8 → 보관함으로 이동) -->
-        <button type="button" class="q3-card q3-card--sky" data-qna-open="play" aria-haspopup="dialog">
+        <button type="button" class="q3-card q3-card--sky" data-qna-open="play">
           <span class="q3-card__txt">
             <span class="q-tag q-tag--eat">안 먹어요</span>
             <span class="q3-card__title">자꾸 먹뱉하고 손으로 장난만 쳐요</span>
@@ -2213,9 +2128,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v213-mypage-mixA-5tab" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v214-qna-magazine" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=213-mypage-mixA-5tab"></script>
-<script src="app.js?v=213-mypage-mixA-5tab"></script>
+<script src="mykitchen.js?v=214-qna-magazine"></script>
+<script src="app.js?v=214-qna-magazine"></script>
 </body>
 </html>

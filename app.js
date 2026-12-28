@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=213-mypage-mixA-5tab'));
+  const res = await fetch(appAsset('storage.json?v=214-qna-magazine'));
   state.storage = await res.json();
 }
 
@@ -1196,6 +1196,7 @@ function closeTopOverlay() {
   if (pwModal && !pwModal.hidden) { closePwModal(); return true; }
   const qnaModal = document.getElementById('qna-modal');
   if (qnaModal && !qnaModal.hidden) { closeQna(); return true; }
+  if (typeof qnaLetterOpen === 'function' && qnaLetterOpen()) { closeQnaLetter(); return true; }
   if (!document.getElementById('guide-modal').hidden) { closeGuides(); return true; }
   const avatarSheet = document.getElementById('avatar-sheet');
   if (avatarSheet && !avatarSheet.hidden) { closeAvatarSheet(true); return true; }
@@ -1261,6 +1262,9 @@ function showScreen(name, detailId) {
   if (name === 'mykitchen' && !navFromPop && state.screen !== 'mykitchen') state.mkOrigin = state.screen === 'games' ? 'games' : state.screen === 'mypage' ? 'mypage' : 'fridge';
   state.screen = name;
   state.detailId = detailId || null;
+  /* v214: 궁금해요 편지 속지는 화면을 옮기면 닫고, 표지·속지 꼬리·관찰 노트 패널을 현재 서브탭에 맞춰요 */
+  if (typeof qnaLetterForceClose === 'function') qnaLetterForceClose();
+  if (typeof qnaSyncSubPanels === 'function') qnaSyncSubPanels();
   document.body.classList.toggle('v21-home', name === HOME_SCREEN);
   /* v200: 유아식 레시피 목록·상세는 V2.1 에디토리얼 껍질(슬림 헤더 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-recipes', name === 'recipes' || name === 'detail');
@@ -3597,6 +3601,8 @@ const QNA_DATA = {
     tone: 'butter', tag: '엄마 마음',
     art: qnaArt('moment'),
     title: '아기를 낳았는데, 아직 엄마 같지 않아요',
+    deck: '사랑이 바로 느껴지지 않아도 괜찮아요. 당신은 이미 엄마예요.',
+    quote: '아기와 마음이 가까워지는 속도는 엄마마다 달라요.',
     lead: '낳자마자 벅찬 사랑이 밀려올 줄 알았는데, 막상 아기를 안고 있으면 낯설고 실감이 안 날 수 있어요. 그런 마음이 들면 미안해지고 나만 이상한가 싶어지죠. 이상한 게 아니에요. 지금은 내 몸 하나 추스르기도 벅찬 시간이고요. 아기와 마음이 가까워지는 속도는 엄마마다 달라요.',
     points: [
       { h: '바로 느끼지 못하는 엄마도 많아요', b: '임신 중부터 정이 드는 엄마도 있고, 낳고 나서 한참 지나 천천히 마음이 열리는 엄마도 있어요. 정해진 날짜는 없어요. 남들과 비교해서 늦었다고 생각하지 않아도 돼요.' },
@@ -3615,6 +3621,8 @@ const QNA_DATA = {
     tone: 'sky', tag: '엄마 마음',
     art: qnaArt('daycare'),
     title: '어린이집 입소, 뭘 준비해야 할까요?',
+    deck: '다 사 두지 않아도 괜찮아요. 오리엔테이션에서 듣고 사도 늦지 않아요.',
+    quote: '기본만 알아 두고, 구매는 오리엔테이션 뒤에 해도 충분해요.',
     lead: '입소 날짜가 다가오면 챙길 게 끝도 없어 보이죠. 그런데 어린이집마다 쓰는 물건과 선호하는 제품이 달라서, 미리 다 사면 오히려 다시 사게 될 수 있어요. 기본만 알아 두고, 구매는 오리엔테이션 뒤에 해도 충분해요.',
     points: [
       { h: '예방접종 내역은 원에서 확인해요', b: '예방접종 내역은 보호자가 증명서를 떼어 내는 게 아니라, 어린이집 원장님이 처음 보육을 시작한 날부터 30일 안에 예방접종통합관리시스템으로 확인해요. 원에서 증명서를 달라고 하면 그때 내면 돼요. 영유아건강검진 결과통보서는 받았다면 함께 내고, 검진 시기가 아직 안 왔으면 먼저 다니고 나중에 내도 돼요.' },
@@ -3627,6 +3635,8 @@ const QNA_DATA = {
     tone: 'peach', tag: '엄마 마음',
     art: qnaArt('skip'),
     title: '이유식, 며칠 빼먹었는데 어떻게 하죠?',
+    deck: '며칠 쉬어도 괜찮아요. 먹던 단계부터 다시 가볍게 시작하면 돼요.',
+    quote: '잠시 쉬었다고 아기가 배운 것까지 사라지는 건 아니에요.',
     lead: '이유식을 며칠 빼먹으면 처음부터 다시 해야 할 것 같아 불안하죠. 괜찮아요. 잠시 쉬었다고 아기가 배운 것까지 사라지는 건 아니에요.',
     points: [
       { h: '처음부터 다시 하지 않아도 돼요', b: '돌아온 뒤에는 먹던 단계부터 다시 가볍게 시작해 보세요. 아기가 낯설어하면 양을 조금 줄여도 괜찮아요.' },
@@ -3639,6 +3649,8 @@ const QNA_DATA = {
     tone: 'sage', tag: '안 먹어요',
     art: qnaArt('formula'),
     title: '분유는 잘 먹는데 이유식은 잘 안 먹어요',
+    deck: '분유를 잘 먹는 아기도 이유식은 낯설 수 있어요. 엄마 잘못이 아니에요.',
+    quote: '잘못하는 게 아니에요. 아기에게 이유식은 아직 새로운 경험이에요.',
     lead: '분유는 잘 먹길래 이유식도 수월할 줄 알았는데, 입을 닫으면 내가 뭘 잘못하나 싶죠. 잘못하는 게 아니에요. 아기에게 이유식은 아직 새로운 경험이에요.',
     points: [
       { h: '분유와 이유식은 달라요', b: '맛도, 입안에서 느끼는 감각도, 삼키는 방법도 달라요. 익숙해지는 데 시간이 필요한 아기도 있어요.' },
@@ -3651,6 +3663,8 @@ const QNA_DATA = {
     tone: 'butter', tag: '엄마 마음',
     art: qnaArt('effort'),
     title: '열심히 만드는데 아기가 너무 안 먹어요',
+    deck: '속상한 게 당연해요. 오늘은 한 숟가락으로 마무리해도 괜찮아요.',
+    quote: '속상한 게 당연해요. 음식보다 엄마 마음이 먼저 무너지는 날도 있잖아요.',
     lead: '시간 들여 만들었는데 입을 닫으면 울고 싶은 날이 있죠. 속상한 게 당연해요. 음식보다 엄마 마음이 먼저 무너지는 날도 있잖아요.',
     points: [
       { h: '엄마가 잘못 만든 게 아니에요', b: '잘 안 먹는 날이 있다고 해서 엄마의 정성이 부족한 건 아니에요. 아기 컨디션과 익숙함이 함께 작용해요.' },
@@ -3663,6 +3677,8 @@ const QNA_DATA = {
     tone: 'sky', tag: '안 먹어요',
     art: qnaArt('sweet'),
     title: '좋아하는 것만 먹고 금방 질려해요',
+    deck: '단맛이나 익숙한 음식만 찾아도 괜찮아요. 엄마 잘못한 건 아니에요.',
+    quote: '잘못한 게 아니에요. 아기에게는 달고 익숙한 맛이 더 쉽게 느껴질 수 있어요.',
     lead: '고구마·단호박 같은 단 것만 먹거나, 한 그릇만 먹고 금방 질려하면 내가 입맛을 잘못 들였나 싶죠. 잘못한 게 아니에요. 아기에게는 달고 익숙한 맛이 더 쉽게 느껴질 수 있어요.',
     points: [
       { h: '지금은 익숙해지는 중이에요', b: '분유 말고 다른 음식을 입으로 먹는 경험 자체에 익숙해지는 게 중요해요. 좋아하는 맛도 그 시작이 될 수 있어요.' },
@@ -3675,6 +3691,8 @@ const QNA_DATA = {
     tone: 'peach', tag: '안 먹어요',
     art: qnaArt('refuse'),
     title: '안 먹어도 괜찮은 날이 있어요',
+    deck: '하루보다 일주일로 봐 주세요. 잘 먹은 날 한 번이면 충분해요.',
+    quote: '아이의 밥그릇은 하루가 아니라 일주일 단위로 봐도 충분해요.',
     lead: '어제까지 잘 먹던 아이가 갑자기 고개를 돌리면 마음이 철렁 내려앉죠. 괜찮아요. 아이의 밥그릇은 하루가 아니라 일주일 단위로 봐도 충분해요.',
     points: [
       { h: '하루보다 일주일로 봐 주세요', b: '어떤 날은 한 숟갈, 어떤 날은 두 그릇이에요. 일주일을 쭉 펼쳐 놓고 보면 생각보다 고르게 먹고 있는 경우가 많아요.' },
@@ -3687,6 +3705,8 @@ const QNA_DATA = {
     tone: 'sage', tag: '안 먹어요',
     art: qnaArt('raft'),
     title: '맨밥·김만 먹는다면, 밥은 먹고 있잖아요',
+    deck: '좋아하는 것 곁에 새 반찬을 한 숟가락만 살짝요.',
+    quote: '잘 먹는 것 하나가 있다는 건 식탁에서 아이가 편안함을 느끼고 있다는 뜻이에요.',
     lead: '맨밥과 김만 보이면 “또 이거야?” 싶겠지만, 아이는 지금 밥을 먹고 있어요. 잘 먹는 것 하나가 있다는 건 식탁에서 아이가 편안함을 느끼고 있다는 뜻이에요.',
     points: [
       { h: '좋아하는 것 곁에 새 반찬 한 숟가락', b: '밥그릇 옆에 아주 작게 놓아 주세요. 먹지 않아도 바로 치우지 말고, 같은 자리에 두세 번 다시 내보내 보세요.' },
@@ -3700,6 +3720,8 @@ const QNA_DATA = {
     tone: 'butter', tag: '엄마 마음',
     art: qnaArt('spoon'),
     title: '시판이든 집밥이든, 엄마 밥이에요',
+    deck: '먹이면 된 거예요. 죄책감은 조금 내려놓아도 괜찮아요.',
+    quote: '무엇이든 아이 입에 들어가고 배가 부르면 잘 먹인 거예요.',
     lead: '오늘 시판 이유식을 내렸다면, 그 한 끼도 엄마가 아이에게 차려 준 밥이에요. 무엇이든 아이 입에 들어가고 배가 부르면 잘 먹인 거예요.',
     points: [
       { h: '완벽한 한 끼보다 먹인 한 끼', b: '집밥이냐 시판이냐보다, 아이가 오늘 한 끼를 챙겨 먹었는지가 더 중요해요.' },
@@ -3712,6 +3734,8 @@ const QNA_DATA = {
     tone: 'sky', tag: '안 먹어요',
     art: qnaArt('play'),
     title: '자꾸 먹뱉하고 손으로 장난만 쳐요',
+    deck: '먹는 것보다 만지는 게 더 재미있는 시기일 수 있어요. 오늘은 조금 놓아줘도 괜찮아요.',
+    quote: '아기가 엄마를 힘들게 하려는 건 아니에요.',
     lead: '정성껏 차려준 음식을 뱉고, 손으로 문지르고, 바닥에 던지기만 하면 엄마 마음이 쿵 내려앉죠. 아기가 엄마를 힘들게 하려는 건 아니에요. 작은 손으로 음식을 만지며, 세상을 하나씩 알아가는 중일 수도 있어요.',
     points: [
       { h: '음식으로 촉감놀이를 하는 중이에요', b: '만져 보고, 눌러 보고, 입에 넣었다가 뱉어 보는 것도 아기에게는 배움의 시간이에요. 먹는 법을 배우는 길에는 이렇게 어지러운 날도 함께 지나가요.' },
@@ -3813,6 +3837,191 @@ function initQnaEssays() {
     if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   syncQnaNewBadges();
+}
+
+
+/* ---------- v214: D안 편지형 속지 뷰 (냠콩 매거진 — 승인 시안 02_mag_D_with_icons.png) ---------- */
+const QNA_ISSUE_KEYS = ['moment', 'daycare', 'skip', 'formula', 'effort', 'sweet', 'refuse', 'raft'];
+const QNA_ARCHIVE_KEYS = ['spoon', 'play'];
+const QNA_LETTER_NUM = { moment: '01', daycare: '02', skip: '03', formula: '04', effort: '05', sweet: '06', refuse: '07', raft: '08' };
+/* 표지 목차와 같은 단일 톤(#93533A) 라인 아이콘 — 21px(내비 18px · 다른 고민 17px) */
+const QNA_LETTER_ICONS = {
+  moment: '<path d="M12 20v-5.6"/><path class="f" d="M12 14.6c-2.9-.2-4.8-1.9-5.1-4.7 3 .3 4.8 1.9 5.1 4.7Z"/><path class="f" d="M12 16.4c2.9-.2 4.8-1.9 5.1-4.7-3 .3-4.8 1.9-5.1 4.7Z"/><path d="M8.5 20h7"/>',
+  daycare: '<path class="f" d="M6.8 10.6c0-2.9 2.3-5.2 5.2-5.2s5.2 2.3 5.2 5.2v7a2.1 2.1 0 0 1-2.1 2.1H8.9a2.1 2.1 0 0 1-2.1-2.1Z"/><path d="M9.6 5.7C9.6 4.1 10.6 3.2 12 3.2s2.4.9 2.4 2.5"/><path d="M6.9 11.7c1.6.9 3.3 1.3 5.1 1.3s3.5-.4 5.1-1.3"/><path class="f2" d="M9.8 14.9h4.4v2.6c0 .6-.4 1-1 1h-2.4c-.6 0-1-.4-1-1Z"/>',
+  skip: '<rect class="f" x="5.2" y="6.9" width="13.6" height="12.3" rx="2"/><path d="M9 4.8v3.1M15 4.8v3.1"/><path d="M5.2 10.7h13.6"/><circle cx="12" cy="14.9" r=".9" fill="currentColor" stroke="none"/>',
+  formula: '<path class="f" d="M5.8 11.4h5.6v6.4a1.8 1.8 0 0 1-1.8 1.8H7.6a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M7 11.4v-1.5h3.2v1.5"/><path d="M7 9.9c0-1.7.6-2.6 1.6-3.4 1 .8 1.6 1.7 1.6 3.4"/><path d="M7.5 14h2.2M7.5 16h2.2"/><ellipse class="f" cx="17.2" cy="8.2" rx="2.3" ry="2.9" transform="rotate(18 17.2 8.2)"/><path d="M16.2 11.1 14.9 18.9"/>',
+  effort: '<path class="f" d="M4.7 12.3h14.6c0 3.5-3 6.1-7.3 6.1s-7.3-2.6-7.3-6.1Z"/><path d="M9.5 18.4l-.4 1.5h5.8l-.4-1.5"/><path d="M8.6 12.3c0-1.9 1.5-3.3 3.4-3.3s3.4 1.4 3.4 3.3"/><path class="f2" d="M15.8 5.2l3.4 1.3-.9 2.3-3.4-1.3Z"/>',
+  sweet: '<path class="f" d="M12 4.4l2.2 4.6 5 .7-3.6 3.5.85 5L12 15.8l-4.45 2.4.85-5L4.8 9.7l5-.7Z"/>',
+  refuse: '<path class="f" d="M5.6 18.4c-.4-6 3.5-10.6 11.7-11.3.5 6.8-3.7 11.1-11.7 11.3Z"/><path d="M5.6 18.4c2.5-3.5 5.3-5.9 8.7-7.7"/>',
+  raft: '<path class="f" d="M12 5c.8 0 1.5.4 2.1 1.4l4.3 7.3c1.1 1.9.1 4-2 4H7.6c-2.1 0-3.1-2.1-2-4l4.3-7.3C10.5 5.4 11.2 5 12 5Z"/><path class="f2" d="M9.9 12.8h4.2v3.6c0 .5-.4.9-.9.9h-2.4c-.5 0-.9-.4-.9-.9Z"/>',
+  spoon: '<ellipse class="f" cx="12" cy="8" rx="3.4" ry="4.6"/><path d="M12 12.6v8"/>',
+  play: '<path class="f" d="M8.2 13.4V8.7a1.3 1.3 0 0 1 2.6 0v3M10.8 11.6V7.1a1.3 1.3 0 0 1 2.6 0v4.3M13.4 11.6V8.1a1.3 1.3 0 0 1 2.6 0v6.1c0 2.4-1.7 4.2-4 4.2h-.9c-1.5 0-2.7-.8-3.4-2.1l-1.6-3.3a1.4 1.4 0 0 1 2.4-1.3l1.3 1.8"/>',
+  teacup: '<path class="f" d="M5.4 10.7h11.2v3a4.5 4.5 0 0 1-4.5 4.5h-2.2a4.5 4.5 0 0 1-4.5-4.5Z"/><path d="M16.6 11.4h1.3a2.1 2.1 0 0 1 0 4.2h-1.5"/><path d="M8.8 7.9c-.6-.9.6-1.5 0-2.6M12.2 7.9c-.6-.9.6-1.5 0-2.6"/><path d="M5 19.2h11.8"/>',
+};
+const QNA_LETTER_ORN = '<svg viewBox="0 0 64 16" aria-hidden="true" focusable="false"><path class="f" d="M22 8.4c-3.2-.4-5.2-2-6.4-4.6 3 .1 5.2 1.7 6.4 4.6Z"/><path class="f" d="M42 8.4c3.2-.4 5.2-2 6.4-4.6-3 .1-5.2 1.7-6.4 4.6Z"/><path class="f" d="M32 2.3c.55 3.2 1.9 4.6 5.1 5.1-3.2.55-4.55 1.9-5.1 5.1-.55-3.2-1.9-4.55-5.1-5.1 3.2-.5 4.55-1.9 5.1-5.1Z"/><circle cx="24.2" cy="11.6" r=".8" fill="currentColor" stroke="none"/><circle cx="39.8" cy="11.6" r=".8" fill="currentColor" stroke="none"/></svg>';
+const qnaLetterState = { key: null, scope: null, returnFocus: null, scrollY: 0 };
+
+function qnaLetterIcon(key) {
+  const inner = QNA_LETTER_ICONS[key];
+  if (!inner) return '';
+  return '<svg class="v21a-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + '</svg>';
+}
+function qnaLetterOpen() { return !!qnaLetterState.key; }
+function qnaFirstSentence(text) {
+  const m = String(text || '').trim().match(/^[\s\S]*?[.!?](?=\s|$)/);
+  return m ? m[0].trim() : String(text || '').trim();
+}
+/* 리드에서 인용구 문장을 떼어 리드 본문과 인용구로 나눠요. 인용구가 없으면 첫 문장을 인용구로(폴백). */
+function qnaLetterLead(data) {
+  const lead = String(data.lead || '').trim();
+  const quote = String(data.quote || '').trim() || qnaFirstSentence(lead);
+  let body = lead;
+  if (quote) {
+    const at = lead.indexOf(quote);
+    if (at !== -1) body = (lead.slice(0, at) + ' ' + lead.slice(at + quote.length)).replace(/\s+/g, ' ').trim();
+  }
+  if (body.length < 12) body = lead;
+  return { body: body, quote: quote };
+}
+function qnaLetterHTML(key, scope) {
+  const data = QNA_DATA[key];
+  if (!data) return '';
+  const archive = scope === 'archive';
+  const keys = archive ? QNA_ARCHIVE_KEYS : QNA_ISSUE_KEYS;
+  const idx = keys.indexOf(key);
+  const total = keys.length;
+  const prevKey = keys[(idx - 1 + total) % total];
+  const nextKey = keys[(idx + 1) % total];
+  const num = archive ? '' : QNA_LETTER_NUM[key];
+  const isNew = !!(QNA_NEW_PUBLISHED[key] && qnaNewActive(key));
+  const lead = qnaLetterLead(data);
+  const cap = lead.body.charAt(0);
+  const rest = lead.body.slice(1);
+  const parts = [];
+  parts.push('<div class="v21l">');
+  parts.push('<div class="v21l-backrow"><button type="button" class="v21l-back" id="qna-letter-back"><span class="arr" aria-hidden="true">←</span> <span class="u">' + (archive ? '보관함으로' : '이번 호 목차로') + '</span></button></div>');
+  parts.push('<article class="v21l-letter" aria-labelledby="qna-letter-title">');
+  parts.push('<div class="v21l-top"><span class="v21l-no">'
+    + (num ? '<span class="v21l-n" aria-hidden="true">' + num + '</span>' : '')
+    + '<span class="v21l-tag">' + escHtml(archive ? '지난 고민 · ' + data.tag : data.tag) + (isNew ? '<span class="v21l-new">NEW</span>' : '') + '</span></span>'
+    + '<span class="v21a-range" aria-hidden="true">' + (num ? num + ' / ' + String(total).padStart(2, '0') : '보관함') + '</span></div>');
+  parts.push('<h3 class="v21l-tt" id="qna-letter-title" tabindex="-1">' + escHtml(data.title) + '</h3>');
+  if (data.deck) parts.push('<p class="v21l-deck">' + escHtml(data.deck) + '</p>');
+  parts.push('<div class="v21l-body">');
+  parts.push('<p class="v21l-p"><span class="v21l-cap" aria-hidden="true">' + escHtml(cap) + '</span>' + escHtml(rest) + '</p>');
+  parts.push('<div class="v21l-orn" aria-hidden="true"><i></i>' + QNA_LETTER_ORN + '<i></i></div>');
+  parts.push('<blockquote class="v21l-quote">' + escHtml(lead.quote) + '</blockquote>');
+  (data.points || []).forEach(function (pt) {
+    parts.push('<p class="v21l-p"><b>' + escHtml(pt.h) + '</b> ' + escHtml(pt.b) + '</p>');
+  });
+  if (data.tip) {
+    parts.push('<div class="v21l-pswrap"><p class="v21l-ps"><span class="v21l-ps__k">P.S.</span><span class="v21l-ps__t">' + escHtml(data.tip) + '</span></p>'
+      + '<figure class="v21l-ps__spot"><img src="assets/spot_teacup_leaf.webp" alt="따뜻한 찻잔과 잎사귀, 작은 별이 그려진 수채화" width="328" height="420" decoding="async"></figure></div>');
+  }
+  if (data.help) {
+    parts.push('<div class="v21l-help"><p class="v21l-help__k">' + qnaLetterIcon('teacup') + escHtml(data.help.title) + '</p><p class="v21l-help__t">' + escHtml(data.help.text) + '</p></div>');
+  }
+  if (data.note) parts.push('<p class="v21l-note">' + escHtml(data.note) + '</p>');
+  parts.push('<p class="v21l-sign">— 냠콩 매거진</p>');
+  parts.push('</article>');
+  const prev = QNA_DATA[prevKey], next = QNA_DATA[nextKey];
+  const prevLabel = (archive ? '' : QNA_LETTER_NUM[prevKey] + ' ') + prev.title;
+  const nextLabel = (archive ? '' : QNA_LETTER_NUM[nextKey] + ' ') + next.title;
+  parts.push('<nav class="v21l-nav" aria-label="이전·다음 편지">');
+  parts.push('<button type="button" class="v21l-nav__b" data-qna-letter-step="-1" data-qna-letter-target="' + prevKey + '"><span class="v21l-nav__txt"><span class="v21l-nav__k"><span class="arr" aria-hidden="true">←</span> 이전 편지</span><span class="v21l-nav__t">' + escHtml(prevLabel) + '</span></span><span class="v21l-nav__ic" aria-hidden="true">' + qnaLetterIcon(prevKey) + '</span></button>');
+  parts.push('<button type="button" class="v21l-nav__b v21l-nav__b--next" data-qna-letter-step="1" data-qna-letter-target="' + nextKey + '"><span class="v21l-nav__ic" aria-hidden="true">' + qnaLetterIcon(nextKey) + '</span><span class="v21l-nav__txt"><span class="v21l-nav__k">다음 편지 <span class="arr" aria-hidden="true">→</span></span><span class="v21l-nav__t">' + escHtml(nextLabel) + '</span></span></button>');
+  parts.push('</nav>');
+  const others = keys.filter(function (k) { return k !== key; });
+  parts.push('<section class="v21l-more" aria-label="' + (archive ? '보관함 다른 고민' : '다른 고민') + ' ' + others.length + '편 보기">');
+  parts.push('<div class="v21l-more__head"><h3 class="v21l-more__tt">' + (archive ? '보관함 다른 고민 ' : '다른 고민 ') + others.length + '편 보기</h3><span class="v21a-en">MORE LETTERS</span></div>');
+  parts.push('<ol class="v21l-list">');
+  others.forEach(function (k) {
+    const d = QNA_DATA[k];
+    const n = archive ? '' : QNA_LETTER_NUM[k];
+    parts.push('<li><button type="button" class="v21l-item" data-qna-letter="' + k + '">'
+      + '<span class="v21l-item__no" aria-hidden="true">' + n + '</span>'
+      + '<span class="v21l-item__tt">' + escHtml(d.title) + '</span>'
+      + '<span class="v21l-item__ic" aria-hidden="true">' + qnaLetterIcon(k) + '</span></button></li>');
+  });
+  parts.push('</ol></section>');
+  parts.push('</div>');
+  return parts.join('');
+}
+function qnaLetterForceClose() {
+  const el = document.getElementById('qna-letter');
+  if (el) { el.hidden = true; el.classList.remove('is-enter'); el.innerHTML = ''; }
+  qnaLetterState.key = null;
+  qnaLetterState.scope = null;
+  qnaLetterState.returnFocus = null;
+  qnaLetterState.scrollY = 0;
+}
+/* 표지·속지 공용 꼬리(#qna-tail)와 패널 표시를 현재 서브탭(OBS.getSub)에 맞춰요. */
+function qnaSyncSubPanels() {
+  const sub = (window.OBS && typeof window.OBS.getSub === 'function') ? window.OBS.getSub() : 'all';
+  const all = document.getElementById('qna-all');
+  const note = document.getElementById('qna-note');
+  const tail = document.getElementById('qna-tail');
+  if (all) all.hidden = sub !== 'all';
+  if (note) note.hidden = sub !== 'note';
+  if (tail) tail.hidden = sub !== 'all';
+}
+function openQnaLetter(key, opts) {
+  opts = opts || {};
+  const scope = opts.scope === 'archive' ? 'archive' : 'issue';
+  const keys = scope === 'archive' ? QNA_ARCHIVE_KEYS : QNA_ISSUE_KEYS;
+  if (keys.indexOf(key) === -1 || !QNA_DATA[key]) return;
+  const letterEl = document.getElementById('qna-letter');
+  const allEl = document.getElementById('qna-all');
+  const noteEl = document.getElementById('qna-note');
+  const tailEl = document.getElementById('qna-tail');
+  if (!letterEl) return;
+  const opening = !qnaLetterOpen();
+  /* 돌아왔을 때 보던 자리로: setSub이 스크롤을 맨 위로 올리기 전에 지금 위치를 먼저 기억해요 */
+  const savedY = scope === 'issue' ? (window.scrollY || window.pageYOffset || 0) : 0;
+  if (opening) {
+    if (state.screen !== 'qna') showScreen('qna');
+    if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('all', { keepLetter: true });
+    qnaLetterState.returnFocus = opts.trigger || document.activeElement || null;
+    qnaLetterState.scrollY = savedY;
+  }
+  qnaLetterState.scope = scope;
+  qnaLetterState.key = key;
+  if (allEl) allEl.hidden = true;
+  if (noteEl) noteEl.hidden = true;
+  if (tailEl) tailEl.hidden = false;
+  letterEl.hidden = false;
+  letterEl.innerHTML = qnaLetterHTML(key, scope);
+  letterEl.classList.remove('is-enter');
+  try { void letterEl.offsetWidth; } catch (err) {}
+  letterEl.classList.add('is-enter');
+  try { window.scrollTo(0, 0); } catch (err) {}
+  /* 이 기기에서 처음 열면 NEW 배지 해제 (지금 읽는 편지의 NEW는 렌더에 이미 반영) */
+  if (QNA_NEW_PUBLISHED[key]) markQnaNewRead(key);
+  const focusEl = document.getElementById(opening ? 'qna-letter-back' : 'qna-letter-title');
+  if (focusEl && typeof focusEl.focus === 'function') {
+    try { focusEl.focus({ preventScroll: true }); } catch (err) { focusEl.focus(); }
+  }
+}
+function closeQnaLetter(opts) {
+  opts = opts || {};
+  const scope = qnaLetterState.scope;
+  const back = qnaLetterState.returnFocus;
+  const y = qnaLetterState.scrollY;
+  if (!qnaLetterOpen()) return;
+  qnaLetterForceClose();
+  if (scope === 'archive') {
+    qnaSyncSubPanels();
+    showScreen('archive');
+    if (opts.restoreFocus !== false && back && document.contains(back) && typeof back.focus === 'function') {
+      try { back.focus({ preventScroll: true }); } catch (err) { back.focus(); }
+    }
+    return;
+  }
+  qnaSyncSubPanels();
+  try { window.scrollTo(0, y || 0); } catch (err) {}
+  if (opts.restoreFocus !== false && back && document.contains(back) && typeof back.focus === 'function') {
+    try { back.focus({ preventScroll: true }); } catch (err) { back.focus(); }
+  }
 }
 
 const qnaState = { key: null, returnFocus: null };
@@ -4534,23 +4743,21 @@ function bind() {
       const d = document.getElementById('nx-drawer');
       if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
     });
-    const essayList = document.getElementById('qna-essay-list');
-    if (essayList) essayList.addEventListener('click', e => {
-      const fold = e.target.closest('[data-qna-fold]');
-      if (fold) {
-        /* v209: 인라인 「접기 ↑」를 누르면 포커스가 BODY로 튀지 않고 그 글 머리 버튼으로 돌아와요 (피에트로 nc-0dc0b4c4) */
-        const item = fold.closest('.v21q-essay');
-        closeQnaEssayItem(item);
-        const headEl = item && item.querySelector('.v21q-ehead');
-        if (headEl) { try { headEl.focus({ preventScroll: true }); } catch (err) { headEl.focus(); } }
-        return;
-      }
-      const more = e.target.closest('[data-qna-open]');
-      if (more) { openQna(more.dataset.qnaOpen); return; }
-      const head = e.target.closest('[data-qna-essay-head]');
-      if (head) toggleQnaEssay(head.dataset.qnaEssayHead);
+    /* v214: A안 표지·목차 → D안 편지형 속지 뷰 (목차 행 · 「속지에서 이어 읽기」 클릭으로 열기) */
+    const qnaAllEl = document.getElementById('qna-all');
+    if (qnaAllEl) qnaAllEl.addEventListener('click', e => {
+      const open = e.target.closest('[data-qna-letter]');
+      if (open) openQnaLetter(open.dataset.qnaLetter, { scope: 'issue', trigger: open });
     });
-    initQnaEssays();
+    /* 속지 안: 「← 이번 호 목차로」 · 이전/다음 편지 · 다른 고민 목록(즉시 전환) */
+    const qnaLetterEl = document.getElementById('qna-letter');
+    if (qnaLetterEl) qnaLetterEl.addEventListener('click', e => {
+      if (e.target.closest('#qna-letter-back')) { closeQnaLetter(); return; }
+      const step = e.target.closest('[data-qna-letter-step]');
+      if (step) { openQnaLetter(step.dataset.qnaLetterTarget, { scope: qnaLetterState.scope || 'issue' }); return; }
+      const item = e.target.closest('.v21l-item[data-qna-letter]');
+      if (item) openQnaLetter(item.dataset.qnaLetter, { scope: qnaLetterState.scope || 'issue' });
+    });
   }
   /* v205: V2.1 보관기간 헤더·서브탭·검색·분류 탭·행 펼침 동선 (← 홈 · 검색 · 메뉴 · 냉장고/레시피/보관기간 · 검색/분류 필터 · 시금치 기본 펼침) */
   const storageV21 = document.getElementById('storage-v21');
@@ -4715,11 +4922,11 @@ function bind() {
   if (guideModal) {
     guideModal.addEventListener('click', e => { if (e.target.id === 'guide-modal') closeGuides(); });
   }
-  /* 궁금해요: 카드 → 상세 시트 · 닫기(X · 닫기 버튼 · 배경) — v193: 보관함의 카드도 같은 상세 시트를 열어요 */
+  /* v214: 엄마 마음 보관함의 지난 고민 2편 → 같은 D안 편지형 속지 뷰(보관함 범위: ← 보관함으로 · 다른 고민 1편)로 읽어요 */
   document.querySelectorAll('.q3-feed').forEach(feed => {
     feed.addEventListener('click', e => {
       const card = e.target.closest('[data-qna-open]');
-      if (card) openQna(card.dataset.qnaOpen);
+      if (card) openQnaLetter(card.dataset.qnaOpen, { scope: 'archive', trigger: card });
     });
   });
   /* v193: 엄마 마음 보관함 입구 · 돌아가기 · NEW 배지 초기 동기화 */
@@ -8627,11 +8834,16 @@ function logSiteVisit() {
   }
 
   /* ── 「궁금해요」 서브탭: 전체 글 | 우리 아이 관찰 노트 ─────────── */
-  function setQnaSub(sub) {
+  function setQnaSub(sub, opts) {
+    /* v214: 서브탭을 옮기면 편지형 속지를 닫아요 (keepLetter: 표지에서 속지를 열 때만) */
+    var keepLetter = !!(opts && opts.keepLetter);
+    if (!keepLetter && typeof qnaLetterForceClose === 'function') qnaLetterForceClose();
     qnaSub = sub === 'note' ? 'note' : 'all';
     var all = document.getElementById('qna-all');
     var note = document.getElementById('qna-note');
+    var tail = document.getElementById('qna-tail');
     if (all) all.hidden = qnaSub !== 'all';
+    if (tail) tail.hidden = qnaSub !== 'all';
     if (note) note.hidden = qnaSub !== 'note';
     document.querySelectorAll('[data-qna-sub]').forEach(function (b) {
       var on = b.dataset.qnaSub === qnaSub;
@@ -8671,6 +8883,7 @@ function logSiteVisit() {
       bindQnaSub();
     },
     setSub: setQnaSub,
+    getSub: function () { return qnaSub; },
     /* 로그인·로그아웃으로 state.user가 바뀌면 게이트/전체 노트를 바로 다시 그려요. */
     refresh: function () { renderBand(); },
     state: function () { return JSON.parse(JSON.stringify({ band: obsState.band, picks: obsState.picks })); }
