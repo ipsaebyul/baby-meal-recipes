@@ -6614,66 +6614,23 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
   #screen-mypage .v21m-foot { padding-left: 14px; padding-right: 14px; }
 }
 
-/* ══════════ v214: 궁금해요 「엄마, 괜찮아요」 냠콩 매거진 — A안 표지·목차 + D안 편지형 속지 ══════════
-   · 승인 시안: downloads/nyamkong-qna-magazine-icons/01_mag_A_with_icons.png · 02_mag_D_with_icons.png
-   · 모든 규칙을 #screen-qna 아래로 좁혀 다른 화면(홈·레시피·냉장고·보관기간·게임·마이·보관함·의견함)은 건드리지 않습니다.
+/* ══════════ v214~v217: 궁금해요 「엄마, 괜찮아요」 냠콩 매거진 — 깊이 1겹 직행 한 페이지 잡지 + 보관함 편지형 속지 ══════════
+   · v217 승인 시안: downloads/nyamkong-qna-final-flat-colorline-mockup/01_final_top_390.png · 02_final_full_390.png
+   · 전체 글: 서브탭 바로 아래 편 번호 칩(01~08) → 01~08편 「한 페이지 잡지」(.qm-*) 직행 (목차 화면 0 · 12장 엽서 스텝퍼 0)
+     01편(moment)만 컬러 라인 2×2 4컷(16:9) + 2안 편지 톤 4줄 캡션 · 02~08편은 같은 평면 매거진(4컷 블록 없음)
+   · 엄마 마음 보관함(지난 고민 2편)은 v214 D안 편지형 속지(.v21l) 그대로 · 풋터 위 조용한 링크로 보관함·1:1 의견함 동선 유지
    · 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
    · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 순검정·그림자·그라데이션·radius 4px 초과 0 · 글자 최소 11.5px · 대비 6.5:1 이상 */
 #screen-qna [hidden] { display: none !important; }
 
-/* ────────── 공용 타이포 (표지·속지) ────────── */
+/* ────────── 공용 타이포 (편 본문 · 편지 속지 공용) ────────── */
 #screen-qna .v21a-eyebrow { margin: 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .14em; color: var(--v21-accent-ink); white-space: nowrap; }
 #screen-qna .v21a-range { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 15px; line-height: 1.2; color: var(--v21-accent-ink); letter-spacing: .03em; white-space: nowrap; }
 #screen-qna .v21a-en { font-family: "Jost", sans-serif; font-size: 11.5px; line-height: 1.4; letter-spacing: .22em; color: var(--v21-muted); white-space: nowrap; }
-#screen-qna .v21a-link { display: inline-block; padding: 0 0 2px; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .55); border-radius: 0; background: none; font-family: inherit; font-size: 12.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; text-align: left; }
-#screen-qna .v21a-link .arr { font-family: "Jost", sans-serif; margin-left: 2px; }
 #screen-qna .v21a-new { font-family: "Jost", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .16em; margin-left: 6px; color: var(--v21-accent-ink); }
-#screen-qna .v21a-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--v21-line); }
-#screen-qna .v21a-sechead h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.3; letter-spacing: -.02em; color: var(--v21-ink); }
-#screen-qna .v21a-sechead h3 small { margin-left: 4px; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: -.01em; color: var(--v21-muted); }
 #screen-qna .v21a-ic { display: block; width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.32; stroke-linecap: round; stroke-linejoin: round; }
 #screen-qna .v21a-ic .f { fill: #F2EAE0; }
 #screen-qna .v21a-ic .f2 { fill: currentColor; fill-opacity: .14; }
-
-/* ────────── A안 표지: 창가 그림 전면 16:9 (프레임·마스킹 테이프 없음 · 크롭 0) ────────── */
-#screen-qna .v21a-cover { margin: 0; }
-#screen-qna .v21a-cover__img { display: block; width: 100%; height: auto; }
-
-/* ────────── A안 매스트헤드 (종이 위에 바로 · 박스 없음) ────────── */
-#screen-qna .v21a-mast { margin: 0 20px; padding-top: 14px; }
-#screen-qna .v21a-mast__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-#screen-qna .v21a-vol { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.2; letter-spacing: .02em; color: var(--v21-accent-ink); white-space: nowrap; }
-#screen-qna .v21a-title { margin: 3px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 46px; line-height: 1.08; letter-spacing: -.04em; color: var(--v21-ink); white-space: nowrap; }
-#screen-qna .v21a-title .dot { color: var(--v21-accent-ink); }
-#screen-qna .v21a-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.6; letter-spacing: -.01em; color: var(--v21-ink-soft); }
-#screen-qna .v21a-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--v21-line); }
-
-/* ────────── A안 목차 (Cormorant 이탤릭 번호 · 명조 제목 · 카테고리 · 단일 톤 아이콘) ────────── */
-#screen-qna .v21a-toc { margin: 18px 20px 0; }
-#screen-qna .v21a-list { list-style: none; margin: 0; padding: 0; }
-#screen-qna .v21a-list > li { margin: 0; padding: 0; }
-#screen-qna .v21a-row { display: grid; grid-template-columns: 31px 1fr 22px; column-gap: 6px; align-items: center; width: 100%; padding: 8px 0 7px; background: none; border: 0; border-bottom: 1px solid var(--v21-line); border-radius: 0; text-align: left; color: inherit; }
-#screen-qna .v21a-row__no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 23px; line-height: 1.05; color: var(--v21-accent-ink); letter-spacing: 0; }
-#screen-qna .v21a-row__txt { display: block; min-width: 0; }
-#screen-qna .v21a-row__tt { display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.36; letter-spacing: -.02em; color: var(--v21-ink); }
-#screen-qna .v21a-row__meta { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.5; letter-spacing: .03em; color: var(--v21-accent-ink); }
-#screen-qna .v21a-row__ic { display: inline-flex; align-items: center; justify-content: center; color: var(--v21-accent); justify-self: end; }
-
-/* ────────── A안 속지 미리보기 (#FCF8F0 띠) ────────── */
-#screen-qna .v21a-prev { margin: 18px 0 0; padding: 14px 20px 16px; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; }
-#screen-qna .v21a-prev__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-#screen-qna .v21a-prev__body { display: grid; grid-template-columns: 1fr 96px; column-gap: 12px; align-items: center; }
-#screen-qna .v21a-prev__txt { min-width: 0; }
-#screen-qna .v21a-prev__tt { margin: 6px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 19px; line-height: 1.36; letter-spacing: -.025em; color: var(--v21-ink); }
-#screen-qna .v21a-prev__p { margin: 7px 0 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 14px; line-height: 1.88; letter-spacing: -.015em; color: var(--v21-ink); }
-#screen-qna .v21a-prev__link { margin-top: 10px; }
-#screen-qna .v21a-prev__spot { margin: 0; align-self: center; }
-#screen-qna .v21a-prev__spot img { width: 96px; height: auto; margin: 0 auto; }
-
-/* ────────── 109 안내 찻잔 아이콘 (20px) ────────── */
-#screen-qna .v21a-help__head { display: flex; align-items: center; gap: 6px; }
-#screen-qna .v21a-help__ic { flex: none; display: inline-flex; align-items: center; color: var(--v21-accent); }
-#screen-qna .v21a-help__ic .v21a-ic { width: 20px; height: 20px; }
 
 /* ────────── D안 편지형 속지 뷰 (#qna-letter) ────────── */
 #screen-qna .v21l { padding-top: 2px; }
@@ -6742,82 +6699,120 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna #qna-letter.is-enter > .v21l { animation: v21lIn .22s ease-out both; }
 @media (prefers-reduced-motion: reduce) { #screen-qna #qna-letter.is-enter > .v21l { animation: none; } }
 
-/* 키보드 포커스 링 */
-#screen-qna .v21a-row:focus-visible, #screen-qna .v21a-link:focus-visible, #screen-qna .v21l-back:focus-visible,
-#screen-qna .v21l-nav__b:focus-visible, #screen-qna .v21l-item:focus-visible, #screen-qna .v21q-qrow:focus-visible {
-  outline: 2px solid var(--v21-accent); outline-offset: 2px; border-radius: 3px;
-}
+/* ══════════ v217: 편 번호 칩 스트립 (서브탭 바로 아래 · 조용한 가로 1줄) ══════════ */
+#screen-qna .v21q-chips { position: relative; height: 41px; margin-top: 0; }
+#screen-qna .v21q-chips__track { display: flex; align-items: stretch; gap: 17px; height: 41px; padding: 0 26px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain; }
+#screen-qna .v21q-chips__track::-webkit-scrollbar { display: none; }
+#screen-qna .v21q-chip { position: relative; display: inline-flex; align-items: baseline; gap: 5px; flex: none; white-space: nowrap; margin: 0; padding: 10px 0 11px; background: none; border: 0; border-radius: 0; color: #57483F; font-family: inherit; font-size: 12.5px; line-height: 1.3; letter-spacing: -.01em; }
+#screen-qna .v21q-chip__no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 14.5px; line-height: 1; letter-spacing: .02em; color: #7E422C; }
+#screen-qna .v21q-chip.is-active { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: #3E332C; letter-spacing: -.015em; }
+#screen-qna .v21q-chip.is-active .v21q-chip__no { font-weight: 600; color: #7E422C; }
+#screen-qna .v21q-chip.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; border-radius: 1px; background: #93533A; }
+#screen-qna .v21q-chips__hint { position: absolute; top: 0; bottom: 0; width: 24px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; background-color: #FAF6EE; background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; border: 0; border-radius: 0; }
+#screen-qna .v21q-chips__hint svg { display: block; width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#screen-qna .v21q-chips__hint--l { left: 0; color: #7E422C; }
+#screen-qna .v21q-chips__hint--r { right: 0; color: #7E422C; }
+#screen-qna .v21q-chips__hint.is-off { color: #9D8A78; }
 
-/* v214 캐럿·선택 방지 (속지 편지 본문만 선택·복사 허용) */
-.v21a-cover, .v21a-cover *, .v21a-mast, .v21a-mast *, .v21a-toc, .v21a-toc *, .v21a-prev, .v21a-prev *,
-.v21l-backrow, .v21l-backrow *, .v21l-nav, .v21l-nav *, .v21l-more, .v21l-more * {
-  -webkit-user-select: none; user-select: none;
-}
-.v21l-letter, .v21l-letter * { -webkit-user-select: text; user-select: text; caret-color: auto; }
+/* ══════════ v217: 깊이 1겹 · 편 본문 한 페이지 잡지 (.qm-*) — 승인 시안 지오메트리 그대로 ══════════ */
+#screen-qna #qna-issue { padding: 0 24px; }
 
-/* 좁은 폰(320~359px): 여백을 줄여 한 줄에 들어오게 (홈·레시피·냉장고 V2.1과 같은 방식) */
-@media (max-width: 359px) {
-  #screen-qna .v21a-mast { margin-left: 14px; margin-right: 14px; }
-  #screen-qna .v21a-title { font-size: 39px; }
-  #screen-qna .v21a-toc { margin-left: 14px; margin-right: 14px; }
-  #screen-qna .v21a-row { grid-template-columns: 26px 1fr 22px; column-gap: 5px; }
-  #screen-qna .v21a-row__no { font-size: 20px; }
-  #screen-qna .v21a-row__tt { font-size: 15px; }
-  #screen-qna .v21a-prev { padding-left: 14px; padding-right: 14px; }
-  #screen-qna .v21a-prev__body { grid-template-columns: 1fr 80px; column-gap: 10px; }
-  #screen-qna .v21a-prev__spot img { width: 80px; }
-  #screen-qna .v21l-backrow, #screen-qna .v21l-letter, #screen-qna .v21l-nav, #screen-qna .v21l-more { margin-left: 14px; margin-right: 14px; }
-  #screen-qna .v21l-tt { font-size: 21px; }
-  #screen-qna .v21l-p { font-size: 14.5px; }
-  #screen-qna .v21l-quote { font-size: 20px; }
-}
+/* ── 표지 머리 (엄마 마음 NEW · 01 / 08 · 명조 제목 · 부제) ── */
+#screen-qna .qm-cover { padding-top: 12px; }
+#screen-qna .qm-cover__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#screen-qna .qm-cover__tag { font-size: 11.5px; line-height: 1.5; letter-spacing: .06em; color: #7E422C; }
+#screen-qna .qm-cover__new { font-family: "Jost", sans-serif; font-weight: 500; font-size: 11.5px; letter-spacing: .16em; margin-left: 5px; color: #7E422C; }
+#screen-qna .qm-cover__range { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 14px; line-height: 1.2; letter-spacing: .03em; color: #7E422C; white-space: nowrap; }
+#screen-qna .qm-cover__tt { margin: 5px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 25px; line-height: 1.32; letter-spacing: -.03em; color: #3E332C; }
+#screen-qna .qm-cover__tt:focus { outline: none; }
+#screen-qna .qm-cover__tt:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 3px; border-radius: 3px; }
+#screen-qna .qm-cover__deck { margin: 6px 0 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15px; line-height: 1.58; letter-spacing: -.015em; color: #7E422C; }
 
-/* ══════════ v215~v216: 01편 미니 2×2 4컷(v2) + 탭해서 크게 보기 오버레이 + B안 한 장씩 엽서 속지 (승인 시안 01_opt1_mini_2x2.png) ══════════
-   · 01편(moment)만 B안: 제목·덱 → 미니 2×2 4컷 → 생각 카드(한 장씩) → 도트 → 이전/다음 → 다음 편지 02 → 전체 글
-   · 02~08편·보관함은 v214 D안(.v21l) 그대로 · 순검정·그림자·그라데이션 0 · 형광펜은 글자 아랫부분(하단 45~55%)에 걸치게 */
-#screen-qna .v21b { padding-top: 2px; padding-bottom: 8px; }
+/* ── 컬러 라인 2×2 4컷 (16:9 · 다색 색연필 단색 획 분할 테두리 · 그라데이션 0) ── */
+#screen-qna .qm-comic { margin: 10px 0 0; }
+#screen-qna .qm-comic__hint { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 1px 6px; }
+#screen-qna .qm-comic__k { font-size: 11.5px; line-height: 1.4; letter-spacing: .02em; color: #7E422C; white-space: nowrap; }
+#screen-qna .qm-comic__more { display: inline-flex; align-items: baseline; gap: 4px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 11.5px; line-height: 1.4; letter-spacing: -.01em; color: #57483F; white-space: nowrap; }
+#screen-qna .qm-comic__more .arr { font-family: "Jost", sans-serif; font-size: 12px; line-height: 1; color: #7E422C; }
+#screen-qna .qm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+#screen-qna .qm-cell { position: relative; display: block; width: 100%; margin: 0; padding: 0; min-width: 0; aspect-ratio: 16 / 9; background: none; border: 0; border-radius: 3px; text-align: left; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+#screen-qna .qm-cell__clip { position: absolute; inset: 0; display: block; overflow: hidden; }
+#screen-qna .qm-cell__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; mix-blend-mode: multiply; }
+#screen-qna .qm-cell__ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: none; }
+#screen-qna .qm-cell__no { position: absolute; top: 4px; left: 4px; display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 3px; border: 1px solid #D8C8B3; border-radius: 3px; background-color: #FBF6EC; color: #7E422C; font-family: "Jost", sans-serif; font-weight: 500; font-size: 11.5px; line-height: 1; letter-spacing: 0; }
+#screen-qna .qm-cell:active .qm-cell__clip { opacity: .9; }
 
-/* ── ← 표지 · 01 / 12 · 진행 바 ── */
-#screen-qna .v21b-prog { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 9px 30px 0; min-height: 24px; }
-#screen-qna .v21b-back { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; padding: 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 12.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; }
-#screen-qna .v21b-back .arr { font-family: "Jost", sans-serif; font-size: 13px; line-height: 1; }
-#screen-qna .v21b-back .u { padding-bottom: 2px; border-bottom: 1px solid rgba(126, 66, 44, .55); }
-#screen-qna .v21b-count { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 16.5px; line-height: 1.1; color: var(--v21-accent-ink); letter-spacing: .03em; white-space: nowrap; }
-#screen-qna .v21b-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 7px 30px 0; }
-#screen-qna .v21b-bar i { display: block; height: 3px; border-radius: 2px; background: var(--v21-line); }
-#screen-qna .v21b-bar i.on { background: var(--v21-accent); }
+/* ── 2안 편지 톤 4줄 캡션 (교보손글씨 · 조용한 테라코타 번호 · 옅은 연노랑 형광펜) ── */
+#screen-qna .qm-caps { list-style: none; margin: 9px 0 0; padding: 0; }
+#screen-qna .qm-cap { display: grid; grid-template-columns: 16px 1fr; column-gap: 2px; align-items: start; margin: 0; transform: rotate(var(--rot, 0deg)); transform-origin: 4px 50%; }
+#screen-qna .qm-cap + .qm-cap { margin-top: 3.5px; }
+#screen-qna .qm-cap__no { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 14px; line-height: 21.3px; color: #7E422C; letter-spacing: .01em; }
+#screen-qna .qm-cap__body { display: block; min-width: 0; }
+#screen-qna .qm-cap__ln { position: relative; display: block; width: fit-content; max-width: 100%; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 14px; line-height: 21.3px; letter-spacing: .005em; color: #6A5445; white-space: nowrap; }
+#screen-qna .qm-cap__hl { position: absolute; left: -4px; right: -5px; width: auto; height: 9px; top: 9px; stroke: #FFE08E; stroke-width: 8; stroke-linecap: round; fill: none; opacity: .6; z-index: 0; pointer-events: none; overflow: visible; }
+#screen-qna .qm-cap__t { position: relative; z-index: 1; }
 
-/* ── 제목·덱 ── */
-#screen-qna .v21b-head { margin: 18px 30px 0; }
-#screen-qna .v21b-tag { display: block; font-size: 11.5px; line-height: 1.5; letter-spacing: .06em; color: var(--v21-accent-ink); }
-#screen-qna .v21b-tt { margin: 5px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 22.5px; line-height: 1.34; letter-spacing: -.03em; color: var(--v21-ink); }
-#screen-qna .v21b-tt:focus { outline: none; }
-#screen-qna .v21b-tt:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 3px; border-radius: 3px; }
-#screen-qna .v21b-deck { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 17.5px; line-height: 1.46; letter-spacing: .005em; color: var(--v21-accent-ink); }
+/* ── 조용한 구분선 + 여는 글 (드롭캡은 순수 CSS ::first-letter · 문장 텍스트는 끊김 없이 그대로) ── */
+#screen-qna .qm-rule { height: 1px; margin: 20px 0 0; background: #E5DACB; }
+#screen-qna .qm-lead { margin: 16px 0 0; }
+#screen-qna .qm-p { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.98; letter-spacing: -.012em; color: #3E332C; }
+#screen-qna .qm-lead .qm-p + .qm-p { margin-top: 28px; }
+#screen-qna .qm-lead__first::first-letter { float: left; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 47px; line-height: .96; padding: 3px 8px 0 0; color: #7E422C; }
+#screen-qna .qm-pq { margin: 30px 0 0; }
+#screen-qna .qm-orn { display: flex; align-items: center; gap: 9px; margin: 0 4px; }
+#screen-qna .qm-orn i { flex: 1; height: 1px; background: #E5DACB; }
+#screen-qna .qm-orn svg { flex: none; display: block; width: 56px; height: 14px; color: #93533A; stroke: currentColor; fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+#screen-qna .qm-orn svg .f { fill: #F2EAE0; }
+#screen-qna .qm-quote { margin: 10px 0 0; padding: 0; border: 0; text-align: center; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 21px; line-height: 1.5; letter-spacing: .005em; color: #3E332C; }
 
-/* ── v216: 01편 미니 2×2 4컷 (1안 시안 01_opt1_mini_2x2.png · 높이 약 197px · 손그림 갈색 이중 테두리 · 숫자 배지 1~4) ── */
-#screen-qna .m4c { margin: 8px 30px 0; }
-#screen-qna .m4c__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 17px; }
-#screen-qna .m4c__k { font-size: 11.5px; line-height: 1.5; letter-spacing: .05em; color: var(--v21-muted); white-space: nowrap; }
-#screen-qna .m4c__hint { display: inline-flex; align-items: baseline; gap: 3px; padding: 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 11.5px; line-height: 1.5; letter-spacing: -.01em; color: var(--v21-accent-ink); white-space: nowrap; }
-#screen-qna .m4c__hint .arr { font-family: "Jost", sans-serif; font-size: 12px; line-height: 1; }
-#screen-qna .m4c__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
-#screen-qna .m4c__cell { position: relative; display: block; margin: 0; padding: 0; background: none; border: 0; border-radius: 3px; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
-#screen-qna .m4c__frame { position: relative; display: block; overflow: hidden; aspect-ratio: 162 / 85; background-color: var(--v21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; border-radius: 3px; }
-#screen-qna .m4c__frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; mix-blend-mode: multiply; }
-#screen-qna .m4c__ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-#screen-qna .m4c__ink path { fill: none; stroke: #6B5B51; stroke-linecap: round; stroke-linejoin: round; }
-#screen-qna .m4c__ink path.a { stroke-width: 1.15px; opacity: .82; }
-#screen-qna .m4c__ink path.b { stroke-width: .7px; opacity: .28; }
-#screen-qna .m4c__no { position: absolute; top: 4px; left: 4px; display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border: 1px solid #D8C8B3; border-radius: 3px; background-color: #FBF6EC; color: var(--v21-accent-ink); font-family: "Jost", sans-serif; font-weight: 500; font-size: 11.5px; line-height: 1; letter-spacing: 0; }
+/* ── 01·02·03·04 번호 닻 구간 (박스 없이 종이 위에 바로) ── */
+#screen-qna .qm-sec { margin: 34px 0 0; }
+#screen-qna .qm-sec__no { display: flex; align-items: center; gap: 8px; margin: 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 20px; line-height: 1; letter-spacing: .03em; color: #7E422C; }
+#screen-qna .qm-sec__no i { display: block; width: 20px; height: 1px; background: #C9B39E; }
+#screen-qna .qm-sec__h { margin: 5px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17.5px; line-height: 1.46; letter-spacing: -.02em; color: #3E332C; }
+#screen-qna .qm-sec__b { margin: 7px 0 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.98; letter-spacing: -.012em; color: #3E332C; }
+#screen-qna .qm-sec__b + .qm-sec__b { margin-top: 18px; }
 
-/* ── v216: 4컷 크게 보기 오버레이 (따뜻한 종이 크림 #FAF6EE · 4컷 세로 크게 · 손그림 테두리 · 교보손글씨 캡션 + 연노랑 형광펜 스와시) ── */
+/* ── P.S. + 109 안내 + 서명 ── */
+#screen-qna .qm-ps { margin: 34px 0 0; padding-top: 16px; border-top: 1px dashed #D8C9B6; }
+#screen-qna .qm-ps__grid { display: grid; grid-template-columns: 1fr 54px; column-gap: 12px; align-items: center; }
+#screen-qna .qm-ps__txt { margin: 0; }
+#screen-qna .qm-ps__k { font-family: "Jost", sans-serif; font-weight: 500; font-size: 11.5px; letter-spacing: .16em; color: #7E422C; margin-right: 6px; }
+#screen-qna .qm-ps__t { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 19px; line-height: 1.5; letter-spacing: .005em; color: #3E332C; }
+#screen-qna .qm-ps__spot { margin: 0; }
+#screen-qna .qm-ps__spot img { width: 54px; height: auto; margin: 0 auto; }
+#screen-qna .qm-help { margin: 18px 0 0; padding: 14px 2px 15px; border-top: 1px solid #DCCDB9; border-bottom: 1px solid #DCCDB9; }
+#screen-qna .qm-help__k { display: flex; align-items: center; gap: 6px; margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: #3E332C; }
+#screen-qna .qm-help__k .v21a-ic { flex: none; display: block; width: 18px; height: 18px; color: #93533A; }
+#screen-qna .qm-help__t { margin: 3px 0 0; font-size: 12.5px; line-height: 1.78; color: #57483F; letter-spacing: -.01em; }
+#screen-qna .qm-help__t b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: #7E422C; letter-spacing: -.01em; }
+#screen-qna .qm-note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid #EADFCD; font-size: 11.5px; line-height: 1.7; color: #57483F; letter-spacing: -.01em; }
+#screen-qna .qm-sign { margin: 12px 0 0; text-align: right; font-size: 11.5px; line-height: 1.4; letter-spacing: .12em; color: #7E422C; }
+
+/* ── 다음 이야기 1장 ── */
+#screen-qna .qm-next { margin: 30px 0 0; }
+#screen-qna .qm-nextcard { display: grid; grid-template-columns: 1fr 18px; column-gap: 10px; align-items: center; width: 100%; margin: 0; padding: 12px 14px 13px; border: 1px solid #E4D7C5; border-radius: 3px; background-color: #F7F1E5; background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; text-align: left; }
+#screen-qna .qm-nextcard__txt { display: block; min-width: 0; }
+#screen-qna .qm-nextcard__k { display: block; font-size: 11.5px; line-height: 1.4; letter-spacing: .03em; color: #7E422C; }
+#screen-qna .qm-nextcard__k .arr { font-family: "Jost", sans-serif; margin: 0 2px; }
+#screen-qna .qm-nextcard__k .no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 14.5px; letter-spacing: .02em; color: #7E422C; }
+#screen-qna .qm-nextcard__t { display: block; margin-top: 2px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14px; line-height: 1.45; letter-spacing: -.02em; color: #3E332C; }
+#screen-qna .qm-nextcard__a { font-family: "Jost", sans-serif; font-size: 15px; line-height: 1; color: #7E422C; justify-self: end; }
+
+/* ── 풋터 위 조용한 링크 (엄마 마음 보관함 · 1:1 비공개 의견함) ── */
+#screen-qna .v21q-quiet { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; margin: 26px 20px 0; padding: 7px 0 5px; border-top: 1px solid var(--v21-line); font-size: 12px; line-height: 1.5; color: #57483F; letter-spacing: -.01em; }
+#screen-qna .v21q-quiet__b { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; margin: 0; padding: 0 4px; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 12px; line-height: 1.4; color: #57483F; letter-spacing: -.01em; white-space: nowrap; }
+#screen-qna .v21q-quiet__b .u { padding-bottom: 2px; border-bottom: 1px solid rgba(87, 72, 63, .45); }
+#screen-qna .v21q-quiet__b .arr { font-family: "Jost", sans-serif; font-size: 12px; line-height: 1; color: #7E422C; }
+#screen-qna .v21q-quiet__sep { padding: 0 1px; color: #57483F; }
+
+/* ── v216 계승: 4컷 크게 보기 오버레이 (따뜻한 종이 크림 #FAF6EE · 4컷 세로 크게 · 손그림 테두리 · 교보손글씨 캡션 + 연노랑 형광펜 스와시) ── */
 #screen-qna .q4m { position: fixed; inset: 0; z-index: 70; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background-color: #FAF6EE; background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; }
 #screen-qna .q4m[hidden] { display: none; }
 #screen-qna .q4m__sheet { position: relative; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 30px max(34px, calc(26px + env(safe-area-inset-bottom, 0px))); }
 #screen-qna .q4m__bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -30px; padding: calc(5px + env(safe-area-inset-top, 0px)) 10px 5px 30px; min-height: 46px; border-bottom: 1px solid var(--v21-line); background-color: #FAF6EE; background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; }
 #screen-qna .q4m__k { font-size: 12.5px; line-height: 1.4; letter-spacing: .05em; color: var(--v21-muted); white-space: nowrap; }
-#screen-qna .q4m__close { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 8px; background: none; border: 0; border-radius: 3px; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.2; letter-spacing: -.01em; color: var(--v21-accent-ink); white-space: nowrap; cursor: pointer; }
+#screen-qna .q4m__close { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; margin: 0; padding: 0 8px; background: none; border: 0; border-radius: 3px; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.2; letter-spacing: -.01em; color: var(--v21-accent-ink); white-space: nowrap; cursor: pointer; }
 #screen-qna .q4m__x { font-family: "Jost", sans-serif; font-weight: 400; font-size: 17px; line-height: 1; }
 #screen-qna .q4m__list { display: block; padding: 14px 0 0; }
 #screen-qna .q4m__cut { margin: 0; padding: 0; }
@@ -6835,92 +6830,49 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .q4m__hl { position: absolute; display: block; pointer-events: none; }
 #screen-qna .q4m__hl svg { display: block; width: 100%; height: 100%; overflow: visible; }
 #screen-qna .q4m__capt { position: relative; z-index: 1; display: block; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: clamp(16px, 4.35vw, 19px); line-height: 1.5; letter-spacing: .005em; color: #6A5445; word-break: keep-all; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; }
-/* 키보드 포커스 링 (v216) */
-#screen-qna .m4c__cell:focus-visible, #screen-qna .m4c__hint:focus-visible, #screen-qna .q4m__close:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 2px; border-radius: 3px; }
-#screen-qna .m4c__cell:active .m4c__frame { opacity: .88; }
 
-/* ── 생각 카드 (한 장씩) ── */
-#screen-qna .v21b-stage { margin: 10px 30px 0; }
-#screen-qna .v21b-card { display: none; position: relative; padding: 18px 20px 19px; border: 1px solid #E9DCC9; border-radius: 3px; background-color: #F9F2E7; }
-#screen-qna .v21b-card.is-active { display: block; }
-#screen-qna .v21b-card--quote { background-color: #F4EBDD; padding-top: 24px; padding-bottom: 24px; text-align: center; }
-#screen-qna .v21b-orn { display: flex; justify-content: center; margin: 0 0 9px; color: var(--v21-accent); }
-#screen-qna .v21b-orn svg { display: block; width: 52px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
-#screen-qna .v21b-orn svg .f { fill: #F2EAE0; }
-#screen-qna .v21b-p { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.96; letter-spacing: -.012em; color: var(--v21-ink); }
-#screen-qna .v21b-q { margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 21px; line-height: 1.5; letter-spacing: .005em; color: var(--v21-ink); }
-#screen-qna .v21b-top { display: flex; align-items: center; gap: 8px; min-height: 18px; }
-#screen-qna .v21b-no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 18px; line-height: 1; color: var(--v21-accent); letter-spacing: .02em; }
-#screen-qna .v21b-ps { font-family: "Jost", sans-serif; font-weight: 500; font-size: 12px; line-height: 1; letter-spacing: .18em; color: var(--v21-accent-ink); }
-#screen-qna .v21b-dot { width: 4px; height: 4px; border-radius: 50%; background: #C9B39E; flex: none; }
-#screen-qna .v21b-rule { flex: 1; height: 1px; background: #EADFCD; }
-#screen-qna .v21b-h { margin: 8px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; line-height: 1.5; letter-spacing: -.02em; color: var(--v21-ink); }
-#screen-qna .v21b-b { margin: 7px 0 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.96; letter-spacing: -.012em; color: var(--v21-ink); }
-#screen-qna .v21b-hand { margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 18.5px; line-height: 1.55; letter-spacing: .005em; color: var(--v21-ink); }
-#screen-qna .v21b-pswrap { display: grid; grid-template-columns: 1fr 48px; column-gap: 9px; align-items: center; margin-top: 7px; }
-#screen-qna .v21b-spot { margin: 0; }
-#screen-qna .v21b-spot img { width: 48px; height: auto; margin: 0 auto; }
-#screen-qna .v21b-helpk { display: flex; align-items: center; gap: 6px; margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: var(--v21-ink); }
-#screen-qna .v21b-helpk svg { flex: none; display: block; width: 18px; height: 18px; color: var(--v21-accent); stroke: currentColor; fill: none; stroke-width: 1.32; stroke-linecap: round; stroke-linejoin: round; }
-#screen-qna .v21b-helpk svg .f { fill: #F2EAE0; }
-#screen-qna .v21b-helpt { margin: 9px 0 0; padding-top: 9px; border-top: 1px dashed #D8C9B6; font-size: 12.5px; line-height: 1.75; color: var(--v21-ink-soft); letter-spacing: -.01em; }
-#screen-qna .v21b-helpt b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
-#screen-qna .v21b-sign { margin: 9px 0 0; text-align: right; font-size: 11.5px; line-height: 1.4; letter-spacing: .12em; color: var(--v21-accent-ink); }
-
-/* ── 도트 · 이전/다음 · 다음 편지 · 전체 글 ── */
-#screen-qna .v21b-dots { display: flex; align-items: center; justify-content: center; gap: 9px; height: 8px; margin: 13px 30px 0; }
-#screen-qna .v21b-dots i { display: block; width: 4px; height: 4px; border-radius: 50%; background: #C9B39E; }
-#screen-qna .v21b-dots i.on { width: 8px; height: 8px; background: var(--v21-accent); }
-#screen-qna .v21b-steps { display: grid; grid-template-columns: 92px 1fr; column-gap: 8px; margin: 9px 30px 0; }
-#screen-qna .v21b-steps button { height: 46px; padding: 0 6px; border-radius: 3px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14.5px; line-height: 1; letter-spacing: -.015em; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-#screen-qna .v21b-prev { border: 1px solid var(--v21-line); color: #63544A; background: transparent; }
-#screen-qna .v21b-prev[disabled] { opacity: .55; border-color: #E9DFD1; cursor: default; }
-#screen-qna .v21b-next { border: 1px solid #874830; background: #874830; color: #FFFCF6; }
-#screen-qna .v21b-steps .arr { font-family: "Jost", sans-serif; font-weight: 400; font-size: 14px; }
-#screen-qna .v21b-nextcard { display: grid; grid-template-columns: 1fr 18px; column-gap: 8px; align-items: center; width: calc(100% - 60px); margin: 15px 30px 0; padding: 8px 12px 9px; border: 1px solid #E7DAC8; border-radius: 3px; background: #F4EBDD; text-align: left; }
-#screen-qna .v21b-nextcard__txt { display: block; min-width: 0; }
-#screen-qna .v21b-nextcard__k { display: block; font-size: 11.5px; line-height: 1.35; letter-spacing: .03em; color: var(--v21-accent-ink); }
-#screen-qna .v21b-nextcard__t { display: block; margin-top: 1px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; line-height: 1.42; letter-spacing: -.015em; color: var(--v21-ink); }
-#screen-qna .v21b-nextcard__a { font-family: "Jost", sans-serif; font-size: 14px; line-height: 1; color: var(--v21-accent-ink); justify-self: end; }
-#screen-qna .v21b-alltext { display: block; margin: 10px auto 0; padding: 4px 4px 3px; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 11.5px; line-height: 1.4; letter-spacing: -.01em; color: var(--v21-muted); }
-#screen-qna .v21b-alltext span { border-bottom: 1px solid rgba(87, 72, 63, .5); padding-bottom: 1px; }
-#screen-qna .v21b-tolink { padding: 2px 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 12px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; }
-#screen-qna .v21b-tolink span { padding-bottom: 2px; border-bottom: 1px solid rgba(126, 66, 44, .45); }
-
-/* 키보드 포커스 링 (v215 추가분) */
-#screen-qna .v21b-back:focus-visible, #screen-qna .v21b-prev:focus-visible, #screen-qna .v21b-next:focus-visible,
-#screen-qna .v21b-nextcard:focus-visible, #screen-qna .v21b-alltext:focus-visible, #screen-qna .v21b-tolink:focus-visible {
+/* 키보드 포커스 링 (v217) */
+#screen-qna .v21q-chip:focus-visible, #screen-qna .v21q-chips__hint:focus-visible, #screen-qna .qm-cell:focus-visible,
+#screen-qna .qm-comic__more:focus-visible, #screen-qna .qm-nextcard:focus-visible, #screen-qna .q4m__close:focus-visible,
+#screen-qna .v21q-quiet__b:focus-visible, #screen-qna .v21l-back:focus-visible, #screen-qna .v21l-nav__b:focus-visible, #screen-qna .v21l-item:focus-visible {
   outline: 2px solid var(--v21-accent); outline-offset: 2px; border-radius: 3px;
 }
 
-/* 캐럿·선택 방지 (생각 카드 본문·4컷 캡션만 선택 허용) */
-#screen-qna .v21b-prog, #screen-qna .v21b-prog *, #screen-qna .v21b-bar, #screen-qna .v21b-dots,
-#screen-qna .v21b-steps, #screen-qna .v21b-steps *, #screen-qna .v21b-nextcard, #screen-qna .v21b-nextcard *,
-#screen-qna .v21b-alltext, #screen-qna .v21b-tolink, #screen-qna .m4c, #screen-qna .m4c *, #screen-qna .q4m__bar, #screen-qna .q4m__bar * { -webkit-user-select: none; user-select: none; }
-#screen-qna .v21b-card, #screen-qna .v21b-card * { -webkit-user-select: text; user-select: text; caret-color: auto; }
-
-/* 좁은 폰(320~359px): 여백·글자를 줄여 한 줄에 들어오게 */
-@media (max-width: 359px) {
-  #screen-qna .v21b-prog, #screen-qna .v21b-bar, #screen-qna .v21b-head, #screen-qna .m4c,
-  #screen-qna .v21b-stage, #screen-qna .v21b-dots, #screen-qna .v21b-steps { margin-left: 18px; margin-right: 18px; }
-  #screen-qna .q4m__sheet { padding-left: 18px; padding-right: 18px; }
-  #screen-qna .q4m__bar { margin-left: -18px; margin-right: -18px; padding-left: 18px; }
-  #screen-qna .m4c__hint, #screen-qna .m4c__k { letter-spacing: -.01em; }
-  #screen-qna .q4m__capt { font-size: 16px; }
-  #screen-qna .v21b-nextcard { width: auto; margin-left: 18px; margin-right: 18px; }
-  #screen-qna .v21b-tt { font-size: 21px; }
-  #screen-qna .v21b-deck { font-size: 16.5px; }
-  #screen-qna .v21b-card { padding-left: 15px; padding-right: 15px; }
-  #screen-qna .v21b-p, #screen-qna .v21b-b { font-size: 14.5px; }
-  #screen-qna .v21b-h { font-size: 16px; }
-  #screen-qna .v21b-q { font-size: 19.5px; }
-  #screen-qna .v21b-hand { font-size: 17.5px; }
-  #screen-qna .v21b-steps { grid-template-columns: 80px 1fr; }
-  #screen-qna .v21b-steps button { font-size: 14px; }
-  #screen-qna .v21b-dots { gap: 7px; }
-  #screen-qna .v21b-count { font-size: 15.5px; }
+/* 캐럿·선택 방지 (편 본문·캡션·편지 본문만 선택·복사 허용) */
+#screen-qna .v21q-chips, #screen-qna .v21q-chips *, #screen-qna .v21q-quiet, #screen-qna .v21q-quiet *,
+#screen-qna .qm-comic__hint, #screen-qna .qm-comic__hint *, #screen-qna .qm-cell, #screen-qna .qm-cell *,
+#screen-qna .qm-nextcard, #screen-qna .qm-nextcard *, #screen-qna .q4m__bar, #screen-qna .q4m__bar *,
+#screen-qna .v21l-backrow, #screen-qna .v21l-backrow *, #screen-qna .v21l-nav, #screen-qna .v21l-nav *, #screen-qna .v21l-more, #screen-qna .v21l-more * {
+  -webkit-user-select: none; user-select: none;
+}
+#screen-qna .qm-cover__tt, #screen-qna .qm-cover__deck, #screen-qna .qm-cap, #screen-qna .qm-cap *,
+#screen-qna .qm-lead, #screen-qna .qm-lead *, #screen-qna .qm-sec, #screen-qna .qm-sec *, #screen-qna .qm-ps, #screen-qna .qm-ps *,
+#screen-qna .qm-help, #screen-qna .qm-help *, #screen-qna .qm-note, #screen-qna .qm-sign, #screen-qna .v21l-letter, #screen-qna .v21l-letter * {
+  -webkit-user-select: text; user-select: text; caret-color: auto;
 }
 
-/* v215: B안 엽서 속지 등장 (모션 최소화 설정 시 생략) */
-#screen-qna #qna-letter.is-enter > .v21b { animation: v21lIn .22s ease-out both; }
-@media (prefers-reduced-motion: reduce) { #screen-qna #qna-letter.is-enter > .v21b { animation: none; } }
+/* 좁은 폰(320~359px): 여백·글자를 줄여 한 줄에 들어오게 (홈·레시피·냉장고 V2.1과 같은 방식) */
+@media (max-width: 359px) {
+  #screen-qna #qna-issue { padding-left: 18px; padding-right: 18px; }
+  #screen-qna .v21q-quiet { margin-left: 14px; margin-right: 14px; }
+  #screen-qna .qm-cover__tt { font-size: 22px; }
+  #screen-qna .qm-cover__deck { font-size: 14px; }
+  #screen-qna .qm-grid { gap: 6px; }
+  #screen-qna .qm-cap { grid-template-columns: 14px 1fr; column-gap: 2px; }
+  #screen-qna .qm-cap__no { font-size: 13px; line-height: 19.5px; }
+  #screen-qna .qm-cap__ln { font-size: 13px; line-height: 19.5px; white-space: normal; }
+  #screen-qna .qm-cap__hl { top: 8px; height: 8px; }
+  #screen-qna .qm-p, #screen-qna .qm-sec__b { font-size: 14.5px; }
+  #screen-qna .qm-sec__h { font-size: 16.5px; }
+  #screen-qna .qm-quote { font-size: 19px; }
+  #screen-qna .qm-ps__t { font-size: 17.5px; }
+  #screen-qna .qm-ps__grid { grid-template-columns: 1fr 48px; column-gap: 9px; }
+  #screen-qna .qm-ps__spot img { width: 48px; }
+  #screen-qna .q4m__sheet { padding-left: 18px; padding-right: 18px; }
+  #screen-qna .q4m__bar { margin-left: -18px; margin-right: -18px; padding-left: 18px; }
+  #screen-qna .q4m__capt { font-size: 16px; }
+  #screen-qna .v21l-backrow, #screen-qna .v21l-letter, #screen-qna .v21l-nav, #screen-qna .v21l-more { margin-left: 14px; margin-right: 14px; }
+  #screen-qna .v21l-tt { font-size: 21px; }
+  #screen-qna .v21l-p { font-size: 14.5px; }
+  #screen-qna .v21l-quote { font-size: 20px; }
+}
