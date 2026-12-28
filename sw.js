@@ -1,11 +1,11 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v214-qna-magazine';
+const CACHE = 'baby-meal-v215-qna-ep01-4cut-b';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
   './about.html',
-  './style.css?v=214-qna-magazine',
+  './style.css?v=215-qna-ep01-4cut-b',
   './mykitchen.css?v=172-mykitchen-new15',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
@@ -39,8 +39,8 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=214-qna-magazine',
-  './mykitchen.js?v=214-qna-magazine',
+  './app.js?v=215-qna-ep01-4cut-b',
+  './mykitchen.js?v=215-qna-ep01-4cut-b',
   './update.js?v=1',
   './mamarun.js?v=6',
   './mamarun.css?v=3',
@@ -72,6 +72,10 @@ const SHELL = [
   './assets/home_hero_qna.webp?v=208-muse-quick-fixes',
   './assets/spot_mug_flower.webp',
   './assets/spot_teacup_leaf.webp',
+  './assets/qna_ep01_p1.webp',
+  './assets/qna_ep01_p2.webp',
+  './assets/qna_ep01_p3.webp',
+  './assets/qna_ep01_p4.webp',
   './assets/home_mom_banner_mom_hug.webp?v=167-mom-meal-banner',
   './assets/header_sky_hills.webp',
   './assets/hero_kitchen.webp?v=202-paper-fill',

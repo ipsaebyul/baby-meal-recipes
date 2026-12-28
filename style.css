@@ -6771,3 +6771,129 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
   #screen-qna .v21l-p { font-size: 14.5px; }
   #screen-qna .v21l-quote { font-size: 20px; }
 }
+
+/* ══════════ v215: 01편 4컷 이미지툰 + B안 한 장씩 엽서 속지 (승인 시안 02_ep01_integrated_B_card_top.png) ══════════
+   · 01편(moment)만 B안: 4컷(공식 그림체) → 제목·덱 → 생각 카드(한 장씩) → 도트 → 이전/다음 → 다음 편지 02 → 전체 글
+   · 02~08편·보관함은 v214 D안(.v21l) 그대로 · 순검정·그림자·그라데이션 0 · 형광펜은 글자 아랫부분(하단 45~55%)에 걸치게 */
+#screen-qna .v21b { padding-top: 2px; padding-bottom: 8px; }
+
+/* ── ← 표지 · 01 / 12 · 진행 바 ── */
+#screen-qna .v21b-prog { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 9px 30px 0; min-height: 24px; }
+#screen-qna .v21b-back { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; padding: 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 12.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; }
+#screen-qna .v21b-back .arr { font-family: "Jost", sans-serif; font-size: 13px; line-height: 1; }
+#screen-qna .v21b-back .u { padding-bottom: 2px; border-bottom: 1px solid rgba(126, 66, 44, .55); }
+#screen-qna .v21b-count { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 16.5px; line-height: 1.1; color: var(--v21-accent-ink); letter-spacing: .03em; white-space: nowrap; }
+#screen-qna .v21b-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 7px 30px 0; }
+#screen-qna .v21b-bar i { display: block; height: 3px; border-radius: 2px; background: var(--v21-line); }
+#screen-qna .v21b-bar i.on { background: var(--v21-accent); }
+
+/* ── 제목·덱 ── */
+#screen-qna .v21b-head { margin: 18px 30px 0; }
+#screen-qna .v21b-tag { display: block; font-size: 11.5px; line-height: 1.5; letter-spacing: .06em; color: var(--v21-accent-ink); }
+#screen-qna .v21b-tt { margin: 5px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 22.5px; line-height: 1.34; letter-spacing: -.03em; color: var(--v21-ink); }
+#screen-qna .v21b-tt:focus { outline: none; }
+#screen-qna .v21b-tt:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 3px; border-radius: 3px; }
+#screen-qna .v21b-deck { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 17.5px; line-height: 1.46; letter-spacing: .005em; color: var(--v21-accent-ink); }
+
+/* ── 01편 4컷 이미지툰 (손그림 테두리 + 교보손글씨 캡션 + 연노랑 형광펜) ── */
+#screen-qna .v21b-comic { margin: 14px 30px 0; }
+#screen-qna .v21b-cut { position: relative; margin: 0; padding: 0; }
+#screen-qna .v21b-cut + .v21b-cut { margin-top: 3px; }
+#screen-qna .v21b-cut--3 { margin-left: 2px; margin-right: 2px; }
+#screen-qna .v21b-frame { position: relative; overflow: hidden; background-color: var(--v21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; border-radius: 3.14% 3.45% 3.14% 3.6% / 6.9% 6.4% 7.1% 6.5%; }
+#screen-qna .v21b-cut--1 .v21b-frame, #screen-qna .v21b-cut--2 .v21b-frame { aspect-ratio: 350 / 160; }
+#screen-qna .v21b-cut--3 .v21b-frame { aspect-ratio: 346 / 168; }
+#screen-qna .v21b-cut--3 .v21b-frame { border-radius: 3.18% 3.5% 3.18% 3.6% / 6.55% 6.1% 6.8% 6.2%; }
+#screen-qna .v21b-cut--4 .v21b-frame { aspect-ratio: 350 / 262; border-radius: 3.14% 3.45% 3.14% 3.6% / 4.2% 3.9% 4.4% 4%; }
+#screen-qna .v21b-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; mix-blend-mode: multiply; }
+#screen-qna .v21b-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#screen-qna .v21b-ink path { fill: none; stroke: #6B5B51; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#screen-qna .v21b-ink path.a { stroke-width: 1.5px; opacity: .84; }
+#screen-qna .v21b-ink path.b { stroke-width: .7px; opacity: .30; }
+#screen-qna .v21b-cap { position: relative; display: inline-block; margin: 7px 0 0 9px; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: clamp(12.5px, 3.72vw, 15px); line-height: 1.42; letter-spacing: .005em; color: #6A5445; white-space: nowrap; transform: rotate(var(--rot, 0deg)); z-index: 2; }
+#screen-qna .v21b-cut--3 .v21b-cap { margin-left: 11px; }
+#screen-qna .v21b-capt { position: relative; z-index: 1; display: inline-block; }
+#screen-qna .v21b-hl { position: absolute; left: -6px; right: -6px; top: 56%; height: 58%; z-index: 0; pointer-events: none; }
+#screen-qna .v21b-hl svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ── 생각 카드 (한 장씩) ── */
+#screen-qna .v21b-stage { margin: 17px 30px 0; }
+#screen-qna .v21b-card { display: none; position: relative; padding: 18px 20px 19px; border: 1px solid #E9DCC9; border-radius: 3px; background-color: #F9F2E7; }
+#screen-qna .v21b-card.is-active { display: block; }
+#screen-qna .v21b-card--quote { background-color: #F4EBDD; padding-top: 24px; padding-bottom: 24px; text-align: center; }
+#screen-qna .v21b-orn { display: flex; justify-content: center; margin: 0 0 9px; color: var(--v21-accent); }
+#screen-qna .v21b-orn svg { display: block; width: 52px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+#screen-qna .v21b-orn svg .f { fill: #F2EAE0; }
+#screen-qna .v21b-p { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.96; letter-spacing: -.012em; color: var(--v21-ink); }
+#screen-qna .v21b-q { margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 21px; line-height: 1.5; letter-spacing: .005em; color: var(--v21-ink); }
+#screen-qna .v21b-top { display: flex; align-items: center; gap: 8px; min-height: 18px; }
+#screen-qna .v21b-no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 18px; line-height: 1; color: var(--v21-accent); letter-spacing: .02em; }
+#screen-qna .v21b-ps { font-family: "Jost", sans-serif; font-weight: 500; font-size: 12px; line-height: 1; letter-spacing: .18em; color: var(--v21-accent-ink); }
+#screen-qna .v21b-dot { width: 4px; height: 4px; border-radius: 50%; background: #C9B39E; flex: none; }
+#screen-qna .v21b-rule { flex: 1; height: 1px; background: #EADFCD; }
+#screen-qna .v21b-h { margin: 8px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; line-height: 1.5; letter-spacing: -.02em; color: var(--v21-ink); }
+#screen-qna .v21b-b { margin: 7px 0 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.96; letter-spacing: -.012em; color: var(--v21-ink); }
+#screen-qna .v21b-hand { margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 18.5px; line-height: 1.55; letter-spacing: .005em; color: var(--v21-ink); }
+#screen-qna .v21b-pswrap { display: grid; grid-template-columns: 1fr 48px; column-gap: 9px; align-items: center; margin-top: 7px; }
+#screen-qna .v21b-spot { margin: 0; }
+#screen-qna .v21b-spot img { width: 48px; height: auto; margin: 0 auto; }
+#screen-qna .v21b-helpk { display: flex; align-items: center; gap: 6px; margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; letter-spacing: -.015em; color: var(--v21-ink); }
+#screen-qna .v21b-helpk svg { flex: none; display: block; width: 18px; height: 18px; color: var(--v21-accent); stroke: currentColor; fill: none; stroke-width: 1.32; stroke-linecap: round; stroke-linejoin: round; }
+#screen-qna .v21b-helpk svg .f { fill: #F2EAE0; }
+#screen-qna .v21b-helpt { margin: 9px 0 0; padding-top: 9px; border-top: 1px dashed #D8C9B6; font-size: 12.5px; line-height: 1.75; color: var(--v21-ink-soft); letter-spacing: -.01em; }
+#screen-qna .v21b-helpt b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--v21-accent-ink); letter-spacing: -.01em; }
+#screen-qna .v21b-sign { margin: 9px 0 0; text-align: right; font-size: 11.5px; line-height: 1.4; letter-spacing: .12em; color: var(--v21-accent-ink); }
+
+/* ── 도트 · 이전/다음 · 다음 편지 · 전체 글 ── */
+#screen-qna .v21b-dots { display: flex; align-items: center; justify-content: center; gap: 9px; height: 8px; margin: 21px 30px 0; }
+#screen-qna .v21b-dots i { display: block; width: 4px; height: 4px; border-radius: 50%; background: #C9B39E; }
+#screen-qna .v21b-dots i.on { width: 8px; height: 8px; background: var(--v21-accent); }
+#screen-qna .v21b-steps { display: grid; grid-template-columns: 92px 1fr; column-gap: 8px; margin: 13px 30px 0; }
+#screen-qna .v21b-steps button { height: 46px; padding: 0 6px; border-radius: 3px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14.5px; line-height: 1; letter-spacing: -.015em; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#screen-qna .v21b-prev { border: 1px solid var(--v21-line); color: #63544A; background: transparent; }
+#screen-qna .v21b-prev[disabled] { opacity: .55; border-color: #E9DFD1; cursor: default; }
+#screen-qna .v21b-next { border: 1px solid #874830; background: #874830; color: #FFFCF6; }
+#screen-qna .v21b-steps .arr { font-family: "Jost", sans-serif; font-weight: 400; font-size: 14px; }
+#screen-qna .v21b-nextcard { display: grid; grid-template-columns: 1fr 18px; column-gap: 8px; align-items: center; width: calc(100% - 60px); margin: 15px 30px 0; padding: 8px 12px 9px; border: 1px solid #E7DAC8; border-radius: 3px; background: #F4EBDD; text-align: left; }
+#screen-qna .v21b-nextcard__txt { display: block; min-width: 0; }
+#screen-qna .v21b-nextcard__k { display: block; font-size: 11.5px; line-height: 1.35; letter-spacing: .03em; color: var(--v21-accent-ink); }
+#screen-qna .v21b-nextcard__t { display: block; margin-top: 1px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; line-height: 1.42; letter-spacing: -.015em; color: var(--v21-ink); }
+#screen-qna .v21b-nextcard__a { font-family: "Jost", sans-serif; font-size: 14px; line-height: 1; color: var(--v21-accent-ink); justify-self: end; }
+#screen-qna .v21b-alltext { display: block; margin: 10px auto 0; padding: 4px 4px 3px; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 11.5px; line-height: 1.4; letter-spacing: -.01em; color: var(--v21-muted); }
+#screen-qna .v21b-alltext span { border-bottom: 1px solid rgba(87, 72, 63, .5); padding-bottom: 1px; }
+#screen-qna .v21b-tolink { padding: 2px 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 12px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.015em; white-space: nowrap; }
+#screen-qna .v21b-tolink span { padding-bottom: 2px; border-bottom: 1px solid rgba(126, 66, 44, .45); }
+
+/* 키보드 포커스 링 (v215 추가분) */
+#screen-qna .v21b-back:focus-visible, #screen-qna .v21b-prev:focus-visible, #screen-qna .v21b-next:focus-visible,
+#screen-qna .v21b-nextcard:focus-visible, #screen-qna .v21b-alltext:focus-visible, #screen-qna .v21b-tolink:focus-visible {
+  outline: 2px solid var(--v21-accent); outline-offset: 2px; border-radius: 3px;
+}
+
+/* 캐럿·선택 방지 (생각 카드 본문·4컷 캡션만 선택 허용) */
+#screen-qna .v21b-prog, #screen-qna .v21b-prog *, #screen-qna .v21b-bar, #screen-qna .v21b-dots,
+#screen-qna .v21b-steps, #screen-qna .v21b-steps *, #screen-qna .v21b-nextcard, #screen-qna .v21b-nextcard *,
+#screen-qna .v21b-alltext, #screen-qna .v21b-tolink { -webkit-user-select: none; user-select: none; }
+#screen-qna .v21b-card, #screen-qna .v21b-card * { -webkit-user-select: text; user-select: text; caret-color: auto; }
+
+/* 좁은 폰(320~359px): 여백·글자를 줄여 한 줄에 들어오게 */
+@media (max-width: 359px) {
+  #screen-qna .v21b-prog, #screen-qna .v21b-bar, #screen-qna .v21b-head, #screen-qna .v21b-comic,
+  #screen-qna .v21b-stage, #screen-qna .v21b-dots, #screen-qna .v21b-steps { margin-left: 18px; margin-right: 18px; }
+  #screen-qna .v21b-nextcard { width: auto; margin-left: 18px; margin-right: 18px; }
+  #screen-qna .v21b-tt { font-size: 21px; }
+  #screen-qna .v21b-deck { font-size: 16.5px; }
+  #screen-qna .v21b-card { padding-left: 15px; padding-right: 15px; }
+  #screen-qna .v21b-p, #screen-qna .v21b-b { font-size: 14.5px; }
+  #screen-qna .v21b-h { font-size: 16px; }
+  #screen-qna .v21b-q { font-size: 19.5px; }
+  #screen-qna .v21b-hand { font-size: 17.5px; }
+  #screen-qna .v21b-steps { grid-template-columns: 80px 1fr; }
+  #screen-qna .v21b-steps button { font-size: 14px; }
+  #screen-qna .v21b-dots { gap: 7px; }
+  #screen-qna .v21b-count { font-size: 15.5px; }
+}
+
+/* v215: B안 엽서 속지 등장 (모션 최소화 설정 시 생략) */
+#screen-qna #qna-letter.is-enter > .v21b { animation: v21lIn .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { #screen-qna #qna-letter.is-enter > .v21b { animation: none; } }

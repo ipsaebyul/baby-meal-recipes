@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=214-qna-magazine'));
+  const res = await fetch(appAsset('storage.json?v=215-qna-ep01-4cut-b'));
   state.storage = await res.json();
 }
 
@@ -3859,7 +3859,7 @@ const QNA_LETTER_ICONS = {
   teacup: '<path class="f" d="M5.4 10.7h11.2v3a4.5 4.5 0 0 1-4.5 4.5h-2.2a4.5 4.5 0 0 1-4.5-4.5Z"/><path d="M16.6 11.4h1.3a2.1 2.1 0 0 1 0 4.2h-1.5"/><path d="M8.8 7.9c-.6-.9.6-1.5 0-2.6M12.2 7.9c-.6-.9.6-1.5 0-2.6"/><path d="M5 19.2h11.8"/>',
 };
 const QNA_LETTER_ORN = '<svg viewBox="0 0 64 16" aria-hidden="true" focusable="false"><path class="f" d="M22 8.4c-3.2-.4-5.2-2-6.4-4.6 3 .1 5.2 1.7 6.4 4.6Z"/><path class="f" d="M42 8.4c3.2-.4 5.2-2 6.4-4.6-3 .1-5.2 1.7-6.4 4.6Z"/><path class="f" d="M32 2.3c.55 3.2 1.9 4.6 5.1 5.1-3.2.55-4.55 1.9-5.1 5.1-.55-3.2-1.9-4.55-5.1-5.1 3.2-.5 4.55-1.9 5.1-5.1Z"/><circle cx="24.2" cy="11.6" r=".8" fill="currentColor" stroke="none"/><circle cx="39.8" cy="11.6" r=".8" fill="currentColor" stroke="none"/></svg>';
-const qnaLetterState = { key: null, scope: null, returnFocus: null, scrollY: 0 };
+const qnaLetterState = { key: null, scope: null, mode: null, step: 0, returnFocus: null, scrollY: 0 };
 
 function qnaLetterIcon(key) {
   const inner = QNA_LETTER_ICONS[key];
@@ -3899,7 +3899,9 @@ function qnaLetterHTML(key, scope) {
   const rest = lead.body.slice(1);
   const parts = [];
   parts.push('<div class="v21l">');
-  parts.push('<div class="v21l-backrow"><button type="button" class="v21l-back" id="qna-letter-back"><span class="arr" aria-hidden="true">←</span> <span class="u">' + (archive ? '보관함으로' : '이번 호 목차로') + '</span></button></div>');
+  parts.push('<div class="v21l-backrow"><button type="button" class="v21l-back" id="qna-letter-back"><span class="arr" aria-hidden="true">←</span> <span class="u">' + (archive ? '보관함으로' : '이번 호 목차로') + '</span></button>'
+    + (!archive && QNA_POSTCARD_KEYS[key] ? '<button type="button" class="v21b-tolink" id="qna-letter-topostcard"><span>엽서로 다시 보기</span></button>' : '')
+    + '</div>');
   parts.push('<article class="v21l-letter" aria-labelledby="qna-letter-title">');
   parts.push('<div class="v21l-top"><span class="v21l-no">'
     + (num ? '<span class="v21l-n" aria-hidden="true">' + num + '</span>' : '')
@@ -3952,9 +3954,307 @@ function qnaLetterForceClose() {
   if (el) { el.hidden = true; el.classList.remove('is-enter'); el.innerHTML = ''; }
   qnaLetterState.key = null;
   qnaLetterState.scope = null;
+  qnaLetterState.mode = null;
+  qnaLetterState.step = 0;
   qnaLetterState.returnFocus = null;
   qnaLetterState.scrollY = 0;
 }
+/* ---------- v215: 01편 전용 4컷 이미지툰 + B안 한 장씩 엽서 속지 (공식 그림체 4컷 · 교보손글씨 캡션 · 엽서 카드) ---------- */
+const QNA_POSTCARD_KEYS = { moment: true };
+/* 4컷 패널: boxW/boxH = 손그림 테두리 SVG 설계 크기(비율 고정), seed = 테두리 흔들림, swapSeed = 형광펜 스와시 */
+const QNA_EP01_CUTS = [
+  {
+    img: 'assets/qna_ep01_p1.webp', w: 1000, h: 333, boxW: 350, boxH: 160, seed: 101,
+    alt: '아기 침대 옆에 앉아 물음표를 띄우며 아기를 바라보는 엄마 그림',
+    cap: '어… 내가 진짜 엄마라고?', rot: '-0.9deg', swapSeed: 11,
+  },
+  {
+    img: 'assets/qna_ep01_p2.webp', w: 1000, h: 400, boxW: 350, boxH: 160, seed: 220,
+    alt: '책을 펼쳐 들고 식은땀을 흘리며 고민하는 엄마 그림',
+    cap: '아기 사용 설명서는 어디 있지…', rot: '0.55deg', swapSeed: 22,
+  },
+  {
+    img: 'assets/qna_ep01_p3.webp', w: 1000, h: 400, boxW: 346, boxH: 168, seed: 330,
+    alt: '잠든 아기에게 이불을 조심스레 덮어 주는 엄마의 손 그림',
+    cap: '일단 이불부터 조심조심…', rot: '-0.65deg', swapSeed: 33,
+  },
+  {
+    img: 'assets/qna_ep01_p4.webp', w: 1000, h: 750, boxW: 350, boxH: 262, seed: 440,
+    alt: '아기 침대 옆에서 환하게 웃는 엄마와 기지개를 켜는 아기 그림',
+    cap: '아직 실감은 안 나는데, 좀 귀엽다 ㅎㅎ', rot: '-0.45deg', swapSeed: 44,
+  },
+];
+function v21bRng(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* 손그림 느낌의 살짝 흔들리는 둥근 사각형 테두리 (시안 build_strip.py wobble_path 이식) */
+function v21bWobblePath(w, h, seed, r, inset, amp, step) {
+  r = r || 11; inset = inset || 1.25; amp = amp || 1.05; step = step || 10;
+  const rnd = v21bRng(seed);
+  const x0 = inset, y0 = inset, x1 = w - inset, y1 = h - inset;
+  const pts = [];
+  function line(ax, ay, bx, by) {
+    const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / step));
+    for (let i = 0; i < n; i++) { const t = i / n; pts.push([ax + (bx - ax) * t, ay + (by - ay) * t]); }
+  }
+  function arc(cx, cy, a0, a1) {
+    const n = Math.max(3, Math.round(Math.abs(a1 - a0) * r / step));
+    for (let i = 0; i < n; i++) { const t = i / n; const a = a0 + (a1 - a0) * t; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  }
+  line(x0 + r, y0, x1 - r, y0); arc(x1 - r, y0 + r, -Math.PI / 2, 0);
+  line(x1, y0 + r, x1, y1 - r); arc(x1 - r, y1 - r, 0, Math.PI / 2);
+  line(x1 - r, y1, x0 + r, y1); arc(x0 + r, y1 - r, Math.PI / 2, Math.PI);
+  line(x0, y1 - r, x0, y0 + r); arc(x0 + r, y0 + r, Math.PI, 1.5 * Math.PI);
+  const n = pts.length;
+  const comps = [
+    [2 + Math.floor(rnd() * 3), 0.75 + rnd() * 0.25, rnd() * Math.PI * 2],
+    [7 + 2 * Math.floor(rnd() * 4), 0.28 + rnd() * 0.17, rnd() * Math.PI * 2],
+    [21 + 6 * Math.floor(rnd() * 3), 0.08 + rnd() * 0.08, rnd() * Math.PI * 2],
+  ];
+  const tot = comps[0][1] + comps[1][1] + comps[2][1];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], pv = pts[(i - 1 + n) % n], nx = pts[(i + 1) % n];
+    const tx = nx[0] - pv[0], ty = nx[1] - pv[1];
+    const L = Math.hypot(tx, ty) || 1;
+    const ox = ty / L, oy = -tx / L;
+    const t = i / n;
+    let d = 0;
+    for (let c = 0; c < 3; c++) d += comps[c][1] * Math.sin(2 * Math.PI * comps[c][0] * t + comps[c][2]);
+    d /= tot;
+    out.push([
+      Math.min(Math.max(p[0] + ox * amp * d, 0.35), w - 0.35),
+      Math.min(Math.max(p[1] + oy * amp * d, 0.35), h - 0.35),
+    ]);
+  }
+  const f = v => (Math.round(v * 10) / 10).toString();
+  let dstr = 'M' + f(out[0][0]) + ',' + f(out[0][1]);
+  for (let i = 0; i < n; i++) {
+    const p0 = out[(i - 1 + n) % n], p1 = out[i], p2 = out[(i + 1) % n], p3 = out[(i + 2) % n];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    dstr += 'C' + f(c1x) + ',' + f(c1y) + ' ' + f(c2x) + ',' + f(c2y) + ' ' + f(p2[0]) + ',' + f(p2[1]);
+  }
+  return dstr + 'Z';
+}
+/* 캡션 뒤 연노랑 형광펜 스와시 (가로 240 설계 · preserveAspectRatio=none 로 캡션 폭에 맞춰 늘이기) */
+function v21bSwashPath(w, seed, amp) {
+  w = w || 240; amp = amp || 1.45;
+  const rnd = v21bRng(seed || 7);
+  const pts = [];
+  const n = Math.max(5, Math.round(w / 16));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    pts.push([
+      6 + t * (w - 12),
+      6 + amp * (0.85 * Math.sin(2 * Math.PI * 1.3 * t + rnd() * 6) + 0.35 * Math.sin(2 * Math.PI * 3.1 * t + rnd() * 6)),
+    ]);
+  }
+  const f = v => (Math.round(v * 10) / 10).toString();
+  let dstr = 'M' + f(pts[0][0]) + ',' + f(pts[0][1]);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    dstr += 'C' + f(c1x) + ',' + f(c1y) + ' ' + f(c2x) + ',' + f(c2y) + ' ' + f(p2[0]) + ',' + f(p2[1]);
+  }
+  return dstr;
+}
+/* 01편 원문을 문장 경계에서만 나눠요 — 문장을 자르거나 빠뜨리지 않아요(원문 전체 보존). */
+function v21bSentences(text) {
+  const src = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!src) return [];
+  const m = src.match(/[^.!?]+[.!?]+[”’"']*/g);
+  if (!m) return [src];
+  if (m.join('').replace(/\s+/g, '') !== src.replace(/\s+/g, '')) return [src];
+  return m.map(function (s) { return s.trim(); }).filter(Boolean);
+}
+function v21bChunks(text, maxLen) {
+  const parts = v21bSentences(text);
+  const out = [];
+  let cur = '';
+  parts.forEach(function (s) {
+    if (cur && (cur.length + 1 + s.length) > maxLen) { out.push(cur); cur = s; }
+    else cur = cur ? cur + ' ' + s : s;
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+/* 생각 카드 여러 장 — 카드당 3~5줄 호흡 (lead → 한 문장 → 01~04 → P.S. → 도움 안내) */
+function qnaPostcardCards(data) {
+  const lead = qnaLetterLead(data);
+  const cards = [];
+  v21bChunks(lead.body, 90).forEach(function (t, i) {
+    cards.push({ kind: i === 0 ? 'lead' : 'text', text: t, label: i === 0 ? '여는 글' : '여는 글 이어서' });
+  });
+  if (lead.quote) cards.push({ kind: 'quote', text: lead.quote, label: '한 문장' });
+  (data.points || []).forEach(function (pt, idx) {
+    const no = String(idx + 1).padStart(2, '0');
+    v21bChunks(pt.b, 105).forEach(function (t, i) {
+      cards.push({ kind: 'point', no: no, h: i === 0 ? pt.h : '', text: t, label: no });
+    });
+  });
+  if (data.tip) cards.push({ kind: 'ps', text: data.tip, label: 'P.S.' });
+  if (data.help) cards.push({ kind: 'help', title: data.help.title, text: data.help.text, label: data.help.title });
+  return cards;
+}
+function qnaPostcardCardHTML(c, i, total) {
+  const no = i + 1;
+  const cls = 'v21b-card' + (c.kind === 'quote' ? ' v21b-card--quote' : '') + (no === 1 ? ' is-active' : '');
+  const p = [];
+  p.push('<article class="' + cls + '" data-v21b-card="' + no + '" aria-label="생각 ' + no + ' / ' + total + ' — ' + escHtml(c.label) + '">');
+  if (c.kind === 'lead') {
+    p.push('<div class="v21b-orn" aria-hidden="true">' + QNA_LETTER_ORN + '</div>');
+    p.push('<p class="v21b-p">' + escHtml(c.text) + '</p>');
+  } else if (c.kind === 'text') {
+    p.push('<p class="v21b-p">' + escHtml(c.text) + '</p>');
+  } else if (c.kind === 'quote') {
+    p.push('<p class="v21b-q">' + escHtml(c.text) + '</p>');
+  } else if (c.kind === 'point') {
+    p.push('<div class="v21b-top" aria-hidden="true"><span class="v21b-no">' + c.no + '</span><span class="v21b-dot"></span><span class="v21b-rule"></span></div>');
+    if (c.h) p.push('<h4 class="v21b-h">' + escHtml(c.h) + '</h4>');
+    p.push('<p class="v21b-b">' + escHtml(c.text) + '</p>');
+  } else if (c.kind === 'ps') {
+    p.push('<div class="v21b-top" aria-hidden="true"><span class="v21b-ps">P.S.</span><span class="v21b-dot"></span><span class="v21b-rule"></span></div>');
+    p.push('<div class="v21b-pswrap"><p class="v21b-hand">' + escHtml(c.text) + '</p>'
+      + '<figure class="v21b-spot"><img src="assets/spot_teacup_leaf.webp" alt="따뜻한 찻잔과 잎사귀, 작은 별이 그려진 수채화" width="328" height="420" decoding="async"></figure></div>');
+  } else if (c.kind === 'help') {
+    p.push('<p class="v21b-helpk">' + qnaLetterIcon('teacup') + escHtml(c.title) + '</p>');
+    p.push('<p class="v21b-helpt">' + escHtml(c.text).replace('마음 상담전화 109', '<b>마음 상담전화 109</b>') + '</p>');
+    p.push('<p class="v21b-sign">— 냠콩 매거진</p>');
+  }
+  p.push('</article>');
+  return p.join('');
+}
+function qnaPostcardNextKey(key) {
+  const idx = QNA_ISSUE_KEYS.indexOf(key);
+  if (idx === -1) return QNA_ISSUE_KEYS[0];
+  return QNA_ISSUE_KEYS[(idx + 1) % QNA_ISSUE_KEYS.length];
+}
+function qnaPostcardHTML(key) {
+  const data = QNA_DATA[key];
+  if (!data) return '';
+  const cards = qnaPostcardCards(data);
+  const total = cards.length;
+  const totalTxt = String(total).padStart(2, '0');
+  const isNew = !!(QNA_NEW_PUBLISHED[key] && qnaNewActive(key));
+  const nextKey = qnaPostcardNextKey(key);
+  const nextData = QNA_DATA[nextKey];
+  const p = [];
+  p.push('<div class="v21b" id="qna-postcard" data-total="' + total + '">');
+  p.push('<div class="v21b-prog"><button type="button" class="v21b-back" id="qna-letter-back"><span class="arr" aria-hidden="true">←</span> <span class="u">표지</span></button>'
+    + '<span class="v21b-count" id="qna-postcard-count" aria-hidden="true">01 / ' + totalTxt + '</span></div>');
+  p.push('<div class="v21b-bar" id="qna-postcard-bar" aria-hidden="true">' + Array(total + 1).join('<i></i>').replace('<i></i>', '<i class="on"></i>') + '</div>');
+  p.push('<header class="v21b-head"><span class="v21b-tag">' + escHtml(data.tag) + (isNew ? '<span class="v21l-new">NEW</span>' : '') + '</span>'
+    + '<h3 class="v21b-tt" id="qna-letter-title" tabindex="-1">' + escHtml(data.title) + '</h3>'
+    + (data.deck ? '<p class="v21b-deck">' + escHtml(data.deck) + '</p>' : '') + '</header>');
+  p.push('<div class="v21b-comic" role="group" aria-label="01편 4컷 만화">');
+  QNA_EP01_CUTS.forEach(function (cut, i) {
+    const d1 = v21bWobblePath(cut.boxW, cut.boxH, cut.seed);
+    const d2 = v21bWobblePath(cut.boxW, cut.boxH, cut.seed + 77, 11.5, 1.45, 1.25);
+    const sw = v21bSwashPath(240, cut.swapSeed, 1.45);
+    p.push('<figure class="v21b-cut v21b-cut--' + (i + 1) + '">');
+    p.push('<div class="v21b-frame">');
+    p.push('<img src="' + cut.img + '" width="' + cut.w + '" height="' + cut.h + '" alt="' + escHtml(cut.alt) + '" decoding="async">');
+    p.push('<svg class="v21b-ink" viewBox="0 0 ' + cut.boxW + ' ' + cut.boxH + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="' + d1 + '"/><path class="b" d="' + d2 + '"/></svg>');
+    p.push('</div>');
+    p.push('<figcaption class="v21b-cap" style="--rot:' + cut.rot + '"><span class="v21b-hl" aria-hidden="true"><svg viewBox="0 0 240 12" preserveAspectRatio="none" focusable="false"><path d="' + sw + '" fill="none" stroke="#FFE08E" stroke-width="11.5" stroke-linecap="round" opacity="0.72"/></svg></span><span class="v21b-capt">' + escHtml(cut.cap) + '</span></figcaption>');
+    p.push('</figure>');
+  });
+  p.push('</div>');
+  p.push('<div class="v21b-stage" id="qna-postcard-stage" aria-live="polite">' + cards.map(function (c, i) { return qnaPostcardCardHTML(c, i, total); }).join('') + '</div>');
+  p.push('<div class="v21b-dots" id="qna-postcard-dots" role="img" aria-label="생각 1 / ' + total + '">' + Array(total + 1).join('<i></i>').replace('<i></i>', '<i class="on"></i>') + '</div>');
+  p.push('<nav class="v21b-steps" aria-label="생각 넘기기">'
+    + '<button type="button" class="v21b-prev" id="qna-postcard-prev" disabled aria-disabled="true" aria-label="이전 생각 없음"><span class="arr" aria-hidden="true">←</span> 이전</button>'
+    + '<button type="button" class="v21b-next" id="qna-postcard-next" data-v21b-next="' + total + '" aria-label="다음 생각">다음 생각<span class="arr" aria-hidden="true">→</span></button></nav>');
+  p.push('<button type="button" class="v21b-nextcard" id="qna-postcard-nextcard" data-v21b-letter="' + nextKey + '"><span class="v21b-nextcard__txt"><span class="v21b-nextcard__k">다음 편지 ' + QNA_LETTER_NUM[nextKey] + '</span><span class="v21b-nextcard__t">' + escHtml(nextData.title) + '</span></span><span class="v21b-nextcard__a" aria-hidden="true">→</span></button>');
+  p.push('<button type="button" class="v21b-alltext" id="qna-postcard-alltext"><span>한 번에 전체 글로 읽기</span></button>');
+  p.push('</div>');
+  return p.join('');
+}
+function qnaPostcardStepGo(step) {
+  const root = document.getElementById('qna-postcard');
+  if (!root) return;
+  const total = parseInt(root.dataset.total, 10) || 0;
+  step = Math.max(1, Math.min(total, step));
+  if (!total || qnaLetterState.step === step) return;
+  qnaLetterState.step = step;
+  const cardsEls = root.querySelectorAll('.v21b-card');
+  Array.prototype.forEach.call(cardsEls, function (c) {
+    c.classList.toggle('is-active', parseInt(c.dataset.v21bCard, 10) === step);
+  });
+  const count = document.getElementById('qna-postcard-count');
+  if (count) count.textContent = String(step).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  const bar = document.getElementById('qna-postcard-bar');
+  if (bar) Array.prototype.forEach.call(bar.children, function (c, i) { c.classList.toggle('on', i < step); });
+  const dots = document.getElementById('qna-postcard-dots');
+  if (dots) {
+    dots.setAttribute('aria-label', '생각 ' + step + ' / ' + total);
+    Array.prototype.forEach.call(dots.children, function (c, i) { c.classList.toggle('on', i === step - 1); });
+  }
+  const prev = document.getElementById('qna-postcard-prev');
+  if (prev) {
+    const off = step === 1;
+    prev.disabled = off;
+    prev.setAttribute('aria-disabled', off ? 'true' : 'false');
+    prev.setAttribute('aria-label', off ? '이전 생각 없음' : '이전 생각');
+  }
+  const next = document.getElementById('qna-postcard-next');
+  const last = step === total;
+  if (next) {
+    if (last) {
+      const nk = qnaPostcardNextKey(qnaLetterState.key);
+      next.dataset.v21bLetter = nk;
+      next.innerHTML = '다음 편지 ' + QNA_LETTER_NUM[nk] + '<span class="arr" aria-hidden="true">→</span>';
+      next.setAttribute('aria-label', '다음 편지 ' + QNA_LETTER_NUM[nk] + ' ' + QNA_DATA[nk].title + ' 보기');
+    } else {
+      delete next.dataset.v21bLetter;
+      next.innerHTML = '다음 생각<span class="arr" aria-hidden="true">→</span>';
+      next.setAttribute('aria-label', '다음 생각');
+    }
+  }
+  const nextcard = document.getElementById('qna-postcard-nextcard');
+  if (nextcard) nextcard.hidden = last;
+  const stage = document.getElementById('qna-postcard-stage');
+  if (stage) {
+    const r = stage.getBoundingClientRect();
+    const vh = window.innerHeight || 0;
+    if (r.top < 10 || r.bottom > vh - 84) {
+      const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const y = Math.max(0, (window.scrollY || 0) + r.top - 14);
+      try { window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, y); }
+    }
+  }
+}
+/* B안(엽서) ↔ D안(편지) 같은 #qna-letter 안에서 전환 */
+function qnaPostcardMount(key, mode) {
+  const letterEl = document.getElementById('qna-letter');
+  const tailEl = document.getElementById('qna-tail');
+  if (!letterEl || !QNA_DATA[key]) return;
+  qnaLetterState.key = key;
+  qnaLetterState.mode = mode;
+  qnaLetterState.step = mode === 'postcard' ? 1 : 0;
+  if (tailEl) tailEl.hidden = mode === 'postcard';
+  letterEl.hidden = false;
+  letterEl.innerHTML = mode === 'postcard' ? qnaPostcardHTML(key) : qnaLetterHTML(key, qnaLetterState.scope || 'issue');
+  letterEl.classList.remove('is-enter');
+  try { void letterEl.offsetWidth; } catch (err) {}
+  letterEl.classList.add('is-enter');
+  try { window.scrollTo(0, 0); } catch (err) {}
+  const focusEl = document.getElementById(mode === 'postcard' ? 'qna-letter-title' : 'qna-letter-back');
+  if (focusEl && typeof focusEl.focus === 'function') {
+    try { focusEl.focus({ preventScroll: true }); } catch (err) { focusEl.focus(); }
+  }
+}
+function qnaPostcardToLetter() { qnaPostcardMount(qnaLetterState.key, 'letter'); }
+function qnaPostcardToPostcard() { qnaPostcardMount(qnaLetterState.key, 'postcard'); }
 /* 표지·속지 공용 꼬리(#qna-tail)와 패널 표시를 현재 서브탭(OBS.getSub)에 맞춰요. */
 function qnaSyncSubPanels() {
   const sub = (window.OBS && typeof window.OBS.getSub === 'function') ? window.OBS.getSub() : 'all';
@@ -3984,20 +4284,24 @@ function openQnaLetter(key, opts) {
     qnaLetterState.returnFocus = opts.trigger || document.activeElement || null;
     qnaLetterState.scrollY = savedY;
   }
+  /* v215: 01편은 4컷 이미지툰 + B안 엽서 속지로 열고, 02~08편·보관함은 v214 D안 편지형 그대로 */
+  const postcard = !!(scope === 'issue' && QNA_POSTCARD_KEYS[key] && opts.mode !== 'letter');
   qnaLetterState.scope = scope;
   qnaLetterState.key = key;
+  qnaLetterState.mode = postcard ? 'postcard' : 'letter';
+  qnaLetterState.step = postcard ? 1 : 0;
   if (allEl) allEl.hidden = true;
   if (noteEl) noteEl.hidden = true;
-  if (tailEl) tailEl.hidden = false;
+  if (tailEl) tailEl.hidden = postcard;
   letterEl.hidden = false;
-  letterEl.innerHTML = qnaLetterHTML(key, scope);
+  letterEl.innerHTML = postcard ? qnaPostcardHTML(key) : qnaLetterHTML(key, scope);
   letterEl.classList.remove('is-enter');
   try { void letterEl.offsetWidth; } catch (err) {}
   letterEl.classList.add('is-enter');
   try { window.scrollTo(0, 0); } catch (err) {}
   /* 이 기기에서 처음 열면 NEW 배지 해제 (지금 읽는 편지의 NEW는 렌더에 이미 반영) */
   if (QNA_NEW_PUBLISHED[key]) markQnaNewRead(key);
-  const focusEl = document.getElementById(opening ? 'qna-letter-back' : 'qna-letter-title');
+  const focusEl = document.getElementById(opening && !postcard ? 'qna-letter-back' : 'qna-letter-title');
   if (focusEl && typeof focusEl.focus === 'function') {
     try { focusEl.focus({ preventScroll: true }); } catch (err) { focusEl.focus(); }
   }
@@ -4753,6 +5057,19 @@ function bind() {
     const qnaLetterEl = document.getElementById('qna-letter');
     if (qnaLetterEl) qnaLetterEl.addEventListener('click', e => {
       if (e.target.closest('#qna-letter-back')) { closeQnaLetter(); return; }
+      /* v215: B안 엽서 속지 — 이전/다음 생각 · 다음 편지 02 · 한 번에 전체 글로 읽기 · 엽서로 다시 보기 */
+      const pPrev = e.target.closest('#qna-postcard-prev');
+      if (pPrev) { if (!pPrev.disabled) qnaPostcardStepGo((qnaLetterState.step || 1) - 1); return; }
+      const pNext = e.target.closest('#qna-postcard-next');
+      if (pNext) {
+        if (pNext.dataset.v21bLetter) openQnaLetter(pNext.dataset.v21bLetter, { scope: 'issue' });
+        else qnaPostcardStepGo((qnaLetterState.step || 1) + 1);
+        return;
+      }
+      const pNextCard = e.target.closest('#qna-postcard-nextcard');
+      if (pNextCard) { openQnaLetter(pNextCard.dataset.v21bLetter, { scope: 'issue' }); return; }
+      if (e.target.closest('#qna-postcard-alltext')) { qnaPostcardToLetter(); return; }
+      if (e.target.closest('#qna-letter-topostcard')) { qnaPostcardToPostcard(); return; }
       const step = e.target.closest('[data-qna-letter-step]');
       if (step) { openQnaLetter(step.dataset.qnaLetterTarget, { scope: qnaLetterState.scope || 'issue' }); return; }
       const item = e.target.closest('.v21l-item[data-qna-letter]');
