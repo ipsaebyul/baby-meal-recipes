@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=220-qna-ep02-04-pietro-v2'));
+  const res = await fetch(appAsset('storage.json?v=221-qna-cover-random-ep05'));
   state.storage = await res.json();
 }
 
@@ -1262,11 +1262,15 @@ function showScreen(name, detailId) {
   if (name === 'detail' && !navFromPop) state.detailOrigin = [HOME_SCREEN, 'fridge'].includes(state.screen) ? state.screen : 'recipes';
   /* v209: 마이 키친 복귀 경로 — 미니게임에서 들어왔으면 「← 미니게임」, 마이페이지에서 들어왔으면 「← 마이페이지」, 그 밖(냉장고 등)에서는 「← 냉장고」 */
   if (name === 'mykitchen' && !navFromPop && state.screen !== 'mykitchen') state.mkOrigin = state.screen === 'games' ? 'games' : state.screen === 'mypage' ? 'mypage' : 'fridge';
+  const prevScreen = state.screen;
   state.screen = name;
   state.detailId = detailId || null;
   /* v214: 궁금해요 편지 속지는 화면을 옮기면 닫고, 표지·속지 꼬리·관찰 노트 패널을 현재 서브탭에 맞춰요 */
   if (typeof qnaLetterForceClose === 'function') qnaLetterForceClose();
   if (typeof qnaSyncSubPanels === 'function') qnaSyncSubPanels();
+  /* v221: 궁금해요에 들어올 때마다 목차 표지의 대표 카드를 직전과 다른 편으로 새로 뽑아 보여 줘요 (편지 속지·편 본문 직행 때는 건너뜀) */
+  if (name === 'qna' && prevScreen !== 'qna' && !qnaCoverSkipNext && typeof qnaEnterCover === 'function') qnaEnterCover();
+  if (name === 'qna') qnaCoverSkipNext = false;
   document.body.classList.toggle('v21-home', name === HOME_SCREEN);
   /* v200: 유아식 레시피 목록·상세는 V2.1 에디토리얼 껍질(슬림 헤더 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-recipes', name === 'recipes' || name === 'detail');
@@ -4050,6 +4054,44 @@ const QNA_COMICS = {
       '조급해하지 않을게. ',
     ],
   },
+  effort: {
+    no: '05', label: '05편 · 4컷 만화', aria: '05편 4컷 만화',
+    cuts: [
+      {
+        img: 'assets/qna_ep05_cl_p1.webp', w: 1000, h: 562, seed: 101,
+        alt: '식탁에 기대 턱을 괴고 시무룩하게 앉은 엄마와 하이체어에서 인형을 들고 있는 아기, 식탁 위 냄비와 그릇·숟가락',
+        cap: '네가 맛있게 먹을 줄 알고 한참을 만들었는데, 오늘은 마음이 조금 철렁했어.', rot: '-0.4deg', swapSeed: 11,
+      },
+      {
+        img: 'assets/qna_ep05_cl_p2.webp', w: 1000, h: 562, seed: 220,
+        alt: '두 손으로 남은 이유식 그릇을 조심스레 감싸 쥔 모습, 옆에 놓인 숟가락과 접힌 파란 손수건',
+        cap: '음식보다 내 마음이 먼저 시무룩해지더라. 괜찮은 척했는데 조금 속상했나 봐.', rot: '0.35deg', swapSeed: 22,
+      },
+      {
+        img: 'assets/qna_ep05_cl_p3.webp', w: 1000, h: 562, seed: 330,
+        alt: '소파에 기대 컵을 들고 쉬는 엄마와 매트 위에서 블록과 인형을 가지고 노는 아기, 창가에 드는 햇살',
+        cap: '잘 안 먹는 날이 있어도, 널 향한 엄마의 정성이 줄어드는 건 아니잖아.', rot: '-0.3deg', swapSeed: 33,
+      },
+      {
+        img: 'assets/qna_ep05_cl_p4.webp', w: 1000, h: 562, seed: 440,
+        alt: '작은 그릇에 이유식을 조금 담아 둔 탁자 옆, 하이체어에 앉은 아기를 어루만지며 웃는 엄마',
+        cap: '내일은 조금만 담아 볼게. 오늘은 여기까지, 우리 둘 다 수고했어.', rot: '0.25deg', swapSeed: 44,
+      },
+    ],
+    capLines: [
+      ['네가 맛있게 먹을 줄 알고 한참을 만들었는데,', '오늘은 마음이 조금 철렁했어.'],
+      ['음식보다 내 마음이 먼저 시무룩해지더라.', '괜찮은 척했는데 조금 속상했나 봐.'],
+      ['잘 안 먹는 날이 있어도, 널 향한 엄마의 정성이 줄어드는 건 아니잖아.'],
+      ['내일은 조금만 담아 볼게.', '오늘은 여기까지, 우리 둘 다 수고했어.'],
+    ],
+    capRot: [-0.3, 0.26, -0.26, 0.2],
+    breaks: [
+      '네가 맛있게 먹을 줄 알고 한참을 만들었는데, ',
+      '음식보다 내 마음이 먼저 시무룩해지더라. ',
+      '',
+      '내일은 조금만 담아 볼게. ',
+    ],
+  },
 };
 function v21bRng(seed) {
   let s = seed >>> 0;
@@ -4464,6 +4506,7 @@ function qnaIssueHTML(key) {
   const nextData = QNA_DATA[nextKey];
   const p = [];
   p.push('<article class="qm" aria-labelledby="qna-issue-title">');
+  p.push('<div class="qm-backrow"><button type="button" class="qm-back" data-qna-cover-back="1"><span class="arr" aria-hidden="true">←</span> <span class="u">목록</span></button></div>');
   p.push('<section class="qm-cover" aria-label="표지">');
   p.push('<div class="qm-cover__meta"><span class="qm-cover__tag">' + escHtml(data.tag) + (isNew ? '<span class="qm-cover__new">NEW</span>' : '') + '</span>'
     + '<span class="qm-cover__range" aria-hidden="true">' + num + ' / ' + String(QNA_ISSUE_KEYS.length).padStart(2, '0') + '</span></div>');
@@ -4554,20 +4597,93 @@ function renderQnaIssue(key, opts) {
 }
 function initQnaIssue() {
   if (!qnaIssueEl()) return;
-  renderQnaIssue(qnaIssueState.key || 'moment');
+  /* v221: 첫 화면은 목차 표지 — 편 본문은 표지 카드·목록을 누를 때 그려요 (표지 랜덤 선택은 궁금해요에 들어올 때 qnaEnterCover) */
+  qnaCoverState.open = true;
   try { window.addEventListener('resize', function () { if (state.screen === 'qna' && !qnaLetterOpen()) updateQnaChipHints(); }); } catch (err) {}
 }
-/* 편 번호 칩(01~08) 클릭 · 다음 이야기 카드 → 그 편으로 즉시 전환 (별도 목차 화면 없음 · 맨 위부터) */
+/* 편 번호 칩(01~08) 클릭 · 다음 이야기 카드 → 그 편으로 즉시 전환 (맨 위부터) · v221 목차 표지에서도 같은 길로 들어와요 */
 function openQnaIssue(key, opts) {
   opts = opts || {};
   if (QNA_ISSUE_KEYS.indexOf(key) === -1 || !QNA_DATA[key]) return;
-  if (state.screen !== 'qna') showScreen('qna');
+  if (state.screen !== 'qna') { qnaCoverSkipNext = true; showScreen('qna'); }
   if (qnaLetterOpen()) qnaLetterForceClose();
+  qnaCoverState.open = false;
   if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('all', { keepLetter: true });
   renderQnaIssue(key, { focus: !!opts.focus });
+  qnaSyncSubPanels();
   qnaChipEnsureVisible();
   try { window.scrollTo(0, 0); } catch (err) {}
 }
+
+/* ---------- v221: 궁금해요 목차 표지 첫 화면 — 접속마다 01~05편 중 직전과 다른 대표 카드 랜덤 + 나머지 7편 목차 + 엄마 마음 보관함 ---------- */
+const qnaCoverState = { open: true, feat: null };
+let qnaCoverSkipNext = false;
+const QNA_FEAT_LAST_KEY = 'nyamkong_qna_feat_last_v1';
+function qnaCoverOpen() { return !!qnaCoverState.open; }
+function qnaFeatKeys() {
+  return QNA_ISSUE_KEYS.filter(function (k) { return !!QNA_COMICS[k]; });
+}
+/* 직전에 보여 준 대표 편(localStorage)을 빼고 후보(4컷 만화가 있는 편) 중에서 하나를 뽑아요. */
+function qnaPickFeatured() {
+  const all = qnaFeatKeys();
+  if (!all.length) return QNA_ISSUE_KEYS[0];
+  let last = '';
+  try { last = localStorage.getItem(QNA_FEAT_LAST_KEY) || ''; } catch (err) {}
+  let pool = all.filter(function (k) { return k !== last; });
+  if (!pool.length) pool = all;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem(QNA_FEAT_LAST_KEY, pick); } catch (err) {}
+  return pick;
+}
+const QNA_COVER_TITLE = '엄마, 괜찮아요.';
+const QNA_COVER_SUB = '오늘 내 마음에 닿는 이야기부터 읽어요.';
+function qnaCoverHTML(featKey) {
+  const feat = QNA_DATA[featKey];
+  const comic = QNA_COMICS[featKey];
+  if (!feat || !comic) return '';
+  const rest = QNA_ISSUE_KEYS.filter(function (k) { return k !== featKey; });
+  const p = [];
+  p.push('<section class="v21c" aria-labelledby="qna-cover-title">');
+  p.push('<p class="v21c-eyebrow">냠콩 매거진</p>');
+  p.push('<h3 class="v21c-tt" id="qna-cover-title" tabindex="-1">' + QNA_COVER_TITLE + '</h3>');
+  p.push('<p class="v21c-sub">' + QNA_COVER_SUB + '</p>');
+  p.push('<button type="button" class="v21c-feat" data-qna-issue="' + featKey + '">');
+  p.push('<span class="v21c-feat__thumb"><img src="' + comic.cuts[0].img + '" width="' + comic.cuts[0].w + '" height="' + comic.cuts[0].h + '" alt="' + escHtml(comic.cuts[0].alt) + '" decoding="async"></span>');
+  p.push('<span class="v21c-feat__body">');
+  p.push('<span class="v21c-feat__meta"><span class="v21c-feat__no" aria-hidden="true">' + qnaIssueNum(featKey) + '</span><span class="v21c-feat__tag">' + escHtml(feat.tag) + '</span></span>');
+  p.push('<span class="v21c-feat__tt">' + escHtml(feat.title) + '</span>');
+  p.push('<span class="v21c-feat__more">읽어 보기 <span class="arr" aria-hidden="true">›</span></span>');
+  p.push('</span></button>');
+  p.push('<div class="v21c-listhead"><h4 class="v21c-listhead__tt">함께 읽을 이야기</h4><span class="v21c-listhead__n">' + rest.length + '편</span></div>');
+  p.push('<ol class="v21c-list">');
+  rest.forEach(function (k) {
+    p.push('<li><button type="button" class="v21c-row" data-qna-issue="' + k + '">'
+      + '<span class="v21c-row__no" aria-hidden="true">' + qnaIssueNum(k) + '</span>'
+      + '<span class="v21c-row__tt">' + escHtml(QNA_DATA[k].title) + '</span>'
+      + '<span class="v21c-row__arr" aria-hidden="true">›</span></button></li>');
+  });
+  p.push('</ol>');
+  p.push('<button type="button" class="v21c-archive" id="qna-cover-archive"><span class="v21c-archive__tt">엄마 마음 보관함</span><span class="v21c-archive__more">지난 고민 2편 <span class="arr" aria-hidden="true">→</span></span></button>');
+  p.push('</section>');
+  return p.join('');
+}
+/* pick: true → 새 대표 편 뽑기(궁금해요에 새로 들어올 때) · false → 지금 뽑힌 대표 카드 그대로 유지(← 목록으로 돌아올 때) */
+function showQnaCover(opts) {
+  opts = opts || {};
+  const el = document.getElementById('qna-cover');
+  if (!el) return;
+  if (opts.pick || !qnaCoverState.feat) qnaCoverState.feat = qnaPickFeatured();
+  if (typeof qna4cutReset === 'function') qna4cutReset();
+  el.innerHTML = qnaCoverHTML(qnaCoverState.feat);
+  qnaCoverState.open = true;
+  qnaSyncSubPanels();
+  try { window.scrollTo(0, 0); } catch (err) {}
+  if (opts.focus) {
+    const t = document.getElementById('qna-cover-title');
+    if (t && typeof t.focus === 'function') { try { t.focus({ preventScroll: true }); } catch (err) { t.focus(); } }
+  }
+}
+function qnaEnterCover() { showQnaCover({ pick: true }); }
 
 /* ---------- v214: D안 편지형 속지 뷰 — 엄마 마음 보관함(지난 고민 2편) 읽기 전용 ---------- */
 function qnaLetterHTML(key, scope) {
@@ -4655,7 +4771,7 @@ function openQnaLetter(key, opts) {
   if (!letterEl) return;
   const opening = !qnaLetterOpen();
   if (opening) {
-    if (state.screen !== 'qna') showScreen('qna');
+    if (state.screen !== 'qna') { qnaCoverSkipNext = true; showScreen('qna'); }
     if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('all', { keepLetter: true });
     qnaLetterState.returnFocus = opts.trigger || document.activeElement || null;
   }
@@ -4699,10 +4815,18 @@ function qnaSyncSubPanels() {
   const all = document.getElementById('qna-all');
   const note = document.getElementById('qna-note');
   const chips = document.getElementById('qna-chips');
+  const cover = document.getElementById('qna-cover');
+  const issue = document.getElementById('qna-issue');
+  const quiet = document.getElementById('qna-quiet');
   const letterOpen = qnaLetterOpen();
-  if (all) all.hidden = sub !== 'all' || letterOpen;
+  const inAll = sub === 'all' && !letterOpen;
+  const coverOn = inAll && qnaCoverState.open;
+  if (all) all.hidden = !inAll;
   if (note) note.hidden = sub !== 'note';
-  if (chips) chips.hidden = sub !== 'all' || letterOpen;
+  if (chips) chips.hidden = !inAll || coverOn;
+  if (cover) cover.hidden = !coverOn;
+  if (issue) issue.hidden = !inAll || coverOn;
+  if (quiet) quiet.hidden = !inAll || coverOn;
 }
 const qnaState = { key: null, returnFocus: null };
 
@@ -5456,6 +5580,9 @@ function bind() {
       if (e.target.closest('#qna-4cut-close')) { qna4cutClose(); return; }
       const q4mRoot = e.target.closest('#qna-4cut-modal');
       if (q4mRoot) { if (e.target === q4mRoot) qna4cutClose(); return; }
+      /* v221: 편 본문의 「← 목록」 → 목차 표지로 (지금 뽑힌 대표 카드 유지) · 표지 하단 「엄마 마음 보관함」 → 보관함 화면 */
+      if (e.target.closest('[data-qna-cover-back]')) { showQnaCover({ focus: true }); return; }
+      if (e.target.closest('#qna-cover-archive')) { showScreen('archive'); return; }
       const nx = e.target.closest('[data-qna-issue]');
       if (nx) { openQnaIssue(nx.dataset.qnaIssue, { focus: true }); return; }
     });
@@ -9555,6 +9682,7 @@ function logSiteVisit() {
     if (all) all.hidden = qnaSub !== 'all';
     if (chips) chips.hidden = qnaSub !== 'all';
     if (note) note.hidden = qnaSub !== 'note';
+    if (typeof qnaSyncSubPanels === 'function') qnaSyncSubPanels();
     document.querySelectorAll('[data-qna-sub]').forEach(function (b) {
       var on = b.dataset.qnaSub === qnaSub;
       b.classList.toggle('is-active', on);

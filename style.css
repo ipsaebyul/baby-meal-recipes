@@ -6614,10 +6614,11 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
   #screen-mypage .v21m-foot { padding-left: 14px; padding-right: 14px; }
 }
 
-/* ══════════ v214~v220: 궁금해요 「엄마, 괜찮아요」 냠콩 매거진 — 깊이 1겹 직행 한 페이지 잡지 + 보관함 편지형 속지 ══════════
+/* ══════════ v214~v221: 궁금해요 「엄마, 괜찮아요」 냠콩 매거진 — 목차 표지 첫 화면 + 깊이 1겹 직행 한 페이지 잡지 + 보관함 편지형 속지 ══════════
    · v217 승인 시안: downloads/nyamkong-qna-final-flat-colorline-mockup/01_final_top_390.png · 02_final_full_390.png
    · 전체 글: 서브탭 바로 아래 편 번호 칩(01~08) → 01~08편 「한 페이지 잡지」(.qm-*) 직행 (목차 화면 0 · 12장 엽서 스텝퍼 0)
-     01편(moment)·02편(daycare, v218)·03편(skip, v219)·04편(formula, v220) 컬러 라인 2×2 4컷(16:9) + 2안 편지 톤 4줄 캡션 · 05~08편은 같은 평면 매거진(4컷 블록 없음)
+     01편(moment)·02편(daycare, v218)·03편(skip, v219)·04편(formula, v220)·05편(effort, v221) 컬러 라인 2×2 4컷(16:9) + 2안 편지 톤 4줄 캡션 · 06~08편은 같은 평면 매거진(4컷 블록 없음)
+   · v221: 전체 글 첫 화면은 목차 표지(#qna-cover · .v21c) — 접속마다 01~05편 중 직전과 다른 대표 카드 랜덤 · 편 본문 상단 「← 목록」(.qm-back)
    · 엄마 마음 보관함(지난 고민 2편)은 v214 D안 편지형 속지(.v21l) 그대로 · 풋터 위 조용한 링크로 보관함·1:1 의견함 동선 유지
    · 종이 #FAF6EE · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 선 #E5DACB · 본문 #3E332C · 잔글씨 #57483F
    · 테라코타 #93533A(선·그림) / #7E422C(작은 강조 글자) · 순검정·그림자·그라데이션·radius 4px 초과 0 · 글자 최소 11.5px · 대비 6.5:1 이상 */
@@ -6718,7 +6719,11 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna #qna-issue { padding: 0 24px; }
 
 /* ── 표지 머리 (엄마 마음 NEW · 01 / 08 · 명조 제목 · 부제) ── */
-#screen-qna .qm-cover { padding-top: 12px; }
+#screen-qna .qm-backrow { display: flex; align-items: center; min-height: 36px; margin: 0; }
+#screen-qna .qm-back { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin: 0; padding: 2px 0; background: none; border: 0; border-radius: 0; font-family: inherit; font-size: 12.5px; line-height: 1.3; letter-spacing: -.015em; color: #7E422C; white-space: nowrap; }
+#screen-qna .qm-back .arr { font-family: "Jost", sans-serif; font-size: 13px; line-height: 1; }
+#screen-qna .qm-back .u { padding-bottom: 2px; border-bottom: 1px solid rgba(126, 66, 44, .55); }
+#screen-qna .qm-cover { padding-top: 2px; }
 #screen-qna .qm-cover__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 #screen-qna .qm-cover__tag { font-size: 11.5px; line-height: 1.5; letter-spacing: .06em; color: #7E422C; }
 #screen-qna .qm-cover__new { font-family: "Jost", sans-serif; font-weight: 500; font-size: 11.5px; letter-spacing: .16em; margin-left: 5px; color: #7E422C; }
@@ -6875,4 +6880,70 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
   #screen-qna .v21l-tt { font-size: 21px; }
   #screen-qna .v21l-p { font-size: 14.5px; }
   #screen-qna .v21l-quote { font-size: 20px; }
+}
+
+/* ══════════ v221: 궁금해요 목차 표지 첫 화면 (.v21c-*) ══════════
+   · 승인 시안: attachments/2026-12-29/C713DA2B… (목차 표지 전체) · IMG_6518… (부제 문구)
+   · 냠콩 매거진 · 엄마, 괜찮아요. · 오늘 내 마음에 닿는 이야기부터 읽어요. → 대표 카드(랜덤) → 함께 읽을 이야기 7편 → 엄마 마음 보관함
+   · 순검정 0 · 그림자/그라데이션 0 · radius 4px 이하 · 글자 12px 이상 · 대비 6.5:1 이상 */
+#screen-qna #qna-cover { padding: 0 20px; }
+#screen-qna .v21c { padding-bottom: 28px; }
+#screen-qna .v21c-eyebrow { margin: 14px 0 0; font-size: 12px; line-height: 1.5; letter-spacing: .07em; color: #7E422C; }
+#screen-qna .v21c-tt { margin: 2px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 32px; line-height: 1.28; letter-spacing: -.035em; color: #3E332C; }
+#screen-qna .v21c-tt:focus { outline: none; }
+#screen-qna .v21c-tt:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 3px; border-radius: 3px; }
+#screen-qna .v21c-sub { margin: 5px 0 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 16px; line-height: 1.55; letter-spacing: -.015em; color: #6A5445; }
+
+/* 대표 카드 — 좌 16:9 p1 썸네일 + 우 번호·태그·제목·읽어 보기 › */
+#screen-qna .v21c-feat { display: grid; grid-template-columns: 40.5% minmax(0, 1fr); column-gap: 11px; align-items: stretch; width: 100%; margin: 17px 0 0; padding: 10px; border: 1px solid #E4D7C5; border-radius: 4px; background-color: #F7F1E5; background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; text-align: left; color: inherit; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+#screen-qna .v21c-feat__thumb { display: block; align-self: start; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid #EADFCD; border-radius: 3px; background-color: #FAF6EE; }
+#screen-qna .v21c-feat__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+#screen-qna .v21c-feat__body { display: flex; flex-direction: column; min-width: 0; }
+#screen-qna .v21c-feat__meta { display: flex; align-items: baseline; gap: 6px; }
+#screen-qna .v21c-feat__no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 16px; line-height: 1.1; letter-spacing: .02em; color: #7E422C; }
+#screen-qna .v21c-feat__tag { font-size: 12px; line-height: 1.4; letter-spacing: .02em; color: #7E422C; white-space: nowrap; }
+#screen-qna .v21c-feat__tt { display: block; margin-top: 3px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16.5px; line-height: 1.42; letter-spacing: -.025em; color: #3E332C; word-break: keep-all; }
+#screen-qna .v21c-feat__more { display: block; margin-top: auto; padding-top: 6px; text-align: right; font-size: 12px; line-height: 1.4; letter-spacing: -.01em; color: #7E422C; white-space: nowrap; }
+#screen-qna .v21c-feat__more .arr { font-family: "Jost", sans-serif; font-size: 13px; line-height: 1; }
+#screen-qna .v21c-feat:active .v21c-feat__thumb { opacity: .9; }
+
+/* 함께 읽을 이야기 7편 — 번호 + 제목 + › 1줄씩 */
+#screen-qna .v21c-listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 22px 0 0; padding-bottom: 4px; }
+#screen-qna .v21c-listhead__tt { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 19px; line-height: 1.4; letter-spacing: -.02em; color: #3E332C; }
+#screen-qna .v21c-listhead__n { font-family: "Cormorant Garamond", "Gowun Batang", serif; font-style: italic; font-weight: 500; font-size: 15px; line-height: 1.2; color: #7E422C; white-space: nowrap; }
+#screen-qna .v21c-list { list-style: none; margin: 0; padding: 0; }
+#screen-qna .v21c-list > li { margin: 0; padding: 0; }
+#screen-qna .v21c-row { display: grid; grid-template-columns: 25px minmax(0, 1fr) 14px; column-gap: 4px; align-items: center; width: 100%; margin: 0; padding: 11px 0; background: none; border: 0; border-bottom: 1px solid #EADFCD; border-radius: 0; text-align: left; color: inherit; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+#screen-qna .v21c-row__no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: 15px; line-height: 1.3; letter-spacing: .02em; color: #7E422C; }
+#screen-qna .v21c-row__tt { font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.45; letter-spacing: -.025em; color: #3E332C; white-space: nowrap; }
+#screen-qna .v21c-row__arr { font-family: "Jost", sans-serif; font-size: 15px; line-height: 1; color: #7E422C; justify-self: end; }
+
+/* 엄마 마음 보관함 — 지난 고민 2편 → */
+#screen-qna .v21c-archive { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 18px 0 0; padding: 13px 14px; border: 1px solid #E4D7C5; border-radius: 4px; background-color: #F7F1E5; background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; text-align: left; color: inherit; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+#screen-qna .v21c-archive__tt { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15px; line-height: 1.4; letter-spacing: -.02em; color: #3E332C; white-space: nowrap; }
+#screen-qna .v21c-archive__more { font-size: 12.5px; line-height: 1.4; letter-spacing: -.01em; color: #7E422C; white-space: nowrap; }
+#screen-qna .v21c-archive__more .arr { font-family: "Jost", sans-serif; font-size: 12px; line-height: 1; margin-left: 2px; }
+
+#screen-qna .v21c-feat:focus-visible, #screen-qna .v21c-row:focus-visible, #screen-qna .v21c-archive:focus-visible, #screen-qna .qm-back:focus-visible {
+  outline: 2px solid var(--v21-accent); outline-offset: 2px; border-radius: 3px;
+}
+#screen-qna .v21c-feat, #screen-qna .v21c-feat *, #screen-qna .v21c-row, #screen-qna .v21c-row *, #screen-qna .v21c-archive, #screen-qna .v21c-archive *,
+#screen-qna .qm-backrow, #screen-qna .qm-backrow * {
+  -webkit-user-select: none; user-select: none;
+}
+#screen-qna .v21c-tt, #screen-qna .v21c-sub { -webkit-user-select: text; user-select: text; caret-color: auto; }
+
+/* 좁은 폰(320~359px): 여백·글자를 줄여 한 줄에 들어오게 (홈·레시피·냉장고 V2.1과 같은 방식) */
+@media (max-width: 359px) {
+  #screen-qna #qna-cover { padding-left: 14px; padding-right: 14px; }
+  #screen-qna .v21c-tt { font-size: 28px; }
+  #screen-qna .v21c-sub { font-size: 14.5px; }
+  #screen-qna .v21c-feat { column-gap: 9px; padding: 9px; }
+  #screen-qna .v21c-feat__tt { font-size: 15px; }
+  #screen-qna .v21c-listhead__tt { font-size: 17.5px; }
+  #screen-qna .v21c-row { grid-template-columns: 22px minmax(0, 1fr) 12px; padding: 10px 0; }
+  #screen-qna .v21c-row__tt { font-size: 14.5px; white-space: normal; }
+  #screen-qna .v21c-archive { padding: 12px 12px; }
+  #screen-qna .v21c-archive__tt { font-size: 14px; }
+  #screen-qna .v21c-archive__more { font-size: 12px; }
 }
