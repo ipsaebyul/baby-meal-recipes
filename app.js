@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=211-editorial-mypage'));
+  const res = await fetch(appAsset('storage.json?v=212-logo-home-link'));
   state.storage = await res.json();
 }
 
@@ -4461,11 +4461,25 @@ function bind() {
     renderFilters(); renderList();
     if (searchEl) { try { searchEl.focus({ preventScroll: true }); } catch (err) { searchEl.focus(); } }
   });
+  /* v212: 상단 냠콩 로고(서브 슬림 헤더의 마크 · 홈 마스트의 lockup) 공통 동선
+     — 다른 화면이면 홈으로, 이미 홈 화면이면 맨 위로 부드럽게 올라와요. */
+  const goHomeFromLogo = () => {
+    if (state.screen === HOME_SCREEN) {
+      let reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) {}
+      try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+      catch (err) { window.scrollTo(0, 0); }
+      return;
+    }
+    showScreen(HOME_SCREEN);
+  };
+  const v21HomeLogo = document.getElementById('v21-home-logo');
+  if (v21HomeLogo) v21HomeLogo.addEventListener('click', goHomeFromLogo);
   /* v200: V2.1 유아식 레시피 목록·상세 화면의 헤더 동선 */
   const recipesV21 = document.getElementById('recipes-v21');
   if (recipesV21) {
     const homeBtn = document.getElementById('v21r-home-btn');
-    if (homeBtn) homeBtn.addEventListener('click', () => showScreen(HOME_SCREEN));
+    if (homeBtn) homeBtn.addEventListener('click', goHomeFromLogo);
     const rSearchBtn = document.getElementById('v21r-search-btn');
     if (rSearchBtn) rSearchBtn.addEventListener('click', nxSearchToRecipes);
     const rMenuBtn = document.getElementById('v21r-menu-btn');
@@ -4490,7 +4504,7 @@ function bind() {
   const fridgeV21 = document.getElementById('fridge-v21');
   if (fridgeV21) {
     const fHome = document.getElementById('v21f-home-btn');
-    if (fHome) fHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    if (fHome) fHome.addEventListener('click', goHomeFromLogo);
     const fSearch = document.getElementById('v21f-search-btn');
     if (fSearch) fSearch.addEventListener('click', nxSearchToRecipes);
     const fMenu = document.getElementById('v21f-menu-btn');
@@ -4510,7 +4524,7 @@ function bind() {
   const qnaV21 = document.getElementById('qna-v21');
   if (qnaV21) {
     const qHome = document.getElementById('v21q-home-btn');
-    if (qHome) qHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    if (qHome) qHome.addEventListener('click', goHomeFromLogo);
     const qSearch = document.getElementById('v21q-search-btn');
     if (qSearch) qSearch.addEventListener('click', nxSearchToRecipes);
     const qMenu = document.getElementById('v21q-menu-btn');
@@ -4540,7 +4554,7 @@ function bind() {
   const storageV21 = document.getElementById('storage-v21');
   if (storageV21) {
     const sHome = document.getElementById('v21s-home-btn');
-    if (sHome) sHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    if (sHome) sHome.addEventListener('click', goHomeFromLogo);
     const sSearch = document.getElementById('v21s-search-btn');
     if (sSearch) sSearch.addEventListener('click', nxSearchToRecipes);
     const sMenu = document.getElementById('v21s-menu-btn');
@@ -4590,7 +4604,7 @@ function bind() {
   const gamesV21 = document.getElementById('games-v21');
   if (gamesV21) {
     const gHome = document.getElementById('v21g-home-btn');
-    if (gHome) gHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    if (gHome) gHome.addEventListener('click', goHomeFromLogo);
     const gSearch = document.getElementById('v21g-search-btn');
     if (gSearch) gSearch.addEventListener('click', nxSearchToRecipes);
     const gMenu = document.getElementById('v21g-menu-btn');
@@ -4605,7 +4619,7 @@ function bind() {
   const mypageV21 = document.getElementById('mypage-v21');
   if (mypageV21) {
     const mHome = document.getElementById('v21m-home-btn');
-    if (mHome) mHome.addEventListener('click', () => showScreen(HOME_SCREEN));
+    if (mHome) mHome.addEventListener('click', goHomeFromLogo);
     const mSearch = document.getElementById('v21m-search-btn');
     if (mSearch) mSearch.addEventListener('click', nxSearchToRecipes);
     const mMenu = document.getElementById('v21m-menu-btn');

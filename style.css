@@ -6450,3 +6450,20 @@ body.v21-mypage .v21m-md, body.v21-mypage .v21m-md * {
   #screen-mypage .v21m-foot { padding-left: 14px; padding-right: 14px; }
   #screen-mypage .v21m-lucksheet__panel { padding-left: 14px; padding-right: 14px; }
 }
+
+/* ══════════ v212: 상단 냠콩 로고 홈 이동 · 하단 4탭 바 라인 아이콘 · 배너 테이프 위 여백 ══════════ */
+/* ① 홈 마스트 냠콩 로고(마크+글씨) — 버튼 래퍼. 락업 42px·헤더 높이 79.8px 그대로, 누를 때만 반응 */
+.v21-mast__home { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.v21-mast__home:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 2px; border-radius: 3px; }
+/* ② 서브 슬림 헤더의 냠콩 마크 — 손가락 커서(레시피 화면에 빠져 있던 cursor: pointer 포함) */
+#screen-recipes .v21r-head__home, #screen-fridge .v21f-head__home, #screen-qna .v21q-head__home,
+#screen-storage .v21s-head__home, #screen-games .v21g-head__home, #screen-mypage .v21m-head__home { cursor: pointer; }
+/* ③ 고정 4탭 바 라인 아이콘 — 화면 스코프와 무관하게 글자색(currentColor) 선 아이콘 · 채움 없음.
+   궁금해요(v21q)는 아이콘 기본 규칙이 .v21q-i에만 있어 탭 바 .v21-i가 svg 기본값(fill #000 / stroke none)으로
+   떨어져 검게 채워졌어요. 홈과 같은 선 아이콘 팔레트(비활성 #57483F · 활성 #3E332C)로 통일합니다. */
+.v21-tabbar .nx-tab .v21-i { stroke: currentColor; fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.v21-tabbar .nx-tab .v21-i [fill="currentColor"] { stroke: none; }
+/* ④ 서브 배너(냉장고 · 보관기간 · 궁금해요) — 서브탭 구분선 ↔ 마스킹 테이프 여백을 홈 V2.1과 같은 18px(실측 17.8px)로 */
+#screen-fridge .v21f-hero { padding-top: 26px; }
+#screen-storage .v21s-hero { padding-top: 26px; }
+#screen-qna .v21q-hero { padding-top: 26px; }

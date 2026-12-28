@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=211-editorial-mypage">
+<link rel="stylesheet" href="style.css?v=212-logo-home-link">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -274,7 +274,10 @@
               <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg>
             </button>
             <div class="v21-mast__brand">
-              <img class="v21-mast__lockup" src="assets/home_v21/nyamkong_lockup_v2.png" alt="" width="501" height="216">
+              <!-- v212: 냠콩 로고(마크+글씨) — 누르면 홈에서는 맨 위로, 다른 화면이면 홈으로 -->
+              <button type="button" class="v21-mast__home" id="v21-home-logo" aria-label="냠콩 홈으로 이동">
+                <img class="v21-mast__lockup" src="assets/home_v21/nyamkong_lockup_v2.png" alt="" width="501" height="216">
+              </button>
               <h1 class="sr-only">냠콩 — 냉장고 재료로 찾는 아기 이유식·유아식 레시피</h1>
             </div>
             <span class="v21-mast__ics">
@@ -446,7 +449,7 @@
         <header class="v21f-head">
           <div class="v21f-head__bar">
             <div class="v21f-head__name">
-              <button type="button" class="v21f-head__home" id="v21f-home-btn" aria-label="냠콩 홈으로">
+              <button type="button" class="v21f-head__home" id="v21f-home-btn" aria-label="냠콩 홈으로 이동">
                 <img class="v21f-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
               <h2 class="v21f-head__h1">우리집 냉장고</h2>
@@ -627,7 +630,7 @@
         <header class="v21r-head">
           <div class="v21r-head__bar">
             <div class="v21r-head__name">
-              <button type="button" class="v21r-head__home" id="v21r-home-btn" aria-label="냠콩 홈으로">
+              <button type="button" class="v21r-head__home" id="v21r-home-btn" aria-label="냠콩 홈으로 이동">
                 <img class="v21r-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
               <h2 class="v21r-head__h1">유아식 레시피</h2>
@@ -744,7 +747,7 @@
         <header class="v21s-head">
           <div class="v21s-head__bar">
             <div class="v21s-head__name">
-              <button type="button" class="v21s-head__home" id="v21s-home-btn" aria-label="냠콩 홈으로">
+              <button type="button" class="v21s-head__home" id="v21s-home-btn" aria-label="냠콩 홈으로 이동">
                 <img class="v21s-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
               <h2 class="v21s-head__h1">보관기간</h2>
@@ -847,7 +850,7 @@
         <header class="v21g-head">
           <div class="v21g-head__bar">
             <div class="v21g-head__name">
-              <button type="button" class="v21g-head__home" id="v21g-home-btn" aria-label="냠콩 홈으로">
+              <button type="button" class="v21g-head__home" id="v21g-home-btn" aria-label="냠콩 홈으로 이동">
                 <img class="v21g-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
               <h2 class="v21g-head__h1">미니게임</h2>
@@ -1010,7 +1013,7 @@
         <header class="v21q-head">
           <div class="v21q-head__bar">
             <div class="v21q-head__name">
-              <button type="button" class="v21q-head__home" id="v21q-home-btn" aria-label="냠콩 홈으로">
+              <button type="button" class="v21q-head__home" id="v21q-home-btn" aria-label="냠콩 홈으로 이동">
                 <img class="v21q-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
               <h2 class="v21q-head__h1">궁금해요</h2>
@@ -1285,7 +1288,7 @@
         <header class="v21m-head">
           <div class="v21m-head__bar">
             <div class="v21m-head__name">
-              <button type="button" class="v21m-head__home" id="v21m-home-btn" aria-label="냠콩 홈으로">
+              <button type="button" class="v21m-head__home" id="v21m-home-btn" aria-label="냠콩 홈으로 이동">
                 <img class="v21m-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
               <h2 class="v21m-head__h1">마이페이지</h2>
@@ -2176,9 +2179,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v211-editorial-mypage" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v212-logo-home-link" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=211-editorial-mypage"></script>
-<script src="app.js?v=211-editorial-mypage"></script>
+<script src="mykitchen.js?v=212-logo-home-link"></script>
+<script src="app.js?v=212-logo-home-link"></script>
 </body>
 </html>
