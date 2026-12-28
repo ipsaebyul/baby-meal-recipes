@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=215-qna-ep01-4cut-b'));
+  const res = await fetch(appAsset('storage.json?v=216-qna-ep01-mini2x2-v2'));
   state.storage = await res.json();
 }
 
@@ -1179,6 +1179,8 @@ const GAME_EXIT_LAYERS = [
   ['bobble', 'bb-sheet'], ['mamarun', 'mr-sheet']
 ];
 function closeTopOverlay() {
+  /* v216: 4컷 크게 보기 오버레이가 열려 있으면 편지 전체를 닫지 않고 오버레이만 먼저 닫아요 */
+  if (typeof qna4cutOpen === 'function' && qna4cutOpen()) { qna4cutClose(); return true; }
   const tpwCardModal = document.getElementById('temp-pw-modal');
   if (tpwCardModal && !tpwCardModal.hidden) { closeTempPwCard(true); return true; }
   const tpwConfirmModal = document.getElementById('tpw-confirm-modal');
@@ -3950,6 +3952,7 @@ function qnaLetterHTML(key, scope) {
   return parts.join('');
 }
 function qnaLetterForceClose() {
+  if (typeof qna4cutReset === 'function') qna4cutReset();
   const el = document.getElementById('qna-letter');
   if (el) { el.hidden = true; el.classList.remove('is-enter'); el.innerHTML = ''; }
   qnaLetterState.key = null;
@@ -3959,29 +3962,30 @@ function qnaLetterForceClose() {
   qnaLetterState.returnFocus = null;
   qnaLetterState.scrollY = 0;
 }
-/* ---------- v215: 01편 전용 4컷 이미지툰 + B안 한 장씩 엽서 속지 (공식 그림체 4컷 · 교보손글씨 캡션 · 엽서 카드) ---------- */
+/* ---------- v216: 01편 미니 2×2 4컷(v2 새 그림) + 탭해서 크게 보기 오버레이 · B안 한 장씩 엽서 속지 ---------- */
 const QNA_POSTCARD_KEYS = { moment: true };
-/* 4컷 패널: boxW/boxH = 손그림 테두리 SVG 설계 크기(비율 고정), seed = 테두리 흔들림, swapSeed = 형광펜 스와시 */
+/* 4컷 패널: seed = 테두리 흔들림, swapSeed = 형광펜 스와시, rot = 크게 보기 캡션 기울기
+   cap = 확정 캡션 원문(토씨 그대로) — 미니 2×2 접근성 이름과 크게 보기 캡션에 그대로 써요 */
 const QNA_EP01_CUTS = [
   {
-    img: 'assets/qna_ep01_p1.webp', w: 1000, h: 333, boxW: 350, boxH: 160, seed: 101,
-    alt: '아기 침대 옆에 앉아 물음표를 띄우며 아기를 바라보는 엄마 그림',
-    cap: '어… 내가 진짜 엄마라고?', rot: '-0.9deg', swapSeed: 11,
+    img: 'assets/qna_ep01_v2_p1.webp', w: 1000, h: 562, seed: 101,
+    alt: '연크림색 조리원복을 입고 신생아 요람 옆에 앉아 아기를 바라보며 손을 뻗은 엄마 그림',
+    cap: '네가 찾아온 이 세상이, 엄마는 아직도 꿈만 같아.', rot: '-0.4deg', swapSeed: 11,
   },
   {
-    img: 'assets/qna_ep01_p2.webp', w: 1000, h: 400, boxW: 350, boxH: 160, seed: 220,
-    alt: '책을 펼쳐 들고 식은땀을 흘리며 고민하는 엄마 그림',
-    cap: '아기 사용 설명서는 어디 있지…', rot: '0.55deg', swapSeed: 22,
+    img: 'assets/qna_ep01_v2_p2.webp', w: 1000, h: 562, seed: 220,
+    alt: '아기 이불을 여미며 작은 발을 두 손으로 감싸 안은 엄마의 손 클로즈업 그림',
+    cap: '모든 게 그대로인 것 같은데, 오늘부터 내가 네 엄마래.', rot: '0.35deg', swapSeed: 22,
   },
   {
-    img: 'assets/qna_ep01_p3.webp', w: 1000, h: 400, boxW: 346, boxH: 168, seed: 330,
-    alt: '잠든 아기에게 이불을 조심스레 덮어 주는 엄마의 손 그림',
-    cap: '일단 이불부터 조심조심…', rot: '-0.65deg', swapSeed: 33,
+    img: 'assets/qna_ep01_v2_p3.webp', w: 1000, h: 562, seed: 330,
+    alt: '부시시한 머리로 세이지색 티셔츠를 입고 밤 침실에서 우는 아기를 안고 쩔쩔매는 엄마 그림',
+    cap: '서툰 엄마를 만나서, 괜히 네가 힘든 건 어쩌지?', rot: '-0.3deg', swapSeed: 33,
   },
   {
-    img: 'assets/qna_ep01_p4.webp', w: 1000, h: 750, boxW: 350, boxH: 262, seed: 440,
-    alt: '아기 침대 옆에서 환하게 웃는 엄마와 기지개를 켜는 아기 그림',
-    cap: '아직 실감은 안 나는데, 좀 귀엽다 ㅎㅎ', rot: '-0.45deg', swapSeed: 44,
+    img: 'assets/qna_ep01_v2_p4.webp', w: 1000, h: 562, seed: 440,
+    alt: '아기와 눈을 맞추며 환하게 웃는 엄마와 엄마 손가락을 꼭 잡은 아기 그림',
+    cap: '너를 사랑해 주는 줄로만 알았는데, 알고 보니 너에게 사랑을 배우고 있었어. 아마 그렇게 엄마가 되는 거겠지.', rot: '0.25deg', swapSeed: 44,
   },
 ];
 function v21bRng(seed) {
@@ -4067,6 +4071,142 @@ function v21bSwashPath(w, seed, amp) {
   }
   return dstr;
 }
+/* ---------- v216: 4컷 크게 보기 오버레이 (미니 2×2 탭 → 4컷 세로 크게 + 손그림 테두리 + 교보손글씨 캡션 + 연노랑 형광펜) ---------- */
+/* 캡션 줄바꿈 지점 — 쉼표·문장 경계에서만 줄을 바꾸고 글자(토씨)는 그대로 둬요. 앞 조각에 공백이 들어 있어 원문과 글자 그대로 같아요. */
+const QNA_4CUT_BREAKS = [
+  '네가 찾아온 이 세상이, ',
+  '모든 게 그대로인 것 같은데, ',
+  '서툰 엄마를 만나서, ',
+  '너를 사랑해 주는 줄로만 알았는데, 알고 보니 ',
+];
+const qna4cutState = { returnFocus: null, cut: 0 };
+function qna4cutModalEl() { return document.getElementById('qna-ep01-4cut-modal'); }
+function qna4cutOpen() { const el = qna4cutModalEl(); return !!(el && !el.hidden); }
+function qna4cutCaptionHTML(cut, i) {
+  const b = QNA_4CUT_BREAKS[i];
+  if (b && cut.cap.indexOf(b) === 0 && cut.cap.length > b.length) return escHtml(b) + '<br>' + escHtml(cut.cap.slice(b.length));
+  return escHtml(cut.cap);
+}
+function qna4cutModalHTML() {
+  const p = [];
+  p.push('<div class="q4m" id="qna-ep01-4cut-modal" role="dialog" aria-modal="true" aria-labelledby="qna-ep01-4cut-title" hidden>');
+  p.push('<div class="q4m__sheet">');
+  p.push('<div class="q4m__bar"><span class="q4m__k" id="qna-ep01-4cut-title">01편 · 4컷 만화</span>'
+    + '<button type="button" class="q4m__close" id="qna-ep01-4cut-close"><span class="q4m__x" aria-hidden="true">×</span> 닫기</button></div>');
+  p.push('<div class="q4m__list">');
+  QNA_EP01_CUTS.forEach(function (cut, i) {
+    const d1 = v21bWobblePath(330, 185, cut.seed, 14, 1.5, 1.3, 12);
+    const d2 = v21bWobblePath(330, 185, cut.seed + 77, 14.5, 1.7, 1.55, 12);
+    p.push('<figure class="q4m__cut" data-q4m-cut="' + (i + 1) + '">');
+    p.push('<div class="q4m__frame">');
+    p.push('<img src="' + cut.img + '" width="' + cut.w + '" height="' + cut.h + '" alt="' + escHtml(cut.alt) + '" decoding="async">');
+    p.push('<svg class="q4m__ink" viewBox="0 0 330 185" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="' + d1 + '"/><path class="b" d="' + d2 + '"/></svg>');
+    p.push('</div>');
+    p.push('<figcaption class="q4m__cap" style="--rot:' + cut.rot + '"><span class="q4m__num" aria-hidden="true">' + (i + 1) + '.</span>'
+      + '<span class="q4m__capline"><span class="q4m__hls" aria-hidden="true"></span>'
+      + '<span class="q4m__capt" data-q4m-cap="' + (i + 1) + '">' + qna4cutCaptionHTML(cut, i) + '</span></span></figcaption>');
+    p.push('</figure>');
+  });
+  p.push('</div>');
+  p.push('</div>');
+  p.push('</div>');
+  return p.join('');
+}
+/* 캡션은 폭에 따라 줄바꿈이 달라지므로, 실제로 그려진 줄마다 연노랑 형광펜 스와시를 글자 아래쪽에 놓아요. */
+function qna4cutLayoutSwash(capEl) {
+  if (!capEl) return;
+  const wrap = capEl.querySelector('.q4m__capline');
+  const hls = capEl.querySelector('.q4m__hls');
+  const txt = capEl.querySelector('.q4m__capt');
+  const fig = capEl.closest('.q4m__cut');
+  if (!wrap || !hls || !txt || !fig) return;
+  const idx = (parseInt(fig.dataset.q4mCut, 10) || 1) - 1;
+  const cut = QNA_EP01_CUTS[idx] || QNA_EP01_CUTS[0];
+  const prevT = wrap.style.transform;
+  wrap.style.transform = 'none';
+  const wr = wrap.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(txt);
+  const rects = Array.prototype.slice.call(range.getClientRects()).filter(function (r) { return r.width > 1 && r.height > 1; });
+  const lines = [];
+  rects.forEach(function (r) {
+    let hit = null;
+    lines.forEach(function (l) { if (!hit && Math.abs(l.top - r.top) < 6) hit = l; });
+    if (hit) {
+      hit.left = Math.min(hit.left, r.left); hit.right = Math.max(hit.right, r.right);
+      hit.top = Math.min(hit.top, r.top); hit.bottom = Math.max(hit.bottom, r.bottom);
+    } else {
+      lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+    }
+  });
+  lines.sort(function (a, b) { return a.top - b.top; });
+  const out = [];
+  lines.forEach(function (l, li) {
+    const h = l.bottom - l.top;
+    const swW = Math.round((l.right - l.left) + 12);
+    const swH = Math.max(10, Math.round(h * 0.62));
+    const left = Math.round(l.left - wr.left - 6);
+    const top = Math.round((l.top - wr.top) + h * 0.54);
+    const sw = v21bSwashPath(240, cut.swapSeed + li * 13, 1.45);
+    out.push('<span class="q4m__hl" style="left:' + left + 'px;top:' + top + 'px;width:' + swW + 'px;height:' + swH + 'px">'
+      + '<svg viewBox="0 0 240 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="' + sw + '" fill="none" stroke="#FFE08E" stroke-width="11.5" stroke-linecap="round" opacity="0.72"/></svg></span>');
+  });
+  hls.innerHTML = out.join('');
+  wrap.style.transform = prevT;
+}
+function qna4cutLayoutAll() {
+  const root = qna4cutModalEl();
+  if (!root || root.hidden) return;
+  Array.prototype.forEach.call(root.querySelectorAll('.q4m__cap'), qna4cutLayoutSwash);
+}
+function qna4cutOpenAt(cutNo, trigger) {
+  const root = qna4cutModalEl();
+  if (!root) return;
+  const n = Math.max(1, Math.min(QNA_EP01_CUTS.length, parseInt(cutNo, 10) || 1));
+  qna4cutState.returnFocus = trigger || document.activeElement || null;
+  qna4cutState.cut = n;
+  root.hidden = false;
+  root.scrollTop = 0;
+  qna4cutLayoutAll();
+  const bar = root.querySelector('.q4m__bar');
+  const barH = bar ? bar.offsetHeight : 0;
+  if (n > 1) {
+    const fig = root.querySelector('.q4m__cut[data-q4m-cut="' + n + '"]');
+    if (fig) {
+      const top = fig.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - barH - 8;
+      root.scrollTop = Math.max(0, top);
+    }
+  }
+  const closeBtn = document.getElementById('qna-ep01-4cut-close');
+  if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); } }
+  try { window.requestAnimationFrame(qna4cutLayoutAll); } catch (err) {}
+}
+function qna4cutClose(opts) {
+  opts = opts || {};
+  const root = qna4cutModalEl();
+  if (!root || root.hidden) return;
+  const back = qna4cutState.returnFocus;
+  root.hidden = true;
+  root.scrollTop = 0;
+  qna4cutState.returnFocus = null;
+  if (opts.restoreFocus !== false && back && document.contains(back) && typeof back.focus === 'function') {
+    try { back.focus({ preventScroll: true }); } catch (err) { back.focus(); }
+  }
+}
+/* 다른 화면·편지로 옮겨 갈 때(innerHTML 교체·화면 전환) 오버레이 상태를 정리 */
+function qna4cutReset() {
+  const root = qna4cutModalEl();
+  if (!root) return;
+  root.hidden = true;
+  root.scrollTop = 0;
+  qna4cutState.returnFocus = null;
+}
+try {
+  window.addEventListener('resize', function () { if (qna4cutOpen()) qna4cutLayoutAll(); });
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(function () { if (qna4cutOpen()) qna4cutLayoutAll(); });
+  }
+} catch (err) {}
 /* 01편 원문을 문장 경계에서만 나눠요 — 문장을 자르거나 빠뜨리지 않아요(원문 전체 보존). */
 function v21bSentences(text) {
   const src = String(text || '').replace(/\s+/g, ' ').trim();
@@ -4155,20 +4295,24 @@ function qnaPostcardHTML(key) {
   p.push('<header class="v21b-head"><span class="v21b-tag">' + escHtml(data.tag) + (isNew ? '<span class="v21l-new">NEW</span>' : '') + '</span>'
     + '<h3 class="v21b-tt" id="qna-letter-title" tabindex="-1">' + escHtml(data.title) + '</h3>'
     + (data.deck ? '<p class="v21b-deck">' + escHtml(data.deck) + '</p>' : '') + '</header>');
-  p.push('<div class="v21b-comic" role="group" aria-label="01편 4컷 만화">');
+  /* v216: 제목·부제 바로 아래 미니 2×2 4컷 (1안) — 각 컷·안내줄을 누르면 크게 보기 오버레이가 열려요 */
+  p.push('<div class="m4c" role="group" aria-label="01편 4컷 만화 미리보기">');
+  p.push('<div class="m4c__top"><span class="m4c__k">01편 · 4컷 만화</span>'
+    + '<button type="button" class="m4c__hint" data-q4m-open="1">4컷 탭해서 크게 보기 <span class="arr" aria-hidden="true">↗</span></button></div>');
+  p.push('<div class="m4c__grid">');
   QNA_EP01_CUTS.forEach(function (cut, i) {
-    const d1 = v21bWobblePath(cut.boxW, cut.boxH, cut.seed);
-    const d2 = v21bWobblePath(cut.boxW, cut.boxH, cut.seed + 77, 11.5, 1.45, 1.25);
-    const sw = v21bSwashPath(240, cut.swapSeed, 1.45);
-    p.push('<figure class="v21b-cut v21b-cut--' + (i + 1) + '">');
-    p.push('<div class="v21b-frame">');
+    const no = i + 1;
+    const d1 = v21bWobblePath(162, 85, cut.seed, 6, 1.0, 0.85, 7);
+    const d2 = v21bWobblePath(162, 85, cut.seed + 77, 6.5, 1.2, 1.05, 7);
+    p.push('<button type="button" class="m4c__cell m4c__cell--' + no + '" data-q4m-open="' + no + '" aria-label="' + no + '컷 크게 보기 — ' + escHtml(cut.cap) + '">');
+    p.push('<span class="m4c__frame">');
     p.push('<img src="' + cut.img + '" width="' + cut.w + '" height="' + cut.h + '" alt="' + escHtml(cut.alt) + '" decoding="async">');
-    p.push('<svg class="v21b-ink" viewBox="0 0 ' + cut.boxW + ' ' + cut.boxH + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="' + d1 + '"/><path class="b" d="' + d2 + '"/></svg>');
-    p.push('</div>');
-    p.push('<figcaption class="v21b-cap" style="--rot:' + cut.rot + '"><span class="v21b-hl" aria-hidden="true"><svg viewBox="0 0 240 12" preserveAspectRatio="none" focusable="false"><path d="' + sw + '" fill="none" stroke="#FFE08E" stroke-width="11.5" stroke-linecap="round" opacity="0.72"/></svg></span><span class="v21b-capt">' + escHtml(cut.cap) + '</span></figcaption>');
-    p.push('</figure>');
+    p.push('<svg class="m4c__ink" viewBox="0 0 162 85" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="a" d="' + d1 + '"/><path class="b" d="' + d2 + '"/></svg>');
+    p.push('<span class="m4c__no" aria-hidden="true">' + no + '</span>');
+    p.push('</span>');
+    p.push('</button>');
   });
-  p.push('</div>');
+  p.push('</div></div>');
   p.push('<div class="v21b-stage" id="qna-postcard-stage" aria-live="polite">' + cards.map(function (c, i) { return qnaPostcardCardHTML(c, i, total); }).join('') + '</div>');
   p.push('<div class="v21b-dots" id="qna-postcard-dots" role="img" aria-label="생각 1 / ' + total + '">' + Array(total + 1).join('<i></i>').replace('<i></i>', '<i class="on"></i>') + '</div>');
   p.push('<nav class="v21b-steps" aria-label="생각 넘기기">'
@@ -4177,6 +4321,7 @@ function qnaPostcardHTML(key) {
   p.push('<button type="button" class="v21b-nextcard" id="qna-postcard-nextcard" data-v21b-letter="' + nextKey + '"><span class="v21b-nextcard__txt"><span class="v21b-nextcard__k">다음 편지 ' + QNA_LETTER_NUM[nextKey] + '</span><span class="v21b-nextcard__t">' + escHtml(nextData.title) + '</span></span><span class="v21b-nextcard__a" aria-hidden="true">→</span></button>');
   p.push('<button type="button" class="v21b-alltext" id="qna-postcard-alltext"><span>한 번에 전체 글로 읽기</span></button>');
   p.push('</div>');
+  p.push(qna4cutModalHTML());
   return p.join('');
 }
 function qnaPostcardStepGo(step) {
@@ -4238,6 +4383,7 @@ function qnaPostcardMount(key, mode) {
   const letterEl = document.getElementById('qna-letter');
   const tailEl = document.getElementById('qna-tail');
   if (!letterEl || !QNA_DATA[key]) return;
+  if (typeof qna4cutReset === 'function') qna4cutReset();
   qnaLetterState.key = key;
   qnaLetterState.mode = mode;
   qnaLetterState.step = mode === 'postcard' ? 1 : 0;
@@ -4936,6 +5082,9 @@ function bind() {
     if (authModal && !authModal.hidden) { trapFocus(authModal, e); return; }
     const qnaModalEl = document.getElementById('qna-modal');
     if (qnaModalEl && !qnaModalEl.hidden) { trapFocus(qnaModalEl, e); return; }
+    /* v216: 4컷 크게 보기 오버레이가 열려 있으면 Tab 이 그 안(× 닫기)에서만 돌아요 */
+    const q4mModalEl = document.getElementById('qna-ep01-4cut-modal');
+    if (q4mModalEl && !q4mModalEl.hidden) { trapFocus(q4mModalEl, e); return; }
     /* v209: 게임 모달이 열려 있으면 Tab 이 그 모달 안에서만 돌아요 (게스트 체험 게이트가 덮으면 그 안에서) */
     if (gameA11y.rootId) {
       const gateEl = document.getElementById('guest-gate');
@@ -5056,6 +5205,12 @@ function bind() {
     /* 속지 안: 「← 이번 호 목차로」 · 이전/다음 편지 · 다른 고민 목록(즉시 전환) */
     const qnaLetterEl = document.getElementById('qna-letter');
     if (qnaLetterEl) qnaLetterEl.addEventListener('click', e => {
+      /* v216: 미니 2×2 컷·안내줄 → 크게 보기 오버레이 / 닫기 버튼·배경(바깥) 탭 → 닫기 */
+      const q4mOpener = e.target.closest('[data-q4m-open]');
+      if (q4mOpener) { qna4cutOpenAt(q4mOpener.dataset.q4mOpen, q4mOpener); return; }
+      if (e.target.closest('#qna-ep01-4cut-close')) { qna4cutClose(); return; }
+      const q4mRoot = e.target.closest('#qna-ep01-4cut-modal');
+      if (q4mRoot) { if (e.target === q4mRoot) qna4cutClose(); return; }
       if (e.target.closest('#qna-letter-back')) { closeQnaLetter(); return; }
       /* v215: B안 엽서 속지 — 이전/다음 생각 · 다음 편지 02 · 한 번에 전체 글로 읽기 · 엽서로 다시 보기 */
       const pPrev = e.target.closest('#qna-postcard-prev');
