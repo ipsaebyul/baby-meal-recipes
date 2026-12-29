@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=228-qna-no-dropcap'));
+  const res = await fetch(appAsset('storage.json?v=229-fridge-matching-fix'));
   state.storage = await res.json();
 }
 
@@ -382,7 +382,7 @@ function lifetimeFor(name) {
   if (!lt) return null;
   const keys = Object.keys(lt).sort((a, b) => b.length - a.length);
   for (const k of keys) {
-    if (matches(name, k)) return lt[k];
+    if (lifetimeNameMatches(name, k)) return lt[k];
   }
   return null;
 }
@@ -456,20 +456,57 @@ const norm = s => (s || '').toLowerCase().replace(/\s+/g, '');
 /* 화면에 사용자 입력(검색어 등)을 HTML로 끼워 넣을 때 그대로 글자로 보이게 */
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-/* 재고 이름과 재료 이름의 느슨한 매칭 (띄어쓰기·표기 차이 허용) */
+/* 재료 이름을 명시적 대체 선택지 목록으로 나눠요 (v229, 피에트로 nc-6bf384e2)
+   - '우유 또는 분유물' → ['우유', '분유물']
+   - '양지고기(또는 다진 소고기)' → ['양지고기', '다진소고기']
+   - '아기간장(저염 간장)' → ['아기간장']  (괄호 설명은 이름에서 떼어 냄)
+   - '밥 또는 불린 쌀' → ['밥', '불린쌀']
+   실제 레시피 68개 재료 이름의 구분자는 '또는'(괄호 안 '또는 …' 포함)뿐이라 모두 여기서 나눠요. */
+function ingredientOptions(name) {
+  const expanded = String(name || '').replace(/\(\s*(?:또는|혹은)\s*([^)]+)\)/g, ' 또는 $1 ');
+  const out = [];
+  expanded.split(/\s*(?:또는|혹은|이나\s+|\/)\s*/).forEach(part => {
+    const key = norm(part.replace(/\([^)]*\)/g, ' '));
+    if (key && !out.includes(key)) out.push(key);
+  });
+  return out;
+}
+
+/* 재고 이름과 재료 이름 매칭 — 대체 선택지 단위의 명시적 일치만 인정해요 (v229)
+   · 띄어쓰기·괄호 설명 차이는 허용
+   · '분유' 재고는 '분유물'(분유+물) 선택지를 채워요
+   · 부분 문자열 매칭은 하지 않아요 — '물'이 '분유물'을, '쌀'이 '쌀가루'를 채우지 않아요 (nc-1300c5ab) */
 function matches(stockName, ingredientName) {
-  const a = norm(stockName), b = norm(ingredientName);
+  const stockOpts = ingredientOptions(stockName);
+  const ingOpts = ingredientOptions(ingredientName);
+  if (!stockOpts.length || !ingOpts.length) return false;
+  return stockOpts.some(a => ingOpts.some(b => a === b || b === a + '물'));
+}
+
+/* 보관기간(storage.json) 조회는 예전처럼 이름 안에 다른 이름이 들어가도 허용해요
+   (예: '미니 새송이버섯' → '새송이버섯') — 냉장고 재료 매칭과 분리 */
+function lifetimeNameMatches(stockName, keyName) {
+  const a = norm(stockName), b = norm(keyName);
   if (!a || !b) return false;
   return a === b || a.includes(b) || b.includes(a);
 }
 
-/* 물/육수나 "(선택)" 재료는 부족 계산에서 제외 (이름·분량 어디에 적혀도 인식)
-   v227: '물'은 단독으로 쓰인 경우만 제외 — '우유 또는 분유물'처럼 복합 재료 안에 '물'이 들어간 필수 재료는 남겨요 */
+/* 물/육수나 선택 재료는 부족 계산에서 제외 (v229)
+   ① 재료 이름의 선택지가 '물'인 단독 물 재료만 제외 ('물', '물 (뜸 들일 때)', '물 또는 채수')
+      — '우유 또는 분유물'은 선택지가 ['우유','분유물']이라 제외하지 않아요
+   ② 육수 기본재료는 재료 '이름'에 육수(육수팩 포함)가 있을 때만 제외 — 분량의 '육수용'은 쓰임 메모라 제외하지 않아요
+   ③ 선택 표기 변형 허용: 괄호 안 '선택' ('(선택)', '(선택, 간이 필요할 때만)', '(저염 시 선택)'),
+      분량이 '선택'으로 시작 ('선택, 조금'), 괄호 안 '생략'·'생략가능' */
 function isFreeIngredient(ing) {
-  const raw = String((ing.name || '') + ' ' + (ing.amount || '')).toLowerCase();
-  const n = raw.replace(/\s+/g, '');
-  if (n.includes('육수') || n.includes('(선택)') || n.includes('(생략가능)')) return true;
-  return /(^|[\s(,/·+])물($|[\s),/·+])/.test(raw);
+  const name = String(ing.name || '');
+  const amount = String(ing.amount || '');
+  if (ingredientOptions(name).includes('물')) return true;
+  const nameN = norm(name), text = name + ' ' + amount;
+  if (nameN.includes('육수') && !nameN.includes('육수용')) return true;
+  if (/\([^)]*선택[^)]*\)/.test(text)) return true;
+  if (/^\s*선택(\s*,|\s*$)/.test(amount)) return true;
+  if (/\([^)]*생략[^)]*\)/.test(text)) return true;
+  return norm(text).includes('생략가능');
 }
 
 function analyzeRecipe(recipe, fridge) {
