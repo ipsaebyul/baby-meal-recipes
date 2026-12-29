@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=225-qna-ep08-complete32'));
+  const res = await fetch(appAsset('storage.json?v=226-admin-v21-desk'));
   state.storage = await res.json();
 }
 
@@ -1284,6 +1284,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-games', name === 'games');
   /* v211: 마이페이지는 V2.1 에디토리얼 껍질(슬림 헤더 + 한눈에 요약 보드 + 오늘의 한 줄 띠 + 컴팩트 메뉴 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-mypage', name === 'mypage');
+  /* v226: 운영진 관리는 V2.1 에디토리얼 껍질(냠콩 데스크 헤더 + 핵심 숫자 4칸 + 밑줄 탭 + 고정 5탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-admin', name === 'admin');
   if (name !== 'mypage') closeLuckSheet(false);
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
@@ -5097,7 +5099,7 @@ function syncTopMenu(name) {
     /* v213: 하단 5탭 바 — 「마이」 탭은 마이페이지에서 활성(밑줄) */
     const active = key === 'qna' ? (name === 'qna' || name === 'feedback' || name === 'archive')
       : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN)
-      : key === 'mypage' ? onMypage : name === HOME_SCREEN;
+      : key === 'mypage' ? (onMypage || name === 'admin') : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -7793,6 +7795,7 @@ function adminResetState() {
   state.adminMembersAll = [];
   state.adminSearch = '';
   state.adminFilter = 'all';
+  state.adminLedgerFilter = 'all';
   state.adminLedger = [];
   state.adminDetail = null;
   state.adminDetailLoading = false;
@@ -7922,27 +7925,92 @@ function updateAdminAdjustUi() {
   });
 }
 
+function admInboxCardHtml(item) {
+  const cat = fbCategoryMeta(item.category);
+  const name = (item.author_nickname || '').trim() || '냠콩 회원';
+  const tones = ['rose', 'sage', 'sky', 'butter'];
+  const tone = tones[fbHash(name) % tones.length];
+  const answered = item.status === 'answered';
+  const editing = state.fbEditing.has(item.id);
+  const draft = state.fbReplies[item.id] !== undefined ? state.fbReplies[item.id] : (item.reply || '');
+  const showEditor = editing || !answered;
+  const replyHtml = (!showEditor && item.reply)
+    ? `<div class="a21-replybox">
+        <img src="${FB_OP_AVATAR}" alt="">
+        <div class="a21-replybox__b">
+          <b>${mpEsc(FB_OP_NAME)} 님의 답글</b><time datetime="${mpEsc(item.replied_at || item.updated_at || '')}">${fbFmtTime(item.replied_at || item.updated_at)}</time>
+          <p>${mpEsc(item.reply)}</p>
+        </div>
+      </div>`
+    : '';
+  const editorHtml = showEditor
+    ? `<textarea class="fba-reply a21-reply" rows="2" maxlength="2000" placeholder="답글을 적어 주세요" aria-label="${mpEsc(name)} 님 의견에 답글">${mpEsc(draft)}</textarea>`
+    : '';
+  const btns = editing
+    ? `<button type="button" class="a21-btn a21-btn--ghost" data-fb-cancel>취소</button><button type="button" class="a21-btn a21-btn--primary" data-fb-save${state.fbBusy ? ' disabled' : ''}>수정 저장</button>`
+    : (answered
+      ? `<button type="button" class="a21-btn a21-btn--ghost" data-fb-edit>답글 수정</button>`
+      : `<button type="button" class="a21-btn a21-btn--primary" data-fb-save${state.fbBusy ? ' disabled' : ''}>답글 등록</button>`);
+  return `<article class="fba-card a21-letter${answered ? '' : ' is-wait'}${editing ? ' is-editing' : ''}" data-fb-id="${mpEsc(item.id)}" data-fb-status="${mpEsc(item.status)}">
+    <header class="a21-letter__head">
+      <span class="a21-letter__ava a21-letter__ava--${tone}" aria-hidden="true">${mpEsc(name.slice(0, 1))}</span>
+      <div class="a21-letter__meta"><b>${mpEsc(name)}</b><span>${cat.label} · ${fbFmtTime(item.created_at)}</span></div>
+      ${answered ? '<span class="a21-pill a21-pill--done">답변완료</span>' : '<span class="a21-pill a21-pill--wait"><i aria-hidden="true"></i>대기</span>'}
+    </header>
+    <p class="a21-letter__msg">${mpEsc(item.content)}</p>
+    ${replyHtml}${editorHtml}
+    <div class="a21-letter__foot">
+      <div class="fba-seg a21-seg" role="group" aria-label="답변 상태">
+        <button type="button" class="fba-seg--wait${answered ? '' : ' is-on'}" data-fb-seg="pending" aria-pressed="${answered ? 'false' : 'true'}">대기</button>
+        <button type="button" class="fba-seg--done${answered ? ' is-on' : ''}" data-fb-seg="answered" aria-pressed="${answered ? 'true' : 'false'}">답변완료</button>
+      </div>
+      <div class="a21-letter__btns">${btns}</div>
+    </div>
+  </article>`;
+}
+
 function adminFeedbackBodyHtml() {
-  return state.fbMissing ? fbNoticeHtml() : fbAdminBodyHtml();
+  if (state.fbMissing) return fbNoticeHtml();
+  if (state.fbLoading && !state.fbLoaded) return '<p class="a21-loading">의견을 불러오는 중이에요…</p>';
+  if (state.fbError) {
+    return `<div class="a21-inline-note" role="status">
+      <p class="a21-inline-note__txt">의견을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+      <div class="a21-inline-note__btns"><button type="button" class="a21-btn2 a21-btn2--primary" data-fb-retry>다시 시도</button></div>
+    </div>`;
+  }
+  const all = state.fbAll || [];
+  const counts = { all: all.length, pending: all.filter(r => r.status === 'pending').length, answered: all.filter(r => r.status === 'answered').length };
+  const filter = state.fbFilter || 'all';
+  const items = all
+    .filter(r => filter === 'all' ? true : r.status === filter)
+    .slice()
+    .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
+  const chips = [['all', '전체'], ['pending', '답변 대기'], ['answered', '답변 완료']].map(([k, l]) =>
+    `<button type="button" class="a21-chip${filter === k ? ' is-on' : ''}" data-fb-filter="${k}" aria-pressed="${filter === k}">${l} <em>${counts[k]}</em></button>`).join('');
+  const list = items.length
+    ? items.map(admInboxCardHtml).join('')
+    : `<div class="a21-empty">${filter === 'pending' ? '답변 대기 중인 의견이 없어요.' : filter === 'answered' ? '답변 완료한 의견이 없어요.' : '아직 도착한 의견이 없어요.'}</div>`;
+  return `<div class="a21-chips" role="group" aria-label="답변 상태">${chips}</div>
+    <div class="a21-letters">${list}</div>`;
 }
 
 function adminMissingHtml() {
-  return `<div class="adm-notice" role="status">
-    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.2 9.2h7.6M8.2 12.2h5.2M8.2 15.2h3.4"/></svg></span>
-    <p class="adm-notice__txt">${ADMIN_SETUP_MSG}</p>
-    <p class="adm-notice__sub">회원·포인트 관리는 설정을 마친 뒤 바로 쓸 수 있고, 의견함은 지금도 그대로 사용할 수 있어요.</p>
-    <div class="adm-notice__btns">
-      <button type="button" class="adm-btn2 adm-btn2--primary" data-admin-tab="feedback">의견함 보기</button>
-      <button type="button" class="adm-btn2" data-admin-retry>다시 확인</button>
+  return `<div class="a21-inline-note" role="status">
+    <span class="a21-inline-note__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.2 9.2h7.6M8.2 12.2h5.2M8.2 15.2h3.4"/></svg></span>
+    <p class="a21-inline-note__txt">${ADMIN_SETUP_MSG}</p>
+    <p class="a21-inline-note__sub">회원·포인트 관리는 설정을 마친 뒤 바로 쓸 수 있고, 의견함은 지금도 그대로 사용할 수 있어요.</p>
+    <div class="a21-inline-note__btns">
+      <button type="button" class="a21-btn2 a21-btn2--primary" data-admin-tab="feedback">의견함 보기</button>
+      <button type="button" class="a21-btn2" data-admin-retry>다시 확인</button>
     </div>
   </div>`;
 }
 
 function adminErrorHtml() {
-  return `<div class="adm-notice" role="status">
-    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></span>
-    <p class="adm-notice__txt">운영진 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-    <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-retry>다시 시도</button></div>
+  return `<div class="a21-inline-note" role="status">
+    <span class="a21-inline-note__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></span>
+    <p class="a21-inline-note__txt">운영진 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+    <div class="a21-inline-note__btns"><button type="button" class="a21-btn2 a21-btn2--primary" data-admin-retry>다시 시도</button></div>
   </div>`;
 }
 
@@ -7978,26 +8046,26 @@ function adminVisitChartNum(n) {
 }
 
 function adminVisitsMissingHtml() {
-  return `<div class="adm-notice adm-visits__notice" role="status">
-    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.5 19.5v-5.2M12 19.5V9.2M18.5 19.5V4.5"/></svg></span>
-    <p class="adm-notice__txt">📊 SQL 적용 대기 중 — Supabase에서 SQL을 실행하면 집계가 시작됩니다.</p>
-    <p class="adm-notice__sub">supabase/visit-stats.sql 파일을 SQL Editor에 붙여 넣고 실행해 주세요.</p>
-    <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-visits-refresh>다시 확인</button></div>
+  return `<div class="a21-inline-note" role="status">
+    <span class="a21-inline-note__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.5 19.5v-5.2M12 19.5V9.2M18.5 19.5V4.5"/></svg></span>
+    <p class="a21-inline-note__txt">SQL 적용 대기 중 — Supabase에서 SQL을 실행하면 집계가 시작됩니다.</p>
+    <p class="a21-inline-note__sub">supabase/visit-stats.sql 파일을 SQL Editor에 붙여 넣고 실행해 주세요.</p>
+    <div class="a21-inline-note__btns"><button type="button" class="a21-btn2 a21-btn2--primary" data-admin-visits-refresh>다시 확인</button></div>
   </div>`;
 }
 
 function adminVisitsErrorHtml() {
-  return `<div class="adm-notice adm-visits__notice" role="status">
-    <span class="adm-notice__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></span>
-    <p class="adm-notice__txt">방문자 집계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-    <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-visits-refresh>다시 시도</button></div>
+  return `<div class="a21-inline-note" role="status">
+    <span class="a21-inline-note__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v5.2"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/></svg></span>
+    <p class="a21-inline-note__txt">방문자 집계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+    <div class="a21-inline-note__btns"><button type="button" class="a21-btn2 a21-btn2--primary" data-admin-visits-refresh>다시 시도</button></div>
   </div>`;
 }
 
 function adminVisitsChartHtml(v, range) {
   const daily = Array.isArray(v.daily) ? v.daily : [];
   const list = range === 14 ? daily.slice(-14) : daily.slice(-7);
-  if (!list.length) return '<p class="adm-vempty">아직 그릴 방문 기록이 없어요.</p>';
+  if (!list.length) return '<p class="a21-vempty">아직 그릴 방문 기록이 없어요.</p>';
   const max = Math.max(1, ...list.map(d => adminNum(d.count)));
   const todayKey = adminVisitTodayKey();
   const summary = list.map(d => `${adminVisitDateParts(d.date).mmdd} ${adminNum(d.count)}명`).join(', ');
@@ -8008,23 +8076,23 @@ function adminVisitsChartHtml(v, range) {
     const pct = c > 0 ? Math.max(6, Math.round((c / max) * 100)) : 0;
     const showNum = range === 7 || c > 0;
     const tip = `${p.mmdd}${p.dow ? ` (${p.dow})` : ''} · ${adminFmtNum(c)}명${isToday ? ' · 오늘' : ''}`;
-    return `<div class="adm-vcol${isToday ? ' is-today' : ''}${c === 0 ? ' is-zero' : ''}" title="${mpEsc(tip)}">
-        <span class="adm-vcol__n"${showNum ? '' : ' aria-hidden="true"'}>${showNum ? mpEsc(adminVisitChartNum(c)) : ''}</span>
-        <span class="adm-vcol__track"><span class="adm-vcol__bar" style="height:${pct}%"></span></span>
-        <span class="adm-vcol__d">${mpEsc(isToday ? '오늘' : (range === 14 ? (p.day || p.mmdd) : p.mmdd))}</span>
+    return `<div class="a21-vcol${isToday ? ' is-today' : ''}${c === 0 ? ' is-zero' : ''}" title="${mpEsc(tip)}">
+        <span class="a21-vcol__n"${showNum ? '' : ' aria-hidden="true"'}>${showNum ? mpEsc(adminVisitChartNum(c)) : ''}</span>
+        <span class="a21-vcol__track"><span class="a21-vcol__bar" style="height:${pct}%"></span></span>
+        <span class="a21-vcol__d">${mpEsc(isToday ? '오늘' : (range === 14 ? (p.day || p.mmdd) : p.mmdd))}</span>
       </div>`;
   }).join('');
-  return `<div class="adm-vchart adm-vchart--${range}" role="img" aria-label="${mpEsc(`최근 ${list.length}일 일일 방문자 막대그래프. ${summary}`)}">${cols}</div>`;
+  return `<div class="a21-vchart a21-vchart--${range}" role="img" aria-label="${mpEsc(`최근 ${list.length}일 일일 방문자 막대그래프. ${summary}`)}">${cols}</div>`;
 }
 
 function adminVisitsSourcesHtml(list) {
   const rows = (Array.isArray(list) ? list : []).filter(r => r && r.source);
-  if (!rows.length) return '<p class="adm-vempty">최근 7일 동안 기록된 유입 경로가 없어요.</p>';
+  if (!rows.length) return '<p class="a21-vempty">최근 7일 동안 기록된 유입 경로가 없어요.</p>';
   const chips = rows.map(r => {
     const meta = ADMIN_VISIT_SOURCE_META[r.source] || ADMIN_VISIT_SOURCE_META.other;
-    return `<span class="adm-vsrc" role="listitem"><i class="adm-vsrc__dot" style="background:${meta.dot}" aria-hidden="true"></i>${mpEsc(meta.label)}<em>${adminFmtNum(r.count)}</em></span>`;
+    return `<span class="a21-vsrc" role="listitem"><i style="background:${meta.dot}" aria-hidden="true"></i>${mpEsc(meta.label)}<em>${adminFmtNum(r.count)}</em></span>`;
   }).join('');
-  return `<div class="adm-vsources" role="list" aria-label="최근 7일 유입 경로">${chips}</div>`;
+  return `<div class="a21-vsources" role="list" aria-label="최근 7일 유입 경로">${chips}</div>`;
 }
 
 function adminVisitsBodyHtml(v) {
@@ -8033,11 +8101,9 @@ function adminVisitsBodyHtml(v) {
   const diff = today - yest;
   let deltaCls = 'is-same';
   let deltaTxt = '어제와 같아요';
-  if (diff > 0) { deltaCls = 'is-up'; deltaTxt = `어제 대비 +${adminFmtNum(diff)}`; }
-  else if (diff < 0) { deltaCls = 'is-down'; deltaTxt = `어제 대비 −${adminFmtNum(Math.abs(diff))}`; }
+  if (diff > 0) { deltaCls = 'is-up'; deltaTxt = `어제 대비 +${adminFmtNum(diff)}명`; }
+  else if (diff < 0) { deltaCls = 'is-down'; deltaTxt = `어제 대비 −${adminFmtNum(Math.abs(diff))}명`; }
   const last7 = adminNum(v.last_7_total);
-  const avg = Math.round((last7 / 7) * 10) / 10;
-  const avgTxt = `하루 평균 ${Number.isInteger(avg) ? avg : avg.toFixed(1)}명`;
   const range = state.adminVisitsRange === 14 ? 14 : 7;
   const daily = Array.isArray(v.daily) ? v.daily : [];
   const shown = range === 14 ? daily.slice(-14) : daily.slice(-7);
@@ -8046,69 +8112,60 @@ function adminVisitsBodyHtml(v) {
   let peakNote = '';
   if (range === 14 && peak) {
     const pp = adminVisitDateParts(peak.date);
-    peakNote = `<p class="adm-vnote">가장 많았던 날은 <b>${mpEsc(pp.mmdd)}${pp.dow ? ` (${mpEsc(pp.dow)})` : ''}</b> · ${adminFmtNum(peak.count)}명이에요.</p>`;
+    peakNote = `<p class="a21-vnote">가장 많았던 날은 <b>${mpEsc(pp.mmdd)}${pp.dow ? ` (${mpEsc(pp.dow)})` : ''}</b> · ${adminFmtNum(peak.count)}명이에요.</p>`;
   }
-  return `<div class="adm-vstats">
-      <div class="adm-vstat">
-        <span class="adm-vstat__k">오늘 방문자</span>
-        <strong class="adm-vstat__v">${adminFmtNum(today)}<small>명</small></strong>
-        <span class="adm-vstat__sub ${deltaCls}" title="어제 ${adminFmtNum(yest)}명">${deltaTxt}</span>
-      </div>
-      <div class="adm-vstat">
-        <span class="adm-vstat__k">최근 7일 합계</span>
-        <strong class="adm-vstat__v">${adminFmtNum(last7)}<small>명</small></strong>
-        <span class="adm-vstat__sub">${avgTxt}</span>
-      </div>
-      <div class="adm-vstat">
-        <span class="adm-vstat__k">누적 방문</span>
-        <strong class="adm-vstat__v">${adminFmtNum(v.total_all)}<small>명</small></strong>
-        <span class="adm-vstat__sub">일 기준 · 하루 1번</span>
-      </div>
-    </div>
-    <div class="adm-vgrid">
-      <div class="adm-vblock">
-        <div class="adm-vblock__head">
-          <b>최근 ${range}일 방문 추이</b>
-          <div class="adm-vseg" role="group" aria-label="그래프 기간">
-            <button type="button" class="adm-vseg__btn${range === 7 ? ' is-on' : ''}" data-admin-visits-range="7" aria-pressed="${range === 7}">7일</button>
-            <button type="button" class="adm-vseg__btn${range === 14 ? ' is-on' : ''}" data-admin-visits-range="14" aria-pressed="${range === 14}">14일</button>
-          </div>
-        </div>
-        ${adminVisitsChartHtml(v, range)}
-        ${peakNote}
-      </div>
-      <div class="adm-vblock">
-        <div class="adm-vblock__head"><b>유입 경로</b><span>최근 7일</span></div>
-        ${adminVisitsSourcesHtml(v.sources_7d)}
-      </div>
-    </div>
-    <p class="adm-vfoot">같은 브라우저는 하루 1번만 세요. IP 주소·이름·이메일은 저장하지 않아요.</p>`;
+  return `<p class="a21-vstat"><b class="${deltaCls}" title="어제 ${adminFmtNum(yest)}명">${deltaTxt}</b><i>·</i>최근 7일 ${adminFmtNum(last7)}명<i>·</i>누적 ${adminFmtNum(v.total_all)}명</p>
+    ${adminVisitsChartHtml(v, range)}
+    ${peakNote}
+    ${adminVisitsSourcesHtml(v.sources_7d)}
+    <p class="a21-vfoot">같은 브라우저는 하루 1번만 세요. IP 주소·이름·이메일은 저장하지 않아요.</p>`;
 }
 
 function adminVisitsCardHtml() {
   const loading = state.adminVisitsLoading;
-  let body;
-  if (state.adminVisitsMissing) body = adminVisitsMissingHtml();
-  else if (!state.adminVisits) body = state.adminVisitsError ? adminVisitsErrorHtml() : '<p class="adm-loading">방문자 집계를 불러오는 중이에요…</p>';
-  else body = adminVisitsBodyHtml(state.adminVisits) + (state.adminVisitsError ? adminVisitsErrorHtml() : '');
-  return `<section class="adm-visits" aria-labelledby="adm-visits-title"${loading ? ' aria-busy="true"' : ''}>
-    <header class="adm-visits__head">
-      <div class="adm-visits__title">
-        <h2 id="adm-visits-title">📊 일일 방문자</h2>
+  const range = state.adminVisitsRange === 14 ? 14 : 7;
+  let bodyHtml;
+  if (state.adminVisitsMissing) bodyHtml = adminVisitsMissingHtml();
+  else if (!state.adminVisits) bodyHtml = state.adminVisitsError ? adminVisitsErrorHtml() : '<p class="a21-loading">방문자 집계를 불러오는 중이에요…</p>';
+  else bodyHtml = adminVisitsBodyHtml(state.adminVisits) + (state.adminVisitsError ? adminVisitsErrorHtml() : '');
+  return `<section class="a21-visits" aria-labelledby="adm-visits-title"${loading ? ' aria-busy="true"' : ''}>
+    <header class="a21-visits__head">
+      <div class="a21-visits__title">
+        <h2 id="adm-visits-title">일일 방문자</h2>
         <p>쿠키·개인정보 없이 하루 1번, 익명으로 세어요</p>
       </div>
-      <button type="button" class="adm-visits__refresh${loading ? ' is-busy' : ''}" data-admin-visits-refresh aria-label="방문자 새로고침"${loading ? ' disabled' : ''}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/><path d="M19.4 4.4v4.4h-4.4"/></svg>
+      <span class="a21-vseg" role="group" aria-label="그래프 기간">
+        <button type="button" class="a21-vseg__btn${range === 7 ? ' is-on' : ''}" data-admin-visits-range="7" aria-pressed="${range === 7}">7일</button>
+        <button type="button" class="a21-vseg__btn${range === 14 ? ' is-on' : ''}" data-admin-visits-range="14" aria-pressed="${range === 14}">14일</button>
+      </span>
+      <button type="button" class="a21-refresh${loading ? ' is-busy' : ''}" data-admin-visits-refresh aria-label="방문자 새로고침"${loading ? ' disabled' : ''}>
+        <svg class="a21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/><path d="M19.4 4.4v4.4h-4.4"/></svg>
       </button>
     </header>
-    ${body}
+    ${bodyHtml}
   </section>`;
+}
+
+function renderAdminStrip() {
+  const host = document.getElementById('a21-strip');
+  if (!host) return;
+  const ready = !!(state.adminLoaded && !state.adminMissing && !state.adminError && state.adminOverview);
+  const ov = state.adminOverview || {};
+  const v = state.adminVisits;
+  const dash = '—';
+  const total = ready ? adminFmtNum(ov.total_members != null ? ov.total_members : (state.adminMembersAll || []).length) : dash;
+  const todayVisit = v ? adminFmtNum(v.today) : dash;
+  const pending = (ready || state.fbLoaded) ? adminFmtNum(adminPendingCount()) : dash;
+  const todayNew = ready ? adminFmtNum(ov.today_new_members) : dash;
+  const cell = (k, val, unit, attn) => `<div class="a21-mini${attn ? ' is-attn' : ''}"><span class="a21-mini__k">${k}</span><span class="a21-mini__v"><strong>${val}</strong><small>${unit}</small></span></div>`;
+  host.innerHTML = cell('전체 회원', total, '명') + cell('오늘 방문', todayVisit, '명')
+    + cell('답변 대기', pending, '건', true) + cell('오늘 신규', todayNew, '명');
 }
 
 function renderAdminVisits() {
   const host = document.getElementById('adm-visits');
-  if (!host) return;
-  host.innerHTML = adminVisitsCardHtml();
+  if (host) host.innerHTML = adminVisitsCardHtml();
+  renderAdminStrip();
 }
 
 function adminNormalizeVisits(raw) {
@@ -8167,20 +8224,20 @@ function adminMemberRowsHtml() {
   const list = state.adminMembers || [];
   if (!list.length) {
     const filtered = state.adminSearch.trim() || state.adminFilter !== 'all';
-    return `<div class="adm-empty">${filtered ? '조건에 맞는 회원이 없어요.' : '아직 가입한 회원이 없어요.'}</div>`;
+    return `<div class="a21-empty">${filtered ? '조건에 맞는 회원이 없어요.' : '아직 가입한 회원이 없어요.'}</div>`;
   }
   return list.map(m => {
     const name = (m.nickname || '').trim() || '회원';
     const points = adminNum(m.points);
-    const op = m.is_operator ? '<span class="adm-badge adm-badge--op">운영자</span>' : '';
-    return `<article class="adm-row">
-      <span class="adm-ava"><img src="${adminAvatarSrc(m.avatar_id, m.is_operator)}" alt=""></span>
-      <div class="adm-row__who">
-        <div class="adm-row__nm"><b>${mpEsc(name)}</b>${op}</div>
-        <p class="adm-row__meta">최근 접속 ${mpEsc(adminFmtAccess(m.last_sign_in_at))}</p>
+    const op = m.is_operator ? '<span class="a21-badge a21-badge--op">운영자</span>' : '';
+    return `<article class="a21-row">
+      <span class="a21-ava${m.is_operator ? ' a21-ava--op' : ''}"><img src="${adminAvatarSrc(m.avatar_id, m.is_operator)}" alt=""></span>
+      <div class="a21-row__who">
+        <div class="a21-row__nm"><b>${mpEsc(name)}</b>${op}</div>
+        <p class="a21-row__meta">가입 ${adminFmtDate(m.created_at)} · 최근 접속 ${mpEsc(adminFmtAccess(m.last_sign_in_at))}</p>
       </div>
-      <div class="adm-row__pts${points === 0 ? ' is-zero' : ''}"><strong>${adminFmtNum(points)}</strong><small>P</small></div>
-      <button class="adm-row__btn" type="button" data-admin-manage="${mpEsc(m.user_id)}" aria-label="${mpEsc(name)} 님 관리">관리</button>
+      <div class="a21-row__pts${points === 0 ? ' is-zero' : ''}"><strong>${adminFmtNum(points)}</strong><small>P</small></div>
+      <button class="a21-row__btn" type="button" data-admin-manage="${mpEsc(m.user_id)}" aria-label="${mpEsc(name)} 님 관리">관리</button>
     </article>`;
   }).join('');
 }
@@ -8189,53 +8246,57 @@ function adminMembersHtml() {
   const ov = state.adminOverview || {};
   const allList = state.adminMembersAll || [];
   const total = adminNum(ov.total_members != null ? ov.total_members : allList.length);
-  const today = adminNum(ov.today_new_members);
   const recent7 = adminNum(ov.active_7d_members);
   const withPoints = allList.filter(m => adminNum(m.points) > 0).length;
-  const chip = (key, label, count) => `<button type="button" class="adm-chip${state.adminFilter === key ? ' is-on' : ''}" data-admin-filter="${key}" aria-pressed="${state.adminFilter === key}">${label} <em>${adminFmtNum(count)}</em></button>`;
-  return `<section class="adm-duo" aria-label="회원 요약">
-      <div class="adm-duo__cell">
-        <span class="adm-duo__ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8.6" r="3.1"/><path d="M3.4 19c.5-3 2.6-4.9 5.6-4.9s5.1 1.9 5.6 4.9"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M15.8 14.5c2.4.2 4 1.8 4.5 4.4"/></svg></span>
-        <div class="adm-duo__txt"><span class="adm-duo__k">전체 회원</span><strong class="adm-duo__v">${adminFmtNum(total)}<small>명</small></strong></div>
-      </div>
-      <span class="adm-duo__sep" aria-hidden="true"></span>
-      <div class="adm-duo__cell">
-        <span class="adm-duo__ico adm-duo__ico--sage" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.8l1.8 4.9 4.9 1.8-4.9 1.8L12 17.2l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></span>
-        <div class="adm-duo__txt"><span class="adm-duo__k">오늘 신규</span><strong class="adm-duo__v">${adminFmtNum(today)}<small>명</small></strong></div>
-      </div>
-    </section>
-    <div class="adm-searchwrap">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.3"/><path d="m15.7 15.7 3.5 3.5"/></svg>
-      <input class="adm-search" id="adm-search" type="search" placeholder="닉네임 검색..." aria-label="닉네임 검색" autocomplete="off" value="${mpEsc(state.adminSearch)}">
+  const chip = (key, label, count) => `<button type="button" class="a21-chip${state.adminFilter === key ? ' is-on' : ''}" data-admin-filter="${key}" aria-pressed="${state.adminFilter === key}">${label} <em>${adminFmtNum(count)}</em></button>`;
+  return `<div class="a21-searchwrap">
+      <svg class="a21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.3"/><path d="m15.7 15.7 3.5 3.5"/></svg>
+      <input class="a21-search" id="adm-search" type="search" placeholder="닉네임 검색" aria-label="닉네임 검색" autocomplete="off" value="${mpEsc(state.adminSearch)}">
     </div>
-    <div class="adm-filters" role="group" aria-label="회원 필터">
+    <div class="a21-chips" role="group" aria-label="회원 필터">
       ${chip('all', '전체', total)}
       ${chip('recent7', '최근 7일', recent7)}
       ${chip('points', '포인트 보유', withPoints)}
     </div>
-    <div class="adm-list" id="adm-member-list">${adminMemberRowsHtml()}</div>`;
+    <div class="a21-list" id="adm-member-list">${adminMemberRowsHtml()}</div>
+    <div id="adm-visits"></div>`;
 }
 
 function adminLedgerRowHtml(row) {
   const r = row || {};
   const amt = adminNum(r.amount);
   const plus = amt > 0;
-  return `<article class="adm-lrow">
-    <div class="adm-lrow__top"><b>${mpEsc((r.nickname || '').trim() || '회원')}</b><strong class="${plus ? 'is-plus' : 'is-minus'}">${plus ? '+' : ''}${adminFmtNum(amt)} P</strong></div>
-    <div class="adm-lrow__sub"><span>${mpEsc(r.reason || '포인트 변동')}</span><time datetime="${mpEsc(r.recorded_at || '')}">${fbFmtTime(r.recorded_at)}</time></div>
+  return `<article class="a21-lrow">
+    <div class="a21-lrow__top"><b>${mpEsc((r.nickname || '').trim() || '회원')}</b><strong class="a21-lrow__amt ${plus ? 'is-plus' : 'is-minus'}">${plus ? '+' : '−'}${adminFmtNum(Math.abs(amt))} P</strong></div>
+    <div class="a21-lrow__sub"><span>${mpEsc(r.reason || '포인트 변동')}</span><time datetime="${mpEsc(r.recorded_at || '')}">${fbFmtTime(r.recorded_at)}</time></div>
   </article>`;
+}
+
+function adminLedgerKind(r) {
+  const k = String((r && r.kind) || '').toLowerCase();
+  if (k === 'grant' || k === 'deduct' || k === 'game') return k;
+  return adminNum(r && r.amount) > 0 ? 'grant' : 'deduct';
 }
 
 function adminPointsHtml() {
   const rows = state.adminLedger || [];
-  return `<div class="adm-sechead"><h2>최근 포인트 내역</h2><span>최근 ${rows.length}건</span></div>
-    <div class="adm-ledgerlist">${rows.length ? rows.map(adminLedgerRowHtml).join('') : '<div class="adm-empty">아직 기록된 포인트 내역이 없어요.</div>'}</div>`;
+  const filter = state.adminLedgerFilter || 'all';
+  const counts = { all: rows.length, grant: 0, deduct: 0, game: 0 };
+  rows.forEach(r => { counts[adminLedgerKind(r)] += 1; });
+  const shown = filter === 'all' ? rows : rows.filter(r => adminLedgerKind(r) === filter);
+  const chip = (key, label) => `<button type="button" class="a21-chip${filter === key ? ' is-on' : ''}" data-admin-ledger-filter="${key}" aria-pressed="${filter === key}">${label} <em>${adminFmtNum(counts[key])}</em></button>`;
+  const emptyMsg = filter === 'all' ? '아직 기록된 포인트 내역이 없어요.' : '해당 유형의 포인트 내역이 없어요.';
+  return `<div class="a21-chips" role="group" aria-label="포인트 유형 필터">
+      ${chip('all', '전체')}${chip('grant', '지급')}${chip('deduct', '차감')}${chip('game', '미니게임')}
+    </div>
+    <div class="a21-sechead"><h2>최근 포인트 내역</h2><span>최근 ${adminFmtNum(shown.length)}건</span></div>
+    <div class="a21-ledger">${shown.length ? shown.map(adminLedgerRowHtml).join('') : `<div class="a21-empty">${emptyMsg}</div>`}</div>`;
 }
 
 function renderAdminTabs() {
   const root = document.getElementById('admin-root');
   if (!root) return;
-  root.querySelectorAll('.adm-tab').forEach(btn => {
+  root.querySelectorAll('.a21-tab[data-admin-tab]').forEach(btn => {
     const on = btn.dataset.adminTab === state.adminTab;
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-selected', String(on));
@@ -8248,6 +8309,7 @@ function renderAdminTabs() {
     badge.textContent = pending > 99 ? '99+' : String(pending);
     badge.setAttribute('aria-label', `대기 ${pending}건`);
   }
+  renderAdminStrip();
 }
 
 function renderAdminBody() {
@@ -8264,7 +8326,7 @@ function renderAdminBody() {
     return;
   }
   if (state.adminLoading && !state.adminLoaded) {
-    body.innerHTML = '<p class="adm-loading">운영진 정보를 불러오는 중이에요…</p>';
+    body.innerHTML = '<p class="a21-loading">운영진 정보를 불러오는 중이에요…</p>';
     renderAdminTabs();
     return;
   }
@@ -8273,9 +8335,14 @@ function renderAdminBody() {
     renderAdminTabs();
     return;
   }
-  if (state.adminTab === 'members') body.innerHTML = adminMembersHtml();
-  else if (state.adminTab === 'points') body.innerHTML = adminPointsHtml();
-  else body.innerHTML = adminFeedbackBodyHtml();
+  if (state.adminTab === 'members') {
+    body.innerHTML = adminMembersHtml();
+    renderAdminVisits();
+  } else if (state.adminTab === 'points') {
+    body.innerHTML = adminPointsHtml();
+  } else {
+    body.innerHTML = adminFeedbackBodyHtml();
+  }
   renderAdminTabs();
 }
 
@@ -8285,28 +8352,35 @@ function renderAdmin() {
   if (!state.user || !state.isOperator) { root.innerHTML = ''; return; }
   const pending = adminPendingCount();
   const who = displayNameOf() || nicknameOf() || '운영자';
-  root.innerHTML = `<header class="adm-top">
-      <div class="adm-top__bar">
-        <button class="adm-back" type="button" data-admin-back><svg class="adm-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 5.8 8.4 12l6.2 6.2"/></svg>마이페이지</button>
-        <span class="adm-opbadge"><span class="adm-opbadge__art"><img src="${FB_OP_AVATAR}" alt=""></span>운영자: ${mpEsc(who)}</span>
+  const tab = (key, label, withBadge) => {
+    const on = state.adminTab === key;
+    const badge = withBadge
+      ? ` <em id="adm-fb-badge"${pending <= 0 ? ' hidden' : ''} aria-label="대기 ${pending}건">${pending > 99 ? '99+' : pending}</em>`
+      : '';
+    return `<button class="a21-tab${on ? ' is-on' : ''}" type="button" role="tab" aria-selected="${on}" data-admin-tab="${key}">${label}${badge}</button>`;
+  };
+  root.innerHTML = `<header class="a21-head">
+      <div class="a21-head__top">
+        <button class="a21-back" type="button" data-admin-back><svg class="a21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 5.8 8.4 12l6.2 6.2"/></svg>마이</button>
+        <span class="a21-op"><img src="${FB_OP_AVATAR}" alt=""><span>운영자</span> <b>${mpEsc(who)}</b></span>
       </div>
+      <p class="a21-eyebrow">냠콩 데스크</p>
+      <h1 class="a21-title">운영진 관리</h1>
     </header>
-    <div class="adm-page">
-      <div class="adm-headline"><h1>운영진 관리</h1><p>회원·포인트·의견함을 탭에서 오가며 관리해요</p></div>
-      <div id="adm-visits"></div>
-      <div class="adm-tabs" role="tablist" aria-label="운영진 관리 메뉴">
-        <button class="adm-tab${state.adminTab === 'members' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'members'}" data-admin-tab="members">회원 목록</button>
-        <button class="adm-tab${state.adminTab === 'points' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'points'}" data-admin-tab="points">포인트 내역</button>
-        <button class="adm-tab${state.adminTab === 'feedback' ? ' is-on' : ''}" type="button" role="tab" aria-selected="${state.adminTab === 'feedback'}" data-admin-tab="feedback">의견함 <em id="adm-fb-badge"${pending <= 0 ? ' hidden' : ''} aria-label="대기 ${pending}건">${pending > 99 ? '99+' : pending}</em></button>
-      </div>
-      <div id="adm-body"></div>
-    </div>
-    <div class="adm-overlay" id="admin-sheet" hidden>
-      <div class="adm-overlay__scrim" data-admin-sheet-close></div>
-      <section class="adm-msheet" role="dialog" aria-modal="true" aria-labelledby="adm-ms-title"></section>
+    <div class="a21-rule"></div>
+    <section class="a21-strip" id="a21-strip" aria-label="운영진 한눈에"></section>
+    <nav class="a21-tabs" role="tablist" aria-label="운영진 관리 메뉴">
+      ${tab('members', '회원')}
+      ${tab('points', '포인트')}
+      ${tab('feedback', '의견함', true)}
+    </nav>
+    <div id="adm-body"></div>
+    <div class="a21-overlay" id="admin-sheet" hidden>
+      <div class="a21-overlay__scrim" data-admin-sheet-close></div>
+      <section class="a21-sheet" role="dialog" aria-modal="true" aria-labelledby="adm-ms-title"></section>
     </div>`;
+  renderAdminStrip();
   renderAdminBody();
-  renderAdminVisits();
 }
 
 async function adminLoad(force) {
@@ -8414,38 +8488,38 @@ function adminSetTab(tab) {
 }
 
 function adminSheetInnerHtml() {
-  const closeBtn = '<button type="button" class="adm-sheet__x" data-admin-sheet-close aria-label="닫기"><svg class="adm-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></svg></button>';
+  const closeBtn = '<button type="button" class="a21-sheet__x" data-admin-sheet-close aria-label="닫기"><svg class="a21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></svg></button>';
   if (state.adminDetailLoading && !state.adminDetail) {
-    return `<div class="adm-grabber" aria-hidden="true"></div>
-      <div class="adm-msheet__head"><div class="adm-msheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>잠시만 기다려 주세요</p></div>${closeBtn}</div>
-      <p class="adm-loading">회원 정보를 불러오는 중이에요…</p>`;
+    return `<div class="a21-grabber" aria-hidden="true"></div>
+      <div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>잠시만 기다려 주세요</p></div>${closeBtn}</div>
+      <p class="a21-loading">회원 정보를 불러오는 중이에요…</p>`;
   }
   if (state.adminDetailError && !state.adminDetail) {
-    return `<div class="adm-grabber" aria-hidden="true"></div>
-      <div class="adm-msheet__head"><div class="adm-msheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>불러오지 못했어요</p></div>${closeBtn}</div>
-      <div class="adm-notice adm-notice--sheet">
-        <p class="adm-notice__txt">회원 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-        <div class="adm-notice__btns"><button type="button" class="adm-btn2 adm-btn2--primary" data-admin-detail-retry>다시 시도</button></div>
+    return `<div class="a21-grabber" aria-hidden="true"></div>
+      <div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>불러오지 못했어요</p></div>${closeBtn}</div>
+      <div class="a21-inline-note a21-inline-note--sheet" role="status">
+        <p class="a21-inline-note__txt">회원 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+        <div class="a21-inline-note__btns"><button type="button" class="a21-btn2 a21-btn2--primary" data-admin-detail-retry>다시 시도</button></div>
       </div>`;
   }
   const d = state.adminDetail;
   if (!d) {
-    return `<div class="adm-grabber" aria-hidden="true"></div>
-      <div class="adm-msheet__head"><div class="adm-msheet__who"><h2 id="adm-ms-title">회원 정보</h2></div>${closeBtn}</div>
-      <div class="adm-empty">회원 정보가 없어요.</div>`;
+    return `<div class="a21-grabber" aria-hidden="true"></div>
+      <div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2></div>${closeBtn}</div>
+      <div class="a21-empty">회원 정보가 없어요.</div>`;
   }
   const name = (d.nickname || '').trim() || '회원';
   const op = d.is_operator === true;
   const isSelf = d.user_id === state.user.id;
   const points = adminNum(d.points);
-  const badge = op ? '<span class="adm-badge adm-badge--op">운영자</span>' : '<span class="adm-badge adm-badge--gen">일반</span>';
+  const badge = op ? '<span class="a21-badge a21-badge--op">운영자</span>' : '<span class="a21-badge a21-badge--gen">일반</span>';
   const ledger = Array.isArray(d.recent_ledger) ? d.recent_ledger : [];
   const ledgerHtml = ledger.length ? ledger.map(row => {
     const r = row || {};
     const amt = adminNum(r.amount);
     const plus = amt > 0;
-    return `<div class="adm-mlrow"><b class="${plus ? 'is-plus' : 'is-minus'}">${plus ? '+' : ''}${adminFmtNum(amt)} P</b><span>${mpEsc(r.reason || '포인트 변동')}</span><time datetime="${mpEsc(r.recorded_at || '')}">${adminFmtDay(r.recorded_at)}</time></div>`;
-  }).join('') : '<p class="adm-mlrow adm-mlrow--empty">최근 포인트 내역이 없어요.</p>';
+    return `<div class="a21-mlrow"><b class="${plus ? 'is-plus' : 'is-minus'}">${plus ? '+' : '−'}${adminFmtNum(Math.abs(amt))} P</b><span>${mpEsc(r.reason || '포인트 변동')}</span><time datetime="${mpEsc(r.recorded_at || '')}">${adminFmtDay(r.recorded_at)}</time></div>`;
+  }).join('') : '<p class="a21-mlrow a21-mlrow--empty">최근 포인트 내역이 없어요.</p>';
   const reasonEsc = mpEsc(state.adminPointReason || '');
   const amountEsc = mpEsc(state.adminPointAmount || '');
   const opNote = isSelf
@@ -8462,43 +8536,46 @@ function adminSheetInnerHtml() {
     : op
       ? '운영자 계정은 강퇴할 수 없어요. 운영자 지정을 먼저 해제해 주세요'
       : '강퇴하면 냉장고·즐겨찾기·포인트·게임 기록·문의 내역이 지워지고 복구할 수 없어요';
-  return `<div class="adm-grabber" aria-hidden="true"></div>
-    <header class="adm-msheet__head">
-      <span class="adm-ava adm-ava--lg"><img src="${adminAvatarSrc(d.avatar_id, op)}" alt=""></span>
-      <div class="adm-msheet__who"><h2 id="adm-ms-title">${mpEsc(name)} ${badge}</h2><p>가입 ${adminFmtDate(d.created_at)} · 최근 접속 ${mpEsc(adminFmtAccess(d.last_sign_in_at))}</p></div>
+  return `<div class="a21-grabber" aria-hidden="true"></div>
+    <header class="a21-sheet__head">
+      <span class="a21-sheet__ava${op ? ' a21-sheet__ava--op' : ''}"><img src="${adminAvatarSrc(d.avatar_id, op)}" alt=""></span>
+      <div class="a21-sheet__who"><h2 id="adm-ms-title">${mpEsc(name)} ${badge}</h2><p>가입 ${adminFmtDate(d.created_at)} · 최근 접속 ${mpEsc(adminFmtAccess(d.last_sign_in_at))}</p></div>
       ${closeBtn}
     </header>
-    <p class="adm-cap">활동 요약</p>
-    <div class="adm-stats">
-      <div class="adm-stat"><span>냉장고</span><strong>${adminFmtNum(d.fridge_count)}<small>개</small></strong></div>
-      <div class="adm-stat"><span>찜</span><strong>${adminFmtNum(d.favorite_count)}<small>개</small></strong></div>
-      <div class="adm-stat"><span>남긴 의견</span><strong>${adminFmtNum(d.feedback_count)}<small>건</small></strong></div>
-      <div class="adm-stat"><span>보유 포인트</span><strong class="is-rose">${adminFmtNum(points)}<small>P</small></strong></div>
+    <p class="a21-cap">활동 요약</p>
+    <div class="a21-stat4">
+      <div><span>냉장고</span><strong>${adminFmtNum(d.fridge_count)}<small>개</small></strong></div>
+      <div><span>찜</span><strong>${adminFmtNum(d.favorite_count)}<small>개</small></strong></div>
+      <div><span>남긴 의견</span><strong>${adminFmtNum(d.feedback_count)}<small>건</small></strong></div>
+      <div><span>보유 포인트</span><strong class="is-pts">${adminFmtNum(points)}<small>P</small></strong></div>
     </div>
-    <p class="adm-cap">최근 포인트 내역</p>
-    <div class="adm-miniledger">${ledgerHtml}</div>
-    <div class="adm-block">
-      <div class="adm-blockhead"><b>포인트 지급 · 차감</b><span>보유 ${adminFmtNum(points)} P</span></div>
-      <div class="adm-fields">
-        <span class="adm-amt"><input class="adm-field" id="adm-point-amount" inputmode="numeric" pattern="[0-9]*" maxlength="7" value="${amountEsc}" placeholder="0" aria-label="포인트 금액"><i>P</i></span>
-        <input class="adm-field" id="adm-point-reason" maxlength="200" value="${reasonEsc}" placeholder="사유 (예: 이벤트 정산)" aria-label="포인트 사유">
+    <p class="a21-cap">최근 포인트 내역</p>
+    <div class="a21-miniledger">${ledgerHtml}</div>
+    <div class="a21-block">
+      <div class="a21-blockhead"><b>포인트 지급 · 차감</b><span>보유 ${adminFmtNum(points)} P</span></div>
+      <div class="a21-fields">
+        <span class="a21-field a21-field--amt"><input id="adm-point-amount" inputmode="numeric" pattern="[0-9]*" maxlength="7" value="${amountEsc}" placeholder="0" aria-label="포인트 금액"><i>P</i></span>
+        <input class="a21-field" id="adm-point-reason" maxlength="200" value="${reasonEsc}" placeholder="사유 (예: 이벤트 정산)" aria-label="포인트 사유">
       </div>
-      <div class="adm-btnrow">
-        <button type="button" class="adm-btn2 adm-btn2--primary" data-admin-adjust="grant"${state.adminBusy ? ' disabled' : ''}>${adminAdjustLabel('grant')}</button>
-        <button type="button" class="adm-btn2" data-admin-adjust="deduct"${state.adminBusy ? ' disabled' : ''}>${adminAdjustLabel('deduct')}</button>
+      <div class="a21-btnrow">
+        <button type="button" class="a21-btn2 a21-btn2--primary" data-admin-adjust="grant"${state.adminBusy ? ' disabled' : ''}>${adminAdjustLabel('grant')}</button>
+        <button type="button" class="a21-btn2 a21-btn2--line" data-admin-adjust="deduct"${state.adminBusy ? ' disabled' : ''}>${adminAdjustLabel('deduct')}</button>
       </div>
     </div>
-    <div class="adm-op">
-      <div class="adm-optxt"><b>운영자 지정</b><span>${opNote}</span></div>
-      <button type="button" class="adm-switch${op ? ' is-on' : ''}" role="switch" aria-checked="${op}" aria-label="운영자 지정" data-admin-op-toggle${isSelf || state.adminBusy ? ' disabled' : ''}><span class="adm-switch__track"></span></button>
+    <div class="a21-rowline a21-rowline--op">
+      <div class="a21-rowline__txt"><b>운영자 지정</b><span>${opNote}</span></div>
+      <button type="button" class="a21-switch${op ? ' is-on' : ''}" role="switch" aria-checked="${op}" aria-label="운영자 지정" data-admin-op-toggle${isSelf || state.adminBusy ? ' disabled' : ''}><span class="a21-switch__track"><i></i></span></button>
     </div>
-    <div class="adm-pw">
-      <div class="adm-pwtxt"><b>임시 비밀번호</b><span>${pwNote}</span></div>
-      <button type="button" class="adm-pwbtn" data-admin-temp-pw${isSelf || state.adminBusy || state.adminTempPwBusy ? ' disabled' : ''}>임시 비번</button>
-    </div>
-    <div class="adm-kick">
-      <div class="adm-kicktxt"><b>회원 강퇴</b><span>${kickNote}</span></div>
-      <button type="button" class="adm-kickbtn" data-admin-kick${kickBlocked || state.adminBusy ? ' disabled' : ''}>강퇴</button>
+    <p class="a21-warncap"><i aria-hidden="true"></i>바로 반영되는 관리</p>
+    <div class="a21-warn">
+      <div class="a21-rowline">
+        <div class="a21-rowline__txt"><b>임시 비밀번호</b><span>${pwNote}</span></div>
+        <button type="button" class="a21-btn-pw" data-admin-temp-pw${isSelf || state.adminBusy || state.adminTempPwBusy ? ' disabled' : ''}>임시 비번 발급</button>
+      </div>
+      <div class="a21-rowline">
+        <div class="a21-rowline__txt"><b>회원 강퇴</b><span>${kickNote}</span></div>
+        <button type="button" class="a21-btn-kick" data-admin-kick${kickBlocked || state.adminBusy ? ' disabled' : ''}>회원 강퇴</button>
+      </div>
     </div>`;
 }
 
@@ -8507,7 +8584,7 @@ function renderAdminSheet() {
   if (!overlay) return;
   if (!state.adminSheetOpen) { overlay.hidden = true; return; }
   overlay.hidden = false;
-  const panel = overlay.querySelector('.adm-msheet');
+  const panel = overlay.querySelector('.a21-sheet');
   if (!panel) return;
   const prevScroll = panel.scrollTop;
   panel.innerHTML = adminSheetInnerHtml();
@@ -8529,7 +8606,7 @@ async function adminOpenDetail(userId) {
   state.adminReturnFocus = document.activeElement;
   renderAdminSheet();
   syncBodyLock();
-  const firstClose = document.querySelector('#admin-sheet .adm-sheet__x');
+  const firstClose = document.querySelector('#admin-sheet .a21-sheet__x');
   if (firstClose) firstClose.focus({ preventScroll: true });
   try {
     const res = await sb.rpc('admin_get_member_detail', { target_user_id: userId });
@@ -8556,7 +8633,7 @@ async function adminOpenDetail(userId) {
       renderAdminSheet();
       syncBodyLock();
       if (state.adminSheetOpen) {
-        const close = document.querySelector('#admin-sheet .adm-sheet__x');
+        const close = document.querySelector('#admin-sheet .a21-sheet__x');
         if (close) close.focus({ preventScroll: true });
       }
     }
@@ -8654,7 +8731,7 @@ async function adminAdjustPoints(action) {
     if (state.adminTab === 'points') renderAdminBody();
     else if (state.adminTab === 'members') renderAdminMembersListOnly();
     if (state.adminSheetOpen) {
-      const close = document.querySelector('#admin-sheet .adm-sheet__x');
+      const close = document.querySelector('#admin-sheet .a21-sheet__x');
       if (close) close.focus({ preventScroll: true });
     }
     toast(kind === 'deduct' ? '포인트를 차감했어요.' : '포인트를 지급했어요.');
@@ -8995,7 +9072,16 @@ function bindAdmin() {
     if (t.hasAttribute('data-admin-back')) { showScreen('mypage'); return; }
     if (t.dataset.adminTab) {
       adminSetTab(t.dataset.adminTab);
-      const next = root.querySelector(`.adm-tab[data-admin-tab="${state.adminTab}"]`);
+      const next = root.querySelector(`.a21-tab[data-admin-tab="${state.adminTab}"]`);
+      if (next) next.focus({ preventScroll: true });
+      return;
+    }
+    if (t.dataset.adminLedgerFilter) {
+      const val = t.dataset.adminLedgerFilter;
+      if (!['all', 'grant', 'deduct', 'game'].includes(val)) return;
+      state.adminLedgerFilter = val;
+      renderAdminBody();
+      const next = root.querySelector(`[data-admin-ledger-filter="${val}"]`);
       if (next) next.focus({ preventScroll: true });
       return;
     }
@@ -9016,7 +9102,7 @@ function bindAdmin() {
       if (state.adminVisitsRange !== range) {
         state.adminVisitsRange = range;
         renderAdminVisits();
-        const next = root.querySelector(`.adm-vseg__btn[data-admin-visits-range="${range}"]`);
+        const next = root.querySelector(`.a21-vseg__btn[data-admin-visits-range="${range}"]`);
         if (next) next.focus({ preventScroll: true });
       }
       return;
