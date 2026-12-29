@@ -225,11 +225,43 @@ const RECIPE_CONTENT_PATCHES = {
   'goguma-cheese-gyeranmari': {
     replaceText: [['냉장 보관하고 하루 안에 먹어요.', '냉장 보관하고 24시간 안에 먹어요.']],
   },
+  /* v230: 마늘 표기 통일 — 사용자 승인 '전체 통일'. Supabase recipes 행은 공개 키로
+     쓰지 못하므로(RLS), 앱이 내려받은 뒤 정적 HTML·JSON-LD와 같은 표기로 맞춰요.
+     SQL로 recipes 행을 고친 뒤에도 이미 바뀐 값에는 아무 일도 하지 않아요. */
+  'baby-salmon-teriyaki-rice': {
+    renameIngredients: [{ from: '통마늘', to: '다진 마늘', toAmount: '약 5g (1작은술)' }],
+    replaceText: [
+      ['양파와 마늘은 잘게 다져요.', '양파는 잘게 다지고, 다진 마늘을 준비해요.'],
+      ['양파를 부드럽게 볶다가 마늘을 더해요.', '양파를 부드럽게 볶다가 다진 마늘을 더해요.'],
+    ],
+  },
+  'baby-airfryer-pork-ribs': {
+    renameIngredients: [{ from: '다진마늘', to: '다진 마늘' }],
+    replaceText: [['아기간장, 다진마늘, 올리브유를 섞어요.', '아기간장, 다진 마늘, 올리브유를 섞어요.']],
+  },
+  'baby-perilla-chicken-risotto': {
+    renameIngredients: [{ from: '다진마늘', to: '다진 마늘' }],
+    replaceText: [['투명해지면 마늘과 닭을 넣고', '투명해지면 다진 마늘과 닭을 넣고']],
+  },
+  'baby-apple-pork-suyuk': {
+    renameIngredients: [{ from: '마늘', to: '통마늘' }],
+    replaceText: [['대파와 마늘을 넣고 물을 부어요.', '대파와 통마늘을 넣고 물을 부어요.']],
+  },
   'sogogi-tomato-stew': {
-    replaceText: [['냉장(4℃ 이하) 1일, 냉동(-18℃ 이하) 1개월 이내에 먹여요.', '냉장(4℃ 이하) 24시간, 냉동(-18℃ 이하) 1주일 이내에 먹여요.']],
+    renameIngredients: [{ from: '통마늘', to: '다진 마늘' }],
+    replaceText: [
+      ['양파와 마늘, 양송이는 썰고', '양파와 양송이는 썰고'],
+      ['양파와 마늘을 볶아요.', '양파와 다진 마늘을 볶아요.'],
+      ['냉장(4℃ 이하) 1일, 냉동(-18℃ 이하) 1개월 이내에 먹여요.', '냉장(4℃ 이하) 24시간, 냉동(-18℃ 이하) 1주일 이내에 먹여요.'],
+    ],
   },
   'chicken-cream-stew': {
-    replaceText: [['냉장(4℃ 이하) 1일, 냉동(-18℃ 이하) 1개월 이내에 먹여요.', '냉장(4℃ 이하) 24시간, 냉동(-18℃ 이하) 1주일 이내에 먹여요.']],
+    renameIngredients: [{ from: '간마늘', to: '다진 마늘' }],
+    replaceText: [
+      ['팬에 양파와 간마늘을 넣고', '팬에 양파와 다진 마늘을 넣고'],
+      ['당근 50·간마늘 10·무염버터 20·우유 300', '당근 50·다진 마늘 10·무염버터 20·우유 300'],
+      ['냉장(4℃ 이하) 1일, 냉동(-18℃ 이하) 1개월 이내에 먹여요.', '냉장(4℃ 이하) 24시간, 냉동(-18℃ 이하) 1주일 이내에 먹여요.'],
+    ],
   },
   'jidori-udon': {
     replaceText: [['냉장(4℃ 이하) 1일 이내에 먹이고', '냉장(4℃ 이하) 24시간 이내에 먹이고']],
@@ -249,7 +281,8 @@ function applyRecipeContentPatches(recipes) {
     if (patch.renameIngredients) {
       r.ingredients = (r.ingredients || []).map(i => {
         const hit = patch.renameIngredients.find(x => i.name === x.from);
-        return hit ? { ...i, name: hit.to } : i;
+        if (!hit) return i;
+        return hit.toAmount === undefined ? { ...i, name: hit.to } : { ...i, name: hit.to, amount: hit.toAmount };
       });
     }
     if (patch.replaceText) {
@@ -372,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=229-fridge-matching-fix'));
+  const res = await fetch(appAsset('storage.json?v=230-garlic-unify'));
   state.storage = await res.json();
 }
 

@@ -1,6 +1,6 @@
 {
   "generator": "build_recipe_pages.py v0.1 (stage2 draft)",
-  "generated_at": "2026-12-29T19:05:05+09:00",
+  "generated_at": "2026-12-30T00:21:01+09:00",
   "source": "recipes",
   "count": 68,
   "categories": {
@@ -19,12 +19,12 @@
       "sha256": "ea233901944e47026dcec4617bb5ce3aca0f733e3b4b94d470b15ad28d4c6d04"
     },
     "recipes/baby-airfryer-pork-ribs.html": {
-      "bytes": 8682,
-      "sha256": "6c9bde3cc09aa9a39340f848ad0fd678c25adbcf87e64a075faf5a9ecc2a1bd6"
+      "bytes": 8686,
+      "sha256": "76d44d7ef366734a8d99280a38be594ee18d0d4daf26155fd297838bff2b325e"
     },
     "recipes/baby-apple-pork-suyuk.html": {
-      "bytes": 8472,
-      "sha256": "f130ca85abb02dbcf714078bd67f9483e99c0684ede5ce37d6d18541e3df0989"
+      "bytes": 8484,
+      "sha256": "2632bb5340e388d3af782847f348e4c86392d521c08005cd05367b6fdef41c34"
     },
     "recipes/baby-asparagus-shrimp-fried-rice.html": {
       "bytes": 8883,
@@ -67,8 +67,8 @@
       "sha256": "a8d36561e3866064231b0b7fda9787b8d2485167273455762aadc8255a2bb8fe"
     },
     "recipes/baby-perilla-chicken-risotto.html": {
-      "bytes": 8316,
-      "sha256": "62f6ba8f38aea846f808df29f27597a4201ef120f49836b7e1af41c7ac79d7ad"
+      "bytes": 8332,
+      "sha256": "df38b304fbf4c2b9956d07b3e07678b056a403419c669495dfd183c125cb01d0"
     },
     "recipes/baby-pollock-egg-soup.html": {
       "bytes": 8376,
@@ -95,8 +95,8 @@
       "sha256": "7f6011b378d213729e1e91e1f485551784ddd363920899e791952d925e291cab"
     },
     "recipes/baby-salmon-teriyaki-rice.html": {
-      "bytes": 8685,
-      "sha256": "d3da91f5254fa90107fe7826ce19c8d9a2efb75f396cd0aecc4da8fad62ec316"
+      "bytes": 8801,
+      "sha256": "4866250d48d3ac9b17fa107520ad54643cb3d6a19a4280b361c5e341ca81ba9a"
     },
     "recipes/baby-sausage.html": {
       "bytes": 8602,
@@ -159,8 +159,8 @@
       "sha256": "70719e89d6f787d7cb4679c1cd313bc9b724c405a009ae72d22b4d8cb8c10f65"
     },
     "recipes/chicken-cream-stew.html": {
-      "bytes": 9858,
-      "sha256": "74563ac0ec79b42d658e656145d1d1d1e2e915d8d760288134245a8eb1b9c03a"
+      "bytes": 9894,
+      "sha256": "fc6e2b27f0e48ff7b5fb1c4fff54229b3dec34a06ceb53759df53bf7a184b739"
     },
     "recipes/chicken-tofu-wanja.html": {
       "bytes": 8467,
@@ -267,8 +267,8 @@
       "sha256": "ebe38d137f512b0255f5c60d14fce613940f9b5c14c348eeb148f1a84eb35096"
     },
     "recipes/sogogi-tomato-stew.html": {
-      "bytes": 9945,
-      "sha256": "9e0b74940b529c430eee36cf4831ed193b1493e55073985919fff748535303da"
+      "bytes": 9967,
+      "sha256": "f075dd6ec2aa7db8e6efad92c7c073dd2bca657cf92986ab8676517aea9c6e29"
     },
     "recipes/spinach-frittata.html": {
       "bytes": 9524,
@@ -291,8 +291,8 @@
       "sha256": "78701f9f09740ed063039dfc508641e6bc48a34d0c06cb6b1578c425c24de7ea"
     },
     "rss.xml": {
-      "bytes": 12026,
-      "sha256": "c2139f381e929e3654455eaccbb82d4a6c0c773ca78e6c51a53bbd13ccf1789e"
+      "bytes": 12036,
+      "sha256": "ee6d9072a13ca46c7770867853b78dda94e3e404cbc600feec42ee2b39a24c45"
     },
     "sitemap.xml": {
       "bytes": 8423,
