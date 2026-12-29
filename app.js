@@ -372,7 +372,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=227-pietro-audit-fixes'));
+  const res = await fetch(appAsset('storage.json?v=228-qna-no-dropcap'));
   state.storage = await res.json();
 }
 
@@ -4640,7 +4640,7 @@ function qnaIssueHTML(key) {
   p.push('<div class="qm-rule" aria-hidden="true"></div>');
   p.push('<section class="qm-lead" aria-label="여는 글">');
   paras.forEach(function (t, i) {
-    p.push('<p class="qm-p' + (i === 0 ? ' qm-lead__first' : '') + '">' + escHtml(t) + '</p>');
+    p.push('<p class="qm-p">' + escHtml(t) + '</p>');
   });
   if (lead.quote) {
     p.push('<div class="qm-pq"><div class="qm-orn" aria-hidden="true"><i></i>' + QNA_LETTER_ORN + '<i></i></div>'

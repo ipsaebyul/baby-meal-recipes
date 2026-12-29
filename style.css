@@ -6761,12 +6761,11 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .qm-cap__hl { position: absolute; left: -4px; right: -5px; width: auto; height: 9px; top: 9px; stroke: #FFE08E; stroke-width: 8; stroke-linecap: round; fill: none; opacity: .6; z-index: 0; pointer-events: none; overflow: visible; }
 #screen-qna .qm-cap__t { position: relative; z-index: 1; }
 
-/* ── 조용한 구분선 + 여는 글 (드롭캡은 순수 CSS ::first-letter · 문장 텍스트는 끊김 없이 그대로) ── */
+/* ── 조용한 구분선 + 여는 글 (문장 텍스트는 끊김 없이 그대로) ── */
 #screen-qna .qm-rule { height: 1px; margin: 20px 0 0; background: #E5DACB; }
 #screen-qna .qm-lead { margin: 16px 0 0; }
 #screen-qna .qm-p { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.98; letter-spacing: -.012em; color: #3E332C; }
 #screen-qna .qm-lead .qm-p + .qm-p { margin-top: 28px; }
-#screen-qna .qm-lead__first::first-letter { float: left; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 47px; line-height: .96; padding: 3px 8px 0 0; color: #7E422C; }
 #screen-qna .qm-pq { margin: 30px 0 0; }
 #screen-qna .qm-orn { display: flex; align-items: center; gap: 9px; margin: 0 4px; }
 #screen-qna .qm-orn i { flex: 1; height: 1px; background: #E5DACB; }
