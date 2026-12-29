@@ -7304,3 +7304,41 @@ body.v21-admin #temp-pw-modal .btn-block { display: inline-flex; align-items: ce
   #screen-admin .a21-refresh.is-busy .a21-i { animation: none; }
   #screen-admin .a21-switch__track, #screen-admin .a21-switch__track i { transition: none; }
 }
+
+/* ══════════ v227: 궁금해요 하위 목록 화면(엄마 마음 보관함 · 1:1 비공개 의견함) V2.1 크롬 통일 ══════════
+   · 피에트로 전수 검수 nc-17e3c5a2 ② — 두 목록 화면도 궁금해요와 같은 공통 슬림 헤더 + 고정 5탭 바(궁금해요 활성)로 통일.
+   · 안쪽 목록 디자인은 그대로 두고 껍데기(.v21sub)만 궁금해요 V2.1과 맞춥니다. · 마이 키친은 예외 유지. */
+body.v21-qna #screen-archive, body.v21-qna #screen-feedback { padding: 0; }
+.v21sub {
+  --v21-paper: #FAF6EE; --v21-note: #FCF8F0; --v21-ink: #3E332C; --v21-ink-soft: #54463E; --v21-muted: #57483F;
+  --v21-line: #E5DACB; --v21-band: #F2EAE0; --v21-accent: #93533A; --v21-accent-ink: #7E422C; --v21-dot: #6A5B4F;
+  position: relative; min-height: 100vh; min-height: 100dvh;
+  padding-bottom: 77px; padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+  background-color: var(--v21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
+  color: var(--v21-ink); font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal; word-break: keep-all; overflow-wrap: break-word; letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.v21sub__in { padding: 0 16px; }
+.v21sub .v21q-i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.v21sub .v21q-head { padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px; }
+.v21sub .v21q-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; }
+.v21sub .v21q-head__name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.v21sub .v21q-head__home { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -6px -10px -10px; padding: 0; color: var(--v21-ink-soft); background: none; border: 0; flex: none; cursor: pointer; }
+.v21sub .v21q-head__mark { height: 24px; width: auto; flex: none; }
+.v21sub .v21q-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 20px; line-height: 1.1; letter-spacing: -.02em; color: var(--v21-ink); white-space: nowrap; }
+.v21sub .v21q-head__ics { display: inline-flex; align-items: center; gap: 0; margin-right: -12px; flex: none; color: var(--v21-ink-soft); }
+.v21sub .v21q-head__ics .v21q-i { width: 19px; height: 19px; stroke-width: 1.35; }
+.v21sub .v21q-head__ics .v21-ico { width: 44px; height: 44px; margin: -11px 0; padding: 0; display: grid; place-items: center; color: var(--v21-ink-soft); background: none; border: 0; cursor: pointer; }
+.v21sub .v21q-head__ics .v21-ico--lbl { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: auto; padding: 0 2px; }
+.v21sub .v21q-searchlbl { font-size: 11.5px; line-height: 1.3; letter-spacing: -.01em; color: var(--v21-muted); white-space: nowrap; }
+.v21sub .v21-tabbar .nx-tab { position: relative; min-height: 44px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 2px 0; background: none; border: 0; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3; color: var(--v21-muted); }
+.v21sub .v21-tabbar .nx-tab .v21-i { width: 20px; height: 20px; stroke-width: 1.25; }
+.v21sub .v21-tabbar .nx-tab .nx-tab__label { white-space: nowrap; }
+.v21sub .v21-tabbar .nx-tab.is-active { color: var(--v21-ink); }
+.v21sub .v21-tabbar .nx-tab.is-active::after { content: ""; display: block; position: static; transform: none; width: 14px; height: 2px; margin-top: 0; border-radius: 1px; background: var(--v21-accent); }
+@media (max-width: 359px) {
+  .v21sub .v21q-head { padding-left: 14px; padding-right: 14px; }
+  .v21sub__in { padding-left: 14px; padding-right: 14px; }
+  .v21sub .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+}

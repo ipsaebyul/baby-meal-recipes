@@ -428,7 +428,7 @@
         '<span class="mk-price"><svg aria-hidden="true"><use href="#mk-ic-sprout"/></svg>' + fmt(it.price) + 'P</span>' +
         (owned
           ? '<span class="mk-own"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>보유 중</span>'
-          : '<button type="button" class="mk-buy" data-mk-buy="' + it.id + '">구매하기</button>') +
+          : '<button type="button" class="mk-buy" data-mk-buy="' + it.id + '" aria-label="' + esc(it.name) + ' ' + fmt(it.price) + 'P 구매하기">구매하기</button>') +
       '</div>' +
       '</article>';
   }

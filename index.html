@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=226-admin-v21-desk">
+<link rel="stylesheet" href="style.css?v=227-pietro-audit-fixes">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -1120,6 +1120,23 @@
 
     <!-- 화면 5-1b: 엄마 마음 보관함 (v193 — 지난 고민 2편, 목록에서 밀려난 spoon·play) -->
     <section id="screen-archive" class="screen screen--qna screen--archive" aria-label="엄마 마음 보관함 — 지난 고민">
+      <div class="v21sub" id="archive-v21">
+        <!-- v227: V2.1 공통 슬림 헤더 (궁금해요와 같은 모양 — 새 마크 홈 · 제목 · 검색/메뉴) -->
+        <header class="v21q-head">
+          <div class="v21q-head__bar">
+            <div class="v21q-head__name">
+              <button type="button" class="v21q-head__home" id="v21arc-home-btn" aria-label="냠콩 홈으로 이동">
+                <img class="v21q-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+              </button>
+              <h2 class="v21q-head__h1">궁금해요</h2>
+            </div>
+            <span class="v21q-head__ics">
+              <button type="button" class="v21-ico v21-ico--lbl" id="v21arc-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg><span class="v21q-searchlbl" aria-hidden="true">레시피 검색</span></button>
+              <button type="button" class="v21-ico" id="v21arc-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            </span>
+          </div>
+        </header>
+        <div class="v21sub__in">
       <div class="arc-top">
         <button type="button" class="arc-back" data-archive-back><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>궁금해요</button>
         <span class="arc-count"><i></i>지난 고민 2편</span>
@@ -1167,11 +1184,76 @@
       </div>
       <p class="arc-note">새 고민은 「엄마, 괜찮아요」 맨 위에 새 글로 올라오고,<br>지난 고민은 이곳에 차곡차곡 모여요.</p>
       <button type="button" class="arc-return" data-archive-back><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>궁금해요로 돌아가기</button>
+        </div>
+        <!-- V2.1 고정 4탭 바 (홈·레시피·냉장고와 같은 규칙 공유 · 궁금해요 활성) -->
+        <nav class="v21-tabbar" aria-label="주요 메뉴">
+          <button type="button" class="nx-tab" data-nx="home">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.3 10.2v7.6c0 .9.7 1.6 1.6 1.6h8.2c.9 0 1.6-.7 1.6-1.6v-7.6"/><path d="M10.2 19.4v-4.3h3.6v4.3"/></svg>
+            <span class="nx-tab__label">홈</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="recipes" aria-label="유아식 레시피">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 11.4h15.6c0 4.4-3.5 7.6-7.8 7.6s-7.8-3.2-7.8-7.6Z"/><path d="M9 21h6"/><path d="M9.4 8.2c0-1.4 1.2-1.6 1.2-3M14 8.2c0-1.4 1.2-1.6 1.2-3"/></svg>
+            <span class="nx-tab__label">레시피</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="games">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 7.8h6.8c2.9 0 5 2.2 5.3 5.1.2 2.2-.8 3.8-2.4 3.8-1.1 0-1.8-.7-2.3-1.5H8c-.5.8-1.2 1.5-2.3 1.5-1.6 0-2.6-1.6-2.4-3.8.3-2.9 2.4-5.1 5.3-5.1Z"/><path d="M7.5 10.7v3.1M5.9 12.2h3.2"/><circle cx="15.3" cy="11.9" r=".65" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.4" r=".65" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">미니게임</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="qna">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-4 3.1v-3.1H5a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2Z"/><path d="M9.9 10.2a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.3" r=".55" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">궁금해요</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="mypage" aria-label="마이페이지">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.4 19.2c.7-3 3.3-4.9 6.6-4.9s5.9 1.9 6.6 4.9"/></svg>
+            <span class="nx-tab__label">마이</span>
+          </button>
+        </nav>
+      </div>
     </section>
 
     <!-- 화면 5-2: 1:1 비공개 의견함 (v142 — 1안 피치·로즈 '새 쪽지' 대화 카드형 · 운영자 관리 포함) -->
     <section id="screen-feedback" class="screen screen--fb" aria-label="1:1 비공개 의견함">
-      <div id="fb-root"></div>
+      <div class="v21sub" id="feedback-v21">
+        <!-- v227: V2.1 공통 슬림 헤더 (궁금해요와 같은 모양 — 새 마크 홈 · 제목 · 검색/메뉴) -->
+        <header class="v21q-head">
+          <div class="v21q-head__bar">
+            <div class="v21q-head__name">
+              <button type="button" class="v21q-head__home" id="v21fb-home-btn" aria-label="냠콩 홈으로 이동">
+                <img class="v21q-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+              </button>
+              <h2 class="v21q-head__h1">궁금해요</h2>
+            </div>
+            <span class="v21q-head__ics">
+              <button type="button" class="v21-ico v21-ico--lbl" id="v21fb-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg><span class="v21q-searchlbl" aria-hidden="true">레시피 검색</span></button>
+              <button type="button" class="v21-ico" id="v21fb-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            </span>
+          </div>
+        </header>
+        <div class="v21sub__in" id="fb-root"></div>
+        <!-- V2.1 고정 4탭 바 (홈·레시피·냉장고와 같은 규칙 공유 · 궁금해요 활성) -->
+        <nav class="v21-tabbar" aria-label="주요 메뉴">
+          <button type="button" class="nx-tab" data-nx="home">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.3 10.2v7.6c0 .9.7 1.6 1.6 1.6h8.2c.9 0 1.6-.7 1.6-1.6v-7.6"/><path d="M10.2 19.4v-4.3h3.6v4.3"/></svg>
+            <span class="nx-tab__label">홈</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="recipes" aria-label="유아식 레시피">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 11.4h15.6c0 4.4-3.5 7.6-7.8 7.6s-7.8-3.2-7.8-7.6Z"/><path d="M9 21h6"/><path d="M9.4 8.2c0-1.4 1.2-1.6 1.2-3M14 8.2c0-1.4 1.2-1.6 1.2-3"/></svg>
+            <span class="nx-tab__label">레시피</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="games">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.6 7.8h6.8c2.9 0 5 2.2 5.3 5.1.2 2.2-.8 3.8-2.4 3.8-1.1 0-1.8-.7-2.3-1.5H8c-.5.8-1.2 1.5-2.3 1.5-1.6 0-2.6-1.6-2.4-3.8.3-2.9 2.4-5.1 5.3-5.1Z"/><path d="M7.5 10.7v3.1M5.9 12.2h3.2"/><circle cx="15.3" cy="11.9" r=".65" fill="currentColor" stroke="none"/><circle cx="17.3" cy="13.4" r=".65" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">미니게임</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="qna">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.4h14a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-6l-4 3.1v-3.1H5a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2Z"/><path d="M9.9 10.2a2.1 2.1 0 0 1 4.1.7c0 1.4-1.9 1.5-1.9 2.8"/><circle cx="12.1" cy="15.3" r=".55" fill="currentColor" stroke="none"/></svg>
+            <span class="nx-tab__label">궁금해요</span>
+          </button>
+          <button type="button" class="nx-tab" data-nx="mypage" aria-label="마이페이지">
+            <svg class="v21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.3"/><path d="M5.4 19.2c.7-3 3.3-4.9 6.6-4.9s5.9 1.9 6.6 4.9"/></svg>
+            <span class="nx-tab__label">마이</span>
+          </button>
+        </nav>
+      </div>
     </section>
 
     <!-- 화면 5-3: 운영진 관리 (v226 — V2.1 A안 포근한 잡지 데스크형: 회원 · 포인트 · 의견함 + 고정 5탭 바) -->
@@ -2116,9 +2198,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v226-admin-v21-desk" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v227-pietro-audit-fixes" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=226-admin-v21-desk"></script>
-<script src="app.js?v=226-admin-v21-desk"></script>
+<script src="mykitchen.js?v=227-pietro-audit-fixes"></script>
+<script src="app.js?v=227-pietro-audit-fixes"></script>
 </body>
 </html>
