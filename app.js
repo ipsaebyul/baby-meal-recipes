@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=235-pietro-polish'));
+  const res = await fetch(appAsset('storage.json?v=236-fridge-nav'));
   state.storage = await res.json();
 }
 
@@ -5266,8 +5266,9 @@ function syncTopMenu(name) {
   document.querySelectorAll('.nx-tab[data-nx]').forEach(function (b) {
     const key = b.dataset.nx;
     /* v213: 하단 5탭 바 — 「마이」 탭은 마이페이지에서 활성(밑줄) */
+    /* v236: 하단 2번째 탭이 「냉장고」(data-nx=fridge) — 유아식 레시피·상세·보관기간·마이 키친·냉장고에서 활성. 상단 옛 레시피 탭(data-nx=recipes)도 같은 규칙을 씀 */
     const active = key === 'qna' ? (name === 'qna' || name === 'feedback' || name === 'archive')
-      : key === 'games' ? inGames : key === 'recipes' ? (inRecipes && name !== HOME_SCREEN)
+      : key === 'games' ? inGames : (key === 'recipes' || key === 'fridge') ? (inRecipes && name !== HOME_SCREEN)
       : key === 'mypage' ? (onMypage || name === 'admin') : name === HOME_SCREEN;
     b.classList.toggle('is-active', active);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -5851,6 +5852,9 @@ function bind() {
       const d = document.getElementById('nx-drawer');
       if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
     });
+    /* v236: 헤더 스카이 원형 냉장고 칩 → 우리집 냉장고 */
+    const qFridgeChip = document.getElementById('v21q-fridge-chip-btn');
+    if (qFridgeChip) qFridgeChip.addEventListener('click', () => { if (state.screen !== 'fridge') showScreen('fridge'); });
     /* v217: 깊이 1겹 직행 한 페이지 잡지 — 편 본문 렌더 · 편 번호 칩(01~08 즉시 전환) · 4컷 크게 보기 · 다음 이야기 */
     initQnaIssue();
     const qnaChipsEl = document.getElementById('qna-chips');
@@ -5967,6 +5971,9 @@ function bind() {
       const d = document.getElementById('nx-drawer');
       if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
     });
+    /* v236: 헤더 스카이 원형 냉장고 칩 → 우리집 냉장고 */
+    const gFridgeChip = document.getElementById('v21g-fridge-chip-btn');
+    if (gFridgeChip) gFridgeChip.addEventListener('click', () => { if (state.screen !== 'fridge') showScreen('fridge'); });
     const gMk = document.getElementById('v21g-mk-go');
     if (gMk) gMk.addEventListener('click', () => { if (state.screen !== 'mykitchen') showScreen('mykitchen'); });
   }
@@ -5982,6 +5989,9 @@ function bind() {
       const d = document.getElementById('nx-drawer');
       if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
     });
+    /* v236: 헤더 스카이 원형 냉장고 칩 → 우리집 냉장고 */
+    const mFridgeChip = document.getElementById('v21m-fridge-chip-btn');
+    if (mFridgeChip) mFridgeChip.addEventListener('click', () => { if (state.screen !== 'fridge') showScreen('fridge'); });
   }
   /* v227: 엄마 마음 보관함 · 1:1 비공개 의견함의 V2.1 공통 슬림 헤더 동선 (마크 홈 · 레시피 검색 · 메뉴) */
   [['v21arc'], ['v21fb']].forEach(([pre]) => {

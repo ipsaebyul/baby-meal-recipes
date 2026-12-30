@@ -4990,8 +4990,9 @@ body.v21-home .fbar { display: none; }
   font-family: "Gowun Dodum", sans-serif; font-weight: 500; font-size: 12px; letter-spacing: .02em; line-height: 1.3;
   -webkit-tap-highlight-color: transparent; cursor: pointer;
 }
-#app .v21-tabbar .nx-tab[data-nx="home"]    { --tb-tone: #6C98B8; --tb-deep: #3F6E8D; --tb-tint: #DCEFF8; }
-#app .v21-tabbar .nx-tab[data-nx="recipes"] { --tb-tone: #6E9578; --tb-deep: #4C7658; --tb-tint: #E3F0E3; }
+/* v236: 냉장고 탭이 생기며 5탭 색 교대 — 레시피가 쓰던 세이지 → 홈, 홈이 쓰던 스카이 → 냉장고 (5탭 5색 중복 0) */
+#app .v21-tabbar .nx-tab[data-nx="home"]    { --tb-tone: #6E9578; --tb-deep: #4C7658; --tb-tint: #E3F0E3; }
+#app .v21-tabbar .nx-tab[data-nx="fridge"]  { --tb-tone: #6C98B8; --tb-deep: #3F6E8D; --tb-tint: #DCEFF8; }
 #app .v21-tabbar .nx-tab[data-nx="games"]   { --tb-tone: #9B7B3A; --tb-deep: #876627; --tb-tint: #F7EBCF; }
 #app .v21-tabbar .nx-tab[data-nx="qna"]     { --tb-tone: #B0747E; --tb-deep: #96505F; --tb-tint: #F8E4E8; }
 #app .v21-tabbar .nx-tab[data-nx="mypage"]  { --tb-tone: #8273A8; --tb-deep: #6D5E92; --tb-tint: #EAE4F5; }
@@ -7654,4 +7655,43 @@ body.v21-qna #screen-archive, body.v21-qna #screen-feedback { padding: 0; }
   /* 좁은 폰(320~359px): v234의 좁은 여백(링크 위 11px·카드 아래 16px)에 맞춰 같은 44px를 유지 */
   #screen-home .v21 .v21-mom__links { margin-top: 1px; }
   #screen-home .v21 .v21-mom { padding-bottom: 6px; }
+}
+
+/* ══════════ v236: 냉장고를 하단 두 번째 탭으로 — 5탭 색 교대(홈 세이지 ↔ 냉장고 스카이) · 상단 스카이 원형 냉장고 칩 · 유아식 레시피 「우리집 냉장고 →」 상단 우측 줄 ══════════
+   · 승인 시안 downloads/nyamkong-fridge-v236-mockup-1230/ · work/nyamkong-fridge-v236-mockup-1230/spec.py 수치 그대로.
+   · ① 하단 5탭 색: 위 v231 규칙에서 home=세이지(#4C7658/#E3F0E3/점 #6E9578) · fridge=스카이(#3F6E8D/#DCEFF8/점 #6C98B8)로 교체.
+     미니게임·궁금해요·마이는 v235 그대로 — 비활성 #74685F·12px/500·aria-current·safe-area·320/360/390 한 줄 유지 역시 그대로.
+   · ② 상단 헤더 원형 칩(보이는 원 32px · 안쪽 냉장고 SVG 18px · 터치 44×44): 궁금해요·미니게임·마이페이지 검색 왼쪽에만.
+     홈(로고 정중앙 대칭)과 유아식 레시피(헤더 원형 칩 없음 — 아래 알약만)에는 넣지 않습니다.
+   · ③ 유아식 레시피 「우리집 냉장고 →」 스카이 알약을 헤더 바로 아래 상단 우측 줄(.v236r-top)로 올림 — 보이는 모양은 v233 그대로, ::after로 터치 44px 확보. */
+
+/* ② 헤더 스카이 원형 냉장고 칩 — 터치 44×44 · 보이는 원 32px · 아이콘 18px */
+#screen-qna .v21q-head__ics .nk-fridge-chip-btn,
+#screen-games .v21g-head__ics .nk-fridge-chip-btn,
+#screen-mypage .v21m-head__ics .nk-fridge-chip-btn {
+  width: 44px; height: 44px; margin: -11px 2px -11px 0; padding: 0; flex: none;
+  display: grid; place-items: center; background: none; border: 0; color: #3F6E8D; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nk-fridge-chip {
+  width: 32px; height: 32px; border-radius: 50%; background: #DCEFF8;
+  box-shadow: inset 0 0 0 1px #C3DFEE; display: grid; place-items: center; color: #3F6E8D;
+}
+.nk-fridge-chip svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#screen-qna .v21q-head__ics .nk-fridge-chip-btn:focus-visible,
+#screen-games .v21g-head__ics .nk-fridge-chip-btn:focus-visible,
+#screen-mypage .v21m-head__ics .nk-fridge-chip-btn:focus-visible { outline: 2px solid #3F6E8D; outline-offset: -3px; border-radius: 50%; }
+#screen-qna .v21q-head__ics .nk-fridge-chip-btn:active,
+#screen-games .v21g-head__ics .nk-fridge-chip-btn:active,
+#screen-mypage .v21m-head__ics .nk-fridge-chip-btn:active { transform: scale(.97); }
+
+/* ③ 유아식 레시피 「우리집 냉장고 →」 상단 우측 줄 — 상단 줄이 생긴 만큼 아래 여백을 나눠 4번째 목록 행이 하단 탭 경계에서 깔끔하게 끝나게 맞춤 */
+#screen-recipes .v236r-top { display: flex; justify-content: flex-end; align-items: center; padding: 10px 20px 0; }
+#screen-recipes .v236r-top + .v21r-hero { padding-top: 34px; }
+#screen-recipes .v236r-top ~ #recipes-content .v21r-list { margin-top: 21px; }
+#screen-recipes .v236r-top .v21r-fridge { position: relative; }
+#screen-recipes .v236r-top .v21r-fridge::after { content: ""; position: absolute; left: -10px; right: -10px; top: -11px; bottom: -11px; border-radius: 999px; }
+
+@media (max-width: 359px) {
+  #screen-recipes .v236r-top { padding-left: 14px; padding-right: 14px; }
 }
