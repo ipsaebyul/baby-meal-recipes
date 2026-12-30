@@ -6943,8 +6943,8 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 /* v232: 편 번호 둥근 파스텔 컬러칩 배지(스카이·버터·세이지·로즈 순환) */
 #screen-qna .v21c-row__no { display: inline-flex; align-items: center; justify-content: center; width: 29px; height: 26px; border-radius: 5px; font-family: "Jost", "Gowun Dodum", sans-serif; font-style: normal; font-weight: 600; font-size: 13px; line-height: 1; letter-spacing: .03em; color: #7E422C; background: #F2EAE0; }
 #screen-qna .v21c-row__no--sky { color: #3F6E8D; background: #DCEFF8; }
-#screen-qna .v21c-row__no--butter { color: #876627; background: #F7EBCF; }
-#screen-qna .v21c-row__no--sage { color: #4C7658; background: #E3F0E3; }
+#screen-qna .v21c-row__no--butter { color: #7F5F24; background: #F7EBCF; }
+#screen-qna .v21c-row__no--sage { color: #456D51; background: #E3F0E3; }
 #screen-qna .v21c-row__no--rose { color: #96505F; background: #F8E4E8; }
 #screen-qna .v21c-row__tt { font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15.5px; line-height: 1.45; letter-spacing: -.025em; color: #3E332C; white-space: nowrap; }
 #screen-qna .v21c-row__arr { font-family: "Jost", sans-serif; font-size: 15px; line-height: 1; color: #7E422C; justify-self: end; }

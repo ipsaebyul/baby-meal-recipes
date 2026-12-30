@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=236-fridge-nav'));
+  const res = await fetch(appAsset('storage.json?v=237-qna-polish'));
   state.storage = await res.json();
 }
 
@@ -1322,6 +1322,12 @@ window.addEventListener('popstate', (e) => {
     if (restoreQnaIssueFromHistory(st.qk) && QNA_COMICS[st.qk]) qna4cutOpenAt(st.qc || 1, null, st.qk, { fromHistory: true });
     return;
   }
+  /* v237: 궁금해요 「우리 아이 관찰 노트」 서브탭 항목(qt:'guide')으로 뒤로·앞으로 돌아오면 그 서브탭을 그대로 보여 줘요 */
+  if (st && st.s === 'qna' && st.qt === 'guide') {
+    exitArmUntil = 0;
+    restoreQnaNoteFromHistory();
+    return;
+  }
   /* v235: 궁금해요 목차(표지) 항목으로 돌아오면 편을 닫고 목차로 — 대표 카드는 그대로 두고 방금 읽던 편 카드·행으로 초점을 돌려요 (← 목록 버튼과 같은 동작) */
   if (st && st.s === 'qna') {
     exitArmUntil = 0;
@@ -1389,7 +1395,11 @@ function showScreen(name, detailId) {
   if (name !== 'mypage') closeLuckSheet(false);
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
-    try { history.pushState({ s: name, d: state.detailId }, '', url); } catch (e) {}
+    /* v237: 궁금해요 화면 항목에는 지금 서브탭(전체 글 qt:'posts' / 우리 아이 관찰 노트 qt:'guide')도 함께 남겨요 */
+    const stPush = name === 'qna'
+      ? { s: name, d: state.detailId, qt: (window.OBS && window.OBS.getSub && window.OBS.getSub() === 'note') ? 'guide' : 'posts' }
+      : { s: name, d: state.detailId };
+    try { history.pushState(stPush, '', url); } catch (e) {}
   }
   navFromPop = false;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -4583,7 +4593,7 @@ function qna4cutOpenAt(cutNo, trigger, key, opts) {
   try { window.requestAnimationFrame(qna4cutLayoutAll); } catch (err) {}
   /* v235: 4컷 확대를 history 항목으로 남겨요 — 뒤로가기가 편 본문으로 돌아가 확대만 닫히도록 (편 위에 한 겹) */
   if (!(opts && opts.fromHistory)) {
-    try { history.pushState({ s: 'qna', d: null, qv: 'cut', qk: qna4cutState.key, qc: n }, ''); } catch (err) {}
+    try { history.pushState({ s: 'qna', d: null, qv: 'cut', qk: qna4cutState.key, qc: n, qt: 'posts' }, ''); } catch (err) {}
   }
 }
 function qna4cutClose(opts) {
@@ -4844,8 +4854,8 @@ function openQnaIssue(key, opts) {
   if (!opts.fromHistory) {
     try {
       const cur = history.state;
-      if (cur && cur.s === 'qna' && cur.qv === 'issue') history.replaceState({ s: 'qna', d: null, qv: 'issue', qk: key }, '');
-      else history.pushState({ s: 'qna', d: null, qv: 'issue', qk: key }, '');
+      if (cur && cur.s === 'qna' && cur.qv === 'issue') history.replaceState({ s: 'qna', d: null, qv: 'issue', qk: key, qt: 'posts' }, '');
+      else history.pushState({ s: 'qna', d: null, qv: 'issue', qk: key, qt: 'posts' }, '');
     } catch (err) {}
   }
 }
@@ -4946,11 +4956,31 @@ function qnaEnterCover() { showQnaCover({ pick: true }); }
    · 4컷 확대 항목: { s:'qna', qv:'cut', qk:key, qc:컷번호 } — 열 때 한 번 쌓고, 닫으면 그 항목을 되돌려요 */
 function qnaHistoryStateForRestore() {
   if (state.screen === 'qna') {
-    if (qna4cutOpen()) return { s: 'qna', d: null, qv: 'cut', qk: qna4cutState.key, qc: qna4cutState.cut };
-    if (!qnaCoverState.open && !qnaLetterOpen() && QNA_DATA[qnaIssueState.key]) return { s: 'qna', d: null, qv: 'issue', qk: qnaIssueState.key };
-    return { s: 'qna', d: null };
+    const sub = (window.OBS && typeof window.OBS.getSub === 'function') ? window.OBS.getSub() : 'all';
+    /* v237: 관찰 노트 서브탭은 qt:'guide'로 남겨 뒤로·앞으로가기에서도 그 서브탭 그대로 */
+    if (sub === 'note' && !qna4cutOpen()) return { s: 'qna', d: null, qt: 'guide' };
+    if (qna4cutOpen()) return { s: 'qna', d: null, qv: 'cut', qk: qna4cutState.key, qc: qna4cutState.cut, qt: 'posts' };
+    if (!qnaCoverState.open && !qnaLetterOpen() && QNA_DATA[qnaIssueState.key]) return { s: 'qna', d: null, qv: 'issue', qk: qnaIssueState.key, qt: 'posts' };
+    return { s: 'qna', d: null, qt: 'posts' };
   }
   return { s: state.screen, d: state.detailId, ...(state.screen === HOME_SCREEN ? { trap: 1 } : {}) };
+}
+/* v237: 궁금해요 서브탭(전체 글 qt:'posts' / 우리 아이 관찰 노트 qt:'guide')을 지금 history 항목에 반영해요.
+   서브탭을 직접 바꿀 때만 불리고(fromHistory 복원 때는 건너뜀), 궁금해요 화면 항목(s:'qna'·qv 없음)의 qt만 갈아 끼워요.
+   편 본문(qv:'issue')·4컷 확대(qv:'cut') 항목에서 관찰 노트 탭으로 옮기면 그 항목을 관찰 노트 항목으로 바꿔요. */
+function qnaRecordSubHistory(sub, fromHistory) {
+  if (fromHistory) return;
+  if (state.screen !== 'qna') return;
+  try {
+    const cur = history.state;
+    if (!cur || cur.s !== 'qna') return;
+    const qt = sub === 'note' ? 'guide' : 'posts';
+    if (!cur.qv) {
+      if (cur.qt !== qt) history.replaceState(Object.assign({}, cur, { qt: qt }), '');
+      return;
+    }
+    if (sub === 'note') history.replaceState({ s: 'qna', d: null, qt: 'guide' }, '');
+  } catch (err) {}
 }
 function restoreQnaIssueFromHistory(key) {
   if (!key || QNA_ISSUE_KEYS.indexOf(key) === -1 || !QNA_DATA[key]) return false;
@@ -4965,7 +4995,7 @@ function restoreQnaIssueFromHistory(key) {
     showScreen('qna');
   }
   qnaCoverState.open = false;
-  if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('all', { keepLetter: true });
+  if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('all', { keepLetter: true, fromHistory: true });
   renderQnaIssue(key, { focus: false });
   qnaSyncSubPanels();
   qnaChipEnsureVisible();
@@ -4981,9 +5011,22 @@ function restoreQnaCoverFromHistory() {
     showScreen('qna');
   }
   navFromPop = false;
-  if (window.OBS && typeof window.OBS.setSub === 'function' && window.OBS.getSub() !== 'all') window.OBS.setSub('all', { keepLetter: true });
+  if (window.OBS && typeof window.OBS.setSub === 'function' && window.OBS.getSub() !== 'all') window.OBS.setSub('all', { keepLetter: true, fromHistory: true });
   qnaCoverState.open = true;
   showQnaCover({ focus: !!fromKey, focusKey: fromKey });
+}
+/* v237: 궁금해요 「우리 아이 관찰 노트」 서브탭 항목(qt:'guide')으로 돌아오면 그 서브탭 그대로 복원해요 (표지·편 상태는 건드리지 않아요) */
+function restoreQnaNoteFromHistory() {
+  if (qnaLetterOpen()) qnaLetterForceClose();
+  if (state.screen !== 'qna') {
+    qnaCoverSkipNext = true;
+    navFromPop = true;
+    showScreen('qna');
+  }
+  navFromPop = false;
+  if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('note', { keepLetter: true, fromHistory: true });
+  qnaSyncSubPanels();
+  try { window.scrollTo(0, 0); } catch (err) {}
 }
 
 /* ---------- v214: D안 편지형 속지 뷰 — 엄마 마음 보관함(지난 고민 2편) 읽기 전용 ---------- */
@@ -10104,6 +10147,8 @@ function logSiteVisit() {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.setAttribute('tabindex', on ? '0' : '-1');
     });
+    /* v237: 지금 history 항목에 실제 서브탭을 함께 기록해요 — 뒤로→앞으로가기 때 그 서브탭 그대로 복원 */
+    if (typeof qnaRecordSubHistory === 'function') qnaRecordSubHistory(qnaSub, !!(opts && opts.fromHistory));
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
