@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=233-all-page-points">
+<link rel="stylesheet" href="style.css?v=234-home-bottom-letter">
 <link rel="stylesheet" href="mykitchen.css?v=172-mykitchen-new15">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
@@ -374,8 +374,9 @@
           <ol class="v21-top-list" id="home-popular"></ol>
         </section>
 
-        <!-- 「엄마밥도 잊지말아요」 밀크 오트밀 띠 — 궁금해요 › 엄마, 괜찮아요로 -->
+        <!-- 「엄마밥도 잊지말아요」 작은 편지 카드 (v234 · 02 작은 편지) — 궁금해요 › 엄마, 괜찮아요로 -->
         <section class="v21-mom" aria-labelledby="home-mom-title">
+          <span class="v21-mom__tape" aria-hidden="true"></span>
           <svg class="v21-mom__art" viewBox="0 0 52 46" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M5 24h32c0 7.2-5.4 12.4-11.8 12.4h-8.4C10.4 36.4 5 31.2 5 24Z"/>
             <path d="M14 39.6h14"/>
@@ -393,39 +394,44 @@
           </div>
         </section>
 
-        <!-- 2열 얇은 선 목차 — 작은 부엌의 차림 -->
+        <!-- 2×2 카드 목차 — 작은 부엌의 차림 (v234 · 02 작은 편지: 왼쪽 컬러 바 + 같은 색 아이콘·화살표) -->
         <section class="v21-toc" aria-labelledby="v21-toc-title">
           <div class="v21-sec-head">
+            <svg class="v21-toc-hico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="4.1" width="14.8" height="15.8" rx="2.6"/><path d="M8.1 9l1.5 1.5 2.7-2.8"/><path d="M14.3 9.4h2.1"/><path d="M8.1 14.6h7.8"/></svg>
             <span class="v21-kicker v21-kicker--muted" id="v21-toc-title">작은 부엌의 차림</span>
             <span class="v21-en">CONTENTS</span>
           </div>
           <ul class="v21-toc-list">
             <li>
-              <button type="button" class="v21-toc-row" data-home-go="fridge">
-                <span class="v21-toc-no" aria-hidden="true">01</span>
-                <span class="v21-toc-txt"><span class="v21-toc-tt">우리집 냉장고</span><span class="v21-toc-ds">냉장고 속 재료로 한 그릇</span></span>
+              <button type="button" class="v21-toc-row v21-toc-row--sky" data-home-go="fridge">
+                <span class="v21-toc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.1" y="3.2" width="11.8" height="17.6" rx="2.6"/><path d="M6.1 9.9h11.8"/><path d="M9 6v2.2M9 12.5v2.4"/></svg></span>
+                <span class="v21-toc-tt">우리집 냉장고</span>
                 <span class="v21-toc-arr" aria-hidden="true">→</span>
+                <span class="v21-toc-ds">냉장고 속 재료로 한 그릇</span>
               </button>
             </li>
             <li>
-              <button type="button" class="v21-toc-row" data-home-go="recipes">
-                <span class="v21-toc-no" aria-hidden="true">02</span>
-                <span class="v21-toc-txt"><span class="v21-toc-tt">유아식 레시피 <span id="v21-recipe-count">63</span></span><span class="v21-toc-ds">밥 · 반찬 · 국 · 간식</span></span>
+              <button type="button" class="v21-toc-row v21-toc-row--sage" data-home-go="recipes">
+                <span class="v21-toc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.4 12.3h15.2c-.2 3.9-3.35 6.7-7.6 6.7s-7.4-2.8-7.6-6.7Z"/><path d="M9.4 20.2h5.2"/><path d="M9 9.4c-.8-.95.8-1.6 0-2.8"/><path d="M12.2 9.4c-.8-.95.8-1.6 0-2.8"/><path d="M17.5 7.7l-2.2 3.6"/><ellipse cx="18.65" cy="5.95" rx="1.35" ry="2" transform="rotate(34 18.65 5.95)"/></svg></span>
+                <span class="v21-toc-tt">유아식 레시피 <span id="v21-recipe-count">63</span></span>
                 <span class="v21-toc-arr" aria-hidden="true">→</span>
+                <span class="v21-toc-ds">밥 · 반찬 · 국 · 간식</span>
               </button>
             </li>
             <li>
-              <button type="button" class="v21-toc-row" data-home-go="qna" data-home-sub="note">
-                <span class="v21-toc-no" aria-hidden="true">03</span>
-                <span class="v21-toc-txt"><span class="v21-toc-tt">우리 아이 관찰 노트</span><span class="v21-toc-ds">월령별 발달 체크</span></span>
+              <button type="button" class="v21-toc-row v21-toc-row--lavender" data-home-go="qna" data-home-sub="note">
+                <span class="v21-toc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.2" y="4.2" width="13.6" height="15.6" rx="2.4"/><path d="M8.4 9.1l1.4 1.4 2.5-2.6"/><path d="M14 9.4h1.8"/><path d="M8.4 14.2h7.2"/><path d="M8.4 17h4.6"/></svg></span>
+                <span class="v21-toc-tt">우리 아이 관찰 노트</span>
                 <span class="v21-toc-arr" aria-hidden="true">→</span>
+                <span class="v21-toc-ds">월령별 발달 체크</span>
               </button>
             </li>
             <li>
-              <button type="button" class="v21-toc-row" data-home-go="games">
-                <span class="v21-toc-no" aria-hidden="true">04</span>
-                <span class="v21-toc-txt"><span class="v21-toc-tt">잠깐 쉬어가요</span><span class="v21-toc-ds">오늘의 미니게임</span></span>
+              <button type="button" class="v21-toc-row v21-toc-row--butter" data-home-go="games">
+                <span class="v21-toc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 7.9h7c2.85 0 5.05 2.15 5.35 4.95.22 2.1-.72 3.65-2.3 3.65-1.05 0-1.72-.6-2.22-1.4H7.67c-.5.8-1.17 1.4-2.22 1.4-1.58 0-2.52-1.55-2.3-3.65C3.45 10.05 5.65 7.9 8.5 7.9Z"/><path d="M7.25 10.8v3.1M5.7 12.35h3.1"/><circle cx="15.5" cy="12" r=".95"/><circle cx="17.7" cy="14.1" r=".95"/></svg></span>
+                <span class="v21-toc-tt">잠깐 쉬어가요</span>
                 <span class="v21-toc-arr" aria-hidden="true">→</span>
+                <span class="v21-toc-ds">오늘의 미니게임</span>
               </button>
             </li>
           </ul>
@@ -440,6 +446,7 @@
 
         <!-- 풋터 -->
         <footer class="v21-foot">
+          <p class="v21-foot__heart" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.4c-4.8-3-7.7-5.8-7.7-9.4 0-2.1 1.6-3.7 3.6-3.7 1.3 0 2.4.6 3.1 1.6.7-1 1.8-1.6 3.1-1.6 2.1 0 3.6 1.6 3.6 3.7 0 3.6-2.9 6.4-7.7 9.4Z"/></svg></p>
           <p class="v21-foot__links"><a href="about.html">냠콩 소개</a><i aria-hidden="true">·</i><a href="recipes/">전체 레시피</a><i aria-hidden="true">·</i><a href="privacy.html">개인정보처리방침</a><i aria-hidden="true">·</i><a class="ext" href="https://www.threads.com/@nyamkong.app" target="_blank" rel="noopener">공식 스레드 ↗</a></p>
           <p class="v21-foot__note">냠콩 — 엄마, 걱정말아요. 무료로 운영해요.</p>
         </footer>
@@ -2364,9 +2371,9 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v233-all-page-points" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v234-home-bottom-letter" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=233-all-page-points"></script>
-<script src="app.js?v=233-all-page-points"></script>
+<script src="mykitchen.js?v=234-home-bottom-letter"></script>
+<script src="app.js?v=234-home-bottom-letter"></script>
 </body>
 </html>
