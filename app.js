@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=238-fridge-banner'));
+  const res = await fetch(appAsset('storage.json?v=239-mykitchen-v21'));
   state.storage = await res.json();
 }
 
@@ -1390,6 +1390,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-games', name === 'games');
   /* v211: 마이페이지는 V2.1 에디토리얼 껍질(슬림 헤더 + 한눈에 요약 보드 + 오늘의 한 줄 띠 + 컴팩트 메뉴 + 고정 4탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-mypage', name === 'mypage');
+  /* v239: 마이 키친도 V2.1 에디토리얼 껍질(버터 슬림 헤더 + 밑줄 2탭 + 고정 5탭 바)로 보여 줍니다. */
+  document.body.classList.toggle('v21-mykitchen', name === 'mykitchen');
   /* v226: 운영진 관리는 V2.1 에디토리얼 껍질(냠콩 데스크 헤더 + 핵심 숫자 4칸 + 밑줄 탭 + 고정 5탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-admin', name === 'admin');
   if (name !== 'mypage') closeLuckSheet(false);

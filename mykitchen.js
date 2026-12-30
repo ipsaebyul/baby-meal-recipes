@@ -1,8 +1,12 @@
-/* 냠콩 「마이 키친」 (v172) — 상단 「← 냉장고 / ← 미니게임」 돌아가기 버튼 · 아바타 꾸미기 · 옷장 · 아이템샵 · 6개씩 페이지 나눔
-   - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P). 각 종류 맨 앞에 배치.
-   - v166: 상단 헤더에 「← 냉장고」 알약 버튼(#mk-back)을 두어 한 번에 우리집 냉장고로 돌아가요(showScreen('fridge')).
+/* 냠콩 「마이 키친」 (v239 V2.1 — 버터 슬림 헤더 · 엽서 4:3 무대 · 노트 서랍 · 아이템샵 A안)
+   - v239: 「마이 키친 · 아이템샵」을 V2.1 리디자인(종이 #FAF6EE · 1px 선 · 모서리 2px · 버터 한 끗 · 테라코타 CTA)으로 다시 그렸어요.
+     · 아이템샵 A안: 상단 고정 16:10 피팅 무대 + 여러 카테고리를 동시에 조합하는 미리 보기(preview) + 조합 칩 + 합계 + 한꺼번에 구매.
+     · 미보유 카드를 누르면 preview[type]에 담기고(같은 카테고리의 다른 걸 누르면 교체, 같은 걸 다시 누르면 해제) 무대에 즉시 합성돼요.
+     · 보유 중인 아이템은 구매 조합에 들어가지 않아요. 합계가 보유 포인트를 넘으면 구매 버튼을 잠그고 부족액을 안내해요.
+     · 한꺼번에 구매하면 합계를 한 번에 차감하고, 방금 산 아이템을 자동으로 착용/배치해요(위치·포즈는 그대로).
+   - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P).
    - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
-   - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요.
+   - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요(키·스키마 v1 그대로).
    - 포인트도 이 기기의 '새싹 포인트' 지갑을 써요(처음 1,240P 선물). 실제 계정 포인트(spoon_private.point_ledger)와의
      동기화 초안은 supabase/my-kitchen.sql 에 있어요(아직 실행 전). */
 (function () {
@@ -87,10 +91,16 @@
   const DEFAULT_EQUIPPED = { bg: 'bg_greenhouse', outfit: 'outfit_10_ivory_knit_set', hair: 'hair_00_basic_short', face: 'face_01_smile' };
 
   const WARD_CATS = [['all', '전체'], ['hair', '머리'], ['face', '표정'], ['outfit', '아기옷'], ['bg', '주방']];
-  const SHOP_CATS = [['all', '전체'], ['outfit', '아기옷'], ['hair', '머리'], ['face', '표정'], ['bg', '주방 스킨'], ['prop', '소품']];
+  const SHOP_CATS = [['all', '전체'], ['outfit', '아기옷'], ['hair', '머리'], ['face', '표정'], ['bg', '주방'], ['prop', '소품']];
 
   /* v162: 옷장·보유함·아이템샵 목록은 한 페이지에 6개씩 */
   const PAGE_SIZE = 6;
+
+  /* v239: 미리 보기(여러 카테고리 동시에 입혀 보기) — 카테고리마다 1개씩 */
+  const PREVIEW_CATS = ['outfit', 'hair', 'face', 'bg'];
+  const PREVIEW_LABEL = { outfit: '옷', hair: '머리', face: '표정', bg: '주방' };
+  let preview = emptyPreview();
+  function emptyPreview() { return { outfit: null, hair: null, face: null, bg: null }; }
 
   let owner = 'guest';
   let state = null;
@@ -194,10 +204,10 @@
     };
   }
 
-  function applyAva(box, pose) {
+  function applyAva(box, pose, equipped) {
     if (!box) return;
     box.classList.toggle('is-sit', pose === 'sit');
-    const srcs = avaLayers(state.equipped, pose);
+    const srcs = avaLayers(equipped || state.equipped, pose);
     box.querySelectorAll('[data-layer]').forEach(img => {
       const src = srcs[img.getAttribute('data-layer')];
       if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
@@ -214,7 +224,7 @@
     });
   }
 
-  /* ---------- 냉장고 미니 배너 ---------- */
+  /* ---------- 냉장고 미니 배너 (구 배너 요소가 남아 있을 때만 갱신) ---------- */
   function renderBanner() {
     if (!state) return;
     const scene = document.getElementById('mk-banner-scene');
@@ -222,33 +232,31 @@
       const src = ASSET + 'banner/' + state.equipped.bg + '.webp';
       if (scene.getAttribute('src') !== src) scene.setAttribute('src', src);
     }
-    /* 배너 미리보기는 언제나 앉기 아바타(시안 01) */
     applyAva(document.getElementById('mk-banner-ava'), 'sit');
     renderPoints();
   }
 
   /* ---------- 마이 키친 화면 ---------- */
-  function badgeHtml(it) {
-    const isBg = it.type === 'bg';
-    const on = state.equipped[it.type] === it.id;
-    if (on) {
-      return '<span class="mk-st eq sm"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>' + (isBg ? '배치 중' : '착용 중') + '</span>';
-    }
-    return state.owned.indexOf(it.id) !== -1 ? '<span class="mk-st own sm">보유 중</span>' : '';
-  }
-
   function thumbSrc(it) {
     return ASSET + 'thumbs/' + (it.type === 'bg' ? (it.id + '_sq.webp') : (it.id + '.webp'));
+  }
+
+  function partStatusHtml(it) {
+    const on = state.equipped[it.type] === it.id;
+    if (on) {
+      return '<span class="mk21-part__st"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>' + (it.type === 'bg' ? '배치 중' : '착용 중') + '</span>';
+    }
+    return '';
   }
 
   function partHtml(it) {
     const on = state.equipped[it.type] === it.id;
     const isBg = it.type === 'bg';
     const act = on ? (isBg ? '배치 중' : '착용 중') : (isBg ? '배치하기' : '입혀 보기');
-    return '<button type="button" class="mk-part' + (on ? ' is-on' : '') + '" data-mk-equip="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(it.name) + ' — ' + act + '">' +
-      '<span class="mk-part__art' + (isBg ? ' is-cover' : '') + '"><img src="' + thumbSrc(it) + '" alt="" loading="lazy"></span>' +
-      '<span class="mk-part__nm">' + esc(it.short) + '</span>' +
-      badgeHtml(it) +
+    return '<button type="button" class="mk21-part' + (on ? ' is-on' : '') + '" data-mk-equip="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(it.name) + ' — ' + act + '">' +
+      '<span class="mk21-part__art' + (isBg ? ' is-cover' : '') + '"><img src="' + thumbSrc(it) + '" alt="" loading="lazy"></span>' +
+      '<span class="mk21-part__nm">' + esc(it.short) + '</span>' +
+      partStatusHtml(it) +
       '</button>';
   }
 
@@ -258,10 +266,10 @@
       const it = BY_ID[state.equipped[type]];
       if (!it) return '';
       const isBg = type === 'bg';
-      return '<div class="mk-item is-on">' +
-        '<span class="mk-item__ico' + (isBg ? ' is-cover' : '') + '"><img src="' + thumbSrc(it) + '" alt="" loading="lazy"></span>' +
-        '<span class="mk-item__nm">' + esc(it.short) + '</span>' +
-        '<span class="mk-st eq"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>' + badge + '</span>' +
+      return '<div class="mk21-placed__it">' +
+        '<span class="mk21-placed__art' + (isBg ? ' is-cover' : '') + '"><img src="' + thumbSrc(it) + '" alt="" loading="lazy"></span>' +
+        '<span class="mk21-placed__nm">' + esc(it.short) + '</span>' +
+        '<span class="mk21-placed__st"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>' + badge + '</span>' +
         '</div>';
     }).join('');
   }
@@ -333,19 +341,17 @@
       target = document.getElementById('mk-shop-grid');
     } else {
       renderDrawer();
-      target = document.querySelector('#mk-drawer .mk-parts');
+      target = document.querySelector('#mk-drawer .mk21-parts');
     }
     scrollListIntoView(target);
   }
 
   function segHtml() {
     const tabs = [['placed', '배치 중'], ['wardrobe', '옷장'], ['hold', '보유함']];
-    return '<div class="mk-seg" role="tablist" aria-label="꾸미기 서랍 탭">' + tabs.map(([key, label]) =>
-      '<button type="button" class="mk-seg__btn' + (ui.drawer === key ? ' is-on' : '') + '" data-mk-drawer="' + key + '" role="tab" aria-selected="' + (ui.drawer === key ? 'true' : 'false') + '">' + label + '</button>'
+    return '<div class="mk21-seg3" role="tablist" aria-label="꾸미기 서랍 탭">' + tabs.map(([key, label]) =>
+      '<button type="button" class="' + (ui.drawer === key ? 'is-on' : '') + '" data-mk-drawer="' + key + '" role="tab" aria-selected="' + (ui.drawer === key ? 'true' : 'false') + '"><span>' + label + '</span></button>'
     ).join('') + '</div>';
   }
-
-  const DONE_BTN = '<button type="button" class="mk-done" id="mk-done"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>꾸미기 완료</button>';
 
   function renderDrawer() {
     const box = document.getElementById('mk-drawer');
@@ -355,37 +361,44 @@
       const items = ownedItems(ui.catW);
       const info = pageInfo(items.length, ui.pageW);
       ui.pageW = info.cur;
-      body = '<div class="mk-cats" role="tablist" aria-label="옷장 카테고리">' + WARD_CATS.map(([key, label]) =>
-        '<button type="button" class="mk-cat' + (ui.catW === key ? ' is-on' : '') + '" data-mk-cat-w="' + key + '" role="tab" aria-selected="' + (ui.catW === key ? 'true' : 'false') + '">' + label + '</button>'
+      body = '<div class="mk21-cats mk21-cats--5" role="tablist" aria-label="옷장 카테고리">' + WARD_CATS.map(([key, label]) =>
+        '<button type="button" class="' + (ui.catW === key ? 'is-on' : '') + '" data-mk-cat-w="' + key + '" role="tab" aria-selected="' + (ui.catW === key ? 'true' : 'false') + '"><span>' + label + '</span></button>'
       ).join('') + '</div>' +
-        '<div class="mk-parts">' + items.slice(info.start, info.end).map(partHtml).join('') + '</div>' +
+        '<div class="mk21-parts">' + items.slice(info.start, info.end).map(partHtml).join('') + '</div>' +
         pagerHtml('wardrobe', info, '옷장') +
-        '<p class="mk-drawer__hint"><b>고르면 바로</b> 아바타에 입혀져요</p>';
+        '<p class="mk21-note__hint"><b>고르면 바로</b> 아바타에 입혀져요</p>';
     } else if (ui.drawer === 'hold') {
       const items = heldItems();
       const info = pageInfo(items.length, ui.pageH);
       ui.pageH = info.cur;
-      body = '<div class="mk-parts">' + (items.length
+      body = '<div class="mk21-parts">' + (items.length
         ? items.slice(info.start, info.end).map(partHtml).join('')
-        : '<p class="mk-empty"><b>모든 보유 아이템을 꾸미고 있어요</b>아이템샵에서 새 아기옷·머리를 포인트로 살 수 있어요</p>') +
+        : '<p class="mk21-empty"><b>모든 보유 아이템을 꾸미고 있어요</b>아이템샵에서 새 아기옷·머리를 포인트로 살 수 있어요</p>') +
         '</div>' +
         pagerHtml('hold', info, '보유함') +
-        '<p class="mk-drawer__hint">보유 아이템 <b>' + state.owned.length + '개</b> · 지금 꾸민 아이템 <b>4개</b></p>';
+        '<p class="mk21-note__hint">보유 아이템 <b>' + state.owned.length + '개</b> · 지금 꾸민 아이템 <b>4개</b></p>';
     } else {
-      body = '<div class="mk-items">' + placedHtml() + '</div>' +
-        '<p class="mk-drawer__hint"><b>아이템샵</b>에서 새 아기옷·머리를 포인트로 살 수 있어요</p>';
+      body = '<div class="mk21-placed">' + placedHtml() + '</div>';
     }
-    box.innerHTML = '<div class="mk-drawer__head">' + segHtml() + DONE_BTN + '</div>' + body;
+    box.innerHTML = segHtml() + body;
   }
 
   function renderHint() {
     const hint = document.getElementById('mk-hint');
     if (!hint) return;
     if (ui.drawer === 'wardrobe') {
-      hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-ic-sparkle"/></svg>고르면 바로 입혀져요';
+      hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-ic-sparkle"/></svg><b>고르면 바로</b> 입혀져요';
     } else {
       hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-ic-move"/></svg><b>끌어서</b> 자유롭게 배치';
     }
+  }
+
+  function renderCap() {
+    const el = document.getElementById('mk-cap');
+    if (!el) return;
+    const names = [state.equipped.outfit, state.equipped.hair, state.equipped.face]
+      .map(id => BY_ID[id]).filter(Boolean).map(it => it.short);
+    el.textContent = '지금 꾸민 아기 · ' + names.join(' · ');
   }
 
   function renderRoom() {
@@ -408,29 +421,167 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     renderHint();
+    renderCap();
   }
 
+  /* ---------- v239: 아이템샵 A안 — 여러 개 입어 보기 · 한꺼번에 구매 ---------- */
+  function previewIds() {
+    return PREVIEW_CATS.map(c => preview[c]).filter(Boolean);
+  }
+  function previewTotal() {
+    return previewIds().reduce((sum, id) => sum + (BY_ID[id] ? BY_ID[id].price : 0), 0);
+  }
+  function clearPreview() {
+    preview = emptyPreview();
+  }
+  function stageEquip() {
+    return {
+      bg: preview.bg || state.equipped.bg,
+      outfit: preview.outfit || state.equipped.outfit,
+      hair: preview.hair || state.equipped.hair,
+      face: preview.face || state.equipped.face
+    };
+  }
+
+  /* 미리 보기 무대: 지금 착용 중인 모습 위에 preview 를 카테고리별로 합성해 보여 줘요. */
+  function renderStage() {
+    if (!state) return;
+    const box = document.getElementById('mk-stage');
+    if (!box) return;
+    const eq = stageEquip();
+    const bg = document.getElementById('mk-stage-bg');
+    if (bg) {
+      const src = ASSET + 'bg/' + eq.bg + '.webp';
+      if (bg.getAttribute('src') !== src) bg.setAttribute('src', src);
+    }
+    applyAva(document.getElementById('mk-stage-ava'), state.pose, eq);
+    const n = previewIds().length;
+    const on = document.getElementById('mk-stage-on');
+    if (on) on.hidden = n === 0;
+    const combo = document.getElementById('mk-stage-combo');
+    if (combo) {
+      if (n === 0) { combo.hidden = true; combo.textContent = ''; }
+      else {
+        const cats = PREVIEW_CATS.filter(c => preview[c]).map(c => PREVIEW_LABEL[c]);
+        combo.hidden = false;
+        combo.textContent = cats.join(' + ') + ' 조합 ' + n + '개';
+      }
+    }
+    renderBand();
+  }
+
+  /* 무대 아래 바: 선택한 아이템별 removable 칩 · 원래대로 · 합계 · N개 한꺼번에 구매 · 포인트 부족 안내 */
+  function renderBand() {
+    const band = document.getElementById('mk-band');
+    if (!band) return;
+    const ids = previewIds();
+    const n = ids.length;
+    band.hidden = n === 0;
+    if (!n) return;
+    const chips = document.getElementById('mk-band-chips');
+    if (chips) {
+      chips.innerHTML = ids.map(id => {
+        const it = BY_ID[id];
+        return '<button type="button" class="mk-band__chip" data-mk-unpreview="' + id + '" aria-label="' + esc(it.name) + ' ' + fmt(it.price) + 'P — 미리 보기에서 빼기">' +
+          '<span class="mk-band__chip-nm">' + esc(it.name) + '</span><b>' + fmt(it.price) + 'P</b><i aria-hidden="true">×</i></button>';
+      }).join('');
+    }
+    const total = previewTotal();
+    const sumEl = document.getElementById('mk-band-sum');
+    if (sumEl) sumEl.textContent = fmt(total);
+    const short = total - wallet.balance;
+    const buyBtn = document.getElementById('mk-buy-all');
+    if (buyBtn) {
+      buyBtn.textContent = n === 1 ? '1개 구매하기' : n + '개 한꺼번에 구매';
+      buyBtn.disabled = short > 0;
+      buyBtn.setAttribute('aria-disabled', short > 0 ? 'true' : 'false');
+    }
+    const shortEl = document.getElementById('mk-band-short');
+    if (shortEl) {
+      if (short > 0) { shortEl.hidden = false; shortEl.textContent = '보유 포인트가 ' + fmt(short) + ' P 부족해요'; }
+      else { shortEl.hidden = true; shortEl.textContent = ''; }
+    }
+    band.classList.toggle('is-short', short > 0);
+  }
+
+  /* 카드 탭: 미보유 아이템을 preview[type]에 담기(같은 카테고리 다른 걸 누르면 교체, 같은 걸 다시 누르면 해제) */
+  function togglePreview(id) {
+    const it = BY_ID[id];
+    if (!it || it.price <= 0) return;
+    if (state.owned.indexOf(id) !== -1) return;   /* 보유 중인 아이템은 구매 조합에 넣지 않아요 */
+    if (preview[it.type] === id) preview[it.type] = null;
+    else preview[it.type] = id;
+    syncCards();
+  }
+
+  /* 카드 상태(미리 보기 중 · 입혀 보기 · 보유 중)를 그리드 안에서 그대로 맞춰요 — 스크롤이 튀지 않게 */
+  function syncCards() {
+    document.querySelectorAll('#mk-shop-grid [data-mk-try]').forEach(btn => {
+      const id = btn.getAttribute('data-mk-try');
+      const it = BY_ID[id];
+      if (!it) return;
+      const on = preview[it.type] === id;
+      btn.classList.toggle('is-preview', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const act = btn.querySelector('.mk21-card__act');
+      if (act) {
+        act.classList.toggle('is-on', on);
+        act.innerHTML = on ? '<svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>미리 보기 중' : '입혀 보기';
+      }
+      btn.setAttribute('aria-label', it.name + ' ' + fmt(it.price) + 'P — ' + (on ? '미리 보기 중, 다시 누르면 빼요' : '입혀 보기'));
+    });
+    renderStage();
+  }
+
+  /* 한꺼번에 구매: 합계 차감 → 선택한 아이템 전부 보유로 → 방금 산 아이템 자동 착용/배치(위치·포즈 유지) → 저장 → 미리 보기 초기화 */
+  function buySelected() {
+    const ids = previewIds().filter(id => BY_ID[id] && state.owned.indexOf(id) === -1);
+    if (!ids.length) return;
+    const total = ids.reduce((sum, id) => sum + BY_ID[id].price, 0);
+    if (total > wallet.balance) {
+      toast('포인트가 ' + fmt(total - wallet.balance) + 'P 부족해요.');
+      const pt = document.getElementById('mk-points');
+      if (pt) { pt.classList.remove('is-shake'); void pt.offsetWidth; pt.classList.add('is-shake'); }
+      renderBand();
+      return;
+    }
+    const now = new Date().toISOString();
+    wallet.balance -= total;
+    ids.forEach(id => {
+      const it = BY_ID[id];
+      wallet.ledger.push({ amount: -it.price, reason: '마이 키친 · ' + it.name, at: now });
+      if (state.owned.indexOf(id) === -1) state.owned.push(id);
+      state.equipped[it.type] = id;   /* 자동 착용/배치 — pos·pose 는 그대로 둬요 */
+    });
+    saveWallet();
+    saveState();
+    clearPreview();
+    renderMykitchen();
+    renderPoints();
+    toast(ids.length + '개를 옷장에 담고 입혀 봤어요!');
+  }
+
+  /* ---------- 아이템샵 목록 ---------- */
   function shopItems(cat) {
     return CATALOG.filter(i => i.price > 0 && (cat === 'all' || i.type === cat));
   }
 
   function shopCardHtml(it) {
     const owned = state.owned.indexOf(it.id) !== -1;
-    const tag = TYPE_TAG[it.type] || 'skin';
     const isBg = it.type === 'bg';
-    return '<article class="mk-shop-card" data-mk-item="' + it.id + '">' +
-      '<div class="mk-shop-art ' + tag + '">' +
-        '<span class="mk-tag ' + tag + '">' + (TYPE_LABEL[it.type] || '') + '</span>' +
-        '<img class="' + (isBg ? '' : 'is-contain') + '" src="' + ASSET + 'thumbs/' + it.id + '.webp" alt="" loading="lazy">' +
-      '</div>' +
-      '<p class="mk-shop-nm' + (it.name.length >= 14 ? ' is-long' : '') + '">' + esc(it.name) + '</p>' +
-      '<div class="mk-shop-row">' +
-        '<span class="mk-price"><svg aria-hidden="true"><use href="#mk-ic-sprout"/></svg>' + fmt(it.price) + 'P</span>' +
-        (owned
-          ? '<span class="mk-own"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>보유 중</span>'
-          : '<button type="button" class="mk-buy" data-mk-buy="' + it.id + '" aria-label="' + esc(it.name) + ' ' + fmt(it.price) + 'P 구매하기">구매하기</button>') +
-      '</div>' +
-      '</article>';
+    const art = '<span class="mk21-card__art"><img class="' + (isBg ? 'is-cover' : '') + '" src="' + ASSET + 'thumbs/' + it.id + '.webp" alt="" loading="lazy"></span>';
+    const nm = '<span class="mk21-card__nm' + (it.name.length >= 14 ? ' is-long' : '') + '">' + esc(it.name) + '</span>';
+    const price = '<span class="mk-price"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#mk-ic-sprout"/></svg>' + fmt(it.price) + 'P</span>';
+    if (owned) {
+      return '<div class="mk21-card is-owned" data-mk-item="' + it.id + '">' + art + nm +
+        '<span class="mk21-card__row">' + price +
+        '<span class="mk21-card__act is-own"><svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>보유 중</span></span></div>';
+    }
+    const on = preview[it.type] === it.id;
+    const act = on ? '<svg viewBox="0 0 12 12" aria-hidden="true"><use href="#mk-ic-check"/></svg>미리 보기 중' : '입혀 보기';
+    return '<button type="button" class="mk21-card' + (on ? ' is-preview' : '') + '" data-mk-item="' + it.id + '" data-mk-try="' + it.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(it.name) + ' ' + fmt(it.price) + 'P — ' + (on ? '미리 보기 중, 다시 누르면 빼요' : '입혀 보기') + '">' +
+      art + nm + '<span class="mk21-card__row">' + price +
+      '<span class="mk21-card__act' + (on ? ' is-on' : '') + '">' + act + '</span></span></button>';
   }
 
   function renderShop() {
@@ -439,15 +590,16 @@
     const pager = document.getElementById('mk-shop-pager');
     if (!cats || !grid) return;
     cats.innerHTML = SHOP_CATS.map(([key, label]) =>
-      '<button type="button" class="mk-cat' + (ui.catS === key ? ' is-on' : '') + '" data-mk-cat-s="' + key + '" role="tab" aria-selected="' + (ui.catS === key ? 'true' : 'false') + '">' + label + '</button>'
+      '<button type="button" class="' + (ui.catS === key ? 'is-on' : '') + '" data-mk-cat-s="' + key + '" role="tab" aria-selected="' + (ui.catS === key ? 'true' : 'false') + '"><span>' + label + '</span></button>'
     ).join('');
     const items = shopItems(ui.catS);
     const info = pageInfo(items.length, ui.pageS);
     ui.pageS = info.cur;
     grid.innerHTML = items.length
       ? items.slice(info.start, info.end).map(shopCardHtml).join('')
-      : '<p class="mk-empty"><b>소품은 곧 만나요</b>아기자기한 소품을 준비하고 있어요. 조금만 기다려 주세요!</p>';
+      : '<p class="mk21-empty"><b>소품은 곧 만나요</b>아기자기한 소품을 준비하고 있어요. 조금만 기다려 주세요!</p>';
     if (pager) pager.innerHTML = pagerHtml('shop', info, '아이템샵');
+    renderStage();
   }
 
   function renderMykitchen() {
@@ -470,8 +622,11 @@
   /* ---------- 동작 ---------- */
   function setTab(tab) {
     if (tab !== 'kitchen' && tab !== 'shop') return;
+    if (ui.tab === tab) return;
     ui.tab = tab;
+    clearPreview();   /* 탭을 옮기면 미리 보기는 새로 시작해요 */
     renderMykitchen();
+    try { window.scrollTo(0, 0); } catch (e) { /* 스크롤을 못 옮겨도 그대로 */ }
   }
 
   function setDrawer(key) {
@@ -490,6 +645,7 @@
     state.pose = pose;
     saveState();
     renderRoom();
+    renderStage();
   }
 
   function equip(id) {
@@ -503,31 +659,6 @@
     if (it.type === 'bg') toast('‘' + it.name + '’ 주방을 배치했어요.');
     else if (it.type === 'outfit') toast('‘' + it.name + '’ 입혔어요.');
     else toast('‘' + it.name + '’ 착용했어요.');
-  }
-
-  function buy(id) {
-    const it = BY_ID[id];
-    if (!it || it.price <= 0 || state.owned.indexOf(id) !== -1) return;
-    if (wallet.balance < it.price) {
-      toast('포인트가 ' + fmt(it.price - wallet.balance) + 'P 부족해요.');
-      document.querySelectorAll('.mk-pt').forEach(el => {
-        el.classList.remove('is-shake');
-        void el.offsetWidth;
-        el.classList.add('is-shake');
-      });
-      return;
-    }
-    wallet.balance -= it.price;
-    wallet.ledger.push({ amount: -it.price, reason: '마이 키친 · ' + it.name, at: new Date().toISOString() });
-    state.owned.push(id);
-    saveWallet();
-    saveState();
-    renderPoints();
-    renderShop();
-    if (ui.tab === 'kitchen') renderDrawer();
-    toast(it.type === 'bg'
-      ? '‘' + it.name + '’ 주방을 샀어요! 마이 키친에서 배치해 보세요.'
-      : '‘' + it.name + '’ 샀어요! 옷장에서 입혀 볼 수 있어요.');
   }
 
   function done() {
@@ -582,12 +713,35 @@
       if (typeof window.showScreen === 'function') window.showScreen(typeof window.mkBackScreen === 'function' ? window.mkBackScreen() : 'fridge');
       return;
     }
+    if (t.id === 'v21k-home-btn') {
+      if (typeof window.showScreen === 'function') window.showScreen('home');
+      return;
+    }
+    if (t.id === 'v21k-search-btn') {
+      if (typeof window.nxSearchToRecipes === 'function') window.nxSearchToRecipes();
+      return;
+    }
+    if (t.id === 'v21k-menu-btn') {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) {
+        if (typeof window.closeNxDrawer === 'function') window.closeNxDrawer();
+        t.setAttribute('aria-expanded', 'false');
+      } else if (typeof window.openNxDrawer === 'function') {
+        window.openNxDrawer();
+        t.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
     if (t.id === 'mk-done') { done(); return; }
+    if (t.id === 'mk-goto-shop') { setTab('shop'); return; }
     if (t.hasAttribute('data-mk-tab')) { setTab(t.getAttribute('data-mk-tab')); return; }
     if (t.hasAttribute('data-mk-drawer')) { setDrawer(t.getAttribute('data-mk-drawer')); return; }
     if (t.hasAttribute('data-mk-pose')) { setPose(t.getAttribute('data-mk-pose')); return; }
     if (t.hasAttribute('data-mk-equip')) { equip(t.getAttribute('data-mk-equip')); return; }
-    if (t.hasAttribute('data-mk-buy')) { buy(t.getAttribute('data-mk-buy')); return; }
+    if (t.hasAttribute('data-mk-try')) { togglePreview(t.getAttribute('data-mk-try')); return; }
+    if (t.hasAttribute('data-mk-unpreview')) { togglePreview(t.getAttribute('data-mk-unpreview')); return; }
+    if (t.id === 'mk-preview-reset') { clearPreview(); syncCards(); return; }
+    if (t.id === 'mk-buy-all') { buySelected(); return; }
     if (t.hasAttribute('data-mk-page')) { turnPage(t.getAttribute('data-mk-page')); return; }
     if (t.hasAttribute('data-mk-cat-w')) { ui.catW = t.getAttribute('data-mk-cat-w'); ui.pageW = 1; renderDrawer(); return; }
     if (t.hasAttribute('data-mk-cat-s')) { ui.catS = t.getAttribute('data-mk-cat-s'); ui.pageS = 1; renderShop(); return; }
@@ -609,6 +763,7 @@
   /* 화면에 들어갈 때마다 최신 상태로 그려요. */
   function enter() {
     if (!state) { state = loadState(); wallet = loadWallet(); }
+    clearPreview();
     renderMykitchen();
   }
 
@@ -620,6 +775,7 @@
       if (next !== 'guest') carryGuest();
       state = loadState();
       wallet = loadWallet();
+      clearPreview();
     }
     renderBanner();
     const screen = document.getElementById('screen-mykitchen');
@@ -638,7 +794,8 @@
       state: () => JSON.parse(JSON.stringify(state)),
       wallet: () => JSON.parse(JSON.stringify(wallet)),
       catalog: () => CATALOG.map(i => Object.assign({}, i)),
-      ui: () => Object.assign({}, ui)
+      ui: () => Object.assign({}, ui),
+      preview: () => Object.assign({}, preview)
     }
   };
 })();

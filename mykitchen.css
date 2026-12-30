@@ -1,387 +1,285 @@
-/* ══════════ v162: 「마이 키친」 — 냉장고 미니 배너 + 꾸미기·옷장·아이템샵 (6개씩 페이지 나눔) ══════════
-   승인 시안(2026-12-24) 4장의 치수·색·자간을 그대로 옮기고, 클래스는 모두 mk- / #screen-mykitchen 아래로 좁혔습니다.
-   v162에서 옷장·보유함·아이템샵 목록을 한 페이지 6개(옷장·보유함은 3열 × 2행)로 나누고 ‹ 이전 · 1 / N · 다음 › 바를 더했습니다. */
+/* ══════════ v239: 「마이 키친 · 아이템샵」 V2.1 리디자인 ══════════
+   · 승인 시안(2026-12-31): 03_mykitchen_v21_390.png(마이 키친) · 01_optionA_top_stage_shop_390.png(아이템샵 A안)
+   · 모든 규칙을 body.v21-mykitchen / #screen-mykitchen .mk21 아래로 좁혀 다른 화면·기존 컴포넌트를 건드리지 않습니다.
+   · V2.1 토큰: 종이 #FAF6EE + 종이결 · 노트 #FCF8F0 · 밀크 오트밀 #F2EAE0 · 1px 선 #E5DACB · 모서리 2px · 그림자 0
+     본문 #3E332C · 잔글씨 #57483F · 테라코타 #7E422C · 버터 #876627 / #C9A24A / #F7EBCF · 세이지 포인트 숫자 #4C7658
+   · 기존 기능 보존: ← 냉장고/미니게임 복귀 · 4:3 무대 드래그 배치 · 서기/앉기 · 서랍(배치 중/옷장/보유함) 6개씩 페이지 나눔
+   · 신규(A안): 상단 고정 16:10 피팅 무대 · 여러 카테고리 동시 미리 보기 · 조합 칩 · 합계 · 한꺼번에 구매 · 포인트 부족 가드 */
 
-@font-face {
-  font-family: "NyamKyobo";
-  src: url("assets/fonts/KyoboHand.woff") format("woff");
-  font-display: swap;
-}
+/* ── V2.1 껍질 (냉장고·미니게임·마이페이지 V2.1 크롬과 같은 규칙) ───────────────── */
+body.v21-mykitchen { background-color: #EFE9DE; }
+body.v21-mykitchen #app { max-width: 560px; padding-bottom: 0; }
+body.v21-mykitchen .nx-head,
+body.v21-mykitchen .fbar,
+body.v21-mykitchen .tabbar { display: none; }
+body.v21-mykitchen #screen-mykitchen { padding: 0; }
+#screen-mykitchen [hidden] { display: none !important; }
 
-/* ── 공통: 포인트 알약 (시안 pt-badge) ─────────────────────────────── */
-.mk-pt {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
-  height: 32px; padding: 0 11px 0 9px; border-radius: 999px;
-  background: #FFF9EF; border: 1.5px solid #F0DEC9;
-  font-size: 13px; font-weight: 700; letter-spacing: -.01em; line-height: 1;
-  color: #3F7760; white-space: nowrap;
-  box-shadow: 0 2px 5px -4px rgba(120, 90, 70, .35);
-  font-variant-numeric: tabular-nums;
+.mk21 {
+  --paper: #FAF6EE;
+  --note: #FCF8F0;
+  --ink: #3E332C;
+  --ink-soft: #54463E;
+  --muted: #57483F;
+  --line: #E5DACB;
+  --band: #F2EAE0;
+  --accent: #93533A;
+  --accent-ink: #7E422C;
+  --note-border: #E2D6C4;
+  --butter: #E6C77C;
+  --butter-mid: #C9A24A;
+  --butter-deep: #876627;
+  --butter-tint: #F7EBCF;
+  --butter-pale: #FBF1D9;
+  --sage: #4C7658;
+  --sage-tint: #E3F0E3;
+  /* 공용 .v21-foot · .v21-tabbar 가 상속받는 토큰 */
+  --v21-paper: #FAF6EE;
+  --v21-ink: #3E332C;
+  --v21-ink-soft: #54463E;
+  --v21-muted: #57483F;
+  --v21-line: #E5DACB;
+  --v21-band: #F2EAE0;
+  --v21-accent: #93533A;
+  --v21-accent-ink: #7E422C;
+  --v21-dot: #6A5B4F;
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh;
+  background-color: var(--paper);
+  background-image: url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  color: var(--ink);
+  font-family: "Gowun Dodum", "Pretendard", "Noto Sans KR", sans-serif;
+  line-height: normal;
+  word-break: keep-all; overflow-wrap: break-word;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 고정 5탭 바(61px + 안전영역) + 16px 여백 */
+  padding-bottom: 77px;
+  padding-bottom: calc(77px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
 }
-.mk-pt svg { width: 14px; height: 14px; display: block; flex: 0 0 auto; }
-.mk-pt b { font-weight: 700; }
-.mk-pt.is-shake { animation: mk-shake .32s ease; }
+.mk21 img { display: block; }
+.mk21 a { color: inherit; text-decoration: none; }
+.mk21 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mk21 p, .mk21 figure, .mk21 h2 { margin: 0; }
+.mk21 :focus-visible { outline: 2px solid #93533A; outline-offset: 2px; }
+
+/* ────────── V2.1 슬림 서브 헤더 (버터 데코 · 냠콩 마크 · 마이 키친 · 검색/메뉴) ────────── */
+#screen-mykitchen .mk21-head { position: relative; padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px; }
+#screen-mykitchen .mk21-deco { position: absolute; top: calc(1px + env(safe-area-inset-top, 0px)); left: 0; right: 0; height: 0; z-index: 3; pointer-events: none; }
+#screen-mykitchen .mk21-deco svg { position: absolute; top: 0; display: block; }
+#screen-mykitchen .mk21-deco .l { left: 0; }
+#screen-mykitchen .mk21-deco .r { right: 0; }
+#screen-mykitchen .mk21-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; }
+#screen-mykitchen .mk21-head__name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+#screen-mykitchen .mk21-head__home { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -6px -10px -10px; padding: 0; border: 0; background: none; flex: none; }
+#screen-mykitchen .mk21-head__mark { height: 24px; width: auto; flex: none; display: block; }
+#screen-mykitchen .mk21-head__h1 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 20px; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+#screen-mykitchen .mk21-head__ics { display: inline-flex; align-items: center; gap: 13px; flex: none; color: var(--ink-soft); }
+#screen-mykitchen .mk21-ico { width: 44px; height: 44px; margin: -11px -12px; padding: 0; display: grid; place-items: center; color: var(--ink-soft); background: none; border: 0; }
+#screen-mykitchen .mk21-ico svg { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ────────── ← 냉장고 · 체험 선물 1,240 P 줄 ────────── */
+#screen-mykitchen .mk21-util { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; margin: 0 20px; }
+#screen-mykitchen .mk-back { display: inline-flex; align-items: center; gap: 4px; height: 44px; margin: -5px 0; padding: 0; border: 0; background: none; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.3; color: var(--butter-deep); letter-spacing: -.01em; white-space: nowrap; }
+#screen-mykitchen .mk-back::before { content: "\2190"; font-family: "Jost", sans-serif; font-weight: 400; font-size: 15px; margin-right: 3px; margin-top: -1px; }
+#screen-mykitchen .mk-back .tx { border-bottom: 1px solid rgba(135, 102, 39, .5); padding-bottom: 1px; }
+#screen-mykitchen .mk-pts { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1.3; color: var(--muted); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#screen-mykitchen .mk-pts svg { width: 13px; height: 13px; flex: none; display: block; }
+#screen-mykitchen .mk-pts b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--ink); }
+#screen-mykitchen .mk-pts.is-shake { animation: mk-shake .32s ease; }
 @keyframes mk-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-@media (prefers-reduced-motion: reduce) { .mk-pt.is-shake { animation: none; } }
 
-/* ── 냉장고 화면: 제목 줄 + 2.33:1 미니 프리뷰 배너 (시안 01) ─────── */
-.fridge-head__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.fridge-head__row .fridge-title-toggle { min-width: 0; }
-.fridge-sub {
-  margin: 0 0 2px; font-size: 11.5px; font-weight: 500; letter-spacing: -.02em;
-  line-height: 1.35; color: #7A6A5B; word-break: keep-all;
-}
-.mk-banner {
-  position: relative; display: block; width: 100%; aspect-ratio: 1024 / 439;
-  margin: 8px 0 8px; padding: 0; border-radius: 18px; overflow: hidden;
-  border: 1.5px solid #F0DEC9; background: #FBF2E4;
-  box-shadow: 0 8px 18px -16px rgba(150, 110, 80, .45), 0 1px 2px rgba(150, 110, 80, .08);
-  cursor: pointer; text-align: left; -webkit-appearance: none; appearance: none;
-  transition: transform 100ms cubic-bezier(.23,1,.32,1);
-}
-.mk-banner:active { transform: scale(.99); }
-.mk-banner__scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-.mk-banner__ava { position: absolute; left: 34.92%; top: 26.04%; width: 29.05%; aspect-ratio: 1 / 1; z-index: 2; pointer-events: none; }
-.mk-banner__ava .mk-ava__shadow { left: 17.3%; top: 89.4%; width: 66.3%; height: 11.5%; }
-.mk-banner__name {
-  position: absolute; left: 10px; bottom: 9px; height: 22px; padding: 0 8px 0 7px;
-  display: inline-flex; align-items: center; gap: 3px; border-radius: 999px;
-  background: rgba(255, 253, 248, .96); border: 1.1px solid #F0DEC9;
-  box-shadow: 0 2px 4px -2px rgba(120, 86, 66, .28);
-  font-size: 10px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #96505F; white-space: nowrap;
-}
-.mk-banner__name svg { width: 9px; height: 9px; flex: 0 0 auto; display: block; }
-.mk-banner__chip {
-  position: absolute; right: 8px; bottom: 8px; z-index: 4;
-  display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px 0 9px;
-  border-radius: 999px; background: rgba(255, 252, 247, .95); border: 1.3px solid #EFDCC2;
-  box-shadow: 0 2px 6px -3px rgba(120, 90, 70, .35);
-  font-size: 11px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #96505F; white-space: nowrap;
-}
-.mk-banner__chip .mk-house { width: 12px; height: 12px; flex: 0 0 auto; fill: none; stroke: #96505F; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.mk-banner__chip .mk-chev { width: 9px; height: 9px; flex: 0 0 auto; fill: none; stroke: #96505F; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* ────────── 1px 밑줄 서브탭 2개 (마이 키친 · 아이템샵) ────────── */
+#screen-mykitchen .mk21-tabs { display: grid; grid-template-columns: repeat(2, 1fr); margin: 0 20px; border-bottom: 1px solid var(--line); }
+#screen-mykitchen .mk-tab { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 13px; line-height: 1.3; color: var(--muted); letter-spacing: .01em; text-align: center; }
+#screen-mykitchen .mk-tab span { display: inline-block; padding: 4px 2px 8px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-mykitchen .mk-tab.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; color: var(--ink); letter-spacing: -.01em; }
+#screen-mykitchen .mk-tab.is-on span { border-bottom-color: var(--butter-mid); }
 
-/* ── 아바타 합성 레이어 (서기 = 옷 → 머리 → 표정 / 앉기 = 머리·표정 y+143px) ── */
-.mk-ava { position: relative; display: block; }
-.mk-ava__shadow {
-  position: absolute; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(92, 60, 42, .30) 0%, rgba(92, 60, 42, .15) 58%, rgba(92, 60, 42, 0) 100%);
-  left: 17.1%; top: 87.1%; width: 65.7%; height: 11.4%;
-}
-.mk-ava.is-sit .mk-ava__shadow { left: 10.7%; top: 87.9%; width: 78.6%; height: 12.1%; }
-.mk-ava__layer {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
-  pointer-events: none; -webkit-user-drag: none; user-select: none;
-}
-.mk-ava.is-sit .mk-ava__hair,
-.mk-ava.is-sit .mk-ava__face { transform: translateY(18.62%); }
+/* ────────── 엽서 프레임 + 무대 (4:3 꾸미기 · 16:10 미리 보기) ────────── */
+#screen-mykitchen .mk21-photo { position: relative; margin: 12px 20px 0; background: #FFFCF6; padding: 8px 8px 9px; border: 1px solid var(--note-border); border-radius: 2px; }
+#screen-mykitchen .mk21-tape { position: absolute; left: 50%; top: -8px; width: 58px; height: 16px; margin-left: -29px; transform: rotate(-2.4deg); background: rgba(198, 186, 148, .66); clip-path: polygon(0 6%, 4% 0, 100% 4%, 96% 18%, 100% 34%, 97% 52%, 100% 70%, 96% 86%, 100% 100%, 4% 96%, 0 84%, 3% 66%, 0 48%, 3% 30%, 0 14%); pointer-events: none; }
+#screen-mykitchen .mk21-ribbon { position: absolute; left: 12px; top: -1px; width: 18px; height: 24px; line-height: 0; z-index: 3; pointer-events: none; }
+#screen-mykitchen .mk21-ribbon svg { display: block; width: 18px; height: 24px; }
+#screen-mykitchen .mk21-stage { position: relative; overflow: hidden; border-radius: 1px; background: #EDE3D2; }
+#screen-mykitchen .mk21-stage--43 { aspect-ratio: 4 / 3; }
+#screen-mykitchen .mk21-stage--1610 { aspect-ratio: 16 / 10; }
+#screen-mykitchen .mk21-stage__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
-/* ── 마이 키친 화면 (시안 02·03·04) ─────────────────────────────────── */
-#screen-mykitchen { padding: 0 16px 12px; }
-.mk-head { margin-top: 2px; }
-.mk-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-/* v166: 냉장고로 바로 돌아가는 「← 냉장고」 알약 (크림·세이지 톤, 최소 34px 탭 영역) */
-.mk-back {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
-  height: 34px; margin: 0; padding: 0 13px 0 10px; border-radius: 999px;
-  border: 1.5px solid #D9E6DA; background: #F3F8F2; color: #3F7760;
-  font-family: inherit; font-size: 12.5px; font-weight: 700;
-  letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-  box-shadow: 0 2px 5px -4px rgba(90, 120, 100, .40);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms cubic-bezier(.23,1,.32,1), background-color 120ms ease;
-}
-.mk-back svg {
-  width: 14px; height: 14px; flex: 0 0 auto; display: block;
-  fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
-}
-@media (hover: hover) { .mk-back:hover { background: #E8F3EA; border-color: #CCDFD0; } }
-.mk-back:active { transform: scale(.96); background: #E2EFE5; }
-.mk-back:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .mk-back { transition: none; } }
-.mk-title {
-  margin-top: 7px;
-  font-family: "NyamKyobo", "Pretendard", sans-serif; font-weight: 700; font-size: 27px; line-height: 1.08;
-  color: #5E4A3E; letter-spacing: .01em; display: flex; align-items: center; gap: 6px;
-}
-.mk-title svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: #C9657A; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* 아바타 레이어 (서기 → 머리·표정 y+18.62%) — 4:3 무대는 끌어서 배치, 16:10 무대는 가운데 고정 */
+#screen-mykitchen .mk21-ava { position: absolute; left: 29.89%; top: 43.2%; width: 39.11%; aspect-ratio: 1 / 1; display: block; z-index: 3; }
+#screen-mykitchen .mk21-ava--center { left: 30.45%; top: 36%; width: 43%; pointer-events: none; }
+#screen-mykitchen .mk-ava__shadow { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(92, 60, 42, .30) 0%, rgba(92, 60, 42, .15) 58%, rgba(92, 60, 42, 0) 100%); left: 17.1%; top: 87.1%; width: 65.7%; height: 11.4%; }
+#screen-mykitchen .mk-ava.is-sit .mk-ava__shadow { left: 10.7%; top: 87.9%; width: 78.6%; height: 12.1%; }
+#screen-mykitchen .mk-ava__layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+#screen-mykitchen .mk-ava.is-sit .mk-ava__hair,
+#screen-mykitchen .mk-ava.is-sit .mk-ava__face { transform: translateY(18.62%); }
+#screen-mykitchen #mk-ava { cursor: grab; touch-action: none; }
+#screen-mykitchen #mk-ava.is-dragging { cursor: grabbing; }
+#screen-mykitchen #mk-ava:focus-visible { outline: 2px solid #93533A; outline-offset: 4px; }
 
-.mk-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
-  width: 100%; margin-top: 6px; padding: 3px; border-radius: 999px;
-  background: #F8EEE2; border: 1px solid #F1E2D0;
-}
-.mk-tab {
-  display: flex; align-items: center; justify-content: center; gap: 5px;
-  height: 36px; padding: 0; border: 0; border-radius: 999px; background: transparent;
-  font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: #7A6A5B;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mk-tab svg { width: 15px; height: 15px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.mk-tab.is-on { background: #FFFFFF; color: #96505F; box-shadow: 0 1px 4px rgba(120, 90, 70, .16); }
+/* 무대 위 작은 쪽지 태그 */
+#screen-mykitchen .mk21-chip { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; background: rgba(255, 252, 246, .94); border: 1px solid var(--note-border); border-radius: 2px; font-size: 11.5px; line-height: 1; color: var(--muted); letter-spacing: -.02em; white-space: nowrap; pointer-events: none; }
+#screen-mykitchen .mk21-chip svg { width: 11px; height: 11px; flex: none; fill: none; stroke: var(--butter-deep); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#screen-mykitchen .mk21-chip b { color: var(--butter-deep); font-weight: 400; }
+#screen-mykitchen .mk21-chip--hint { left: 8px; bottom: 8px; }
+#screen-mykitchen .mk21-chip--tl { left: 8px; top: 8px; background: rgba(247, 235, 207, .96); border-color: #D9BE7C; color: var(--butter-deep); font-weight: 700; }
+#screen-mykitchen .mk21-chip--tl svg { fill: currentColor; stroke: none; width: 10px; height: 10px; }
+#screen-mykitchen .mk21-chip--tr { right: 8px; top: 8px; max-width: calc(100% - 112px); overflow: hidden; text-overflow: ellipsis; }
 
-/* 4:3 주방 캔버스 */
-.mk-room {
-  position: relative; width: 100%; aspect-ratio: 4 / 3; margin-top: 7px;
-  border-radius: 24px; overflow: hidden; border: 1.5px solid #F0DEC9; background: #FBF2E4;
-  box-shadow: 0 10px 22px -16px rgba(150, 110, 80, .38), 0 2px 5px -2px rgba(150, 110, 80, .10);
-}
-.mk-room__scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-.mk-room__ava {
-  position: absolute; z-index: 3; width: 39.11%; aspect-ratio: 1 / 1;
-  cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent;
-}
-.mk-room__ava.is-dragging { cursor: grabbing; }
-.mk-room__ava:focus-visible { outline: 2px solid #94616B; outline-offset: 4px; border-radius: 18px; }
+/* 서기 / 앉기 — 작은 쪽지 토글 (44px 터치 영역은 ::before로 숨은 확장) */
+#screen-mykitchen .mk-pose { position: absolute; right: 8px; bottom: 8px; z-index: 6; display: inline-flex; align-items: center; padding: 2px; background: rgba(255, 253, 248, .95); border: 1px solid var(--note-border); border-radius: 2px; }
+#screen-mykitchen .mk-pose__btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 11px; border: 0; border-radius: 2px; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 400; letter-spacing: -.02em; line-height: 1; color: var(--muted); }
+#screen-mykitchen .mk-pose__btn::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+#screen-mykitchen .mk-pose__btn.is-on { background: var(--butter-tint); color: var(--butter-deep); font-weight: 700; }
 
-/* 캔버스 위 둥근 칩 (힌트 · 자세 전환) */
-.mk-chip {
-  position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 4px;
-  height: 26px; padding: 0 9px 0 8px; border-radius: 999px;
-  background: rgba(255, 252, 246, .94); border: 1.3px solid #F0DEC9;
-  font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #7A6A5B;
-  box-shadow: 0 2px 5px -3px rgba(120, 90, 70, .30); pointer-events: none; white-space: nowrap;
-}
-.mk-chip svg { width: 11px; height: 11px; flex: 0 0 auto; fill: none; stroke: #96505F; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.mk-chip b { color: #96505F; font-weight: 700; }
-.mk-chip--hint { left: 10px; bottom: 10px; }
-.mk-pose {
-  position: absolute; right: 10px; bottom: 10px; z-index: 6;
-  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
-  border-radius: 999px; background: rgba(255, 253, 248, .95); border: 1.3px solid #F0DEC9;
-  box-shadow: 0 2px 6px -3px rgba(120, 90, 70, .35);
-}
-.mk-pose__btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 24px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent;
-  font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #7A6A5B;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mk-pose__btn.is-on { background: #A85B68; color: #FFFFFF; box-shadow: 0 2px 4px -2px rgba(150, 80, 100, .60); }
+#screen-mykitchen .mk21-cap { margin: 7px 20px 0; text-align: center; font-size: 12px; line-height: 1.4; letter-spacing: .01em; color: var(--muted); }
 
-/* 하단 서랍 (배치 중 / 옷장 / 보유함) */
-.mk-drawer {
-  margin-top: 8px; padding: 11px 11px 10px; border-radius: 20px;
-  background: #FFFFFF; border: 1.5px solid #F0DEC9;
-}
-.mk-drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.mk-seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #F8EEE2; }
-.mk-seg__btn {
-  display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 12px; border: 0; border-radius: 999px;
-  background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.02em;
-  color: #7A6A5B; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mk-seg__btn.is-on { background: #fff; color: #96505F; box-shadow: 0 1px 3px rgba(120, 90, 70, .16); }
-.mk-done {
-  display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px; border: 0;
-  border-radius: 999px; background: #A85B68; color: #FFFFFF; font-family: inherit;
-  font-size: 11.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-  box-shadow: 0 3px 7px -5px rgba(150, 80, 100, .8); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms cubic-bezier(.23,1,.32,1);
-}
-.mk-done:active { transform: scale(.96); }
-.mk-done svg { width: 9px; height: 10px; flex: 0 0 auto; }
-.mk-drawer__hint {
-  margin-top: 8px; font-size: 11px; font-weight: 500; letter-spacing: -.02em;
-  line-height: 1.35; color: #7A6A5B; text-align: center; word-break: keep-all;
-}
-.mk-drawer__hint b { font-weight: 700; color: #96505F; }
+/* ────────── 꾸미기 서랍 (노트 종이 상자) ────────── */
+#screen-mykitchen .mk21-note { position: relative; margin: 10px 20px 0; padding: 0 12px 10px; background-color: var(--note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid var(--note-border); border-radius: 2px; }
+#screen-mykitchen .mk21-seg3 { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 -12px; border-bottom: 1px solid #EADFCD; }
+#screen-mykitchen .mk21-seg3 button { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 12.5px; line-height: 1.3; color: var(--muted); letter-spacing: .005em; text-align: center; }
+#screen-mykitchen .mk21-seg3 button span { display: inline-block; padding: 4px 2px 7px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-mykitchen .mk21-seg3 button.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; color: var(--ink); letter-spacing: -.01em; }
+#screen-mykitchen .mk21-seg3 button.is-on span { border-bottom-color: var(--butter-mid); }
 
-/* 배치 중 아이템 4칸 */
-.mk-items { display: flex; gap: 6px; margin-top: 9px; }
-.mk-item {
-  flex: 1 1 0; min-width: 0; padding: 7px 2px 7px; border-radius: 14px;
-  border: 1.5px solid #F3E6D6; background: #FFFBF5;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-}
-.mk-item.is-on { border-color: #E7B5BE; background: #FFF7F6; box-shadow: 0 2px 6px -4px rgba(170, 90, 110, .55); }
-.mk-item__ico {
-  position: relative; width: 100%; max-width: 70px; aspect-ratio: 1 / 1; border-radius: 13px; overflow: hidden; display: block;
-  background: linear-gradient(160deg, #FFFDF8 0%, #FBF1E2 100%); border: 1px solid rgba(140, 108, 85, .12);
-}
-.mk-item__ico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.mk-item__ico.is-cover img { object-fit: cover; }
-.mk-item__nm {
-  max-width: 100%; font-size: 10.5px; font-weight: 700; letter-spacing: -.04em; line-height: 1.25;
-  color: #5E4A3E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+/* 배치 중 4칸 */
+#screen-mykitchen .mk21-placed { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+#screen-mykitchen .mk21-placed__it { min-width: 0; display: flex; flex-direction: column; align-items: center; }
+#screen-mykitchen .mk21-placed__art { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #FFFDF8; border: 1px solid #E8DDCB; border-radius: 2px; overflow: hidden; }
+#screen-mykitchen .mk21-placed__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#screen-mykitchen .mk21-placed__art.is-cover img { object-fit: cover; }
+#screen-mykitchen .mk21-placed__nm { margin-top: 5px; max-width: 100%; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; line-height: 1.3; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#screen-mykitchen .mk21-placed__st { display: inline-flex; align-items: center; gap: 2px; margin-top: 2px; font-size: 11px; line-height: 1.2; color: var(--butter-deep); letter-spacing: -.02em; white-space: nowrap; }
+#screen-mykitchen .mk21-placed__st svg { width: 8px; height: 9px; flex: none; }
 
-/* 상태 알약 */
-.mk-st {
-  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-  height: 22px; padding: 0 8px; border-radius: 999px;
-  font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-}
-.mk-st.eq { background: #FBEAEE; color: #96505F; }
-.mk-st.own { background: #EAF4EC; color: #3F7760; }
-.mk-st svg { flex: 0 0 auto; width: 9px; height: 10px; }
-.mk-st.sm { height: 19px; padding: 0 7px; font-size: 9.5px; gap: 2px; }
-.mk-st.sm svg { width: 8px; height: 9px; }
+/* 옷장 · 보유함 (3열 · 한 페이지 6개) */
+#screen-mykitchen .mk21-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+#screen-mykitchen .mk21-part { min-width: 0; padding: 5px 4px 6px; background: #FFFCF6; border: 1px solid #E8DDCB; border-radius: 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: inherit; color: inherit; cursor: pointer; text-align: center; }
+#screen-mykitchen .mk21-part.is-on { border-color: var(--butter-mid); background: #FDF8EC; }
+#screen-mykitchen .mk21-part__art { position: relative; width: 100%; aspect-ratio: 5 / 3; background: #FFFDF8; border: 1px solid #EDE3D2; border-radius: 2px; overflow: hidden; display: block; }
+#screen-mykitchen .mk21-part__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#screen-mykitchen .mk21-part__art.is-cover img { object-fit: cover; }
+#screen-mykitchen .mk21-part__nm { max-width: 100%; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; line-height: 1.3; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#screen-mykitchen .mk21-part__st { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; color: var(--butter-deep); letter-spacing: -.02em; white-space: nowrap; }
+#screen-mykitchen .mk21-part__st svg { width: 8px; height: 9px; flex: none; }
+#screen-mykitchen .mk21-part__st.is-own { color: var(--sage); }
 
-/* 카테고리 칩 (옷장 · 아이템샵 공통) */
-.mk-cats {
-  display: flex; align-items: center; gap: 4px; margin-top: 9px;
-  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px;
-}
-.mk-cats::-webkit-scrollbar { display: none; }
-.mk-cat {
-  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  height: 38px; padding: 0 10px; border-radius: 999px;
-  font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-  color: #755C4A; background: #F5E6DA; border: 1.5px solid #E8D4BC; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mk-cat.is-on { color: #FFFFFF; background: #A85B68; border-color: #A85B68; box-shadow: 0 3px 7px -5px rgba(150, 80, 100, .8); }
+#screen-mykitchen .mk21-note__hint { margin-top: 8px; font-size: 11.5px; line-height: 1.4; color: var(--muted); letter-spacing: .01em; text-align: center; }
+#screen-mykitchen .mk21-note__hint b { font-weight: 700; color: var(--butter-deep); }
 
-/* 옷장 파츠 카드 (3열 × 2행 = 한 페이지 6개, v162) */
-.mk-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
-.mk-part {
-  min-width: 0; padding: 5px 4px 5px; border-radius: 13px; border: 1.5px solid #F3E6D6; background: #FFFBF5;
-  display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: inherit; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.mk-part.is-on { border-color: #E7B5BE; background: #FFF7F6; box-shadow: 0 2px 6px -4px rgba(170, 90, 110, .55); }
-.mk-part__art {
-  position: relative; width: 100%; aspect-ratio: 5 / 3; height: auto; border-radius: 10px; overflow: hidden; display: block;
-  background: linear-gradient(160deg, #FFFDF8 0%, #FBF1E2 100%); border: 1px solid rgba(140, 108, 85, .10);
-}
-.mk-part__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.mk-part__art.is-cover img { object-fit: cover; }
-.mk-part__nm {
-  max-width: 100%; font-size: 11px; font-weight: 700; letter-spacing: -.04em; line-height: 1.25;
-  color: #5E4A3E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+/* 카테고리 밑줄 탭 (옷장 5칸 · 아이템샵 6칸) */
+#screen-mykitchen .mk21-cats { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 20px; border-bottom: 1px solid var(--line); }
+#screen-mykitchen .mk21-cats--5 { grid-template-columns: repeat(5, 1fr); margin: 0 -12px 0; }
+#screen-mykitchen .mk21-cats--6 { grid-template-columns: repeat(6, 1fr); }
+#screen-mykitchen .mk21-cats button { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 12px; line-height: 1.3; color: var(--muted); letter-spacing: -.01em; text-align: center; white-space: nowrap; }
+#screen-mykitchen .mk21-cats button span { display: inline-block; padding: 3px 1px 7px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#screen-mykitchen .mk21-cats button.is-on { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; color: var(--ink); letter-spacing: -.02em; }
+#screen-mykitchen .mk21-cats button.is-on span { border-bottom-color: var(--butter-mid); }
 
-/* 페이지 나눔 바 (v162 — 2페이지 이상일 때만 보이고, 1페이지면 그리지 않아요) */
-.mk-pager-slot:empty { display: none; }
-.mk-pager {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  margin: 11px 0 1px; padding: 0;
-}
-.mk-pager__btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 1px;
-  min-width: 78px; height: 36px; padding: 0 12px;
-  border: 1.5px solid #E8D4BC; border-radius: 999px; background: #FFFBF5;
-  color: #755C4A; font-family: inherit; font-size: 12.5px; font-weight: 700;
-  letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms cubic-bezier(.23,1,.32,1), background-color 120ms ease;
-}
-.mk-pager__btn svg {
-  width: 14px; height: 14px; flex: 0 0 auto; display: block;
-  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
-}
-@media (hover: hover) { .mk-pager__btn:hover:not(:disabled) { background: #FBF1E6; } }
-.mk-pager__btn:active:not(:disabled) { transform: scale(.96); background: #F7E7D8; }
-.mk-pager__btn:disabled { opacity: .38; cursor: default; }
-.mk-pager__btn:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.mk-pager__info {
-  display: inline-flex; align-items: baseline; justify-content: center; gap: 4px;
-  min-width: 52px; padding: 0 6px; font-size: 12px; font-weight: 600;
-  letter-spacing: -.01em; line-height: 1; color: #9A8574;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.mk-pager__info b { font-size: 14px; font-weight: 700; color: #96505F; }
-.mk-pager__sep { color: #D9C6B1; font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { .mk-pager__btn { transition: none; } }
+/* ────────── A안: 미리 보기 조합 바 (조합 칩 · 원래대로 · 합계 · 한꺼번에 구매) ────────── */
+#screen-mykitchen .mk-band { margin: 10px 20px 0; padding: 8px 8px 8px; background-color: var(--band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; border: 1px solid #DDCFBC; border-radius: 2px; }
+#screen-mykitchen .mk-band__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 4px; min-width: 0; }
+#screen-mykitchen .mk-band__chip { position: relative; display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 4px 0 8px; background: rgba(255, 252, 246, .86); border: 1px solid #D9BE7C; border-radius: 2px; font-size: 11.5px; line-height: 1; color: var(--ink-soft); letter-spacing: -.02em; white-space: nowrap; min-width: 0; max-width: 100%; }
+#screen-mykitchen .mk-band__chip::before { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 44px; transform: translateY(-50%); }
+#screen-mykitchen .mk-band__chip-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#screen-mykitchen .mk-band__chip b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; color: var(--butter-deep); flex: none; }
+#screen-mykitchen .mk-band__chip i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 1px; font-style: normal; font-size: 14px; line-height: 1; color: var(--butter-deep); flex: none; }
+#screen-mykitchen .mk-band__row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+#screen-mykitchen .mk-btn-outline { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 44px; padding: 0 12px; background: #FFFCF6; border: 1px solid #C0937A; border-radius: 2px; color: var(--accent-ink); font-family: "Gowun Dodum", sans-serif; font-size: 12.5px; letter-spacing: -.02em; white-space: nowrap; }
+#screen-mykitchen .mk-btn-outline svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#screen-mykitchen .mk-btn-outline:active { background: #F7EBDD; }
+#screen-mykitchen .mk-band__sum { flex: 1; min-width: 0; display: inline-flex; align-items: baseline; justify-content: center; gap: 2px; font-size: 11.5px; color: var(--muted); letter-spacing: .01em; white-space: nowrap; }
+#screen-mykitchen .mk-band__sum b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+#screen-mykitchen .mk-btn-primary { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 14px; background: var(--accent-ink); border: 1px solid var(--accent-ink); border-radius: 2px; color: #FFFCF6; font-family: "Gowun Dodum", sans-serif; font-size: 13px; letter-spacing: -.01em; white-space: nowrap; }
+#screen-mykitchen .mk-btn-primary:active:not(:disabled) { background: #6B3623; }
+#screen-mykitchen .mk-btn-primary:disabled { background: #E9DFD2; border-color: #D9CBB9; color: #8A7A6C; cursor: default; }
+#screen-mykitchen .mk-band.is-short .mk-band__sum b { color: var(--accent-ink); }
+#screen-mykitchen .mk-band__short { margin-top: 6px; padding: 5px 8px; background: rgba(255, 252, 246, .86); border: 1px solid #E4C3B2; border-radius: 2px; font-size: 11.5px; line-height: 1.35; color: var(--accent-ink); letter-spacing: -.01em; text-align: center; }
+#screen-mykitchen .mk-band__short b { font-family: "Gowun Batang", serif; font-weight: 700; }
 
-/* 아이템샵 */
-.mk-shop { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.mk-shop-card {
-  position: relative; min-width: 0; padding: 8px 8px 9px; border-radius: 18px;
-  background: #FFFFFF; border: 1.5px solid #F0DEC9;
-  box-shadow: 0 6px 14px -14px rgba(120, 90, 70, .45), 0 1px 2px rgba(120, 90, 70, .05);
-  display: flex; flex-direction: column;
-}
-.mk-shop-art {
-  position: relative; height: 78px; border-radius: 14px; overflow: hidden;
-  border: 1px solid rgba(140, 108, 85, .10);
-}
-.mk-shop-art.skin { background: radial-gradient(120% 100% at 50% 20%, #FFFBF3 0%, #FBEAD2 100%); }
-.mk-shop-art.cloth { background: radial-gradient(120% 100% at 50% 20%, #FFF9F2 0%, #FBE8DA 100%); }
-.mk-shop-art.hair { background: radial-gradient(120% 100% at 50% 20%, #FDFBF4 0%, #F5EAD0 100%); }
-.mk-shop-art.face { background: radial-gradient(120% 100% at 50% 20%, #FFF9F9 0%, #FBE4E7 100%); }
-.mk-shop-art.prop { background: radial-gradient(120% 100% at 50% 20%, #FAF8F5 0%, #EFE7DE 100%); }
-.mk-shop-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.mk-shop-art img.is-contain { object-fit: contain; padding: 3px 0 2px; }
-.mk-tag {
-  position: absolute; left: 6px; top: 6px; z-index: 2;
-  display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 999px;
-  font-size: 9.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-}
-.mk-tag.skin { background: #FBEBD8; color: #8A5E28; }
-.mk-tag.cloth { background: #DDF0E6; color: #3F7760; }
-.mk-tag.hair { background: #FBEAEE; color: #96505F; }
-.mk-tag.face { background: #EFE9F8; color: #6C5A93; }
-.mk-tag.prop { background: #EFEAE4; color: #6B584C; }
-.mk-shop-nm {
-  margin-top: 6px; font-size: 13px; font-weight: 700; letter-spacing: -.04em;
-  line-height: 1.25; color: #5E4A3E; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-/* v172: 「머스타드 체크 앞치마 원피스」처럼 긴 이름도 카드 안에서 잘리지 않게 한 단계 작게 */
-.mk-shop-nm.is-long { font-size: 12px; letter-spacing: -.045em; }
-@media (max-width: 380px) { .mk-shop-nm.is-long { font-size: 11px; } }
-.mk-shop-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 5px; padding: 0 1px; }
-.mk-price {
-  display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700;
-  letter-spacing: -.01em; line-height: 1; color: #3F7760; white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-.mk-price svg { width: 13px; height: 13px; display: block; }
-.mk-buy {
-  display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 10px; border: 0;
-  border-radius: 999px; background: #A85B68; color: #FFFFFF; font-family: inherit;
-  font-size: 11px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-  box-shadow: 0 3px 7px -5px rgba(150, 80, 100, .8); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms cubic-bezier(.23,1,.32,1);
-}
-.mk-buy:active { transform: scale(.96); }
-.mk-own {
-  display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 26px; padding: 0 9px;
-  border-radius: 999px; background: #EAF4EC; color: #3F7760;
-  font-size: 11px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap;
-}
-.mk-own svg { width: 9px; height: 10px; flex: 0 0 auto; }
+/* ────────── 아이템샵 카드 (2열 · 카드 전체가 「입혀 보기」 버튼) ────────── */
+#screen-mykitchen .mk21-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 20px 0; }
+#screen-mykitchen .mk21-card { position: relative; min-width: 0; width: 100%; display: flex; flex-direction: column; padding: 5px 6px 6px; background-color: var(--note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid var(--note-border); border-radius: 2px; text-align: left; }
+button.mk21-card { cursor: pointer; }
+button.mk21-card:active { background-color: #FBF4E6; }
+#screen-mykitchen .mk21-card.is-preview { border-color: var(--butter-mid); background-color: #FDF8EC; }
+#screen-mykitchen .mk21-card.is-owned { cursor: default; }
+#screen-mykitchen .mk21-card__art { position: relative; display: block; height: 78px; background: #FFFDF8; border: 1px solid #E8DDCB; border-radius: 2px; overflow: hidden; }
+#screen-mykitchen .mk21-card__art img { position: absolute; inset: 4px 0; width: 100%; height: calc(100% - 8px); object-fit: contain; }
+#screen-mykitchen .mk21-card__art img.is-cover { inset: 0; height: 100%; object-fit: cover; }
+#screen-mykitchen .mk21-card__nm { display: block; margin-top: 4px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; line-height: 1.25; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.03em; }
+#screen-mykitchen .mk21-card__nm.is-long { font-size: 11.5px; letter-spacing: -.04em; }
+#screen-mykitchen .mk21-card__row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; padding: 0 1px; }
+#screen-mykitchen .mk-price { display: inline-flex; align-items: center; gap: 2px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12px; line-height: 1; color: var(--sage); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#screen-mykitchen .mk-price svg { width: 12px; height: 12px; flex: none; display: block; }
+#screen-mykitchen .mk21-card__act { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; line-height: 1; color: var(--accent-ink); letter-spacing: -.02em; white-space: nowrap; }
+#screen-mykitchen .mk21-card__act.is-on { color: var(--butter-deep); font-weight: 700; }
+#screen-mykitchen .mk21-card__act.is-own { color: var(--sage); }
+#screen-mykitchen .mk21-card__act svg { width: 8px; height: 9px; flex: none; }
 
-.mk-empty {
-  grid-column: 1 / -1; margin: 2px 0 0; padding: 26px 14px; border-radius: 18px;
-  border: 1.5px dashed #EAD7C2; background: #FFFBF5; text-align: center;
-  font-size: 12px; font-weight: 600; color: #7A6A5B; line-height: 1.55; word-break: keep-all;
-}
-.mk-empty b { display: block; margin-bottom: 2px; font-size: 13px; color: #5E4A3E; }
+#screen-mykitchen .mk21-empty { grid-column: 1 / -1; margin: 0; padding: 24px 14px; background: var(--note); border: 1px dashed #D9CBB9; border-radius: 2px; text-align: center; font-size: 12px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+#screen-mykitchen .mk21-empty b { display: block; margin-bottom: 2px; font-family: "Gowun Batang", serif; font-size: 13px; color: var(--ink); }
+
+/* 페이지 나눔 바 (2페이지 이상일 때만) */
+#screen-mykitchen .mk-pager-slot:empty { display: none; }
+#screen-mykitchen .mk-pager { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 11px 0 1px; padding: 0; }
+#screen-mykitchen .mk-pager__btn { display: inline-flex; align-items: center; justify-content: center; gap: 1px; min-width: 80px; height: 44px; padding: 0 12px; border: 1px solid #D9CBB9; border-radius: 2px; background: #FFFCF6; color: var(--muted); font-family: inherit; font-size: 12.5px; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+#screen-mykitchen .mk-pager__btn svg { width: 14px; height: 14px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#screen-mykitchen .mk-pager__btn:active:not(:disabled) { background: #F7EBDD; }
+#screen-mykitchen .mk-pager__btn:disabled { opacity: .38; cursor: default; }
+#screen-mykitchen .mk-pager__info { display: inline-flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 52px; padding: 0 6px; font-size: 12px; font-weight: 600; letter-spacing: -.01em; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#screen-mykitchen .mk-pager__info b { font-family: "Gowun Batang", serif; font-size: 14px; font-weight: 700; color: var(--sage); }
+#screen-mykitchen .mk-pager__sep { color: #B9AC9C; font-weight: 500; }
+
+/* ────────── 꾸미기 완료 CTA · 링크 줄 · 문구 ────────── */
+#screen-mykitchen .mk21-linkrow { margin: 12px 20px 0; text-align: center; }
+#screen-mykitchen .mk21-linkrow button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 0 2px; border: 0; background: none; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; line-height: 1.3; color: var(--butter-deep); letter-spacing: -.01em; }
+#screen-mykitchen .mk21-linkrow .sub { display: block; margin-top: -2px; font-family: "Gowun Dodum", sans-serif; font-size: 11.5px; font-weight: 400; color: var(--muted); letter-spacing: -.01em; }
+#screen-mykitchen .mk21-linkrow .arr { font-family: "Jost", sans-serif; font-weight: 400; }
+#screen-mykitchen .mk21-cta { display: flex; align-items: center; justify-content: center; gap: 5px; width: calc(100% - 40px); height: 46px; margin: 10px 20px 0; background: var(--accent-ink); border: 1px solid var(--accent-ink); border-radius: 2px; color: #FFFCF6; font-family: "Gowun Dodum", sans-serif; font-size: 13.5px; letter-spacing: -.01em; }
+#screen-mykitchen .mk21-cta:active { background: #6B3623; }
+#screen-mykitchen .mk21-cta svg { width: 11px; height: 12px; flex: none; }
+#screen-mykitchen .mk21-footnote { margin: 8px 20px 0; text-align: center; font-size: 11.5px; line-height: 1.4; color: var(--muted); letter-spacing: .01em; }
+#screen-mykitchen .mk21-foot { padding: 16px 20px 12px; }
 
 /* 냉장고 재료 입력 줄: '넣기' 버튼이 두 줄로 꺾이지 않게 (시안 01처럼 한 줄 알약) */
 #screen-fridge .fridge-add input { min-width: 0; }
 #screen-fridge .fridge-add #fridge-add-btn { flex: 0 0 auto; white-space: nowrap; padding: 0 17px; }
 
-/* ── PC 와이드(v159 톤) — 마이 키친은 가운데 640px 컬럼 ─────────────── */
-@media (min-width: 1000px) {
-  .mk-banner { margin: 10px 0 10px; border-radius: 22px; }
-  .mk-banner__name { left: 14px; bottom: 13px; height: 28px; padding: 0 11px 0 9px; gap: 4px; font-size: 12.5px; }
-  .mk-banner__name svg { width: 11px; height: 11px; }
-  .mk-banner__chip { right: 12px; bottom: 12px; height: 34px; padding: 0 11px 0 12px; gap: 5px; font-size: 13.5px; }
-  .mk-banner__chip .mk-house { width: 15px; height: 15px; }
-  .mk-banner__chip .mk-chev { width: 11px; height: 11px; }
-  #screen-mykitchen { max-width: 640px; margin-left: auto; margin-right: auto; padding-bottom: 16px; }
-  #screen-mykitchen .mk-title { font-size: 30px; }
-  .mk-title svg { width: 20px; height: 20px; }
-  .mk-pt { height: 36px; font-size: 14px; }
-  .mk-back { height: 36px; padding: 0 15px 0 12px; font-size: 13.5px; gap: 4px; }
-  .mk-back svg { width: 15px; height: 15px; }
-  .mk-title { margin-top: 8px; }
-  .mk-room { border-radius: 26px; }
-  .mk-shop-art { height: 112px; }
-  .mk-item__ico { max-width: 86px; }
-  .mk-parts { gap: 8px; }
-  .mk-part { padding: 6px 6px 6px; gap: 4px; border-radius: 15px; }
-  .mk-pager { margin-top: 14px; gap: 8px; }
-  .mk-pager__btn { min-width: 88px; height: 38px; font-size: 13px; }
-  .mk-pager__info { font-size: 13px; }
-  .mk-pager__info b { font-size: 15px; }
-  .mk-shop-nm { font-size: 14px; }
-  .mk-shop-nm.is-long { font-size: 13px; }
-  .mk-cat { height: 40px; padding: 0 14px; font-size: 13px; }
-  .mk-drawer { padding: 14px 14px; }
-  .mk-seg__btn { height: 30px; padding: 0 16px; font-size: 12.5px; }
-  .mk-done { height: 34px; padding: 0 14px; font-size: 12.5px; }
-  .mk-part__nm { font-size: 12px; }
-  .mk-item__nm { font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) {
+  #screen-mykitchen .mk-pts.is-shake { animation: none; }
+  #screen-mykitchen button { transition: none; }
+}
+
+/* ── 좁은 폰 (320~359px): 여백을 줄이고 조합 바를 두 줄로 ───────────────── */
+@media (max-width: 359px) {
+  body.v21-mykitchen .v21-tabbar { padding-left: 4px; padding-right: 4px; }
+  #screen-mykitchen .mk21-head { padding-left: 14px; padding-right: 14px; }
+  #screen-mykitchen .mk21-util { margin-left: 14px; margin-right: 14px; }
+  #screen-mykitchen .mk21-tabs,
+  #screen-mykitchen .mk21-photo,
+  #screen-mykitchen .mk21-cap,
+  #screen-mykitchen .mk21-note,
+  #screen-mykitchen .mk21-linkrow,
+  #screen-mykitchen .mk21-footnote,
+  #screen-mykitchen .mk-band,
+  #screen-mykitchen .mk21-cats,
+  #screen-mykitchen .mk21-grid { margin-left: 14px; margin-right: 14px; }
+  #screen-mykitchen .mk21-cta { width: calc(100% - 28px); margin-left: 14px; margin-right: 14px; }
+  #screen-mykitchen .mk21-foot { padding-left: 14px; padding-right: 14px; }
+  #screen-mykitchen .mk21-cats--5 { margin-left: -10px; margin-right: -10px; }
+  #screen-mykitchen .mk21-cats button { font-size: 11.5px; }
+  #screen-mykitchen .mk21-cats button.is-on { font-size: 12px; }
+  #screen-mykitchen .mk21-card__art { height: 70px; }
+  #screen-mykitchen .mk21-card__nm { font-size: 12px; }
+  #screen-mykitchen .mk21-card__nm.is-long { font-size: 11px; }
+  #screen-mykitchen .mk-band__row { flex-wrap: wrap; }
+  #screen-mykitchen .mk-band__sum { flex: 1 1 60px; }
+  #screen-mykitchen .mk-btn-primary { flex: 1 1 100%; order: 3; }
+  #screen-mykitchen .mk-btn-outline { padding: 0 10px; }
+  #screen-mykitchen .mk21-placed { gap: 6px; }
+  #screen-mykitchen .mk21-placed__nm { font-size: 11px; }
 }
