@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=230-garlic-unify'));
+  const res = await fetch(appAsset('storage.json?v=231-home-points'));
   state.storage = await res.json();
 }
 
