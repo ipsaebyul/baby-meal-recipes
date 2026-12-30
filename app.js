@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=231-home-points'));
+  const res = await fetch(appAsset('storage.json?v=232-qna-rose'));
   state.storage = await res.json();
 }
 
@@ -4843,15 +4843,22 @@ function qnaCoverHTML(featKey) {
   p.push('<button type="button" class="v21c-feat" data-qna-issue="' + featKey + '">');
   p.push('<span class="v21c-feat__thumb"><img src="' + comic.cuts[0].img + '" width="' + comic.cuts[0].w + '" height="' + comic.cuts[0].h + '" alt="' + escHtml(comic.cuts[0].alt) + '" decoding="async"></span>');
   p.push('<span class="v21c-feat__body">');
+  /* v232: 대표 카드 책갈피 리본(아래 V자) — 장식 · aria-hidden */
+  p.push('<span class="v21c-feat__ribbon" aria-hidden="true"><svg viewBox="0 0 18 24" width="18" height="24" focusable="false" aria-hidden="true"><path d="M0 0h18v12.5H0z" fill="#C18B96"/><path d="M0 12h18v12l-9-5.2L0 24z" fill="#B0747E"/></svg></span>');
   p.push('<span class="v21c-feat__meta"><span class="v21c-feat__no" aria-hidden="true">' + qnaIssueNum(featKey) + '</span><span class="v21c-feat__tag">' + escHtml(feat.tag) + '</span></span>');
   p.push('<span class="v21c-feat__tt">' + escHtml(feat.title) + '</span>');
   p.push('<span class="v21c-feat__more">읽어 보기 <span class="arr" aria-hidden="true">›</span></span>');
   p.push('</span></button>');
   p.push('<div class="v21c-listhead"><h4 class="v21c-listhead__tt">함께 읽을 이야기</h4><span class="v21c-listhead__n">' + rest.length + '편</span></div>');
   p.push('<ol class="v21c-list">');
+  /* v232: 편 번호 둥근 파스텔 컬러칩 배지 — 스카이·버터·세이지·로즈 순환(편 번호 기준 동적) */
+  const chipMods = ['sky', 'butter', 'sage', 'rose'];
   rest.forEach(function (k) {
+    const no = qnaIssueNum(k);
+    const n = parseInt(no, 10);
+    const chip = chipMods[(((isNaN(n) ? 1 : n) - 2) % 4 + 4) % 4];
     p.push('<li><button type="button" class="v21c-row" data-qna-issue="' + k + '">'
-      + '<span class="v21c-row__no" aria-hidden="true">' + qnaIssueNum(k) + '</span>'
+      + '<span class="v21c-row__no v21c-row__no--' + chip + '" aria-hidden="true">' + no + '</span>'
       + '<span class="v21c-row__tt">' + escHtml(QNA_DATA[k].title) + '</span>'
       + '<span class="v21c-row__arr" aria-hidden="true">›</span></button></li>');
   });
