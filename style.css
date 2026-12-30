@@ -7359,3 +7359,144 @@ body.v21-qna #screen-archive, body.v21-qna #screen-feedback { padding: 0; }
   .v21sub__in { padding-left: 14px; padding-right: 14px; }
   .v21sub .v21-tabbar { padding-left: 4px; padding-right: 4px; }
 }
+
+
+/* ══════════ v233: 나머지 5화면 컬러 포인트 + 상단 미니 장식 (승인 시안 downloads/nyamkong-5pages-point-mockups-1230/ · mock_specs.py 그대로) ══════════
+   · 유아식 레시피 = 세이지 #4C7658 / #E3F0E3 · 우리집 냉장고 = 스카이 #3F6E8D / #DCEFF8 · 미니게임 = 버터 #876627 / #F7EBCF
+   · 마이페이지 = 라벤더 #6D5E92 / #EAE4F5 · 엄마, 괜찮아요 글 읽기 = 로즈 #96505F / #F8E4E8
+   · 상단 좌·우 미니 장식(새싹·물방울/구름·삼각 깃발·초승달/별)은 터치 통과(pointer-events:none) · aria-hidden · safe-area-top 대응
+   · 궁금해요 상단 삼각 깃발(v232)은 그대로 유지, 글 읽기 헤더에 겹치던 짧은 로즈 밑줄은 넣지 않음(전체 글 활성 밑줄만) */
+
+/* ────────── 공통: 최상단 미니 장식 · 책갈피 리본 ────────── */
+.nk5-deco { position: absolute; top: calc(1px + env(safe-area-inset-top, 0px)); left: 0; right: 0; height: 0; z-index: 3; pointer-events: none; }
+.nk5-deco svg { position: absolute; top: 0; display: block; }
+.nk5-deco .l { left: 0; }
+.nk5-deco .r { right: 0; }
+.nk5-ribbon { position: absolute; display: block; width: 18px; height: 24px; line-height: 0; pointer-events: none; z-index: 3; }
+.nk5-ribbon svg { display: block; width: 18px; height: 24px; }
+.nk5-ribbon--mkc { left: 14px; top: -1px; }
+.nk5-ribbon--sage { right: 18px; top: -1px; }
+.nk5-ribbon--today { left: 16px; top: -1px; }
+
+/* ────────── ① 유아식 레시피 (세이지) ────────── */
+#screen-recipes .v21r-head{position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0;}
+#screen-recipes .v21r-head::after{content:"";position:absolute;left:20px;bottom:-1px;width:46px;height:3px;border-radius:2px;background:#6E9578;pointer-events:none;}
+#screen-recipes .v21r-cat.is-on{color:#4C7658;}
+#screen-recipes .v21r-cat.is-on span{border-bottom-color:#6E9578;}
+#screen-recipes .v21r-search__go{color:#4C7658;}
+#screen-recipes .v21r-count b{color:#4C7658;}
+#screen-recipes .v21r-meta{align-items:center;}
+#screen-recipes .v21r-fridge{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 10px;border:1px solid #BFDCEC;border-radius:999px;background:#DCEFF8;color:#3F6E8D;font-family:"Gowun Batang",serif;font-weight:700;font-size:12px;line-height:1;letter-spacing:-.01em;}
+#screen-recipes .v21r-fridge .arr{color:#3F6E8D;}
+#screen-recipes .v21r-ds .cat{color:#4C7658;}
+#screen-recipes .v21r-pager__idx{color:#4C7658;}
+#screen-recipes .v21r-pgbtn{border-bottom-color:#8FB59A;}
+
+/* ────────── ② 우리집 냉장고 (스카이) ────────── */
+#screen-fridge .v21f-head{position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0;}
+#screen-fridge .v21f-head::after{content:"";position:absolute;left:20px;bottom:-1px;width:46px;height:3px;border-radius:2px;background:#6C98B8;pointer-events:none;}
+#screen-fridge .v21f-subtabs button.is-on{color:#3F6E8D;}
+#screen-fridge .v21f-subtabs button.is-on span{border-bottom-color:#6C98B8;}
+#screen-fridge .v21f-mk{color:#3F6E8D;}
+#screen-fridge .v21f-basket__lead::before{content:"";display:inline-block;width:5px;height:15px;border-radius:2.5px;background:#7FAECB;margin-right:7px;vertical-align:-2px;}
+#screen-fridge .v21f-basket__lead b{color:#3F6E8D;}
+#screen-fridge .v21f-basket__clear{color:#3F6E8D;border-bottom-color:rgba(63,110,141,.45);}
+#screen-fridge .v21f-tag{border-color:#C3DFEE;background:rgba(220,239,248,.55);color:#2F536B;}
+#screen-fridge .v21f-tag__x{color:#3F6E8D;}
+#screen-fridge .v21f-add__go{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 13px;margin:-4px 0;border:1px solid #9CC4DB;border-radius:999px;background:#EDF6FB;color:#3F6E8D;font-size:11.5px;letter-spacing:.06em;line-height:1;}
+#screen-fridge .v21f-sechead h2{display:inline-flex;align-items:center;gap:7px;}
+#screen-fridge .v21f-sechead h2::before{content:"";flex:none;display:block;width:5px;height:16px;border-radius:2.5px;background:#7FAECB;}
+#screen-fridge .v21f-en{color:#3F6E8D;opacity:.9;}
+#screen-fridge .v21f-ptabs button.is-on{color:#3F6E8D;}
+#screen-fridge .v21f-ptabs button.is-on span{border-bottom-color:#6C98B8;}
+#screen-fridge .v21f-chip.is-on{background-color:#DCEFF8;background-image:none;border-color:#8FBDD8;color:#2F536B;}
+#screen-fridge .v21f-chip.is-on .v21f-chip__cb{border-color:#3F6E8D;background:#FFFFFF;}
+#screen-fridge .v21f-chip.is-on .v21f-chip__cb svg{stroke:#3F6E8D;}
+#screen-fridge .v21f-rband{background-color:#E4F1F8;}
+#screen-fridge .v21f-rband .v21f-sechead{border-bottom-color:#C9DEEB;}
+#screen-fridge .v21f-rband .v21f-sechead h2::before{background:#6C98B8;}
+#screen-fridge .v21f-rsum b{color:#3F6E8D;}
+#screen-fridge .v21f-rst{color:#3F6E8D;}
+#screen-fridge .v21f-rst svg{stroke:#3F6E8D;}
+#screen-fridge .v21f-lk{color:#3F6E8D;border-bottom-color:rgba(63,110,141,.5);}
+#screen-fridge .v21f-rmore button{border-bottom-color:#7FAECB;}
+
+/* ────────── ③ 미니게임 (버터) ────────── */
+#screen-games .v21g-head{position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0;}
+#screen-games .v21g-head::after{content:"";position:absolute;left:20px;bottom:-1px;width:46px;height:3px;border-radius:2px;background:#C9A24A;pointer-events:none;}
+#screen-games .v21g-mkc{position:relative;margin-top:8px;}
+#screen-games .v21g-idxsec{margin-top:12px;}
+#screen-games .v21g-mkc__top{padding-left:25px;}
+#screen-games .v21g-mkc__eyebrow{color:#876627;}
+#screen-games .v21g-mkc__go{color:#876627;border-bottom-color:rgba(135,102,39,.55);}
+#screen-games .v21g-mkc__pts{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 9px;border:1px solid #E8D3A0;border-radius:999px;background:#F7EBCF;color:#876627;}
+#screen-games .v21g-mkc__pts b{color:#876627;}
+#screen-games .v21g-mkc__pts svg{color:#876627;}
+#screen-games .v21g-sechead h2{display:inline-flex;align-items:center;gap:7px;}
+#screen-games .v21g-sechead h2::before{content:"";flex:none;display:block;width:5px;height:16px;border-radius:2.5px;background:#C9A24A;}
+#screen-games .v21g-sechead h2 small{margin-left:0;padding:1px 8px 2px;border-radius:999px;background:#F7EBCF;color:#876627;font-size:11.5px;line-height:1.4;}
+#screen-games .v21g-en{color:#9B7B3A;}
+#screen-games .v21g-no{color:#9B7B3A;}
+#screen-games .v21g-go{color:#876627;}
+#screen-games .v21g-name{display:inline-flex;align-items:center;gap:6px;}
+#screen-games .v21g-name::before{content:"";flex:none;display:block;width:3.5px;height:13px;border-radius:2px;background:#C9A24A;}
+#screen-games .v21g-band{background-color:#F8EFD9;}
+#screen-games .v21g-band .v21g-sechead{border-bottom-color:#E3D2A8;}
+#screen-games .v21g-blead b{color:#876627;}
+#screen-games .v21g-blist li::before{background:#C9A24A;}
+#screen-games .v21g-need{color:#876627;border-color:#E8D3A0;background:#F7EBCF;}
+
+/* ────────── ④ 마이페이지 (라벤더) ────────── */
+#screen-mypage .v21m-head{position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0;}
+#screen-mypage .v21m-head::after{content:"";position:absolute;left:20px;bottom:-1px;width:46px;height:3px;border-radius:2px;background:#9C8DC0;pointer-events:none;}
+#screen-mypage .v21a-sage{position:relative;background:#F3F0FA;}
+#screen-mypage .v21a-sage__hi{color:#57507A;}
+#screen-mypage .v21a-sage__memo{border-top-color:#E2DCEF;}
+#screen-mypage .v21a-sage__k{color:#6D5E92;}
+#screen-mypage .v21a-sage__x{color:#6D5E92;}
+#screen-mypage .v21a-tri__s--go{color:#6D5E92;}
+#screen-mypage .v21a-sech{display:flex;align-items:center;gap:7px;}
+#screen-mypage .v21a-sech::before{content:"";flex:none;display:block;width:5px;height:16px;border-radius:2.5px;background:#9C8DC0;}
+#screen-mypage .v21a-wrow__ico, #screen-mypage .v21a-mrow__ico, #screen-mypage .v21a-acc__ico{color:#8273A8;}
+#screen-mypage .v21a-wrow__a, #screen-mypage .v21a-mrow__a{color:#6D5E92;}
+#screen-mypage .v21a-rec{margin-top:10px;}
+#screen-mypage .v21a-more{margin-top:10px;}
+#screen-mypage .v21a-sech{margin:0 18px 4px;}
+#screen-mypage .v21a-wrow{min-height:58px;padding:10px 2px;}
+#screen-mypage .v21a-mrow{min-height:52px;padding:10px 2px;}
+#screen-mypage .v21a-acc{min-height:52px;padding:10px 2px;}
+#screen-mypage .v21a-today{position:relative;margin:10px 16px 0;}
+#screen-mypage .v21a-today__head{padding-left:24px;}
+#screen-mypage .v21a-today__chg{color:#6D5E92;border-bottom-color:rgba(109,94,146,.45);}
+#screen-mypage .v21a-today__meta b{color:#6D5E92;}
+
+/* ────────── ⑤ 엄마, 괜찮아요 · 글 읽기 (로즈) — 헤더 ::after 짧은 밑줄 제외 ────────── */
+#screen-qna .v21q-chip__no{color:#96505F;}
+#screen-qna .v21q-chip.is-active .v21q-chip__no{color:#96505F;}
+#screen-qna .v21q-chip.is-active::after{background:#B0747E;}
+#screen-qna .v21q-chips__hint{color:#96505F;}
+#screen-qna .v21q-chips__hint.is-off{color:#C9A6AE;}
+#screen-qna .qm-back{color:#96505F;}
+#screen-qna .qm-back .u{border-bottom-color:rgba(150,80,95,.55);}
+#screen-qna .qm-cover__meta{align-items:center;}
+#screen-qna .qm-cover__tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:#F8E4E8;color:#96505F;font-size:11.5px;letter-spacing:.03em;}
+#screen-qna .qm-cover__new{color:#96505F;margin-left:4px;}
+#screen-qna .qm-cover__range{color:#96505F;}
+#screen-qna .qm-cover__deck{color:#96505F;}
+#screen-qna .qm-comic__k{color:#96505F;}
+#screen-qna .qm-comic__more .arr{color:#96505F;}
+#screen-qna .qm-cell__no{color:#96505F;border-color:#E6CDD3;background:#FCF3F5;}
+#screen-qna .qm-cap__no{color:#B0747E;}
+#screen-qna .qm-rule{background:linear-gradient(90deg,rgba(176,116,126,0) 0%,#DDB1BA 16%,#DDB1BA 84%,rgba(176,116,126,0) 100%);}
+#screen-qna .qm-sec__no{color:#96505F;}
+#screen-qna .qm-sec__no i{background:#DDB1BA;}
+#screen-qna .qm-orn svg{color:#B0747E;}
+#screen-qna .qm-orn svg .f{fill:#F8E4E8;}
+#screen-qna .qm-orn i{background:#E6CDD3;}
+#screen-qna .qm-quote{color:#3E332C;}
+#screen-qna .qm-ps__k{color:#96505F;}
+#screen-qna .qm-help__k .v21a-ic{color:#B0747E;}
+#screen-qna .qm-sign{color:#96505F;}
+#screen-qna .qm-nextcard{border-color:#E6CDD3;background-color:#FBF1F3;}
+#screen-qna .qm-nextcard__k, #screen-qna .qm-nextcard__k .no, #screen-qna .qm-nextcard__a{color:#96505F;}
+#screen-qna .v21q-quiet__b .arr{color:#96505F;}
