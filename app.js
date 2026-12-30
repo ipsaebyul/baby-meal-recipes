@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=234-home-bottom-letter'));
+  const res = await fetch(appAsset('storage.json?v=235-pietro-polish'));
   state.storage = await res.json();
 }
 
@@ -1295,13 +1295,39 @@ function closeTopOverlay() {
 }
 
 window.addEventListener('popstate', (e) => {
+  const st = e.state;
+  /* v235: 궁금해요 4컷 확대 → 편 본문 → 목차 → 이전 화면 — 기기·브라우저 뒤로가기도 이 계층을 따라요.
+     확대는 열 때 history 항목을 하나 남기므로, 뒤로가기로 편 항목에 돌아오면 확대만 닫고(초점은 연 컷 버튼으로) 항목을 다시 쌓지 않아요. */
+  if (qna4cutOpen()) {
+    if (st && st.s === 'qna' && st.qv === 'cut') return;
+    exitArmUntil = 0;
+    qna4cutClose({ fromHistory: true });
+    return;
+  }
   if (closeTopOverlay()) {
     exitArmUntil = 0;
     // Restore the active screen entry consumed by Back, without re-rendering or losing a draft.
-    try { history.pushState({ s: state.screen, d: state.detailId, ...(state.screen === HOME_SCREEN ? { trap: 1 } : {}) }, ''); } catch (err) {}
+    try { history.pushState(qnaHistoryStateForRestore(), ''); } catch (err) {}
     return;
   }
-  const st = e.state;
+  /* v235: 궁금해요 편 본문 항목으로 돌아오면 그 편을 그대로 다시 보여 줘요 (history는 그대로 — 화면 표시만) */
+  if (st && st.s === 'qna' && st.qv === 'issue') {
+    exitArmUntil = 0;
+    restoreQnaIssueFromHistory(st.qk);
+    return;
+  }
+  /* v235: 4컷 확대 항목으로 앞으로 돌아오면 편 본문 위에 확대를 다시 열어요 */
+  if (st && st.s === 'qna' && st.qv === 'cut') {
+    exitArmUntil = 0;
+    if (restoreQnaIssueFromHistory(st.qk) && QNA_COMICS[st.qk]) qna4cutOpenAt(st.qc || 1, null, st.qk, { fromHistory: true });
+    return;
+  }
+  /* v235: 궁금해요 목차(표지) 항목으로 돌아오면 편을 닫고 목차로 — 대표 카드는 그대로 두고 방금 읽던 편 카드·행으로 초점을 돌려요 (← 목록 버튼과 같은 동작) */
+  if (st && st.s === 'qna') {
+    exitArmUntil = 0;
+    restoreQnaCoverFromHistory();
+    return;
+  }
   if (st && st.s) {
     if (st.s === HOME_SCREEN && !st.trap) {
       const now = Date.now();
@@ -4532,7 +4558,7 @@ function qna4cutLayoutAll() {
   if (!root || root.hidden) return;
   Array.prototype.forEach.call(root.querySelectorAll('.q4m__cap'), qna4cutLayoutSwash);
 }
-function qna4cutOpenAt(cutNo, trigger, key) {
+function qna4cutOpenAt(cutNo, trigger, key, opts) {
   const root = qna4cutModalEl();
   const comic = QNA_COMICS[key || qnaIssueState.key];
   if (!root || !comic) return;
@@ -4555,6 +4581,10 @@ function qna4cutOpenAt(cutNo, trigger, key) {
   const closeBtn = document.getElementById('qna-4cut-close');
   if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); } }
   try { window.requestAnimationFrame(qna4cutLayoutAll); } catch (err) {}
+  /* v235: 4컷 확대를 history 항목으로 남겨요 — 뒤로가기가 편 본문으로 돌아가 확대만 닫히도록 (편 위에 한 겹) */
+  if (!(opts && opts.fromHistory)) {
+    try { history.pushState({ s: 'qna', d: null, qv: 'cut', qk: qna4cutState.key, qc: n }, ''); } catch (err) {}
+  }
 }
 function qna4cutClose(opts) {
   opts = opts || {};
@@ -4569,6 +4599,10 @@ function qna4cutClose(opts) {
   }
   qna4cutState.returnFocus = null;
   qna4cutState.key = null;
+  /* v235: 화면 안 닫기(×·배경·Esc)로 닫을 때는 확대용 history 항목을 되돌려요 — 뒤로가기로 닫을 때(fromHistory)는 이미 편 본문 항목이라 그대로 둬요 */
+  if (!opts.fromHistory && history.state && history.state.s === 'qna' && history.state.qv === 'cut') {
+    try { history.back(); } catch (err) {}
+  }
 }
 /* 다른 편·화면으로 옮겨 갈 때(innerHTML 교체·화면 전환) 오버레이 상태를 정리 */
 function qna4cutReset() {
@@ -4806,6 +4840,14 @@ function openQnaIssue(key, opts) {
   qnaSyncSubPanels();
   qnaChipEnsureVisible();
   try { window.scrollTo(0, 0); } catch (err) {}
+  /* v235: 편 본문을 history 항목으로 남겨요 — 표지에서 열 때 한 번만 쌓고, 이미 편 항목이면 편 번호만 갈아 끼워 중복 누적을 막아요 */
+  if (!opts.fromHistory) {
+    try {
+      const cur = history.state;
+      if (cur && cur.s === 'qna' && cur.qv === 'issue') history.replaceState({ s: 'qna', d: null, qv: 'issue', qk: key }, '');
+      else history.pushState({ s: 'qna', d: null, qv: 'issue', qk: key }, '');
+    } catch (err) {}
+  }
 }
 
 /* ---------- v221: 궁금해요 목차 표지 첫 화면 — 접속마다 01~07편 중 직전과 다른 대표 카드 랜덤 + 나머지 7편 목차 + 엄마 마음 보관함 ---------- */
@@ -4897,6 +4939,52 @@ function showQnaCover(opts) {
   }
 }
 function qnaEnterCover() { showQnaCover({ pick: true }); }
+
+/* ---------- v235: 궁금해요 브라우저·기기 뒤로가기 계층 (확대 → 편 → 목차 → 이전 화면) ----------
+   · 목차 표지 항목: showScreen('qna')가 쌓은 { s:'qna' }
+   · 편 본문 항목: { s:'qna', qv:'issue', qk:key } — 표지에서 편을 열 때 한 번만 쌓고, 편끼리 옮길 땐 그 항목을 갈아 끼워요
+   · 4컷 확대 항목: { s:'qna', qv:'cut', qk:key, qc:컷번호 } — 열 때 한 번 쌓고, 닫으면 그 항목을 되돌려요 */
+function qnaHistoryStateForRestore() {
+  if (state.screen === 'qna') {
+    if (qna4cutOpen()) return { s: 'qna', d: null, qv: 'cut', qk: qna4cutState.key, qc: qna4cutState.cut };
+    if (!qnaCoverState.open && !qnaLetterOpen() && QNA_DATA[qnaIssueState.key]) return { s: 'qna', d: null, qv: 'issue', qk: qnaIssueState.key };
+    return { s: 'qna', d: null };
+  }
+  return { s: state.screen, d: state.detailId, ...(state.screen === HOME_SCREEN ? { trap: 1 } : {}) };
+}
+function restoreQnaIssueFromHistory(key) {
+  if (!key || QNA_ISSUE_KEYS.indexOf(key) === -1 || !QNA_DATA[key]) return false;
+  const el = qnaIssueEl();
+  const sub = (window.OBS && typeof window.OBS.getSub === 'function') ? window.OBS.getSub() : 'all';
+  const already = state.screen === 'qna' && sub === 'all' && !qnaCoverState.open && !qnaLetterOpen() && qnaIssueState.key === key && el && !el.hidden;
+  if (already) return true;
+  if (qnaLetterOpen()) qnaLetterForceClose();
+  if (state.screen !== 'qna') {
+    qnaCoverSkipNext = true;
+    navFromPop = true;
+    showScreen('qna');
+  }
+  qnaCoverState.open = false;
+  if (window.OBS && typeof window.OBS.setSub === 'function') window.OBS.setSub('all', { keepLetter: true });
+  renderQnaIssue(key, { focus: false });
+  qnaSyncSubPanels();
+  qnaChipEnsureVisible();
+  try { window.scrollTo(0, 0); } catch (err) {}
+  return true;
+}
+function restoreQnaCoverFromHistory() {
+  const fromKey = (state.screen === 'qna' && !qnaCoverState.open && !qnaLetterOpen() && QNA_DATA[qnaIssueState.key]) ? qnaIssueState.key : '';
+  if (qnaLetterOpen()) qnaLetterForceClose();
+  if (state.screen !== 'qna') {
+    qnaCoverSkipNext = true;
+    navFromPop = true;
+    showScreen('qna');
+  }
+  navFromPop = false;
+  if (window.OBS && typeof window.OBS.setSub === 'function' && window.OBS.getSub() !== 'all') window.OBS.setSub('all', { keepLetter: true });
+  qnaCoverState.open = true;
+  showQnaCover({ focus: !!fromKey, focusKey: fromKey });
+}
 
 /* ---------- v214: D안 편지형 속지 뷰 — 엄마 마음 보관함(지난 고민 2편) 읽기 전용 ---------- */
 function qnaLetterHTML(key, scope) {
@@ -5793,8 +5881,16 @@ function bind() {
       if (e.target.closest('#qna-4cut-close')) { qna4cutClose(); return; }
       const q4mRoot = e.target.closest('#qna-4cut-modal');
       if (q4mRoot) { if (e.target === q4mRoot) qna4cutClose(); return; }
-      /* v221: 편 본문의 「← 목록」 → 목차 표지로 (지금 뽑힌 대표 카드 유지) · v223: 방금 읽던 그 편 버튼으로 초점 복귀 · 표지 하단 「엄마 마음 보관함」 → 보관함 화면 */
-      if (e.target.closest('[data-qna-cover-back]')) { showQnaCover({ focus: true, focusKey: qnaIssueState.key }); return; }
+      /* v221: 편 본문의 「← 목록」 → 목차 표지로 (지금 뽑힌 대표 카드 유지) · v223: 방금 읽던 그 편 버튼으로 초점 복귀 · 표지 하단 「엄마 마음 보관함」 → 보관함 화면
+         v235: 편 항목이 history에 있으면 「← 목록」도 뒤로가기 한 번으로 목차에 돌아가요 — popstate 복원이 같은 대표 카드 유지·그 편 카드/행 초점 복귀를 그대로 해요 (항목이 없을 때만 직접 그려요) */
+      if (e.target.closest('[data-qna-cover-back]')) {
+        if (history.state && history.state.s === 'qna' && history.state.qv === 'issue') {
+          try { history.back(); } catch (err) { showQnaCover({ focus: true, focusKey: qnaIssueState.key }); }
+          return;
+        }
+        showQnaCover({ focus: true, focusKey: qnaIssueState.key });
+        return;
+      }
       if (e.target.closest('#qna-cover-archive')) { showScreen('archive'); return; }
       const nx = e.target.closest('[data-qna-issue]');
       if (nx) { openQnaIssue(nx.dataset.qnaIssue, { focus: true }); return; }

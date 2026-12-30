@@ -4980,12 +4980,14 @@ body.v21-home .fbar { display: none; }
   background-color: var(--v21-paper, #FAF6EE); background-image: url("assets/home_v21/paper_a.webp");
   background-repeat: repeat;
 }
+/* v235: 비활성 탭 대비 상향 — #9D9289(2.82:1) → 따뜻한 브라운 #74685F(5.01:1) · 12px/500 · SVG도 currentColor로 같이 짙어져요.
+   활성 탭의 파스텔 조약돌 바탕(--tb-tint)·짙은 색(--tb-deep)·밑줄 점(--tb-tone)·aria-current는 그대로예요. */
 #app .v21-tabbar .nx-tab {
-  --tb-tone: #9D9289; --tb-deep: #9D9289; --tb-tint: transparent;
+  --tb-tone: #74685F; --tb-deep: #74685F; --tb-tint: transparent;
   position: relative; min-width: 0; min-height: 44px;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px;
-  padding: 0; border: 0; background: none; color: #9D9289;
-  font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 11.5px; letter-spacing: .02em; line-height: 1.3;
+  padding: 0; border: 0; background: none; color: #74685F;
+  font-family: "Gowun Dodum", sans-serif; font-weight: 500; font-size: 12px; letter-spacing: .02em; line-height: 1.3;
   -webkit-tap-highlight-color: transparent; cursor: pointer;
 }
 #app .v21-tabbar .nx-tab[data-nx="home"]    { --tb-tone: #6C98B8; --tb-deep: #3F6E8D; --tb-tint: #DCEFF8; }
@@ -5000,7 +5002,7 @@ body.v21-home .fbar { display: none; }
 }
 #app .v21-tabbar .tb-ico svg { width: 23px; height: 23px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #app .v21-tabbar .tb-ico svg [data-fill] { fill: currentColor; stroke: none; }
-#app .v21-tabbar .nx-tab .nx-tab__label { font-size: 11.5px; line-height: 1.3; letter-spacing: .02em; white-space: nowrap; }
+#app .v21-tabbar .nx-tab .nx-tab__label { font-size: 12px; line-height: 1.3; letter-spacing: .02em; white-space: nowrap; }
 #app .v21-tabbar .tb-dot { width: 13px; height: 2.5px; border-radius: 2px; background: var(--tb-tone); margin-top: 2px; visibility: hidden; }
 #app .v21-tabbar .nx-tab.is-active { color: var(--tb-deep); }
 #app .v21-tabbar .nx-tab.is-active .tb-ico { background: var(--tb-tint); }
@@ -7618,4 +7620,38 @@ body.v21-qna #screen-archive, body.v21-qna #screen-feedback { padding: 0; }
   #screen-home .v21 .v21-toc-arr { font-size: 10.5px; }
   #screen-home .v21 .v21-toc-ds { font-size: 10.8px; }
   #screen-home .v21 .v21-search { margin-left: 14px; margin-right: 14px; padding: 8px 10px; }
+}
+
+/* ══════════ v235: 피에트로 검수 4건 (nc-5939e633 · nc-d977e4b5) — 디자인 톤은 v234 그대로 ══════════
+   · ① 궁금해요 뒤로가기 계층은 app.js v235 — 디자인 변경 없음
+   · ② 하단 5탭 비활성 대비: 위 v231 규칙에서 #74685F · 12px/500으로 올렸어요 (활성 탭은 그대로)
+   · ③ 홈 「우리집 냉장고 →」·「엄마 마음 잠깐 쉬기 →」 터치 영역 min-height 44px — 밑줄·글자 위치는 그대로, 여백만 넓혀요
+   · ④ 「엄마밥도 잊지말아요」 서브 본문 14px / line-height 1.6 — 로즈 테이프·테두리·하트·2×2 컬러 바는 그대로 */
+
+/* ③-a 냉장고 줄: 테두리 위 1px + 위 여백 8px + 내용 22px 그대로 두고, 아래에 13px을 더해 44px를 채워요.
+   카드(오늘의 레시피 노트)는 위 margin 10px → 0으로 줄여 3px만 내려가게 해요. */
+#screen-home .v21 .v21-fridge { min-height: 44px; padding: 8px 0 13px; }
+#screen-home .v21 .v21-today { margin-top: 0; }
+
+/* ③-b 엄마 마음 잠깐 쉬기: 버튼은 44px 높이만 넓히고, 로즈 밑줄은 글자에 붙은 안쪽 span(.v21-mom__go-t)이 그려요.
+   늘어난 높이는 카드 아래 여백에서 가져와 카드 크기·밑줄 위치가 v234와 같아요. */
+#screen-home .v21 .v21-mom__links { margin-top: 3px; }
+#screen-home .v21 .v21-mom__go {
+  display: inline-flex; align-items: center; justify-content: flex-start;
+  min-height: 44px; padding: 0; border-bottom: 0;
+}
+#screen-home .v21 .v21-mom__go-t {
+  display: inline-block; padding: 0 0 3px;
+  border-bottom: 1px solid rgba(150, 80, 95, .42);
+  line-height: 1.3;
+}
+#screen-home .v21 .v21-mom { padding-bottom: 8px; }
+
+/* ④ 엄마밥도 잊지말아요 서브 본문 — 12.5px → 14px / 1.6 */
+#screen-home .v21 .v21-mom__body { font-size: 14px; line-height: 1.6; }
+
+@media (max-width: 359px) {
+  /* 좁은 폰(320~359px): v234의 좁은 여백(링크 위 11px·카드 아래 16px)에 맞춰 같은 44px를 유지 */
+  #screen-home .v21 .v21-mom__links { margin-top: 1px; }
+  #screen-home .v21 .v21-mom { padding-bottom: 6px; }
 }
