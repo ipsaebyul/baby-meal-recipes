@@ -1,4 +1,4 @@
-/* 냠콩 v243: 「이건 먹여봤어요」 — 이유식 식재료 기억 수첩
+/* 냠콩 v244: 「이건 먹여봤어요」 — 이유식 식재료 기억 수첩
    ────────────────────────────────────────────────────────────────────────────
    · 화면: #screen-tried (.v21t) · 홈 배너(#home-tried-banner) · ≡ 드로어(data-nx-go="tried")
            · 마이페이지 바로가기 줄(#mp-tried-link) — ★ 즐겨찾기 ON일 때만 보여요
@@ -11,7 +11,10 @@
    · 숫자·달성률·남은 개수·날짜 카운트 없음. 아코디언 열림 상태는 저장하지 않아요(화면 상태만).
    · 비로그인(게스트)도 열람·사용 가능. 로그인 상태가 바뀌면 현재 키 기준으로 즉시 다시 그려요.
    · v242: 유아식 레시피와 무관한 일반 이유식·알레르기 체크 80종 — v241 53종 ID는 그대로 두고 27종을 더했어요.
-   · v243: 안전 문구 보완(다진 견과·간장·소금 권고 톤) + 하단 고정 바에 상시 응급 안내 1줄은 index.html 정적 마크업이에요. ID·분류·저장 키·동작 변화 없음. */
+   · v243: 안전 문구 보완(다진 견과·간장·소금 권고 톤) + 하단 고정 바에 상시 응급 안내 1줄은 index.html 정적 마크업이에요. ID·분류·저장 키·동작 변화 없음.
+   · v244: 열람(80종·아코디언·3상태 줄·안전 안내)은 비로그인도 그대로, 저장(3상태·★ 즐겨찾기·모두 지우기)은 로그인했을 때만.
+           게스트가 저장을 누르면 localStorage 를 건드리지 않고 안내(#tried-guest-note)만 띄워요 → 기존 openAuth('login') 로 연결.
+           하단 고정 바 첫 줄도 로그인/게스트에 따라 문구가 바뀌어요. 상태가 바뀐 식재료 행(.tr-item)에 is-done / is-rest 클래스를 붙여요. */
 (function () {
   'use strict';
 
@@ -150,6 +153,9 @@
     });
   }
 
+  function isLoggedIn() {
+    try { return !!(typeof state !== 'undefined' && state && state.user && state.user.id); } catch (e) { return false; }
+  }
   function userPart() {
     try {
       if (typeof state !== 'undefined' && state && state.user && state.user.id) return String(state.user.id);
@@ -257,6 +263,11 @@
     var isEditing = ui.editItem === id;
     chip.className = 'tr-chip tr-chip--' + st;
     chip.setAttribute('aria-label', it.name + ' 상태 바꾸기 — ' + LABEL[st]);
+    var rowEl = chip.closest ? chip.closest('.tr-item') : null;
+    if (rowEl) {
+      rowEl.classList.toggle('is-done', st === 'done');
+      rowEl.classList.toggle('is-rest', st === 'rest');
+    }
     var inHTML = '<span class="tr-chip__in">' + ICON[st] + '<span class="tr-chip__lbl">' + LABEL[st] + '</span></span>';
     if (chip.getAttribute('data-shown') !== st) {
       chip.innerHTML = inHTML;
@@ -306,6 +317,37 @@
     if (row) row.hidden = !isBookmarked();
   }
 
+  /* v244: 비로그인 저장 차단 — 기존 로그인(openAuth)으로만 이어요 */
+  var GUEST_NOTE = '로그인하면 먹여본 재료를 안전하게 저장해 둘 수 있어요';
+  var guestNoteTimer = null;
+  function openLogin() {
+    try { if (typeof openAuth === 'function') openAuth('login'); } catch (e) { /* 로그인 모달을 못 여는 환경 */ }
+  }
+  function hideGuestNote() {
+    var note = document.getElementById('tried-guest-note');
+    if (note) note.hidden = true;
+    if (guestNoteTimer) { clearTimeout(guestNoteTimer); guestNoteTimer = null; }
+  }
+  function showGuestNote() {
+    var note = document.getElementById('tried-guest-note');
+    if (!note) { if (typeof toast === 'function') toast(GUEST_NOTE); return; }
+    note.hidden = false;
+    fitFixedbar();
+    if (guestNoteTimer) clearTimeout(guestNoteTimer);
+    guestNoteTimer = setTimeout(hideGuestNote, 6500);
+  }
+  /* 하단 고정 바 첫 줄: 로그인 = 이 기기에만 저장돼요 · 기록 모두 지우기 / 게스트 = 로그인하면 기록을 안전하게 저장해요 · 로그인하기 */
+  function syncAuthUi() {
+    var logged = isLoggedIn();
+    var txt = document.getElementById('tried-fb1-txt');
+    var clear = document.getElementById('tried-clear-btn');
+    var login = document.getElementById('tried-login-btn');
+    if (txt) txt.textContent = logged ? '이 기기에만 저장돼요' : '로그인하면 기록을 안전하게 저장해요';
+    if (clear) clear.hidden = !logged;
+    if (login) login.hidden = logged;
+    if (logged) hideGuestNote();
+  }
+
   /* 하단 고정 바가 5탭 바 바로 위에 붙도록 탭 바 높이를 재서 --v21t-tabh 에 넣어요. */
   function fitFixedbar() {
     var root = document.getElementById('tried-v21');
@@ -313,6 +355,9 @@
     var tb = root.querySelector('.v21-tabbar');
     var h = tb ? tb.getBoundingClientRect().height : 0;
     if (h > 0) root.style.setProperty('--v21t-tabh', Math.round(h) + 'px');
+    var fb = root.querySelector('.tr-fixedbar');
+    var fh = fb ? fb.getBoundingClientRect().height : 0;
+    if (fh > 0) root.style.setProperty('--v21t-fbh', Math.round(fh) + 'px');
   }
 
   /* ── 동작 ───────────────────────────────────────────────────────────── */
@@ -360,6 +405,7 @@
 
   function pickState(id, st) {
     if (!ITEM_BY_ID[id]) return;
+    if (!isLoggedIn()) { showGuestNote(); return; }   /* v244: 비로그인은 저장하지 않아요 */
     if (st !== 'done' && st !== 'rest') st = 'wait';
     if (st === 'wait') delete records[id];
     else records[id] = st;
@@ -407,6 +453,7 @@
   }
 
   function clearAll() {
+    if (!isLoggedIn()) { showGuestNote(); return; }
     var ok = false;
     try {
       ok = window.confirm('우리 아기 「이건 먹여봤어요」 기록을 모두 지울까요?\n지운 기록은 되돌릴 수 없어요. (★ 즐겨찾기 설정은 그대로 남아요.)');
@@ -420,6 +467,7 @@
   }
 
   function toggleFav() {
+    if (!isLoggedIn()) { showGuestNote(); return; }   /* v244: 비로그인은 저장하지 않아요 */
     var on = !isBookmarked();
     writeBookmark(on);
     syncFavUi();
@@ -440,6 +488,7 @@
     syncAll();
     syncFavUi();
     syncMypageRow();
+    syncAuthUi();
     fitFixedbar();
   }
 
@@ -457,6 +506,10 @@
     if (fav) fav.addEventListener('click', toggleFav);
     var clear = document.getElementById('tried-clear-btn');
     if (clear) clear.addEventListener('click', clearAll);
+    var login = document.getElementById('tried-login-btn');
+    if (login) login.addEventListener('click', openLogin);
+    var guestLogin = document.getElementById('tried-guest-login-btn');
+    if (guestLogin) guestLogin.addEventListener('click', openLogin);
     var logo = document.getElementById('v21t-home-btn');
     if (logo) logo.addEventListener('click', goHome);
     var back = document.getElementById('v21t-back-home');
@@ -488,7 +541,8 @@
     init: init,
     render: render,
     isBookmarked: isBookmarked,
-    setBookmark: function (on) { writeBookmark(!!on); syncFavUi(); syncMypageRow(); },
+    isLoggedIn: isLoggedIn,
+    setBookmark: function (on) { if (!isLoggedIn()) { showGuestNote(); return; } writeBookmark(!!on); syncFavUi(); syncMypageRow(); },
     clear: clearAll,
     data: function () {
       return {
