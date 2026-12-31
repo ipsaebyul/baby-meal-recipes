@@ -407,7 +407,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=249-tried-safety-ux'));
+  const res = await fetch(appAsset('storage.json?v=250-unified-header'));
   state.storage = await res.json();
 }
 
@@ -1417,11 +1417,7 @@ function showScreen(name, detailId) {
     t.classList.toggle('active', t.dataset.screen === tabFor);
   });
   if (name === 'detail') {
-    const backText = state.detailOrigin === HOME_SCREEN ? '메인으로' :
-      state.detailOrigin === 'fridge' ? '냉장고로' : '레시피 목록';
-    const backLabel = document.getElementById('detail-back-label');
-    if (backLabel) backLabel.textContent = backText;
-    else document.getElementById('detail-back').textContent = '← ' + backText;
+    /* v250: 52px 통일 헤더의 제목은 「레시피」로 고정 — 「← 돌아가기」 동선/라벨은 renderDetail 이 본문 상단 도구 줄에 직접 그려요 */
     renderDetail();
   } else {
     restoreHomeMeta();
@@ -2596,12 +2592,19 @@ function renderDetail() {
   const memo = v21MemoParts(r.memo);
   const backLabel = state.detailOrigin === HOME_SCREEN ? '메인으로 돌아가기'
     : state.detailOrigin === 'fridge' ? '냉장고로 돌아가기' : '목록으로 돌아가기';
-
-  const favSlot = document.getElementById('detail-fav-slot');
-  if (favSlot) favSlot.innerHTML = v21FavoriteButton(r.id);
+  /* v250: 52px 통일 헤더 아래 슬림 도구 줄의 「← 돌아가기」 라벨 (예전 상단 헤더와 같은 짧은 말) */
+  const backTop = state.detailOrigin === HOME_SCREEN ? '메인으로'
+    : state.detailOrigin === 'fridge' ? '냉장고로' : '레시피 목록';
 
   const detail = document.getElementById('detail-body');
   detail.innerHTML = `
+    <div class="v250-dtoolbar">
+      <button type="button" class="v250-dback" data-detail-back><svg class="v21d-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/></svg><span>${backTop}</span></button>
+      <span class="v250-dtools">
+        <span class="v21d-act__slot" id="detail-fav-slot">${v21FavoriteButton(r.id)}</span>
+        <button type="button" class="v21d-act" id="detail-share" data-detail-share aria-label="공유 링크 복사"><svg class="v21d-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4.2 4.2 0 0 0 5.9 0l3-3a4.2 4.2 0 0 0-5.9-5.9l-1.4 1.4"/><path d="M13.8 10.2a4.2 4.2 0 0 0-5.9 0l-3 3a4.2 4.2 0 0 0 5.9 5.9l1.4-1.4"/></svg></button>
+      </span>
+    </div>
     <section class="v21d-cover" aria-label="엄마의 레시피 노트">
       <article class="v21d-note">
         <div class="v21d-note__head">
@@ -5396,7 +5399,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn, #v21t-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn, #v21t-menu-btn, #v21d-menu-btn, #v21adm-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -5406,7 +5409,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn, #v21t-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn, #v21t-menu-btn, #v21d-menu-btn, #v21adm-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -6061,10 +6064,30 @@ function bind() {
   document.querySelectorAll('[data-v21-mypage]').forEach(mpBtn => mpBtn.addEventListener('click', () => {
     if (state.screen !== 'mypage') showScreen('mypage');
   }));
-  const detailShareBtn = document.getElementById('detail-share');
-  if (detailShareBtn) detailShareBtn.addEventListener('click', copyRecipeLink);
-  const detailFavSlotEl = document.getElementById('detail-fav-slot');
-  if (detailFavSlotEl) detailFavSlotEl.addEventListener('click', e => { handleFavoriteClick(e); });
+  /* v250: 레시피 상세·운영진 52px 통일 헤더 동선 (마크 홈 · 검색 · ≡ 메뉴 드로어) */
+  const detailV21 = document.getElementById('detail-v21');
+  if (detailV21) {
+    const dHome = document.getElementById('v21d-home-btn');
+    if (dHome) dHome.addEventListener('click', goHomeFromLogo);
+    const dSearch = document.getElementById('v21d-search-btn');
+    if (dSearch) dSearch.addEventListener('click', nxSearchToRecipes);
+    const dMenu = document.getElementById('v21d-menu-btn');
+    if (dMenu) dMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+  }
+  const adminV21 = document.getElementById('screen-admin');
+  if (adminV21) {
+    const aHome = document.getElementById('v21adm-home-btn');
+    if (aHome) aHome.addEventListener('click', goHomeFromLogo);
+    const aMenu = document.getElementById('v21adm-menu-btn');
+    if (aMenu) aMenu.addEventListener('click', () => {
+      const d = document.getElementById('nx-drawer');
+      if (d && !d.hidden) closeNxDrawer(); else openNxDrawer();
+    });
+  }
+  /* v250: 상세의 ♥ 저장·↗ 공유·← 돌아가기는 본문 상단 도구 줄로 옮겨 detail-body 위임 핸들러가 맡아요 (예전 정적 헤더 버튼 바인딩은 제거) */
   const homeLoginBtn = document.getElementById('home-login-btn');
   if (homeLoginBtn) homeLoginBtn.addEventListener('click', () => openAuth('login'));
   /* v198: V2.1 홈 안의 동선 — 오늘의 레시피 · 인기 TOP 3 · 냉장고/목차/엄마 마음/탭 이동 */
@@ -6338,10 +6361,11 @@ function bind() {
     if (card) openRecipe(card.dataset.open);
   });
 
-  document.getElementById('detail-back').addEventListener('click', () => showScreen(state.detailOrigin));
+  /* v250: 예전 상세 헤더의 ← 버튼은 본문 상단 도구 줄(data-detail-back)로 이동 — detail-body 위임 핸들러가 처리해요 */
 
   document.getElementById('detail-body').addEventListener('click', e => {
     if (handleFavoriteClick(e)) return;
+    if (e.target.closest('#detail-share, [data-detail-share]')) { copyRecipeLink(); return; }
     /* v200: 재료 체크박스 토글 · 하단 목록으로 돌아가기 */
     const ingBtn = e.target.closest('[data-ing-check]');
     if (ingBtn) {
@@ -7525,9 +7549,9 @@ function fbReplaceRow(row) {
 }
 
 function fbHeadHtml() {
+  /* v250: 52px 통일 헤더가 「1:1 비공개 의견함」 제목을 이미 보여 줘서 본문의 같은 h1 은 덜어내고 안내 줄·비공개 칩만 남겨요 */
   return `<div class="fb1-head">
     <div class="fb1-head__titles">
-      <h1 class="fb1-title">1:1 비공개 의견함</h1>
       <p class="fb1-sub">${FB_OP_NAME} 님이 직접 읽어요 · 답글은 여기에서 확인해요</p>
     </div>
     <span class="fb1-priv">${FB_LOCK_SVG}비공개</span>
@@ -8620,8 +8644,6 @@ function renderAdmin() {
         <button class="a21-back" type="button" data-admin-back><svg class="a21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 5.8 8.4 12l6.2 6.2"/></svg>마이</button>
         <span class="a21-op"><img src="${FB_OP_AVATAR}" alt=""><span>운영자</span> <b>${mpEsc(who)}</b></span>
       </div>
-      <p class="a21-eyebrow">냠콩 데스크</p>
-      <h1 class="a21-title">운영진 관리</h1>
     </header>
     <div class="a21-rule"></div>
     <section class="a21-strip" id="a21-strip" aria-label="운영진 한눈에"></section>

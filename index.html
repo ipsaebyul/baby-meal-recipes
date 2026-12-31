@@ -39,8 +39,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=249-tried-safety-ux">
-<link rel="stylesheet" href="mykitchen.css?v=249-tried-safety-ux">
+<link rel="stylesheet" href="style.css?v=250-unified-header">
+<link rel="stylesheet" href="mykitchen.css?v=250-unified-header">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -549,7 +549,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=249-tried-safety-ux" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=250-unified-header" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -920,15 +920,23 @@
       </div>
     </section>
 
-    <!-- 화면 3: 유아식 레시피 상세 — V2.1 에디토리얼 (v200 · 승인 시안 02_recipe_detail_v21.png) -->
+    <!-- 화면 3: 유아식 레시피 상세 — V2.1 에디토리얼 (v200 · 승인 시안 02_recipe_detail_v21.png · v250 52px 통일 헤더) -->
     <section id="screen-detail" class="screen" aria-label="레시피 상세">
       <div class="v21d" id="detail-v21">
-        <header class="v21d-head">
-          <button type="button" id="detail-back" class="v21d-back"><svg class="v21d-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/></svg><span id="detail-back-label">레시피 목록</span></button>
-          <span class="v21d-acts">
-            <span class="v21d-act__slot" id="detail-fav-slot"></span>
-            <button type="button" class="v21d-act" id="detail-share" aria-label="공유 링크 복사"><svg class="v21d-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4.2 4.2 0 0 0 5.9 0l3-3a4.2 4.2 0 0 0-5.9-5.9l-1.4 1.4"/><path d="M13.8 10.2a4.2 4.2 0 0 0-5.9 0l-3 3a4.2 4.2 0 0 0 5.9 5.9l1.4-1.4"/></svg></button>
-          </span>
+        <!-- v250: 52px 1줄 슬림 통일 냠콩 헤더 — 냠콩 로고(홈) + 「레시피」 + 검색 · ≡ (♥ 저장 · ↗ 공유 · ← 돌아가기는 본문 상단 도구 줄로) -->
+        <header class="v9-head">
+          <div class="v9-head__bar">
+            <div class="v9-head__name">
+              <button type="button" class="v9-head__home" id="v21d-home-btn" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+                <img class="v9-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+              </button>
+              <h1 class="v9-head__h1">레시피</h1>
+            </div>
+            <span class="v9-head__ics">
+              <button type="button" class="v9-ico" id="v21d-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v9-ico" id="v21d-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            </span>
+          </div>
         </header>
         <article id="detail-body"></article>
 
@@ -1385,18 +1393,18 @@
     <!-- 화면 5-1b: 엄마 마음 보관함 (v193 — 지난 고민 2편, 목록에서 밀려난 spoon·play) -->
     <section id="screen-archive" class="screen screen--qna screen--archive" aria-label="엄마 마음 보관함 — 지난 고민">
       <div class="v21sub" id="archive-v21">
-        <!-- v227: V2.1 공통 슬림 헤더 (궁금해요와 같은 모양 — 새 마크 홈 · 제목 · 검색/메뉴) -->
-        <header class="v21q-head">
-          <div class="v21q-head__bar">
-            <div class="v21q-head__name">
-              <button type="button" class="v21q-head__home" id="v21arc-home-btn" aria-label="냠콩 홈으로 이동">
-                <img class="v21q-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+        <!-- v250: 52px 1줄 슬림 통일 냠콩 헤더 — 냠콩 로고(홈) + 「엄마 마음 보관함」(제목 수정: 궁금해요 → 이 화면의 정식 명칭) + 검색 · ≡ -->
+        <header class="v9-head">
+          <div class="v9-head__bar">
+            <div class="v9-head__name">
+              <button type="button" class="v9-head__home" id="v21arc-home-btn" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+                <img class="v9-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
-              <h2 class="v21q-head__h1">궁금해요</h2>
+              <h1 class="v9-head__h1">엄마 마음 보관함</h1>
             </div>
-            <span class="v21q-head__ics">
-              <button type="button" class="v21-ico v21-ico--lbl" id="v21arc-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg><span class="v21q-searchlbl" aria-hidden="true">레시피 검색</span></button>
-              <button type="button" class="v21-ico" id="v21arc-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            <span class="v9-head__ics">
+              <button type="button" class="v9-ico" id="v21arc-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v9-ico" id="v21arc-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
             </span>
           </div>
         </header>
@@ -1483,18 +1491,18 @@
     <!-- 화면 5-2: 1:1 비공개 의견함 (v142 — 1안 피치·로즈 '새 쪽지' 대화 카드형 · 운영자 관리 포함) -->
     <section id="screen-feedback" class="screen screen--fb" aria-label="1:1 비공개 의견함">
       <div class="v21sub" id="feedback-v21">
-        <!-- v227: V2.1 공통 슬림 헤더 (궁금해요와 같은 모양 — 새 마크 홈 · 제목 · 검색/메뉴) -->
-        <header class="v21q-head">
-          <div class="v21q-head__bar">
-            <div class="v21q-head__name">
-              <button type="button" class="v21q-head__home" id="v21fb-home-btn" aria-label="냠콩 홈으로 이동">
-                <img class="v21q-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+        <!-- v250: 52px 1줄 슬림 통일 냠콩 헤더 — 냠콩 로고(홈) + 「1:1 비공개 의견함」(제목 수정: 궁금해요 → 이 화면의 정식 명칭) + 검색 · ≡ -->
+        <header class="v9-head">
+          <div class="v9-head__bar">
+            <div class="v9-head__name">
+              <button type="button" class="v9-head__home" id="v21fb-home-btn" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+                <img class="v9-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
               </button>
-              <h2 class="v21q-head__h1">궁금해요</h2>
+              <h1 class="v9-head__h1">1:1 비공개 의견함</h1>
             </div>
-            <span class="v21q-head__ics">
-              <button type="button" class="v21-ico v21-ico--lbl" id="v21fb-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg><span class="v21q-searchlbl" aria-hidden="true">레시피 검색</span></button>
-              <button type="button" class="v21-ico" id="v21fb-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg class="v21q-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+            <span class="v9-head__ics">
+              <button type="button" class="v9-ico" id="v21fb-search-btn" aria-label="레시피 검색" title="레시피 검색"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 3.6 3.6"/></svg></button>
+              <button type="button" class="v9-ico" id="v21fb-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
             </span>
           </div>
         </header>
@@ -1530,8 +1538,22 @@
       </div>
     </section>
 
-    <!-- 화면 5-3: 운영진 관리 (v226 — V2.1 A안 포근한 잡지 데스크형: 회원 · 포인트 · 의견함 + 고정 5탭 바) -->
+    <!-- 화면 5-3: 운영진 관리 (v226 — V2.1 A안 포근한 잡지 데스크형 · v250 52px 통일 헤더 추가: 로고→홈 · 「운영진」 · ≡) -->
     <section id="screen-admin" class="screen screen--admin" aria-label="운영진 관리">
+      <!-- v250: 52px 1줄 슬림 통일 냠콩 헤더 — 냠콩 로고(홈) + 「운영진」 + ≡ (운영진 권한·로그인 체크 로직은 그대로 renderAdmin 이 담당) -->
+      <header class="v9-head">
+        <div class="v9-head__bar">
+          <div class="v9-head__name">
+            <button type="button" class="v9-head__home" id="v21adm-home-btn" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+              <img class="v9-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+            </button>
+            <h1 class="v9-head__h1">운영진</h1>
+          </div>
+          <span class="v9-head__ics">
+            <button type="button" class="v9-ico" id="v21adm-menu-btn" aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="nx-drawer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/></svg></button>
+          </span>
+        </div>
+      </header>
       <div id="admin-root"></div>
       <!-- V2.1 고정 5탭 바 (운영진 관리에서는 「마이」 탭이 활성 · syncTopMenu가 data-nx로 표시) -->
       <nav class="v21-tabbar" aria-label="주요 메뉴">
@@ -2614,10 +2636,10 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v249-tried-safety-ux" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v250-unified-header" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=249-tried-safety-ux"></script>
-<script src="tried.js?v=249-tried-safety-ux"></script>
-<script src="app.js?v=249-tried-safety-ux"></script>
+<script src="mykitchen.js?v=250-unified-header"></script>
+<script src="tried.js?v=250-unified-header"></script>
+<script src="app.js?v=250-unified-header"></script>
 </body>
 </html>
