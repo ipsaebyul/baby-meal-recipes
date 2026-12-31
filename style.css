@@ -8170,3 +8170,519 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   #screen-tried .v21t .tgate .g2-panel { padding-left: 14px; padding-right: 14px; }
   #screen-tried .v21t .tgate h3.g2-title { font-size: 17px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v249: 「이건 먹여봤어요」 — 작은 안전 안내 (승인 시안 2027-01-01 · downloads/nyamkong-v249-mockups-0101/)
+   · 1줄 슬림 헤더(v9-head) · 세이지 안내 카드(v9-pre) · 슬림 119 바(v9-emg) · 검색·6분류 칩(v9-chip) · 80종 카드(v9-card/v9-st/v9-info)
+   · 02 안전 안내 시트 · 03 반응 기록 시트(v9-sheet, v9-erbox …) · 비로그인 게이트(v9-gate, v247 g2-* 토큰 계승)
+   · 모두 #screen-tried .v21t 아래로 좁혀 다른 화면은 건드리지 않아요. 버튼은 리셋(1,1,1)을 이기도록 `#screen-tried .v21t button.v9-…` 로 명시해요.
+   · 교보손글씨(NyamKyobo) @font-face 는 style.css 맨 위(v248) 선언을 그대로 써요. ══════════════════════════════════════════════════════════════════════════ */
+
+
+#screen-tried .v21t {
+  --v9-paper: #FAF6EE;
+  --v9-note: #FCF8F0;
+  --v9-ink: #3E332C;
+  --v9-ink-soft: #54463E;
+  --v9-muted: #6A5A4E;
+  --v9-line: #E2D6C4;
+  --v9-line-soft: #EADFCD;
+  --v9-band: #F2EAE0;
+  --v9-terra: #7E422C;
+  --v9-terra-ink: #93533A;
+  --v9-sage-bg: #EFF5EE;
+  --v9-sage-line: #D2E1CC;
+  --v9-sage-deep: #33503C;
+  --v9-rose-bg: #FBEAEA;
+  --v9-rose-line: #E7B7B7;
+  --v9-rose-ink: #8C2B2B;
+  --v9-butter-bg: #FAEFD7;
+  --v9-butter-line: #E9D3A6;
+  --v9-butter-ink: #74501E;
+  --v21t-tabh: 66px;   /* 실측 .v21-tabbar 높이 66px (라이브는 tried.js fitFixedbar 가 계산) */
+  padding-bottom: 104px;
+  padding-bottom: calc(104px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+}
+
+/* ── 상단 헤더 한 줄: 냠콩 로고(홈) + 「이건 먹여봤어요」(교보손글씨) + 즐겨찾기 · 검색 · 메뉴 ── */
+#screen-tried .v9-head { position: relative; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
+#screen-tried .v9-head::after {
+  content: ""; position: absolute; left: 20px; bottom: -1px; width: 46px; height: 3px;
+  border-radius: 2px; background: #93533A; pointer-events: none;
+}
+#screen-tried .v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; }
+#screen-tried .v9-head__name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+#screen-tried .v21t button.v9-head__home {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  margin: -8px -6px -8px -8px; padding: 0; color: var(--v21-ink-soft);
+}
+#screen-tried .v9-head__mark { height: 26px; width: auto; flex: none; }
+#screen-tried .v9-head__h1 {
+  margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400;
+  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: var(--v9-ink); white-space: nowrap;
+}
+#screen-tried .v9-head__ics { display: inline-flex; align-items: center; gap: 0; flex: none; color: var(--v9-ink-soft); }
+#screen-tried .v21t button.v9-ico {
+  display: grid; place-items: center; width: 38px; height: 44px; padding: 0;
+  color: var(--v9-ink-soft); background: none; border: 0;
+}
+#screen-tried .v9-ico svg { width: 19px; height: 19px; stroke-width: 1.45; }
+
+/* ── ① 새로운 재료를 먹이기 전에 — 컴팩트 안내 카드 ── */
+#screen-tried .v9-pre {
+  margin: 8px 16px 0; padding: 10px 12px 0;
+  border: 1px solid var(--v9-sage-line); border-radius: 12px;
+  background-color: var(--v9-sage-bg);
+  background-image: linear-gradient(rgba(239, 245, 238, .90), rgba(239, 245, 238, .90)), url("assets/home_v21/paper_note.webp");
+  background-repeat: repeat;
+}
+#screen-tried .v9-pre__h { display: flex; align-items: center; gap: 6px; }
+#screen-tried .v9-pre__ico { display: grid; place-items: center; width: 17px; height: 17px; color: #4A6B4E; flex: none; }
+#screen-tried .v9-pre__ico svg { width: 16px; height: 16px; stroke-width: 1.7; }
+#screen-tried .v21t button.v9-pre__fav {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; height: 28px; margin: -3px -3px -3px auto; padding: 0 10px 0 8px;
+  border: 1px solid #C6D7C1; border-radius: 999px; background: rgba(252, 248, 240, .78);
+  font-family: "Gowun Dodum", sans-serif; font-size: 11px; line-height: 1; color: #3F5B44; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-pre__fav svg { width: 13px; height: 13px; stroke-width: 1.6; color: #7A6A5B; flex: none; }
+#screen-tried .v9-pre h2.v9-pre__t {
+  margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 15px; line-height: 1.3;
+  letter-spacing: -.02em; color: #2E4A38;
+}
+#screen-tried .v9-pre p.v9-pre__d {
+  margin: 4px 0 0; font-family: "Gowun Dodum", sans-serif; font-size: 12.3px; line-height: 1.55;
+  color: #46503F; letter-spacing: -.015em;
+}
+#screen-tried .v21t button.v9-pre__go {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; min-height: 36px; margin-top: 7px; padding: 5px 0 6px;
+  border: 0; border-top: 1px dashed #C6D7C1; background: none;
+  font-family: "Gowun Dodum", sans-serif; font-size: 12.3px; line-height: 1.3; color: var(--v9-terra);
+  letter-spacing: -.015em; text-align: left;
+}
+#screen-tried .v9-pre__go svg { width: 14px; height: 14px; stroke-width: 1.8; color: var(--v9-terra); flex: none; }
+
+/* ── ② 슬림 연로즈 119 바 ── */
+#screen-tried .v9-emg {
+  display: flex; align-items: center; gap: 7px; min-height: 32px;
+  margin: 6px 16px 0; padding: 5px 10px 5px 9px;
+  border: 1px solid var(--v9-rose-line); border-radius: 9px; background: var(--v9-rose-bg);
+}
+#screen-tried .v9-emg__i {
+  display: grid; place-items: center; width: 15px; height: 15px; flex: none;
+  border-radius: 50%; background: #B24545; color: #FFFDF9;
+  font-family: "Gowun Batang", serif; font-weight: 700; font-size: 10.5px; line-height: 1; padding-bottom: 0.5px;
+}
+#screen-tried .v9-emg p, #screen-tried .v9-emg .v9-emg__t { margin: 0; font-family: "Gowun Dodum", sans-serif; font-size: 12.2px; line-height: 1.35; color: var(--v9-rose-ink); letter-spacing: -.015em; }
+#screen-tried .v9-emg b, #screen-tried .v9-emg__t b { font-weight: 700; color: #9E2F2F; letter-spacing: 0; }
+
+/* ── ③ 검색창 + 6분류 가로 스크롤 칩 ── */
+#screen-tried .v9-search {
+  display: flex; align-items: center; gap: 8px; height: 42px;
+  margin: 7px 16px 0; padding: 0 12px;
+  border: 1px solid #E1D4C1; border-radius: 12px; background: #FFFDF8;
+}
+#screen-tried .v9-search svg { width: 16px; height: 16px; stroke-width: 1.5; color: #7A6A5B; flex: none; }
+#screen-tried .v9-search input {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; outline: none;
+  font-family: "Gowun Dodum", sans-serif; font-size: 16px; line-height: 1.2; color: var(--v9-ink); letter-spacing: -.015em;
+}
+#screen-tried .v9-search input::placeholder { color: #6A5A4E; opacity: 1; font-size: 13.5px; }
+
+#screen-tried .v9-chipwrap { position: relative; margin: 6px 0 0; }
+#screen-tried .v9-chipwrap::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 26px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(250, 246, 238, 0), #FAF6EE);
+}
+#screen-tried .v9-chips {
+  display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 16px;
+  overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+}
+#screen-tried .v9-chips::-webkit-scrollbar { display: none; }
+#screen-tried .v21t button.v9-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; height: 32px; padding: 0 11px;
+  border: 1px solid var(--v9-line); border-radius: 999px; background: var(--v9-note);
+  font-family: "Gowun Dodum", sans-serif; font-size: 11.8px; line-height: 1; color: #57483F;
+  letter-spacing: -.015em; white-space: nowrap;
+}
+#screen-tried .v9-chip__dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+#screen-tried .v9-chip__n { font-size: 10.6px; color: #7A6A5B; letter-spacing: 0; margin-left: -1px; }
+#screen-tried .v21t button.v9-chip.is-on {
+  border: 1.5px solid #CFA274; background: #F9E7D3; color: #6E4426;
+  font-weight: 700; padding: 0 10.5px;
+}
+#screen-tried .v9-chip.is-on .v9-chip__n { color: #85552F; font-weight: 400; }
+
+/* ── ④ 80종 식재료 리스트 카드 ── */
+#screen-tried .v9-list { margin: 7px 16px 0; display: flex; flex-direction: column; gap: 5px; }
+#screen-tried .v9-card {
+  padding: 9px 11px 10px; border: 1px solid var(--v9-line); border-radius: 12px;
+  background-color: var(--v9-note);
+  background-image: url("assets/home_v21/paper_note.webp");
+  background-repeat: repeat;
+}
+#screen-tried .v9-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+#screen-tried .v9-card__tx { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; text-align: left; }
+#screen-tried .v9-card__nm {
+  margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.25;
+  letter-spacing: -.02em; color: var(--v9-ink); white-space: nowrap;
+}
+#screen-tried .v9-card__hint { font-family: "Gowun Dodum", sans-serif; font-size: 10.9px; line-height: 1.35; color: #7A6A5B; letter-spacing: -.01em; }
+#screen-tried .v9-card__hint--care { color: #93533A; }
+#screen-tried .v9-card__hint--age {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px;
+  border: 1px solid var(--v9-butter-line); border-radius: 4px; background: var(--v9-butter-bg);
+  font-size: 10.6px; line-height: 1.3; color: var(--v9-butter-ink); white-space: nowrap;
+}
+#screen-tried .v9-card__hint--age::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #B07A25; flex: none; }
+#screen-tried .v21t button.v9-card__detail {
+  display: inline-flex; align-items: center; gap: 1px; flex: none; min-height: 26px; padding: 2px 0 2px 6px;
+  border: 0; background: none; font-family: "Gowun Dodum", sans-serif; font-size: 11.3px; line-height: 1.2;
+  color: #7E6A59; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-card__detail svg { width: 12px; height: 12px; stroke-width: 1.9; color: #7E6A59; transition: transform .18s ease; }
+#screen-tried .v9-card.is-open .v9-card__detail svg { transform: rotate(-90deg); }
+#screen-tried .v9-states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+#screen-tried .v21t button.v9-st {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; padding: 0 3px;
+  border: 1px solid #E1D4C1; border-radius: 999px; background: #F5EFE4;
+  font-family: "Gowun Dodum", sans-serif; font-size: 11.8px; line-height: 1; color: #5F5146;
+  letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-st svg { width: 12px; height: 12px; stroke-width: 1.9; color: #8C7C6B; flex: none; }
+#screen-tried .v21t button.v9-st--wait.is-on { border: 1.5px solid #D2A273; background: #F9E7D3; color: #85552F; font-weight: 700; }
+#screen-tried .v9-st--wait.is-on svg { stroke-width: 2.1; color: #85552F; }
+#screen-tried .v21t button.v9-st--done.is-on { border: 1.5px solid #9EBD98; background: #E9F2E6; color: #33503C; font-weight: 700; }
+#screen-tried .v9-st--done.is-on svg { stroke-width: 2.2; color: #33503C; }
+#screen-tried .v21t button.v9-st--rest.is-on { border: 1.5px solid #DFAAAA; background: #F6D8D8; color: #8C2B2B; font-weight: 700; }
+#screen-tried .v9-st--rest.is-on svg { stroke-width: 2.1; color: #8C2B2B; }
+
+/* 선택 상태 카드 강조 — 「먹여봤어요」 세이지 · 「잠시 쉬어요」 연로즈 (라이브 v244 규칙 계승) */
+#screen-tried .v9-card.is-done {
+  border-color: #CFE0CA;
+  background-color: #EEF5EC;
+  background-image: linear-gradient(rgba(238, 245, 236, .88), rgba(238, 245, 236, .88)), url("assets/home_v21/paper_note.webp");
+}
+#screen-tried .v9-card.is-done .v9-card__nm { color: #33503C; }
+#screen-tried .v9-card.is-rest {
+  border-color: #E4B9B9;
+  background-color: #FBEAEA;
+  background-image: linear-gradient(rgba(251, 234, 234, .90), rgba(251, 234, 234, .90)), url("assets/home_v21/paper_note.webp");
+  box-shadow: inset 3px 0 0 #C85A5A;
+}
+#screen-tried .v9-card.is-rest .v9-card__nm { color: #7F2B2B; }
+#screen-tried .v9-card.is-rest .v9-card__hint,
+#screen-tried .v9-card.is-rest .v9-card__hint--care { color: #6D4B47; }
+#screen-tried .v9-card.is-rest .v9-card__detail { color: #84565A; }
+#screen-tried .v9-card.is-rest .v9-card__detail svg { color: #84565A; }
+
+/* 펼친 상세 안내 — 월령·안전 메모 (라이브 .tr-info 톤) */
+#screen-tried .v9-info {
+  margin-top: 6px; padding: 8px 10px 9px; border-radius: 8px;
+  border: 1px solid var(--v9-butter-line); background: var(--v9-butter-bg);
+}
+#screen-tried .v9-info__badge {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border: 1px solid var(--v9-butter-line); border-radius: 999px; background: #FCF3DC;
+  font-family: "Gowun Dodum", sans-serif; font-size: 10.4px; line-height: 1; color: var(--v9-butter-ink); letter-spacing: -.01em;
+}
+#screen-tried .v9-info p { margin: 5px 0 0; font-family: "Gowun Dodum", sans-serif; font-size: 12.1px; line-height: 1.58; color: #584430; letter-spacing: -.015em; }
+
+/* ── 하단 고정 줄 (5탭 바 바로 위) ── */
+#screen-tried .v9-fixedbar {
+  position: fixed; left: 0; right: 0; bottom: var(--v21t-tabh, 66px); z-index: 30;
+  display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px;
+  margin: 0 auto; max-width: 560px; padding: 6px 16px;
+  border-top: 1px solid #E5DACB;
+  background-color: #FAF6EE; background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
+  font-family: "Gowun Dodum", sans-serif; font-size: 10.6px; line-height: 1.35; color: #57483F; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-fixedbar svg { width: 11px; height: 11px; stroke-width: 1.7; color: #7A6A5B; flex: none; }
+#screen-tried .v9-fbsep { color: #B6A793; }
+#screen-tried .v21t button.v9-fblink {
+  padding: 6px 2px; margin: -6px 0; border: 0; background: none;
+  font-family: inherit; font-size: 10.6px; line-height: 1.35; color: var(--v9-terra);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+#screen-tried .v9-fixedbar--guest { color: #57483F; }
+
+/* ══════════ 비로그인 게이트 (v247 B안 계승 · v249 카드 문법으로) ══════════ */
+#screen-tried .v21t .tgate.v9-gate { margin: 8px 16px 0; }
+#screen-tried .v9-gate .v9-gate__preview { position: relative; overflow: hidden; padding: 10px 10px 0; border-bottom: 1px solid var(--v9-line-soft); }
+#screen-tried .v9-gate .v9-gate__sharp { position: relative; z-index: 1; }
+#screen-tried .v9-gate .v9-gate__blur {
+  position: relative; z-index: 0; display: flex; flex-direction: column; gap: 7px;
+  height: 76px; margin-top: 7px; overflow: hidden;
+  filter: blur(2.2px); opacity: .5; pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+#screen-tried .v9-gate .v9-gate__preview::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 54px; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, rgba(252, 248, 240, 0) 0%, rgba(252, 248, 240, .78) 55%, #FCF8F0 100%);
+}
+
+/* ══════════ 바텀 시트 (02 안전 안내 · 03 반응 기록) ══════════ */
+#screen-tried .v9-dim { position: fixed; inset: 0; z-index: 50; background: rgba(46, 36, 28, .42); }
+#screen-tried .v9-sheet {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 51;
+  width: 100%; max-width: 560px; padding: 6px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--v9-line); border-radius: 18px 18px 0 0;
+  background-color: #FAF6EE;
+  background-image: linear-gradient(rgba(250, 246, 238, .93), rgba(250, 246, 238, .93)), url("assets/home_v21/paper_a.webp");
+  background-repeat: repeat;
+  box-shadow: 0 -12px 30px rgba(46, 36, 28, .18);
+  font-family: "Gowun Dodum", sans-serif; color: var(--v9-ink); letter-spacing: -.02em; word-break: keep-all;
+}
+#screen-tried .v9-sheet__grab { width: 36px; height: 4px; margin: 2px auto 6px; border-radius: 2px; background: #D5C3AA; }
+#screen-tried .v9-sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+#screen-tried .v9-sheet__title { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 20px; line-height: 1.32; letter-spacing: -.025em; color: var(--v9-ink); }
+#screen-tried .v9-sheet__sub { margin: 3px 0 0; font-size: 12.2px; line-height: 1.5; color: #57483F; letter-spacing: -.015em; }
+#screen-tried .v21t button.v9-sheet__x {
+  display: grid; place-items: center; width: 36px; height: 36px; flex: none; margin: -6px -8px -6px 0; padding: 0;
+  border: 0; background: none; color: #6A5A4E;
+}
+#screen-tried .v9-sheet__x svg { width: 16px; height: 16px; stroke-width: 1.8; }
+
+/* 02 안전 안내 — 세 가지 질문 */
+#screen-tried .v9-faqs { margin-top: 4px; }
+#screen-tried .v9-faq { padding: 8px 0 9px; border-top: 1px dashed #DCCDB9; }
+#screen-tried .v9-faq:first-child { border-top: 0; }
+#screen-tried .v9-faq__q { display: flex; align-items: baseline; gap: 7px; }
+#screen-tried .v9-faq__no { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 15px; line-height: 1; color: #93533A; letter-spacing: .01em; flex: none; }
+#screen-tried .v9-faq h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14.5px; line-height: 1.38; letter-spacing: -.02em; color: var(--v9-ink); }
+#screen-tried .v9-faq p { margin: 4px 0 0 23px; font-size: 12.2px; line-height: 1.62; color: #4C4038; letter-spacing: -.015em; }
+
+/* 즉시 119 강조 박스 (02 · 03 공용) */
+#screen-tried .v9-erbox {
+  margin-top: 8px; padding: 9px 11px 10px; border: 1px solid var(--v9-rose-line); border-radius: 9px;
+  background: var(--v9-rose-bg);
+}
+#screen-tried .v9-erbox--alert { border: 1.5px solid #C85A5A; box-shadow: 0 0 0 2px rgba(200, 90, 90, .10); }
+#screen-tried .v9-erbox__h { display: flex; align-items: flex-start; gap: 6px; }
+#screen-tried .v9-erbox__i { display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; flex: none; border-radius: 50%; background: #B24545; color: #FFFDF9; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11px; line-height: 1; }
+#screen-tried .v9-erbox h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.4px; line-height: 1.4; letter-spacing: -.02em; color: var(--v9-rose-ink); }
+#screen-tried .v9-erbox h3 b { font-weight: 700; color: #9E2F2F; letter-spacing: 0; }
+#screen-tried .v9-erbox p { margin: 4px 0 0 22px; font-size: 12px; line-height: 1.55; color: #6B3535; letter-spacing: -.015em; }
+#screen-tried .v9-erbox p b { font-weight: 700; color: var(--v9-rose-ink); }
+
+/* 출처 링크 요약 */
+#screen-tried .v21t button.v9-src {
+  display: flex; align-items: center; gap: 5px; width: 100%; min-height: 32px; margin-top: 7px; padding: 4px 0;
+  border: 0; background: none; font-family: "Gowun Dodum", sans-serif; font-size: 11.5px; line-height: 1.3;
+  color: var(--v9-terra); letter-spacing: -.01em; text-align: left;
+}
+#screen-tried .v9-src__k { color: #7A6A5B; font-size: 11px; margin-right: 2px; }
+#screen-tried .v9-src__lk { text-decoration: underline; text-decoration-color: rgba(126, 66, 44, .45); text-underline-offset: 2.5px; }
+#screen-tried .v9-src svg { width: 12px; height: 12px; stroke-width: 1.9; color: var(--v9-terra); flex: none; }
+
+/* 시트 하단 기본 버튼 (확인했어요 · 기록 저장하기) */
+#screen-tried .v21t button.v9-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px;
+  margin-top: 9px; padding: 11px 14px; border: 1px solid var(--v9-terra); border-radius: 5px; background: var(--v9-terra);
+  font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14.5px; line-height: 1.2; letter-spacing: -.015em; color: #FFFCF6;
+}
+#screen-tried .v21t button.v9-later {
+  display: block; width: 100%; min-height: 38px; margin-top: 2px; padding: 9px 6px 5px; border: 0; background: none;
+  font-family: "Gowun Dodum", sans-serif; font-size: 12.4px; line-height: 1.3; color: var(--v9-terra); letter-spacing: -.01em;
+}
+#screen-tried .v9-later span { border-bottom: 1px solid rgba(126, 66, 44, .5); padding-bottom: 2px; }
+
+/* ── 03 반응 기록 시트 ── */
+#screen-tried .v9-rx { }
+#screen-tried .v9-rx .v9-emg { margin: 2px 0 0; }
+#screen-tried .v9-rx__target { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; }
+#screen-tried .v9-rx__nm { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 21px; line-height: 1.2; letter-spacing: -.025em; color: var(--v9-ink); }
+#screen-tried .v9-rx__pill {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; height: 30px; padding: 0 12px 0 10px;
+  border: 1.5px solid #DFAAAA; border-radius: 999px; background: #F6D8D8;
+  font-family: "Gowun Dodum", sans-serif; font-weight: 700; font-size: 11.8px; line-height: 1; color: #8C2B2B; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-rx__pill svg { width: 12px; height: 12px; stroke-width: 2.1; color: #8C2B2B; }
+#screen-tried .v9-rx__lead { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #57483F; letter-spacing: -.015em; }
+
+#screen-tried .v9-field { margin-top: 9px; }
+#screen-tried .v9-field__lrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+#screen-tried .v9-field__l { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; line-height: 1.3; letter-spacing: -.02em; color: var(--v9-ink); }
+#screen-tried .v9-field__note { font-size: 10.8px; line-height: 1.3; color: #7A6A5B; letter-spacing: -.01em; white-space: nowrap; }
+#screen-tried .v9-input {
+  display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 11px;
+  border: 1px solid #E1D4C1; border-radius: 10px; background: #FFFDF8;
+  font-size: 14.5px; line-height: 1; color: var(--v9-ink); letter-spacing: -.01em;
+}
+#screen-tried .v9-input__cal { width: 15px; height: 15px; stroke-width: 1.6; color: #8A5F58; flex: none; }
+#screen-tried .v9-input__d { font-family: "Gowun Dodum", sans-serif; white-space: nowrap; }
+#screen-tried .v9-input__vsep { width: 1px; height: 16px; background: #E1D4C1; flex: none; }
+#screen-tried .v9-input__t { font-family: "Gowun Dodum", sans-serif; color: #3E332C; white-space: nowrap; }
+#screen-tried .v9-input svg.v9-input__chev { margin-left: auto; width: 14px; height: 14px; stroke-width: 1.9; color: #7A6A5B; flex: none; }
+
+#screen-tried .v9-rxblock { margin-top: 10px; }
+#screen-tried .v9-rxblock__h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+#screen-tried .v9-rxblock__h h3 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.5px; line-height: 1.3; letter-spacing: -.02em; color: var(--v9-ink); }
+#screen-tried .v9-rxblock__h span { font-size: 10.8px; line-height: 1.3; color: #7A6A5B; letter-spacing: -.01em; white-space: nowrap; }
+#screen-tried .v9-rxchips { display: flex; flex-wrap: wrap; gap: 6px; }
+#screen-tried .v21t button.v9-rxchip {
+  display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px;
+  border: 1px solid #E1D4C1; border-radius: 999px; background: #FBF7EF;
+  font-family: "Gowun Dodum", sans-serif; font-size: 12px; line-height: 1; color: #5F5146; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-rxchip svg { display: none; width: 11px; height: 11px; stroke-width: 2.3; color: #8C2B2B; flex: none; }
+#screen-tried .v21t button.v9-rxchip.is-on { padding: 0 11px 0 9px; border: 1.5px solid #DFAAAA; background: #F6D8D8; color: #8C2B2B; font-weight: 700; }
+#screen-tried .v9-rxchip.is-on svg { display: block; }
+#screen-tried .v21t button.v9-rxchip.is-on.is-alert { border-color: #C85A5A; background: #F3CECE; color: #7F2222; }
+
+#screen-tried .v9-textarea {
+  min-height: 62px; padding: 9px 11px; border: 1px solid #E1D4C1; border-radius: 10px; background: #FFFDF8;
+  font-family: "Gowun Dodum", sans-serif; font-size: 12.6px; line-height: 1.55; color: #6A5A4E; letter-spacing: -.015em;
+}
+#screen-tried .v9-disc { display: flex; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 10.8px; line-height: 1.4; color: #7A6A5B; letter-spacing: -.01em; }
+#screen-tried .v9-disc svg { width: 11px; height: 11px; stroke-width: 1.7; color: #7A6A5B; flex: none; }
+
+/* ══════════ v249 라이브 보완 — 시안(v249.css)에 없던 실제 마크업용 규칙 ══════════ */
+
+/* 119 바 — button (누르면 02 안전 안내 시트) */
+#screen-tried .v21t button.v9-emg--tap {
+  display: flex; align-items: center; gap: 7px; width: calc(100% - 32px); min-height: 32px;
+  margin: 6px 16px 0; padding: 5px 10px 5px 9px;
+  border: 1px solid var(--v9-rose-line); border-radius: 9px; background: var(--v9-rose-bg);
+  text-align: left; cursor: pointer;
+}
+#screen-tried .v21t button.v9-emg--tap:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; }
+
+/* 바텀 시트 — 좁은 화면에서 내용이 화면보다 길면 시트 안에서 스크롤 (top 이 화면 위로 나가지 않게) */
+#screen-tried .v9-sheet { max-height: calc(100vh - 8px); max-height: calc(100dvh - 8px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* ☆ 즐겨찾기 알약 — 켜짐(★) 상태 */
+#screen-tried .v21t button.v9-pre__fav.is-on { border-color: #E0BE97; background: #F9E7D3; color: #7E422C; }
+#screen-tried .v9-pre__fav.is-on .v9-pre__star { fill: #C99540; stroke: #A8782A; }
+
+/* 펼친 상세 안내 — 땅콩 보조 메모(.v9-info__note) */
+#screen-tried .v9-info p.v9-info__note {
+  margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--v9-butter-line);
+  font-family: "Gowun Dodum", sans-serif; font-size: 11.4px; line-height: 1.55;
+  color: #74501E; letter-spacing: -.015em;
+}
+
+/* 카드 아래 반응 기록 요약 알약 (저장된 기록 다시 열기 · 잠시 쉬어요 상태에서 새로 적기) */
+#screen-tried .v21t button.v9-rxsum {
+  display: inline-flex; align-items: center; max-width: 100%; min-height: 30px;
+  margin: 6px 0 0; padding: 4px 11px; border: 1px solid #E4B9B9; border-radius: 999px;
+  background: #FDF2F1; font-family: "Gowun Dodum", sans-serif; font-size: 10.9px; line-height: 1.35;
+  color: #8C2B2B; letter-spacing: -.01em; text-align: left;
+}
+#screen-tried .v21t button.v9-rxsum::after { content: "›"; margin-left: 4px; font-size: 12px; line-height: 1; }
+#screen-tried .v21t button.v9-rxsum[data-mode="new"] { border-style: dashed; background: #FFFBF8; }
+
+/* 02 안전 안내 — 실제 출처 링크 4곳 (새 탭) */
+#screen-tried .v9-srcrow {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; margin-top: 7px; padding: 2px 0;
+  font-family: "Gowun Dodum", sans-serif; font-size: 11.5px; line-height: 1.3;
+  color: var(--v9-terra); letter-spacing: -.01em;
+}
+#screen-tried .v9-srcrow > svg { width: 13px; height: 13px; stroke-width: 1.7; color: #7A6A5B; flex: none; margin-right: 2px; }
+#screen-tried .v9-srcrow .v9-src__k { color: #7A6A5B; font-size: 11px; margin-right: 2px; }
+#screen-tried .v21t a.v9-srclink {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px;
+  color: var(--v9-terra); text-decoration: underline; text-decoration-color: rgba(126, 66, 44, .45);
+  text-underline-offset: 2.5px; cursor: pointer;
+}
+#screen-tried .v21t a.v9-srclink:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 4px; }
+#screen-tried .v9-srcdot { color: #7A6A5B; font-size: 11px; }
+
+/* 03 반응 기록 시트 — 날짜·시간 입력칸, 메모 textarea, 기록 지우기 */
+#screen-tried .v9-input__cell { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; min-width: 0; }
+#screen-tried .v9-input__cell input {
+  height: 40px; margin: 0; padding: 0; border: 0; background: transparent; outline: none;
+  font-family: "Gowun Dodum", sans-serif; font-size: 14px; line-height: 1; color: var(--v9-ink); letter-spacing: -.01em;
+}
+#screen-tried .v9-input__cell input::-webkit-calendar-picker-indicator {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer;
+}
+#screen-tried .v9-input__cell input:focus-visible { outline: 2px solid #93533A; outline-offset: 1px; border-radius: 4px; }
+#screen-tried .v9-textarea {
+  display: block; width: 100%; min-height: 62px; margin: 0; padding: 9px 11px;
+  border: 1px solid #E1D4C1; border-radius: 10px; background: #FFFDF8;
+  font-family: "Gowun Dodum", sans-serif; font-size: 12.6px; line-height: 1.55; color: #4E3F35;
+  letter-spacing: -.015em; resize: none; box-sizing: border-box;
+}
+#screen-tried .v9-textarea::placeholder { color: #6A5A4E; opacity: 1; }
+#screen-tried .v9-textarea:focus-visible { outline: 2px solid #93533A; outline-offset: 1px; }
+#screen-tried .v21t button.v9-rxdel {
+  display: block; margin: 2px auto 0; min-height: 38px; padding: 9px 10px 4px; border: 0; background: none;
+  font-family: "Gowun Dodum", sans-serif; font-size: 11.5px; line-height: 1.3; color: #7E422C; letter-spacing: -.01em;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+
+/* 목록 아래 안내 · 빈 결과 · 「쉬어 가요」 참고 메모(주의재료 칩 선택 시) */
+#screen-tried .v9-empty { margin: 24px 16px; text-align: center; font-family: "Gowun Dodum", sans-serif; font-size: 12.4px; line-height: 1.6; color: #57483F; }
+#screen-tried .v9-foot { margin: 14px 16px 0; text-align: center; font-family: "Gowun Dodum", sans-serif; font-size: 10.6px; line-height: 1.5; color: #6A5A4E; letter-spacing: -.01em; }
+#screen-tried .v9-carememo {
+  margin: 7px 16px 0; padding: 8px 11px 9px;
+  background-color: #FCF8F0; background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat;
+  border: 1px dashed #D9C7AE; border-radius: 8px;
+}
+#screen-tried .v9-carememo__h { display: flex; align-items: center; gap: 6px; }
+#screen-tried .v9-carememo__i { width: 13px; height: 13px; stroke-width: 1.6; color: #93533A; flex: none; }
+#screen-tried .v9-carememo h2 { margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; line-height: 1.3; color: #3E332C; letter-spacing: -.02em; }
+#screen-tried .v9-carememo__tag { margin-left: auto; font-family: "Gowun Dodum", sans-serif; font-size: 10px; letter-spacing: .06em; color: #7E6A59; }
+#screen-tried p.v9-carememo__l { margin: 2px 0 0; font-family: "Gowun Dodum", sans-serif; font-size: 11.2px; line-height: 1.5; color: #57483F; letter-spacing: -.01em; }
+#screen-tried p.v9-carememo__l b { font-weight: 400; color: #7E422C; }
+
+/* 하단 고정 줄 — 회원/비회원 문구 전환 (좁은 화면에서는 비회원 안내가 두 줄로 접혀요) */
+#screen-tried .v9-fixedbar { white-space: normal; text-align: center; line-height: 1.4; }
+#screen-tried .v9-fixedbar__m { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#screen-tried .v9-fixedbar__g { display: inline; }
+#screen-tried .v21t button.v9-fblink:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 999px; }
+
+/* 게이트 — 선명한 맛보기 카드의 「상세 안내」는 펼친 모습만 보여 주는 장식 */
+#screen-tried .v9-gate__sharp .v9-card__detail { pointer-events: none; }
+#screen-tried .tr-legacy { margin: 8px 16px 0; }
+
+/* 검색 입력 — iOS Safari 기본 검색칸 모양 제거 */
+#screen-tried .v9-search input[type="search"] { -webkit-appearance: none; appearance: none; }
+
+/* 키보드 초점 보이기 */
+#screen-tried .v9-head__home:focus-visible, #screen-tried .v9-ico:focus-visible,
+#screen-tried .v9-pre__fav:focus-visible, #screen-tried .v9-pre__go:focus-visible,
+#screen-tried .v9-emg--tap:focus-visible, #screen-tried .v9-chip:focus-visible,
+#screen-tried .v9-st:focus-visible, #screen-tried .v9-card__detail:focus-visible,
+#screen-tried .v9-rxsum:focus-visible, #screen-tried .v9-sheet__x:focus-visible,
+#screen-tried .v9-btn:focus-visible, #screen-tried .v9-later:focus-visible,
+#screen-tried .v9-rxchip:focus-visible, #screen-tried .v9-rxdel:focus-visible {
+  outline: 2px solid #93533A; outline-offset: 2px; border-radius: 8px;
+}
+#screen-tried .v9-pre__fav:focus-visible, #screen-tried .v9-chip:focus-visible,
+#screen-tried .v9-st:focus-visible, #screen-tried .v9-rxchip:focus-visible,
+#screen-tried .v9-rxsum:focus-visible { border-radius: 999px; }
+#screen-tried .v9-sheet:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { #screen-tried .v9-card__detail svg { transition: none; } }
+
+/* 좁은 폰(320~359px) 보완 — 시안 390 기준 여백을 줄여 가로 넘침 0 유지 */
+@media (max-width: 359px) {
+  #screen-tried .v21t {
+    padding-bottom: 112px;
+    padding-bottom: calc(112px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+  }
+  #screen-tried .v9-head { padding-left: 10px; padding-right: 8px; }
+  #screen-tried .v9-head__h1 { font-size: 23.5px; }
+  #screen-tried .v9-pre, #screen-tried .v9-emg, #screen-tried .v9-search,
+  #screen-tried .v9-list, #screen-tried .v9-carememo, #screen-tried .v9-foot, #screen-tried .v9-empty { margin-left: 12px; margin-right: 12px; }
+  #screen-tried .v21t button.v9-emg--tap { width: calc(100% - 24px); }
+  #screen-tried .v21t button.v9-emg { margin-left: 12px; margin-right: 12px; }
+  #screen-tried .v9-chips { padding-left: 12px; padding-right: 12px; }
+  #screen-tried .v9-pre { padding-left: 10px; padding-right: 10px; }
+  #screen-tried .v9-pre h2.v9-pre__t { font-size: 14px; }
+  #screen-tried .v21t button.v9-st { font-size: 11px; gap: 3px; padding: 0 2px; }
+  #screen-tried .v9-st svg { width: 11px; height: 11px; }
+  #screen-tried .v9-card { padding-left: 9px; padding-right: 9px; }
+  #screen-tried .v9-card__hint--age { font-size: 9.8px; }
+  #screen-tried .v9-sheet { padding-left: 14px; padding-right: 14px; }
+  #screen-tried .v9-sheet__title { font-size: 18.5px; }
+  #screen-tried .v9-rx__nm { font-size: 19px; }
+  #screen-tried .v9-input { gap: 5px; padding: 0 8px; }
+  #screen-tried .v9-input__cell input { font-size: 12.6px; }
+  #screen-tried .v9-fixedbar { padding-left: 10px; padding-right: 10px; font-size: 10px; }
+  #screen-tried .v21t .tgate.v9-gate { margin-left: 12px; margin-right: 12px; }
+  #screen-tried .v9-gate .v9-gate__preview { padding-left: 8px; padding-right: 8px; }
+  #screen-tried .v9-fixedbar__m { font-size: 10px; gap: 4px; }
+  #screen-tried .v9-fixedbar__m svg { width: 10px; height: 10px; }
+  #screen-tried .v21t button.v9-fblink { font-size: 10px; }
+}
