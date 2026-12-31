@@ -8085,3 +8085,78 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 /* ④ 마이페이지 「내 아기밥 기록」 — ★ 즐겨찾기 ON일 때만 보이는 바로가기 줄 (관찰 노트 아래 · 놀이 기록 위) */
 #screen-mypage .v21a-wrow--tried .v21a-wrow__t { display: inline-flex; align-items: center; gap: 5px; }
 #screen-mypage .v21a-wrow--tried .v21a-wrow__favstar { width: 12px; height: 12px; fill: #C99540; stroke: #A8782A; stroke-width: 1.4; stroke-linejoin: round; flex: none; }
+
+/* ══════════ v247: 「이건 먹여봤어요」 비로그인 게이트 (승인 시안 B안 · 당근 질산염 맛보기) ══════════
+   · 승인 시안: downloads/nyamkong-tried-gate-mockups-1231/02_gate_B_preview_carrot_390.png
+   · 관찰 노트 v175 게이트(g2-card · g2-panel · g2-btn …) 토큰을 그대로 잇고 #screen-tried .v21t 아래로 좁혀요.
+   · 버튼은 #screen-tried .v21t button(1,1,1) 리셋을 이기도록 `#screen-tried .v21t .tgate button.*`,
+     문단은 `#screen-tried .v21t .tgate p.*` 로 명시해요. */
+#screen-tried .tgate { margin: 8px 20px 0; }
+#screen-tried .v21t .tgate .g2-card {
+  position: relative; border: 1px solid #E2D6C4; border-radius: 3px;
+  background-color: var(--v21-note);
+  background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat;
+  box-shadow: none; overflow: hidden;
+}
+#screen-tried .v21t .tgate .tgate-preview { position: relative; overflow: hidden; border-bottom: 1px solid #EADFCD; }
+#screen-tried .v21t .tgate .tgate-preview::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, rgba(252,248,240,0) 0%, rgba(252,248,240,0) var(--tg-g0, 84%), rgba(252,248,240,.70) var(--tg-gmid, 92%), #FCF8F0 100%);
+}
+#screen-tried .v21t .tgate .tgate-preview .tr-cat { margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+#screen-tried .v21t .tgate .tgate-preview .tr-cat + .tr-cat { border-top: 1px solid #EADFCD; }
+#screen-tried .v21t .tgate .tgate-preview .tr-body { border-top: 1px solid #EADFCD; border-radius: 0; background: transparent; }
+#screen-tried .v21t .tgate .tgate-preview .tr-item.is-done,
+#screen-tried .v21t .tgate .tgate-preview .tr-item.is-rest { background: transparent; box-shadow: none; }
+#screen-tried .v21t .tgate .tgate-preview .tr-cath,
+#screen-tried .v21t .tgate .tgate-preview .tr-chip { pointer-events: none; }
+#screen-tried .v21t .tgate .tgate-blur { filter: blur(2.2px); opacity: .5; pointer-events: none; user-select: none; -webkit-user-select: none; }
+
+/* 초대 패널 — 관찰 노트 g2-panel(qna V2.1) 규칙 그대로 */
+#screen-tried .v21t .tgate .g2-panel { padding: 12px 16px 10px; background: linear-gradient(180deg, #FCF8F0 0%, #FAF5E9 100%); }
+#screen-tried .v21t .tgate h3.g2-title {
+  margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 18px; line-height: 1.4;
+  letter-spacing: -.02em; color: var(--v21-ink); word-break: keep-all;
+}
+#screen-tried .v21t .tgate .g2-list { list-style: none; margin: 9px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+#screen-tried .v21t .tgate .g2-list li {
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--v21-ink-soft);
+  letter-spacing: -.01em; word-break: keep-all;
+}
+#screen-tried .v21t .tgate .g2-chk {
+  flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 2px;
+  background: var(--v21-band); color: var(--v21-accent-ink); display: grid; place-items: center;
+}
+#screen-tried .v21t .tgate .g2-chk svg { width: 9px; height: 9px; display: block; }
+#screen-tried .v21t .tgate .g3-star { color: #8A5F16; font-weight: 700; }
+#screen-tried .v21t .tgate button.g2-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 44px; margin: 12px 0 0; padding: 11px 14px;
+  border: 1px solid var(--v21-accent-ink); border-radius: 2px; background: var(--v21-accent-ink); box-shadow: none;
+  font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.015em; color: #FFFCF6;
+}
+#screen-tried .v21t .tgate .g2-btn .g2-btn__ico { width: 18px; height: 18px; display: inline-grid; place-items: center; flex: none; }
+#screen-tried .v21t .tgate .g2-btn .g2-btn__ico svg { width: 17px; height: 17px; display: block; }
+#screen-tried .v21t .tgate .g2-btn .g2-btn__ico svg path { stroke: none; }
+#screen-tried .v21t .tgate button.g2-alt {
+  display: block; width: 100%; min-height: 0; margin: 2px 0 0; padding: 6px 6px 3px;
+  border: 0; border-radius: 0; background: none;
+  font-family: inherit; font-size: 12px; font-weight: 400; letter-spacing: -.01em; color: var(--v21-accent-ink);
+}
+#screen-tried .v21t .tgate .g2-alt span { border-bottom: 1px solid rgba(126, 66, 44, .55); padding-bottom: 1px; }
+
+/* 게이트 상태: 하단 고정 바 첫 줄(로그인하면 저장해요 · 로그인하기)은 초대 패널이 대신해요 → 면책 + 119 두 줄만 */
+#screen-tried .v21t.tgate-on .tr-fixedbar .tr-fb1 { display: none; }
+
+/* 키보드 초점 */
+#screen-tried .v21t .tgate button.g2-btn:focus-visible,
+#screen-tried .v21t .tgate button.g2-alt:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 2px; }
+#screen-tried .v21t .tgate .tr-opt:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 999px; }
+
+/* 좁은 폰(320~359px): 여백을 줄여 .tr-cats 와 맞춰요 (미리보기 높이는 JS 가 선명 영역에 맞춰 다시 재요) */
+@media (max-width: 359px) {
+  #screen-tried .tgate { margin-left: 14px; margin-right: 14px; }
+  #screen-tried .v21t .tgate .g2-panel { padding-left: 14px; padding-right: 14px; }
+  #screen-tried .v21t .tgate h3.g2-title { font-size: 17px; }
+}

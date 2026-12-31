@@ -31,7 +31,15 @@
               aria-label = `{재료명} 섭취 안내 및 상태 — {현재상태}`. 실제 상태 변경은 펼친 뒤 3상태 버튼으로만.
            ② 반응 기록(.tr-rx) 은 「잠시 쉬어요」 이거나 이미 저장된 반응 기록이 있을 때 펼친 행 안에 보여요.
               저장 버튼 문구: 새 기록 「기록 남기기」 / 저장된 기록이 있으면 「기록 수정하기」 (재료당 1건 덮어쓰기, 이력 없음).
-           ③ 다른 기기 동기화 오해 방지 — 하단 바·게스트 안내·.tr-rx 면책에 「이 기기에 저장」 명시. */
+           ③ 다른 기기 동기화 오해 방지 — 하단 바·게스트 안내·.tr-rx 면책에 「이 기기에 저장」 명시.
+   · v247 (승인 시안 B안 · 당근 질산염 맛보기): 비로그인(!state.user)이면 80종 목록 대신 게이트를 보여요.
+           ① 상단 헤더·인트로·「쉬어 가요」 참고 메모는 그대로 공개, 그 아래 게이트 카드(g2-card·paper_note)만.
+           ② 맛보기: 02 채소 → 당근 1개만 펼친 상태(질산염 힌트 칩 + 3상태 알약 + 월령·안전 메모 카드)로 선명하게 복제,
+              나머지 분류는 블러(2.2px·opacity .5) + 크림(#FCF8F0) 그라데이션. (원래 #tried-cats 는 숨김 — DOM·ID·저장 키 무수정)
+           ③ 초대 패널: 「나머지 재료도 천천히 이어 볼까요?」 + 혜택 3줄 + 카카오 버튼(openAuth('login')) + 이메일·닉네임 링크(openAuth('signup')).
+           ④ 맛보기 3상태 알약 버튼·상단 ☆ 즐겨찾기는 저장하지 않고 기존 로그인 모달(openAuth('login'))로 연결.
+           ⑤ 게이트 상태에서는 하단 고정 바 첫 줄(.tr-fb1)을 숨기고 면책 + 상시 119 두 줄만 남겨요(.v21t.tgate-on).
+           ⑥ 로그인(state.user)하면 게이트 없이 v246 80종 전체 그대로 — 로그인/로그아웃 즉시 반영, 기존 저장 키 100% 보존. */
 (function () {
   'use strict';
 
@@ -51,6 +59,18 @@
   var RX_UPDATED = '알레르기 반응 기록을 수정했어요.';
   var RX_FAIL = '이 브라우저에는 저장할 수 없어요. 설정을 확인해 주세요.';
   var CLEAR_FAIL = '기록을 지우지 못했어요. 다시 시도해 주세요';
+
+  /* ── v247: 비로그인 게이트 (승인 시안 B안 · 당근 질산염 맛보기) 상수 ────────────
+     관찰 노트 v175 게이트(g2-card·g2-panel·g2-btn …) 토큰을 그대로 이어요. */
+  var GATE_IC = {
+    kk: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.5c-5.1 0-9.2 3.2-9.2 7.1 0 2.5 1.6 4.6 4.1 5.9-.2 1-.7 3.1-1 3.7-.1.4.2.7.6.5 1.2-.8 3.2-2.3 3.9-2.9.5.1 1.1.1 1.6.1 5.1 0 9.2-3.2 9.2-7.1s-4.1-7.3-9.2-7.3z"/></svg>',
+    check: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6.4 5 9.1l4.8-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  var GATE_BENEFITS = [
+    '80종 월령·질산염·조리 주의 전체 열람',
+    '먹여본 기록·알레르기 반응 기록 이 기기에 계정별 저장',
+    '<span class="g3-star">★</span> 즐겨찾기로 마이페이지에 꺼내 두고 끝나면 정리'
+  ];
 
   /* ── v245: 80종 월령·안전 메모 (피에트로 전수 검토 2026-12-31 기준 · 금지표 아님, 조리·관찰 안내)
      t: 'age'=월령·성분 주의(웜버터) · 'choke'=조리·질식 주의(세이지) · 'allergy'=알레르기 관찰(테라)
@@ -653,6 +673,127 @@
     if (typeof toast === 'function') toast('예전 비회원 기록을 지웠어요.');
   }
 
+  /* ── v247: 비로그인 게이트 DOM (비로그인일 때 한 번만 만들고, 로그인 상태가 바뀌면 syncGate 가 보이기만 토글) ── */
+  var gateBuilt = false;
+
+  function gatePanelHTML() {
+    var lis = GATE_BENEFITS.map(function (b) {
+      return '<li><span class="g2-chk" aria-hidden="true">' + GATE_IC.check + '</span><span>' + b + '</span></li>';
+    }).join('');
+    return '<div class="g2-panel">'
+      + '<h3 class="g2-title">나머지 재료도 천천히 이어 볼까요?</h3>'
+      + '<ul class="g2-list">' + lis + '</ul>'
+      + '<button type="button" class="g2-btn" data-tgate="login"><span class="g2-btn__ico" aria-hidden="true">' + GATE_IC.kk + '</span><span>카카오로 1초 만에 시작하고 이어 보기</span></button>'
+      + '<button type="button" class="g2-alt" data-tgate="signup"><span>이메일·닉네임으로 가볍게 시작하기</span></button>'
+      + '</div>';
+  }
+
+  function cleanClone(el) {
+    Array.prototype.forEach.call(el.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+    return el;
+  }
+
+  function buildGate() {
+    var host = document.getElementById('tried-gate');
+    var cats = document.getElementById('tried-cats');
+    if (!host || !cats || gateBuilt) return;
+    var veg = cats.querySelector('.tr-cat[data-tr-cat="veg"]');
+    if (!veg) return;
+
+    /* 맛보기: 02 채소 → 당근 1개만 펼친 상태로 복제 (옛 게스트 기록이 남아 있어도 맛보기는 늘 '아직이에요') */
+    var keepRecords = records;
+    records = {};
+    ui.openCat = 'veg';
+    ui.editItem = 'carrot';
+    syncCats();
+    var sharp = cleanClone(veg.cloneNode(true));
+    sharp.classList.add('tgate-sharp');
+    Array.prototype.forEach.call(sharp.querySelectorAll('.tr-item'), function (it) {
+      if (it.getAttribute('data-tr-item') !== 'carrot' && it.parentNode) it.parentNode.removeChild(it);
+    });
+    /* 복제한 분류·행 헤더는 장식 — 초점 대상에서 빼요 (3상태 알약 버튼만 로그인 모달로 이어요) */
+    Array.prototype.forEach.call(sharp.querySelectorAll('.tr-cath, .tr-chip'), function (b) {
+      b.setAttribute('tabindex', '-1');
+      b.setAttribute('aria-hidden', 'true');
+    });
+
+    /* 나머지 분류(접힌 상태)는 블러로만 — 01 곡류·02 채소는 미리보기에서 빼요 */
+    var blurred = [];
+    Array.prototype.forEach.call(cats.querySelectorAll('.tr-cat'), function (c) {
+      var cid = c.getAttribute('data-tr-cat');
+      if (cid === 'grain' || cid === 'veg') return;
+      var cc = cleanClone(c.cloneNode(true));
+      cc.classList.add('tgate-blur');
+      cc.classList.remove('is-open');
+      cc.setAttribute('aria-hidden', 'true');
+      var ccBody = cc.querySelector('.tr-body');   /* 접힌 분류는 헤더만 블러로 보여요 — 숨은 80종 몸통은 복제하지 않아요 */
+      if (ccBody && ccBody.parentNode) ccBody.parentNode.removeChild(ccBody);
+      blurred.push(cc);
+    });
+
+    records = keepRecords;
+    ui.openCat = null;
+    ui.editItem = null;
+    syncCats();
+
+    var preview = document.createElement('div');
+    preview.className = 'tgate-preview';
+    preview.appendChild(sharp);
+    blurred.forEach(function (cc) { preview.appendChild(cc); });
+
+    var card = document.createElement('div');
+    card.className = 'g2-card tgate-card';
+    card.appendChild(preview);
+    card.insertAdjacentHTML('beforeend', gatePanelHTML());
+    host.innerHTML = '';
+    host.appendChild(card);
+    gateBuilt = true;
+    fitGate();
+  }
+
+  /* 미리보기 높이 = 선명한 영역 끝 + 블러 28px · 그라데이션은 선명한 영역이 끝나는 지점부터 */
+  function fitGate() {
+    var preview = document.querySelector('#tried-gate .tgate-preview');
+    var sharp = preview ? preview.querySelector('.tgate-sharp') : null;
+    if (!preview || !sharp || !preview.getClientRects().length) return;
+    preview.style.height = '';
+    var sharpBottom = sharp.getBoundingClientRect().bottom - preview.getBoundingClientRect().top;
+    var h = Math.ceil(sharpBottom + 28);
+    preview.style.height = h + 'px';
+    var g0 = Math.max(0, Math.min(97, (sharpBottom - 1) / h * 100));
+    preview.style.setProperty('--tg-g0', g0.toFixed(1) + '%');
+    preview.style.setProperty('--tg-gmid', (g0 + (100 - g0) * 0.72).toFixed(1) + '%');
+  }
+
+  function syncGate() {
+    var root = document.getElementById('tried-v21');
+    var host = document.getElementById('tried-gate');
+    var cats = document.getElementById('tried-cats');
+    if (!root || !host || !cats) return;
+    var gated = !isLoggedIn();
+    root.classList.toggle('tgate-on', gated);
+    host.hidden = !gated;
+    cats.hidden = gated;
+    if (gated) {
+      if (!gateBuilt) buildGate();
+      var legacy = document.getElementById('tried-legacy-note');
+      if (legacy) legacy.hidden = true;   /* 게이트 상태에서는 목록이 없어 옛 비회원 기록 안내도 숨겨요 */
+      fitGate();
+    }
+  }
+
+  function onGateClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var act = t.closest('[data-tgate]');
+    if (act) {
+      var mode = act.getAttribute('data-tgate') === 'signup' ? 'signup' : 'login';
+      try { if (typeof openAuth === 'function') openAuth(mode); } catch (err) { /* 로그인 모달을 못 여는 환경 */ }
+      return;
+    }
+    if (t.closest('.tr-opt')) openLogin();   /* v247: 맛보기 3상태 버튼 — 저장하지 않고 로그인 모달로 */
+  }
+
   /* 하단 고정 바 첫 줄: 로그인 = 이 기기에 계정별로 저장돼요 · 기록 모두 지우기 / 게스트 = 로그인하면 이 기기에 안전하게 저장해요 · 로그인하기 */
   function syncAuthUi() {
     var logged = isLoggedIn();
@@ -858,7 +999,7 @@
   }
 
   function toggleFav() {
-    if (!isLoggedIn()) { showGuestNote(); return; }   /* v244: 비로그인은 저장하지 않아요 */
+    if (!isLoggedIn()) { openLogin(); return; }   /* v244: 비로그인은 저장하지 않아요 · v247 게이트에서는 로그인 모달로 연결 */
     var on = !isBookmarked();
     writeBookmark(on);
     syncFavUi();
@@ -881,6 +1022,7 @@
     syncFavUi();
     syncMypageRow();
     syncAuthUi();
+    syncGate();   /* v247: 비로그인 게이트 ↔ 로그인 80종 목록 */
     fitFixedbar();
   }
 
@@ -902,6 +1044,8 @@
     if (login) login.addEventListener('click', openLogin);
     var guestLogin = document.getElementById('tried-guest-login-btn');
     if (guestLogin) guestLogin.addEventListener('click', openLogin);
+    var gateHost = document.getElementById('tried-gate');
+    if (gateHost) gateHost.addEventListener('click', onGateClick);
     var legacyDel = document.getElementById('tried-legacy-del');
     if (legacyDel) legacyDel.addEventListener('click', clearLegacyGuest);
     var logo = document.getElementById('v21t-home-btn');
@@ -924,7 +1068,7 @@
     });
     window.addEventListener('resize', function () {
       var scr = document.getElementById('screen-tried');
-      if (scr && scr.classList.contains('active')) fitFixedbar();
+      if (scr && scr.classList.contains('active')) { fitFixedbar(); if (gateBuilt) fitGate(); }
     });
     build();
     var scrNow = document.getElementById('screen-tried');
@@ -936,6 +1080,7 @@
     render: render,
     isBookmarked: isBookmarked,
     isLoggedIn: isLoggedIn,
+    isGated: function () { return !isLoggedIn(); },
     setBookmark: function (on) { if (!isLoggedIn()) { showGuestNote(); return; } writeBookmark(!!on); syncFavUi(); syncMypageRow(); },
     clear: clearAll,
     data: function () {
