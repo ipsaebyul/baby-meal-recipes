@@ -37,8 +37,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=245-age-safety-rx">
-<link rel="stylesheet" href="mykitchen.css?v=245-age-safety-rx">
+<link rel="stylesheet" href="style.css?v=246-tried-ux-polish">
+<link rel="stylesheet" href="mykitchen.css?v=246-tried-ux-polish">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -547,7 +547,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=245-age-safety-rx" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=246-tried-ux-polish" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -1827,7 +1827,7 @@
       </div>
     </section>
 
-    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 · 승인 시안 V2 · v242 80종 확대 · v243 안전 문구 보완 · v244 버튼 CSS·비로그인 저장 제한 · v245 80종 월령·안전 메모·알레르기 반응 기록 · 비로그인도 열람·사용 가능) -->
+    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 · 승인 시안 V2 · v242 80종 확대 · v243 안전 문구 보완 · v244 버튼 CSS·비로그인 저장 제한 · v245 80종 월령·안전 메모·알레르기 반응 기록 · v246 행 전체 펌침 버튼·기존 반응 기록 수정/삭제·이 기기에 저장 명시 · 비로그인도 열람·사용 가능) -->
     <!-- 목록 80종은 tried.js 의 TRIED_FOODS 상수가 그려요. 아코디언 열림 상태는 저장하지 않고, 3상태만 저장합니다. -->
     <section id="screen-tried" class="screen" aria-label="이건 먹여봤어요">
       <div class="v21t" id="tried-v21">
@@ -1883,13 +1883,13 @@
 
         <!-- v244: 비로그인 상태에서 저장(3상태·★ 즐겨찾기)을 누르면 뜨는 차분한 안내 + 로그인하기 -->
         <div class="tr-guest-note" id="tried-guest-note" role="status" aria-live="polite" hidden>
-          <span class="tr-guest-note__txt">로그인하면 먹여본 재료를 안전하게 저장해 둘 수 있어요</span>
+          <span class="tr-guest-note__txt">로그인하면 먹여본 재료를 이 기기에 안전하게 저장해 둘 수 있어요</span>
           <button type="button" class="tr-guest-note__login" id="tried-guest-login-btn">로그인하기</button>
         </div>
 
         <!-- 하단 고정 바 (5탭 바 바로 위) -->
         <div class="tr-fixedbar" role="note">
-          <div class="tr-fb1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="12" height="9.2" rx="2"/><path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5"/></svg><span id="tried-fb1-txt">이 기기에만 저장돼요</span><span class="tr-fbsep" aria-hidden="true">·</span><button type="button" class="tr-clear" id="tried-clear-btn">기록 모두 지우기</button><button type="button" class="tr-login" id="tried-login-btn" hidden>로그인하기</button></div>
+          <div class="tr-fb1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="12" height="9.2" rx="2"/><path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5"/></svg><span id="tried-fb1-txt">이 기기에 계정별로 저장돼요</span><span class="tr-fbsep" aria-hidden="true">·</span><button type="button" class="tr-clear" id="tried-clear-btn">기록 모두 지우기</button><button type="button" class="tr-login" id="tried-login-btn" hidden>로그인하기</button></div>
           <div class="tr-fb2">한 번 먹여본 기억을 적어 두는 수첩이에요 · 알레르기가 없다는 뜻은 아니에요</div>
           <div class="tr-fb3"><span class="tr-fb3__seg">입술·혀·얼굴이 붓거나 숨쉬기 힘들면 바로 <b>119</b>&nbsp;·&nbsp;</span><span class="tr-fb3__seg">걱정되는 반응은 소아과에</span></div>
         </div>
@@ -2607,10 +2607,10 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v245-age-safety-rx" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v246-tried-ux-polish" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=245-age-safety-rx"></script>
-<script src="tried.js?v=245-age-safety-rx"></script>
-<script src="app.js?v=245-age-safety-rx"></script>
+<script src="mykitchen.js?v=246-tried-ux-polish"></script>
+<script src="tried.js?v=246-tried-ux-polish"></script>
+<script src="app.js?v=246-tried-ux-polish"></script>
 </body>
 </html>

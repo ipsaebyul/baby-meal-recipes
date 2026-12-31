@@ -7834,15 +7834,20 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 #screen-tried .tr-item.is-rest { background-color: #FBEAEA; box-shadow: inset 2.5px 0 0 #C85A5A; }
 #screen-tried .tr-item.is-rest .tr-nm { color: #7F2B2B; }
 #screen-tried .tr-item.is-rest .tr-hint { color: #6D4B47; }
-#screen-tried .tr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 2px 0; }
-#screen-tried .tr-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#screen-tried .tr-row { display: flex; align-items: center; min-height: 46px; }
+#screen-tried .tr-tx { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
 #screen-tried .tr-nm { font-family: "Gowun Dodum", sans-serif; font-size: 13px; line-height: 1.35; color: #3E332C; letter-spacing: -.015em; }
 #screen-tried .tr-hint { font-size: 10.4px; line-height: 1.35; color: #7A6A5B; letter-spacing: -.005em; }
 #screen-tried .tr-hint--care { color: #93533A; }
 
-/* 3상태 칩 — 보이는 알약 32px · 누르는 영역 44px (접힌 항목: 탭하면 그 항목만 3상태 줄로 펼쳐져요) */
-#screen-tried .v21t button.tr-chip { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; flex: none; min-width: 44px; min-height: 44px; padding: 0; margin: -4px 0; }
-#screen-tried .tr-chip__in { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px 0 9px; border-radius: 999px; border: 1px solid #E1D4C1; background: #F5EFE4; font-family: "Gowun Dodum", sans-serif; font-size: 11px; line-height: 1; color: #5F5146; letter-spacing: -.005em; white-space: nowrap; }
+/* 3상태 칩 — 보이는 알약 32px · 누르는 영역 44px 이상
+   v246: 행 헤더 전체(이름·힌트 + 상태 배지 + 작은 펼침 화살표 .tr-exp)가 기존 펼침 버튼 1개예요.
+   실제 상태 변경은 펼친 다음 3상태 버튼(.tr-opt)으로만 해요. */
+#screen-tried .v21t button.tr-chip { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex: 1 1 auto; width: 100%; min-width: 0; min-height: 46px; padding: 3px 0; margin: 0; text-align: left; }
+#screen-tried .tr-chip__in { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 32px; padding: 0 10px 0 9px; border-radius: 999px; border: 1px solid #E1D4C1; background: #F5EFE4; font-family: "Gowun Dodum", sans-serif; font-size: 11px; line-height: 1; color: #5F5146; letter-spacing: -.005em; white-space: nowrap; }
+#screen-tried .tr-exp { width: 12px; height: 12px; stroke-width: 2; color: #6A5A4E; flex: none; transition: transform .18s ease; }
+#screen-tried .tr-chip[aria-expanded="true"] .tr-exp { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { #screen-tried .tr-exp { transition: none; } }
 #screen-tried .tr-ci { width: 12px; height: 12px; stroke-width: 2.1; flex: none; }
 #screen-tried .tr-chip--wait .tr-ci { stroke-width: 1.7; color: #8C7C6B; }
 #screen-tried .tr-chip--done .tr-chip__in { background: #E3F0E3; border-color: #C2DCC5; color: #3F6B50; }
@@ -7870,6 +7875,10 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   #screen-tried .tr-choices { gap: 4px; }
   #screen-tried .v21t button.tr-opt { padding: 0 3px; gap: 3px; font-size: 10.8px; }
   #screen-tried .tr-opt .tr-ci { width: 11px; height: 11px; }
+  /* v246: 320px에서도 이름·힌트 + 상태 배지 + 펼침 화살표가 한 행에 겹치지 않게 */
+  #screen-tried .v21t button.tr-chip { gap: 4px; }
+  #screen-tried .tr-chip__in { padding: 0 8px 0 7px; gap: 3px; font-size: 10.6px; }
+  #screen-tried .tr-exp { width: 11px; height: 11px; }
 }
 
 /* 키보드 초점 보이기 */
@@ -7878,8 +7887,9 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 #screen-tried .v21t-fav:focus-visible, #screen-tried .tr-clear:focus-visible,
 #screen-tried .tr-login:focus-visible, #screen-tried .tr-guest-note__login:focus-visible,
 #screen-tried .v21t-head__home:focus-visible, #screen-tried .v21t-ico:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 6px; }
+#screen-tried .tr-exp:focus-visible { outline: none; }
 #screen-tried .tr-chip:focus-visible, #screen-tried .tr-opt:focus-visible, #screen-tried .v21t-fav:focus-visible, #screen-tried .tr-guest-note__login:focus-visible { border-radius: 999px; }
-
+#screen-tried .tr-chip:focus-visible { border-radius: 8px; }
 /* 하단 고정 안내 바 (5탭 바 바로 위) */
 #screen-tried .tr-fixedbar { position: fixed; left: 0; right: 0; bottom: var(--v21t-tabh, 61px); z-index: 30; margin: 0 auto; max-width: 560px; padding: 6px 16px 6px; background-color: #FAF6EE; background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat; border-top: 1px solid #E5DACB; }
 #screen-tried .tr-fb1 { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.6px; line-height: 1.35; color: #57483F; letter-spacing: -.01em; white-space: nowrap; }
@@ -7920,6 +7930,10 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 }
 #screen-tried .tr-item.is-rest .tr-hint--age,
 #screen-tried .tr-item.is-done .tr-hint--age { color: #74501E; }
+/* v246: 320px에서도 당근·시금치·배추 질산염 힌트 칩이 행 헤더 안에 들어오게 */
+@media (max-width: 359px) {
+  #screen-tried .tr-hint--age { font-size: 9.7px; padding: 1.5px 5px 1.5px 4px; gap: 3px; }
+}
 
 /* ② 3상태 알약 버튼(.tr-choices) 바로 아래 — 월령·안전 메모 카드 .tr-info
    세 가지 톤: age=웜버터 · choke=세이지 · allergy=테라 (빨강/연로즈는 「잠시 쉬어요」 행 전용) */

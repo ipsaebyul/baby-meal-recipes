@@ -25,7 +25,13 @@
               저장된 기록은 접힌 행 아래 요약 1줄(예: 발진·두드러기 · 12/31). 상태를 바꿔도 기록은 지우지 않고 보관, 「기록 모두 지우기」 때 함께 정리.
            ③ 피에트로 기술 검수: clearAll() 의 removeItem 실패 시 성공 토스트 대신 실패 안내.
               v241~243 비회원 키(nyamkong:tried:v1:guest 등)가 이 기기에 실제로 남아 있을 때만, 비로그인 상태에서 조용한 안내 + 확인 후 「예전 기록 지우기」.
-              자동 합치기·새 비회원 기록 저장은 하지 않아요. */
+              자동 합치기·새 비회원 기록 저장은 하지 않아요.
+   · v246 (피에트로 v245 실측 교차검수 보완 3건):
+           ① 식재료 행 헤더 전체가 펼침 버튼 — 기존 1개 버튼(button.tr-chip)의 클릭 영역을 이름·힌트·상태 배지·작은 펼침 화살표(.tr-exp)까지 넓혔어요.
+              aria-label = `{재료명} 섭취 안내 및 상태 — {현재상태}`. 실제 상태 변경은 펼친 뒤 3상태 버튼으로만.
+           ② 반응 기록(.tr-rx) 은 「잠시 쉬어요」 이거나 이미 저장된 반응 기록이 있을 때 펼친 행 안에 보여요.
+              저장 버튼 문구: 새 기록 「기록 남기기」 / 저장된 기록이 있으면 「기록 수정하기」 (재료당 1건 덮어쓰기, 이력 없음).
+           ③ 다른 기기 동기화 오해 방지 — 하단 바·게스트 안내·.tr-rx 면책에 「이 기기에 저장」 명시. */
 (function () {
   'use strict';
 
@@ -39,9 +45,10 @@
   var PEANUT_NOTE = '심한 습진·달걀 알레르기가 있으면 소아과와 상의해요 · 덩어리째·한 숟갈째는 주지 않아요';
   var N6_HINT = '생후 6개월 이후 권장 · 질산염 주의';
   var N6_LINE = '질산염 · 생후 6개월 이후 권장 — 일찍 시작했으면 소아과 상담';
-  var RX_DISC = '의료 진단이 아닌 소아과 상담 참고용 기록이에요';
+  var RX_DISC = '이 기기에 저장되는 소아과 상담 참고용 기록이에요';
   var RX_EMPTY = '증상이나 메모를 하나 적어 주세요.';
   var RX_SAVED = '알레르기 반응 기록을 남겼어요.';
+  var RX_UPDATED = '알레르기 반응 기록을 수정했어요.';
   var RX_FAIL = '이 브라우저에는 저장할 수 없어요. 설정을 확인해 주세요.';
   var CLEAR_FAIL = '기록을 지우지 못했어요. 다시 시도해 주세요';
 
@@ -435,10 +442,14 @@
     var opts = ['wait', 'done', 'rest'].map(function (st) {
       return '<button type="button" class="tr-opt tr-opt--' + st + '" role="radio" aria-checked="' + (st === 'wait' ? 'true' : 'false') + '" data-tr-state="' + st + '" data-tr-for="' + id + '" tabindex="' + (st === 'wait' ? '0' : '-1') + '">' + ICON[st] + '<span>' + LABEL[st] + '</span></button>';
     }).join('');
+    /* v246: 행 헤더 전체(이름·힌트 + 상태 배지 + 작은 펼침 화살표)가 기존 펼침 버튼 1개예요 */
     return '<div class="tr-item" data-tr-item="' + id + '">'
       + '<div class="tr-row">'
-      + '<div class="tr-tx"><span class="tr-nm" id="tr-nm-' + id + '">' + nm + '</span><span class="' + hintCls + '" id="tr-hint-' + id + '">' + esc(hint) + '</span></div>'
-      + '<button type="button" class="tr-chip tr-chip--wait" id="tr-chip-' + id + '" data-tr-chip="' + id + '" aria-expanded="false" aria-controls="tr-edit-' + id + '" aria-label="' + nm + ' 상태 바꾸기 — 아직이에요"><span class="tr-chip__in">' + ICON.wait + '<span class="tr-chip__lbl">' + LABEL.wait + '</span></span></button>'
+      + '<button type="button" class="tr-chip tr-chip--wait" id="tr-chip-' + id + '" data-tr-chip="' + id + '" aria-expanded="false" aria-controls="tr-edit-' + id + '" aria-label="' + nm + ' 섭취 안내 및 상태 — ' + LABEL.wait + '">'
+      + '<span class="tr-tx"><span class="tr-nm" id="tr-nm-' + id + '">' + nm + '</span><span class="' + hintCls + '" id="tr-hint-' + id + '">' + esc(hint) + '</span></span>'
+      + '<span class="tr-chip__in">' + ICON.wait + '<span class="tr-chip__lbl">' + LABEL.wait + '</span></span>'
+      + '<svg class="tr-exp" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>'
+      + '</button>'
       + '</div>'
       + (it.note ? '<p class="tr-note" id="tr-note-' + id + '">' + esc(it.note) + '</p>' : '')
       + '<div class="tr-edit" id="tr-edit-' + id + '" hidden>'
@@ -483,8 +494,9 @@
     var card = document.getElementById('tr-rx-' + id);
     var sum = document.getElementById('tr-rxsum-' + id);
     var rec = rxRecords[id] || null;
+    /* v246: 「잠시 쉬어요」 이거나 이미 저장된 반응 기록이 있으면 상태를 되돌리지 않아도 펼친 행 안에서 수정·삭제를 해요 */
+    var show = !!(isEditing && (st === 'rest' || rec));
     if (card) {
-      var show = !!(isEditing && st === 'rest');
       var sig = rec ? (rec.date + '|' + rec.symptoms.join(',') + '|' + rec.memo) : '';
       if (card.getAttribute('data-rx-sig') !== sig) {
         var onMap = {};
@@ -502,11 +514,13 @@
         if (del) del.hidden = !rec;
         card.setAttribute('data-rx-sig', sig);
       }
+      var saveBtn = card.querySelector('.tr-rx__save');
+      if (saveBtn) saveBtn.textContent = rec ? '기록 수정하기' : '기록 남기기';
       if (!show) card.removeAttribute('data-rx-sig');   /* 접히면 다음에 다시 저장값 기준으로 채워요 (임시 선택 버리기) */
       card.hidden = !show;
     }
     if (sum) {
-      if (rec) { sum.textContent = rxSummary(rec); sum.hidden = !!(isEditing && st === 'rest'); }
+      if (rec) { sum.textContent = rxSummary(rec); sum.hidden = show; }
       else { sum.hidden = true; sum.textContent = ''; }
     }
   }
@@ -519,15 +533,16 @@
     if (!chip || !edit) return;
     var isEditing = ui.editItem === id;
     chip.className = 'tr-chip tr-chip--' + st;
-    chip.setAttribute('aria-label', it.name + ' 상태 바꾸기 — ' + LABEL[st]);
+    chip.setAttribute('aria-label', it.name + ' 섭취 안내 및 상태 — ' + LABEL[st]);
     var rowEl = chip.closest ? chip.closest('.tr-item') : null;
     if (rowEl) {
       rowEl.classList.toggle('is-done', st === 'done');
       rowEl.classList.toggle('is-rest', st === 'rest');
     }
-    var inHTML = '<span class="tr-chip__in">' + ICON[st] + '<span class="tr-chip__lbl">' + LABEL[st] + '</span></span>';
+    var inHTML = ICON[st] + '<span class="tr-chip__lbl">' + LABEL[st] + '</span>';
     if (chip.getAttribute('data-shown') !== st) {
-      chip.innerHTML = inHTML;
+      var box = chip.querySelector('.tr-chip__in');
+      if (box) box.innerHTML = inHTML;   /* v246: 행 헤더 버튼 안의 배지 부분만 갈아 끼워요 (이름·힌트 유지) */
       chip.setAttribute('data-shown', st);
     }
     chip.setAttribute('aria-expanded', isEditing ? 'true' : 'false');
@@ -583,7 +598,7 @@
   }
 
   /* v244: 비로그인 저장 차단 — 기존 로그인(openAuth)으로만 이어요 */
-  var GUEST_NOTE = '로그인하면 먹여본 재료를 안전하게 저장해 둘 수 있어요';
+  var GUEST_NOTE = '로그인하면 먹여본 재료를 이 기기에 안전하게 저장해 둘 수 있어요';
   var guestNoteTimer = null;
   function openLogin() {
     try { if (typeof openAuth === 'function') openAuth('login'); } catch (e) { /* 로그인 모달을 못 여는 환경 */ }
@@ -638,13 +653,13 @@
     if (typeof toast === 'function') toast('예전 비회원 기록을 지웠어요.');
   }
 
-  /* 하단 고정 바 첫 줄: 로그인 = 이 기기에만 저장돼요 · 기록 모두 지우기 / 게스트 = 로그인하면 기록을 안전하게 저장해요 · 로그인하기 */
+  /* 하단 고정 바 첫 줄: 로그인 = 이 기기에 계정별로 저장돼요 · 기록 모두 지우기 / 게스트 = 로그인하면 이 기기에 안전하게 저장해요 · 로그인하기 */
   function syncAuthUi() {
     var logged = isLoggedIn();
     var txt = document.getElementById('tried-fb1-txt');
     var clear = document.getElementById('tried-clear-btn');
     var login = document.getElementById('tried-login-btn');
-    if (txt) txt.textContent = logged ? '이 기기에만 저장돼요' : '로그인하면 기록을 안전하게 저장해요';
+    if (txt) txt.textContent = logged ? '이 기기에 계정별로 저장돼요' : '로그인하면 이 기기에 안전하게 저장해요';
     if (clear) clear.hidden = !logged;
     if (login) login.hidden = logged;
     if (logged) hideGuestNote();
@@ -746,6 +761,7 @@
       if (typeof toast === 'function') toast(RX_EMPTY);
       return;
     }
+    var had = !!rxRecords[id];   /* v246: 새 기록인지 기존 기록 수정인지 — 버튼·토스트 문구 분기 */
     var next = {};
     Object.keys(rxRecords).forEach(function (k) { next[k] = rxRecords[k]; });
     next[id] = { symptoms: syms, date: date, memo: memo, savedAt: new Date().toISOString() };
@@ -755,7 +771,7 @@
     }
     rxRecords = next;
     syncAll();
-    if (typeof toast === 'function') toast(RX_SAVED);
+    if (typeof toast === 'function') toast(had ? RX_UPDATED : RX_SAVED);
   }
 
   function deleteRx(id) {
