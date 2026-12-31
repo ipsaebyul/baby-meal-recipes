@@ -7849,7 +7849,6 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   #screen-tried .tr-choices { gap: 4px; }
   #screen-tried .tr-opt { padding: 0 3px; gap: 3px; font-size: 10.8px; }
   #screen-tried .tr-opt .tr-ci { width: 11px; height: 11px; }
-  #screen-tried .tr-spacer { height: 154px; }
 }
 
 /* 키보드 초점 보이기 */
