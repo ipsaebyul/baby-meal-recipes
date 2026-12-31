@@ -7849,6 +7849,7 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   #screen-tried .tr-choices { gap: 4px; }
   #screen-tried .tr-opt { padding: 0 3px; gap: 3px; font-size: 10.8px; }
   #screen-tried .tr-opt .tr-ci { width: 11px; height: 11px; }
+  #screen-tried .tr-spacer { height: 154px; }
 }
 
 /* 키보드 초점 보이기 */
@@ -7865,7 +7866,12 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 #screen-tried .tr-fbsep { color: #B6A793; }
 #screen-tried .tr-clear { font-size: 10.6px; line-height: 1.35; color: #7E422C; text-decoration: underline; text-underline-offset: 2px; padding: 6px 2px; margin: -6px 0; }
 #screen-tried .tr-fb2 { margin-top: 1px; text-align: center; font-size: 10px; line-height: 1.4; color: #6A5A4E; letter-spacing: -.01em; }
-#screen-tried .tr-spacer { height: 118px; }
+/* v243: 기록 상태와 무관하게 늘 보이는 응급 안내 1줄 — 작고 차분한 톤 (대비 #5F5146 / #FAF6EE = 7.08:1, 119만 테라 강조 5.5:1) */
+#screen-tried .tr-fb3 { margin-top: 1px; text-align: center; font-size: 10.4px; line-height: 1.4; color: #5F5146; letter-spacing: -.01em; }
+#screen-tried .tr-fb3__seg { display: inline-block; }   /* 좁은 폰에서는 `·` 자리에서만 줄이 바뀌게 (소아과에 가 홀로 떨어지지 않도록) */
+#screen-tried .tr-fb3 b { font-weight: 700; color: #93533A; }
+/* v243: 고정 바에 상시 응급 1줄이 붙어 58px(320px 좁은 화면은 86px)로 높아져, 마지막 카드가 바 밑에 가리지 않게 스페이서를 키웠어요 */
+#screen-tried .tr-spacer { height: 132px; }
 
 /* ④ 마이페이지 「내 아기밥 기록」 — ★ 즐겨찾기 ON일 때만 보이는 바로가기 줄 (관찰 노트 아래 · 놀이 기록 위) */
 #screen-mypage .v21a-wrow--tried .v21a-wrow__t { display: inline-flex; align-items: center; gap: 5px; }

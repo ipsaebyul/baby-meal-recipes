@@ -716,6 +716,34 @@
     ava.addEventListener('pointercancel', end);
   }
 
+  /* ---------- v243: 키보드 포커스 복귀 ----------
+     카테고리 탭·미리 보기 칩(×)·원래대로는 누르는 순간 목록을 다시 그려서 버튼 자체가 DOM에서 사라져요.
+     그래서 Enter·Space 뒤 초점이 BODY로 돌아가던 것을, 같은 자리의 새 제어(선택된 탭·인접 칩·방금 뺀 카드)로 돌려줘요. */
+  function focusEl(el) {
+    if (!el || el.disabled) return false;
+    /* 숨겨진 요소(미리 보기 바가 닫힌 뒤의 옛 칩 등)에는 focus 가 먹지 않아요 — 잠깐 초점이 남아 있는 것처럼 보여도 실제로는 못 잡는 상태예요. */
+    if (typeof el.getClientRects === 'function' && !el.getClientRects().length) return false;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { return false; } }
+    return document.activeElement === el;
+  }
+  function focusShopTab(key) {
+    return focusEl(document.querySelector('#mk-shop-cats [data-mk-cat-s="' + key + '"]'));
+  }
+  function focusAfterUnpreview(prevIdx, removedId) {
+    const band = document.getElementById('mk-band');
+    const chips = (!band || !band.hidden) ? document.querySelectorAll('#mk-band-chips .mk-band__chip') : [];
+    if (chips.length) {
+      const i = Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, chips.length - 1));
+      if (focusEl(chips[i])) return;
+    }
+    /* 남은 칩이 없으면(바가 숨으면) 방금 뺐던 아이템 카드 → 선택한 카테고리 탭 순서로 */
+    if (removedId) {
+      const card = document.querySelector('#mk-shop-grid [data-mk-try="' + removedId + '"]');
+      if (focusEl(card)) return;
+    }
+    focusShopTab(ui.catS);
+  }
+
   /* ---------- 이벤트 연결 ---------- */
   function onClick(e) {
     const root = document.getElementById('screen-mykitchen');
@@ -748,16 +776,39 @@
     if (t.id === 'mk-done') { done(); return; }
     if (t.id === 'mk-goto-shop') { setTab('shop'); return; }
     if (t.hasAttribute('data-mk-tab')) { setTab(t.getAttribute('data-mk-tab')); return; }
-    if (t.hasAttribute('data-mk-drawer')) { setDrawer(t.getAttribute('data-mk-drawer')); return; }
+    if (t.hasAttribute('data-mk-drawer')) {
+      setDrawer(t.getAttribute('data-mk-drawer'));
+      focusEl(document.querySelector('#mk-drawer [data-mk-drawer="' + ui.drawer + '"]'));
+      return;
+    }
     if (t.hasAttribute('data-mk-pose')) { setPose(t.getAttribute('data-mk-pose')); return; }
     if (t.hasAttribute('data-mk-equip')) { equip(t.getAttribute('data-mk-equip')); return; }
     if (t.hasAttribute('data-mk-try')) { togglePreview(t.getAttribute('data-mk-try')); return; }
-    if (t.hasAttribute('data-mk-unpreview')) { togglePreview(t.getAttribute('data-mk-unpreview')); return; }
-    if (t.id === 'mk-preview-reset') { clearPreview(); syncCards(); return; }
+    if (t.hasAttribute('data-mk-unpreview')) {
+      const id = t.getAttribute('data-mk-unpreview');
+      const idx = previewIds().indexOf(id);
+      togglePreview(id);
+      focusAfterUnpreview(idx, id);
+      return;
+    }
+    if (t.id === 'mk-preview-reset') {
+      const last = previewIds().slice(-1)[0] || null;
+      clearPreview(); syncCards();
+      focusAfterUnpreview(0, last);
+      return;
+    }
     if (t.id === 'mk-buy-all') { buySelected(); return; }
     if (t.hasAttribute('data-mk-page')) { turnPage(t.getAttribute('data-mk-page')); return; }
-    if (t.hasAttribute('data-mk-cat-w')) { ui.catW = t.getAttribute('data-mk-cat-w'); ui.pageW = 1; renderDrawer(); return; }
-    if (t.hasAttribute('data-mk-cat-s')) { ui.catS = t.getAttribute('data-mk-cat-s'); ui.pageS = 1; renderShop(); return; }
+    if (t.hasAttribute('data-mk-cat-w')) {
+      ui.catW = t.getAttribute('data-mk-cat-w'); ui.pageW = 1; renderDrawer();
+      focusEl(document.querySelector('#mk-drawer [data-mk-cat-w="' + ui.catW + '"]'));
+      return;
+    }
+    if (t.hasAttribute('data-mk-cat-s')) {
+      ui.catS = t.getAttribute('data-mk-cat-s'); ui.pageS = 1; renderShop();
+      focusShopTab(ui.catS);
+      return;
+    }
   }
 
   function init() {

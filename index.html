@@ -37,8 +37,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=242-tried-80foods">
-<link rel="stylesheet" href="mykitchen.css?v=242-tried-80foods">
+<link rel="stylesheet" href="style.css?v=243-safety-focus">
+<link rel="stylesheet" href="mykitchen.css?v=243-safety-focus">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -547,7 +547,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=242-tried-80foods" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=243-safety-focus" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -1827,7 +1827,7 @@
       </div>
     </section>
 
-    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 · 승인 시안 V2 · v242 80종 확대 · 비로그인도 열람·사용 가능) -->
+    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 · 승인 시안 V2 · v242 80종 확대 · v243 안전 문구 보완 · 비로그인도 열람·사용 가능) -->
     <!-- 목록 80종은 tried.js 의 TRIED_FOODS 상수가 그려요. 아코디언 열림 상태는 저장하지 않고, 3상태만 저장합니다. -->
     <section id="screen-tried" class="screen" aria-label="이건 먹여봤어요">
       <div class="v21t" id="tried-v21">
@@ -1865,8 +1865,9 @@
         <!-- 쉬어 가요 — 분리 참고 메모 카드 -->
         <section class="tr-old" aria-label="쉬어 가요 참고 메모">
           <div class="tr-old__h"><svg class="tr-old__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.6A7.6 7.6 0 0 1 9.4 5 7.6 7.6 0 1 0 19 14.6Z"/></svg><h2>쉬어 가요</h2><span class="tr-old__tag">참고 메모</span></div>
-          <p class="tr-old__l"><b>꿀 · 마시는 우유 · 간·양념류</b> — 돌 전엔 쉬어 가요</p>
-          <p class="tr-old__l"><b>설탕·올리고당</b> — 두 돌 전까지 · <b>통견과류</b>는 곱게 간 가루만</p>
+          <p class="tr-old__l"><b>꿀 · 마시는 우유</b> — 돌 전엔 쉬어 가요</p>
+          <p class="tr-old__l">돌 전에는 <b>간장·소금 같은 양념</b>을 넣지 않아요 (이유식은 재료 맛 그대로)</p>
+          <p class="tr-old__l"><b>설탕·올리고당</b> — 두 돌 전까지 · <b>통견과·다진 견과</b>는 쉬어 가요 (곱게 간 가루로)</p>
         </section>
 
         <!-- 6분류 A안 아코디언 (80종) — tried.js 가 그려요 -->
@@ -1877,6 +1878,7 @@
         <div class="tr-fixedbar" role="note">
           <div class="tr-fb1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="12" height="9.2" rx="2"/><path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5"/></svg><span>이 기기에만 저장돼요</span><span class="tr-fbsep" aria-hidden="true">·</span><button type="button" class="tr-clear" id="tried-clear-btn">기록 모두 지우기</button></div>
           <div class="tr-fb2">한 번 먹여본 기억을 적어 두는 수첩이에요 · 알레르기가 없다는 뜻은 아니에요</div>
+          <div class="tr-fb3"><span class="tr-fb3__seg">입술·혀·얼굴이 붓거나 숨쉬기 힘들면 바로 <b>119</b>&nbsp;·&nbsp;</span><span class="tr-fb3__seg">걱정되는 반응은 소아과에</span></div>
         </div>
 
         <!-- V2.1 고정 5탭 바 — 기존과 동일, 새 탭 없음 · 활성 탭 없음 -->
@@ -2592,10 +2594,10 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v242-tried-80foods" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v243-safety-focus" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=242-tried-80foods"></script>
-<script src="tried.js?v=242-tried-80foods"></script>
-<script src="app.js?v=242-tried-80foods"></script>
+<script src="mykitchen.js?v=243-safety-focus"></script>
+<script src="tried.js?v=243-safety-focus"></script>
+<script src="app.js?v=243-safety-focus"></script>
 </body>
 </html>
