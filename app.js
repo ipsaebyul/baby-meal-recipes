@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=241-tried-checklist'));
+  const res = await fetch(appAsset('storage.json?v=242-tried-80foods'));
   state.storage = await res.json();
 }
 
