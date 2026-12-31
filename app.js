@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=239-mykitchen-v21'));
+  const res = await fetch(appAsset('storage.json?v=240-new12-fridge-head'));
   state.storage = await res.json();
 }
 

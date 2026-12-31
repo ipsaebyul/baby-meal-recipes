@@ -4,6 +4,7 @@
      · 미보유 카드를 누르면 preview[type]에 담기고(같은 카테고리의 다른 걸 누르면 교체, 같은 걸 다시 누르면 해제) 무대에 즉시 합성돼요.
      · 보유 중인 아이템은 구매 조합에 들어가지 않아요. 합계가 보유 포인트를 넘으면 구매 버튼을 잠그고 부족액을 안내해요.
      · 한꺼번에 구매하면 합계를 한 번에 차감하고, 방금 산 아이템을 자동으로 착용/배치해요(위치·포즈는 그대로).
+   - v240: 신규 아바타 아이템 12종(아기옷 10 · 머리 2)을 CATALOG 맨 앞에 등록했어요 — outfit_22~outfit_31 · hair_22_bunny_clip · hair_23_strawberry_beret(+오리 우주복 전용 __duck_* 앞머리 마스크). 가격·로직 변경 없음.
    - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P).
    - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요(키·스키마 v1 그대로).
@@ -33,6 +34,16 @@
     {"id": "bg_butter_cafe", "type": "bg", "name": "버터 옐로우 주방", "short": "버터 옐로우", "price": 320},
     {"id": "bg_rose_cottage", "type": "bg", "name": "세이지 로즈 코티지", "short": "로즈 코티지", "price": 360},
     {"id": "bg_berry_retro", "type": "bg", "name": "체리 레트로 주방", "short": "체리 레트로", "price": 420},
+    {"id": "outfit_22_strawberry_coquette", "type": "outfit", "name": "딸기 코케트 프릴 원피스", "short": "딸기 코케트", "price": 390},
+    {"id": "outfit_23_bunny_hoodie", "type": "outfit", "name": "미니크 토끼 후드 우주복", "short": "토끼 후드 우주복", "price": 400},
+    {"id": "outfit_24_butter_lace", "type": "outfit", "name": "버터 레이스 스목 원피스", "short": "버터 레이스", "price": 370},
+    {"id": "outfit_25_bear_overall", "type": "outfit", "name": "포근 곰돌이 멜빵 세트", "short": "곰돌이 멜빵", "price": 350},
+    {"id": "outfit_26_cat_hoodie", "type": "outfit", "name": "고양이 후드 우주복", "short": "고양이 우주복", "price": 400},
+    {"id": "outfit_27_cherry_frill", "type": "outfit", "name": "체리 프릴 드레스", "short": "체리 프릴", "price": 380},
+    {"id": "outfit_28_peach_ribbon", "type": "outfit", "name": "피치 리본 원피스", "short": "피치 리본", "price": 360},
+    {"id": "outfit_29_bunny_frill", "type": "outfit", "name": "토끼 프릴 원피스", "short": "토끼 프릴", "price": 390},
+    {"id": "outfit_30_lavender_knit", "type": "outfit", "name": "라벤더 니트 셋업", "short": "라벤더 니트", "price": 350},
+    {"id": "outfit_31_pink_puff", "type": "outfit", "name": "베이비핑크 퍼프 원피스", "short": "베이비핑크 퍼프", "price": 370},
     {"id": "outfit_16_yellow_sailor_dress", "type": "outfit", "name": "옐로우 세일러 원피스", "short": "옐로우 세일러", "price": 340},
     {"id": "outfit_17_pink_lace_flower_dress", "type": "outfit", "name": "핑크 레이스 꽃 원피스", "short": "핑크 레이스", "price": 380},
     {"id": "outfit_18_sage_check_apron_dress", "type": "outfit", "name": "세이지 체크 앞치마 원피스", "short": "세이지 앞치마", "price": 340},
@@ -55,6 +66,8 @@
     {"id": "outfit_14_sailor_romper", "type": "outfit", "name": "세일러 롬퍼", "short": "세일러 롬퍼", "price": 230},
     {"id": "outfit_15_classic_blue_romper", "type": "outfit", "name": "클래식 블루 롬퍼", "short": "블루 롬퍼", "price": 210},
     {"id": "outfit_base", "type": "outfit", "name": "기본 기저귀", "short": "기본 기저귀", "price": 0},
+    {"id": "hair_22_bunny_clip", "type": "hair", "name": "크림 웨이브 토끼 핀", "short": "크림 토끼 핀", "price": 200},
+    {"id": "hair_23_strawberry_beret", "type": "hair", "name": "딸기 리본 베레모 단발", "short": "딸기 베레모", "price": 220},
     {"id": "hair_15_yellow_bun_ribbon", "type": "hair", "name": "노란 리본 만두머리", "short": "노란 리본 만두", "price": 180},
     {"id": "hair_16_pink_frill_bonnet", "type": "hair", "name": "핑크 프릴 보닛", "short": "핑크 프릴 보닛", "price": 200},
     {"id": "hair_17_dot_ribbon_longwave", "type": "hair", "name": "도트 리본 긴웨이브", "short": "도트 긴웨이브", "price": 170},

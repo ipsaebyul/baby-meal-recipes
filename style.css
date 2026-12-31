@@ -7396,8 +7396,8 @@ body.v21-qna #screen-archive, body.v21-qna #screen-feedback { padding: 0; }
 #screen-recipes .v21r-pgbtn{border-bottom-color:#8FB59A;}
 
 /* ────────── ② 우리집 냉장고 (스카이) ────────── */
-#screen-fridge .v21f-head{position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 0;}
-#screen-fridge .v21f-head::after{content:"";position:absolute;left:20px;bottom:-1px;width:46px;height:3px;border-radius:2px;background:#6C98B8;pointer-events:none;}
+/* v240: 헤더 아래 파란 막대(::after) 제거 + 서브탭과 10px 여백 */
+#screen-fridge .v21f-head{position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 10px;}
 #screen-fridge .v21f-subtabs button.is-on{color:#3F6E8D;}
 #screen-fridge .v21f-subtabs button.is-on span{border-bottom-color:#6C98B8;}
 #screen-fridge .v21f-mk{color:#3F6E8D;}
