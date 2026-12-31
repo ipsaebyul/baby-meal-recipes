@@ -405,7 +405,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=240-new12-fridge-head'));
+  const res = await fetch(appAsset('storage.json?v=241-tried-checklist'));
   state.storage = await res.json();
 }
 
@@ -1118,6 +1118,7 @@ async function initAuth() {
       closeAdminSheet(false);
       renderAuth(); renderFridge(); renderFilters(); renderRecipeGate(); renderList(); renderHome();
       renderMypage();
+      if (window.TRIED) window.TRIED.render();   // v241: 로그아웃 → 게스트 키 기준으로 즉시 다시 그려요
       renderFeedback();
       if (state.screen === 'detail') renderDetail();
       else if (state.screen === 'mypage' || state.screen === 'admin') showScreen(HOME_SCREEN);
@@ -1147,6 +1148,7 @@ async function onSignedIn(user) {
   mpCarryGuestAvatar();
   fbResetState();
   renderMypage();
+  if (window.TRIED) window.TRIED.render();   // v241: 로그인 → 계정 키 기준으로 즉시 다시 그려요 (게스트 기록은 합치지 않아요)
   loadRecoveryStatus(true);
   renderFeedback();
   ensureOperatorStatus();
@@ -1394,6 +1396,8 @@ function showScreen(name, detailId) {
   document.body.classList.toggle('v21-mykitchen', name === 'mykitchen');
   /* v226: 운영진 관리는 V2.1 에디토리얼 껍질(냠콩 데스크 헤더 + 핵심 숫자 4칸 + 밑줄 탭 + 고정 5탭 바)로 보여 줍니다. */
   document.body.classList.toggle('v21-admin', name === 'admin');
+  /* v241: 「이건 먹여봤어요」 이유식 식재료 수첩은 V2.1 종이 껍질(슬림 헤더 + 고정 5탭 바 · 활성 탭 없음)로 보여 줍니다. */
+  document.body.classList.toggle('v21-tried', name === 'tried');
   if (name !== 'mypage') closeLuckSheet(false);
   if (!navFromPop) {
     const url = name === 'detail' && state.detailId ? recipePath(state.detailId) : SITE_BASE;
@@ -1424,6 +1428,7 @@ function showScreen(name, detailId) {
   if (name === 'recipes') renderRecipeGate();
   if (name === 'mypage') renderMypage();
   if (name === 'mykitchen') { updateMkBack(); if (window.MK) window.MK.enter(); }
+  if (name === 'tried' && window.TRIED) window.TRIED.render();   // v241: 현재 계정(또는 게스트) 키로 기록·즐겨찾기 상태를 다시 그려요
   if (name === 'games') renderGamesV21();   // v206: 미니게임 V2.1 — 마이 키친 미리보기 카드를 저장 상태로 다시 채워요
   if (name === 'fridge') { renderFridge(); if (window.MK) window.MK.renderBanner(); }
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
@@ -5329,7 +5334,7 @@ function syncTopMenu(name) {
   });
   var tabbar = document.querySelector('.tabbar');
   if (tabbar) {
-    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail' || name === 'fridge' || name === 'storage';
+    tabbar.hidden = inGames || name === HOME_SCREEN || name === 'qna' || name === 'feedback' || name === 'archive' || onMypage || name === 'admin' || name === 'mykitchen' || name === 'recipes' || name === 'detail' || name === 'fridge' || name === 'storage' || name === 'tried';
     document.body.classList.toggle('has-tabbar', !tabbar.hidden);
   }
   const brand = document.getElementById('home-brand');
@@ -5389,7 +5394,7 @@ function openNxDrawer() {
   renderNxDrawer(state.screen);
   d.hidden = false;
   document.body.classList.add('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn, #v21t-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'true'));
   const first = d.querySelector('.nx-drawer__item, .nx-acct__btn');
   if (first) first.focus({ preventScroll: true });
 }
@@ -5399,7 +5404,7 @@ function closeNxDrawer(restoreFocus) {
   if (!d || d.hidden) return;
   d.hidden = true;
   document.body.classList.remove('nx-drawer-on');
-  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('#nx-menu-btn, #v21-menu-btn, #v21r-menu-btn, #v21f-menu-btn, #v21q-menu-btn, #v21arc-menu-btn, #v21fb-menu-btn, #v21s-menu-btn, #v21g-menu-btn, #v21t-menu-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
   if (restoreFocus !== false && nxLastFocus && typeof nxLastFocus.focus === 'function') {
     nxLastFocus.focus({ preventScroll: true });
   }
@@ -6970,6 +6975,10 @@ function renderMypage() {
   const adminCard = document.getElementById('mp-admin');
   if (adminCard) adminCard.hidden = !(authed && state.isOperator);
 
+  /* v241: 「이건 먹여봤어요」 바로가기 줄 — ★ 즐겨찾기 ON일 때만 보여요 (OFF면 깔끔하게 숨김) */
+  const triedRow = document.getElementById('mp-tried-link');
+  if (triedRow) triedRow.hidden = !(window.TRIED && window.TRIED.isBookmarked());
+
   /* 홈 화면 추가 — 지금 기기의 안내(ios/android)로 열어요 */
   const installBtn = document.getElementById('mp-install-open');
   if (installBtn) installBtn.dataset.install = mpInstallKind();
@@ -7315,6 +7324,7 @@ function bindMypage() {
       switch (t.id) {
         case 'mp-tile-kitchen': showScreen('mykitchen'); break;
         case 'mp-note-link': showScreen('qna'); if (window.OBS) window.OBS.setSub('note'); break;
+        case 'mp-tried-link': showScreen('tried'); break;   // v241: ★ 즐겨찾기 ON일 때만 보이는 「이건 먹여봤어요」 바로가기
         case 'mp-play-link': showScreen('games'); break;
         case 'mp-luck-open': openLuckSheet(); break;
         case 'mp-avatar-btn': openAvatarSheet(); break;
@@ -10197,6 +10207,7 @@ Promise.resolve().then(() => {
   bind();
   if (window.OBS) window.OBS.init();
   if (window.MK) window.MK.init();
+  if (window.TRIED) window.TRIED.init();
   initGuestGate();
   bindMypage();
   bindFeedback();
