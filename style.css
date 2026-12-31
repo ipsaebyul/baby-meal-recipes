@@ -1,5 +1,15 @@
 /* 냠콩: 테마 D: 차분한 크림 (그림자 없이 얇은 테두리, 로즈 포인트) — 2026-12-14 페이지 배경을 깨끗한 흰색으로 */
 
+/* v248: 교보손글씨(NyamKyobo) 웹폰트 선언 복구 — 이전에는 about.html에만 @font-face가 있어
+   index.html·style.css에서는 글꼴을 찾지 못하고 cursive 폴백(PC Windows에서 안이 빈 윤곽선 글씨)으로 깨졌어요. */
+@font-face {
+  font-family: "NyamKyobo";
+  src: url("assets/fonts/KyoboHand.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #FFFFFF;
   --card: #FFFFFF;
@@ -4861,7 +4871,7 @@ body.v21-home .fbar { display: none; }
 }
 .v21-note__head { display: flex; align-items: center; gap: 7px; padding-bottom: 6px; border-bottom: 1px solid #EADFCD; }
 .v21-note__bar { width: 5px; height: 16px; border-radius: 2.5px; background: #C99A3F; flex: none; }
-.v21-note__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20px; line-height: 1.15; color: var(--v21-ink); letter-spacing: -.01em; }
+.v21-note__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 20px; line-height: 1.15; color: var(--v21-ink); letter-spacing: -.01em; }
 .v21-note__date { margin-left: auto; font-size: 11.5px; letter-spacing: .08em; color: var(--v21-muted); white-space: nowrap; }
 .v21-note__main { display: flex; align-items: center; gap: 11px; margin-top: 8px; }
 .v21-note__pic { width: 100px; height: 100px; border-radius: 50%; background: #FFF3E0; overflow: hidden; flex: none; }
@@ -4878,7 +4888,7 @@ body.v21-home .fbar { display: none; }
 .v21-pen { position: relative; display: inline-block; }
 .v21-pen > svg { position: absolute; left: -1px; bottom: -4px; width: calc(100% + 3px); height: 6px; overflow: visible; }
 .v21-pen > svg path { fill: none; stroke: var(--v21-accent); stroke-width: 1.5; stroke-linecap: round; opacity: .85; }
-.v21-note__memo { margin: 9px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 18px; line-height: 1.38; color: var(--v21-ink); letter-spacing: .005em; text-wrap: balance; }
+.v21-note__memo { margin: 9px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 18px; line-height: 1.38; color: var(--v21-ink); letter-spacing: .005em; text-wrap: balance; }
 .v21-note__tip { margin: 5px 0 0; font-size: 11.3px; line-height: 1.6; color: var(--v21-muted); letter-spacing: -.02em; }
 .v21-note__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed #DCCFBC; }
 #screen-home .v21 .v21-note__go {
@@ -5175,7 +5185,7 @@ body.v21-recipes #screen-detail { padding: 0; }
 #screen-detail .v21d-cover { padding: 0 20px; }
 #screen-detail .v21d-note { background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); border: 1px solid #E2D6C4; border-radius: 2px; padding: 13px 15px 15px; }
 #screen-detail .v21d-note__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #EADFCD; }
-#screen-detail .v21d-note__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20px; line-height: 1.2; color: var(--v21-ink); letter-spacing: -.01em; }
+#screen-detail .v21d-note__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 20px; line-height: 1.2; color: var(--v21-ink); letter-spacing: -.01em; }
 #screen-detail .v21d-note__cap { font-size: 11.5px; letter-spacing: .03em; color: var(--v21-muted); white-space: nowrap; }
 #screen-detail .v21d-note__main { display: flex; align-items: flex-start; gap: 14px; margin-top: 12px; }
 #screen-detail .v21d-note__pic { width: 124px; height: 124px; flex: none; }
@@ -5214,8 +5224,8 @@ body.v21-recipes #screen-detail { padding: 0; }
 
 #screen-detail .v21d-memo { margin-top: 22px; padding: 16px 20px 15px; background-color: var(--v21-band); background-image: url("assets/home_v21/paper_band.webp"); background-repeat: repeat; }
 #screen-detail .v21d-memo__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-#screen-detail .v21d-memo__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20px; line-height: 1.2; color: var(--v21-ink); letter-spacing: -.01em; }
-#screen-detail .v21d-memo__hand { margin: 9px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20px; line-height: 1.36; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-detail .v21d-memo__label { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 20px; line-height: 1.2; color: var(--v21-ink); letter-spacing: -.01em; }
+#screen-detail .v21d-memo__hand { margin: 9px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 20px; line-height: 1.36; color: var(--v21-ink); letter-spacing: .005em; }
 #screen-detail .v21d-pen { position: relative; display: inline-block; }
 #screen-detail .v21d-pen > svg { position: absolute; left: -2px; bottom: -7px; width: calc(100% + 4px); height: 7px; overflow: visible; }
 #screen-detail .v21d-pen > svg path { fill: none; stroke: var(--v21-accent); stroke-width: 1.6; stroke-linecap: round; opacity: .85; }
@@ -5391,7 +5401,7 @@ body.v21-fridge-page #screen-fridge { padding: 0; }
 /* ────────── 담은 재료 요약 띠 (#FCF8F0 노트 박스) ────────── */
 #screen-fridge .v21f-basket { margin: 12px 20px 0; padding: 10px 13px 11px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; border: 1px solid #E2D6C4; border-radius: 2px; }
 #screen-fridge .v21f-basket__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #EADFCD; }
-#screen-fridge .v21f-basket__lead { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 18px; line-height: 1.25; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-fridge .v21f-basket__lead { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 18px; line-height: 1.25; color: var(--v21-ink); letter-spacing: .005em; }
 #screen-fridge .v21f-basket__lead b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--v21-accent-ink); letter-spacing: -.01em; margin-left: 2px; }
 #screen-fridge .v21f-basket__clear { padding: 0 0 1px; background: none; border: 0; border-bottom: 1px solid #C8B7A3; font-size: 11.5px; line-height: 1.3; color: var(--v21-muted); letter-spacing: -.01em; white-space: nowrap; }
 #screen-fridge .v21f-btags { list-style: none; margin: 9px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; }
@@ -6355,7 +6365,7 @@ body.v21-mypage #screen-mypage { padding: 0; max-width: none; }
 #screen-mypage .v21m-input { flex: 1; min-width: 0; height: 40px; padding: 0 10px; font-family: "Gowun Dodum", sans-serif; font-size: 16px; line-height: 1.3; color: var(--v21-ink); background: #FCF8F0; border: 1px solid #D9CBB9; border-radius: 2px; outline: none; }
 #screen-mypage .v21m-input:focus { border-color: var(--v21-accent); }
 #screen-mypage .v21m-input::placeholder { color: var(--v21-muted); opacity: 1; font-size: 12.5px; }
-#screen-mypage .v21m-textarea { width: 100%; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 17px; line-height: 1.4; color: var(--v21-ink); background: #FCF8F0; border: 1px solid #D9CBB9; border-radius: 2px; padding: 8px 10px; resize: vertical; outline: none; }
+#screen-mypage .v21m-textarea { width: 100%; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 17px; line-height: 1.4; color: var(--v21-ink); background: #FCF8F0; border: 1px solid #D9CBB9; border-radius: 2px; padding: 8px 10px; resize: vertical; outline: none; }
 #screen-mypage .v21m-textarea:focus { border-color: var(--v21-accent); }
 #screen-mypage .v21m-textarea::placeholder { color: var(--v21-muted); opacity: 1; font-family: "Gowun Dodum", sans-serif; font-size: 12.5px; }
 #screen-mypage .v21m-memoedit__btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
@@ -6366,7 +6376,7 @@ body.v21-mypage #screen-mypage { padding: 0; max-width: none; }
 /* ────────── 우리 아기 메모 (Kyobo Hand 한 줄 슬림 · 클릭 편집) ────────── */
 #screen-mypage .v21m-memo { display: grid; grid-template-columns: auto minmax(0, 1fr) 18px; column-gap: 8px; align-items: start; width: calc(100% - 40px); margin: 8px 20px 0; padding: 7px 0 8px; border-top: 1px solid var(--v21-line); border-bottom: 1px solid var(--v21-line); }
 #screen-mypage .v21m-memo__k { font-size: 11.5px; line-height: 1.72; letter-spacing: .02em; color: var(--v21-accent-ink); white-space: nowrap; }
-#screen-mypage .v21m-memo__v { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 17px; line-height: 1.36; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-mypage .v21m-memo__v { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 17px; line-height: 1.36; color: var(--v21-ink); letter-spacing: .005em; }
 #screen-mypage .v21m-memo__v.is-empty { color: var(--v21-muted); }
 #screen-mypage .v21m-memo__x { width: 18px; height: 18px; display: grid; place-items: center; color: var(--v21-muted); margin-top: 2px; }
 #screen-mypage .v21m-memo__x svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
@@ -6393,7 +6403,7 @@ body.v21-mypage #screen-mypage { padding: 0; max-width: none; }
 #screen-mypage .v21m-band__when { min-width: 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .03em; color: var(--v21-muted); }
 #screen-mypage .v21m-band__when b { font-weight: 400; color: var(--v21-accent-ink); }
 #screen-mypage .v21m-band__chg { flex: none; font-size: 12px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.01em; white-space: nowrap; padding: 0 0 2px; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .5); border-radius: 0; background: none; }
-#screen-mypage .v21m-band__line { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20.5px; line-height: 1.42; color: var(--v21-ink); letter-spacing: .005em; text-wrap: pretty; }
+#screen-mypage .v21m-band__line { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 20.5px; line-height: 1.42; color: var(--v21-ink); letter-spacing: .005em; text-wrap: pretty; }
 #screen-mypage .v21m-band__sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--v21-muted); letter-spacing: .01em; }
 
 /* ────────── 컴팩트 메뉴 리스트 (내 아기밥 기록 · 계정·설정 — 얇은 선) ────────── */
@@ -6532,7 +6542,7 @@ body.v21-mypage .v21m-md, body.v21-mypage .v21m-md * {
 #screen-mypage .v21a-sage__memo { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; margin-top: 12px; padding: 10px 0 0; border: 0; border-top: 1px solid #DCE2D3; background: none; text-align: left; }
 #screen-mypage .v21a-sage__memobody { flex: 1; min-width: 0; display: block; }
 #screen-mypage .v21a-sage__k { display: block; font-size: 11.5px; line-height: 1.5; letter-spacing: .02em; color: #4C5444; }
-#screen-mypage .v21a-sage__v { display: block; margin-top: 3px; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 17.5px; line-height: 1.42; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-mypage .v21a-sage__v { display: block; margin-top: 3px; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 17.5px; line-height: 1.42; color: var(--v21-ink); letter-spacing: .005em; }
 #screen-mypage .v21a-sage__v.is-empty { color: var(--v21-muted); }
 #screen-mypage .v21a-sage__x { flex: none; width: 18px; height: 18px; display: grid; place-items: center; margin-top: 2px; color: #4C5444; }
 #screen-mypage .v21a-sage__x svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -6574,7 +6584,7 @@ body.v21-mypage .v21m-md, body.v21-mypage .v21m-md * {
 #screen-mypage .v21a-today__chg { flex: none; padding: 0 0 2px; border: 0; border-bottom: 1px solid rgba(126, 66, 44, .45); border-radius: 0; background: none; font-size: 11.5px; line-height: 1.3; color: var(--v21-accent-ink); letter-spacing: -.01em; white-space: nowrap; }
 #screen-mypage .v21a-today__meta { margin: 9px 0 0; font-size: 11.5px; line-height: 1.5; letter-spacing: .02em; color: var(--v21-muted); }
 #screen-mypage .v21a-today__meta b { font-weight: 400; color: var(--v21-accent-ink); }
-#screen-mypage .v21a-today__line { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 19px; line-height: 1.44; color: var(--v21-ink); letter-spacing: .005em; text-wrap: pretty; }
+#screen-mypage .v21a-today__line { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 19px; line-height: 1.44; color: var(--v21-ink); letter-spacing: .005em; text-wrap: pretty; }
 
 /* 더 보기 — 의견함 + 계정·앱 설정 접힘 아코디언 */
 #screen-mypage .v21a-mlist { margin: 0 18px; }
@@ -6670,7 +6680,7 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .v21l-tt { margin: 5px 0 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 23px; line-height: 1.34; letter-spacing: -.03em; color: var(--v21-ink); }
 #screen-qna .v21l-tt:focus { outline: none; }
 #screen-qna .v21l-tt:focus-visible { outline: 2px solid var(--v21-accent); outline-offset: 3px; border-radius: 3px; }
-#screen-qna .v21l-deck { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 20px; line-height: 1.45; letter-spacing: .005em; color: var(--v21-accent-ink); }
+#screen-qna .v21l-deck { margin: 5px 0 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 20px; line-height: 1.45; letter-spacing: .005em; color: var(--v21-accent-ink); }
 #screen-qna .v21l-body { margin: 10px 0 0; }
 #screen-qna .v21l-p { margin: 0; font-family: "Gowun Batang", serif; font-weight: 400; font-size: 15px; line-height: 1.95; letter-spacing: -.012em; color: var(--v21-ink); }
 #screen-qna .v21l-p + .v21l-p { margin-top: 8px; }
@@ -6680,11 +6690,11 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .v21l-orn i { flex: 1; height: 1px; background: var(--v21-line); }
 #screen-qna .v21l-orn svg { flex: none; display: block; width: 62px; height: 15.5px; color: var(--v21-accent); stroke: currentColor; fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 #screen-qna .v21l-orn svg .f { fill: #F2EAE0; }
-#screen-qna .v21l-quote { margin: 5px 6px 12px; padding: 2px 6px 10px; border: 0; border-bottom: 1px solid var(--v21-line); text-align: center; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 22px; line-height: 1.4; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-qna .v21l-quote { margin: 5px 6px 12px; padding: 2px 6px 10px; border: 0; border-bottom: 1px solid var(--v21-line); text-align: center; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 22px; line-height: 1.4; color: var(--v21-ink); letter-spacing: .005em; }
 #screen-qna .v21l-pswrap { display: grid; grid-template-columns: 1fr 60px; column-gap: 9px; align-items: center; margin: 11px 0 0; padding: 9px 0 0; border-top: 1px dashed #D8C9B6; }
 #screen-qna .v21l-ps { margin: 0; }
 #screen-qna .v21l-ps__k { font-family: "Jost", sans-serif; font-size: 11.5px; letter-spacing: .16em; color: var(--v21-accent-ink); margin-right: 6px; }
-#screen-qna .v21l-ps__t { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 19px; line-height: 1.45; color: var(--v21-ink); letter-spacing: .005em; }
+#screen-qna .v21l-ps__t { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 19px; line-height: 1.45; color: var(--v21-ink); letter-spacing: .005em; }
 #screen-qna .v21l-ps__spot { margin: 0; align-self: center; }
 #screen-qna .v21l-ps__spot img { width: 60px; height: auto; margin: 0 auto; }
 #screen-qna .v21l-help { margin: 14px 0 0; padding: 10px 13px 11px; border: 1px solid #E2D6C4; border-radius: 2px; background-color: var(--v21-note); background-image: url("assets/home_v21/paper_note.webp"); background-repeat: repeat; }
@@ -6773,9 +6783,9 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .qm-caps { list-style: none; margin: 9px 0 0; padding: 0; }
 #screen-qna .qm-cap { display: grid; grid-template-columns: 16px 1fr; column-gap: 2px; align-items: start; margin: 0; transform: rotate(var(--rot, 0deg)); transform-origin: 4px 50%; }
 #screen-qna .qm-cap + .qm-cap { margin-top: 3.5px; }
-#screen-qna .qm-cap__no { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 14px; line-height: 21.3px; color: #7E422C; letter-spacing: .01em; }
+#screen-qna .qm-cap__no { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 14px; line-height: 21.3px; color: #7E422C; letter-spacing: .01em; }
 #screen-qna .qm-cap__body { display: block; min-width: 0; }
-#screen-qna .qm-cap__ln { position: relative; display: block; width: fit-content; max-width: 100%; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 14px; line-height: 21.3px; letter-spacing: .005em; color: #6A5445; white-space: nowrap; }
+#screen-qna .qm-cap__ln { position: relative; display: block; width: fit-content; max-width: 100%; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 14px; line-height: 21.3px; letter-spacing: .005em; color: #6A5445; white-space: nowrap; }
 #screen-qna .qm-cap__hl { position: absolute; left: -4px; right: -5px; width: auto; height: 9px; top: 9px; stroke: #FFE08E; stroke-width: 8; stroke-linecap: round; fill: none; opacity: .6; z-index: 0; pointer-events: none; overflow: visible; }
 #screen-qna .qm-cap__t { position: relative; z-index: 1; }
 
@@ -6789,7 +6799,7 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .qm-orn i { flex: 1; height: 1px; background: #E5DACB; }
 #screen-qna .qm-orn svg { flex: none; display: block; width: 56px; height: 14px; color: #93533A; stroke: currentColor; fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 #screen-qna .qm-orn svg .f { fill: #F2EAE0; }
-#screen-qna .qm-quote { margin: 10px 0 0; padding: 0; border: 0; text-align: center; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 21px; line-height: 1.5; letter-spacing: .005em; color: #3E332C; }
+#screen-qna .qm-quote { margin: 10px 0 0; padding: 0; border: 0; text-align: center; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 21px; line-height: 1.5; letter-spacing: .005em; color: #3E332C; }
 
 /* ── 01·02·03·04 번호 닻 구간 (박스 없이 종이 위에 바로) ── */
 #screen-qna .qm-sec { margin: 34px 0 0; }
@@ -6804,7 +6814,7 @@ body.v21-mypage .v21a-today__line, body.v21-mypage .v21a-today__line * {
 #screen-qna .qm-ps__grid { display: grid; grid-template-columns: 1fr 54px; column-gap: 12px; align-items: center; }
 #screen-qna .qm-ps__txt { margin: 0; }
 #screen-qna .qm-ps__k { font-family: "Jost", sans-serif; font-weight: 500; font-size: 11.5px; letter-spacing: .16em; color: #7E422C; margin-right: 6px; }
-#screen-qna .qm-ps__t { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-size: 19px; line-height: 1.5; letter-spacing: .005em; color: #3E332C; }
+#screen-qna .qm-ps__t { font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400; font-size: 19px; line-height: 1.5; letter-spacing: .005em; color: #3E332C; }
 #screen-qna .qm-ps__spot { margin: 0; }
 #screen-qna .qm-ps__spot img { width: 54px; height: auto; margin: 0 auto; }
 #screen-qna .qm-help { margin: 18px 0 0; padding: 14px 2px 15px; border-top: 1px solid #DCCDB9; border-bottom: 1px solid #DCCDB9; }

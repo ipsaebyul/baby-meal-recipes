@@ -31,14 +31,16 @@
 <meta name="twitter:image" content="https://nyamkong.com/assets/og-nyamkong.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
+  <!-- v248: 교보손글씨(NyamKyobo) — @font-face는 style.css에 있고, 첫 화면에서 미리 받도록 preload (중복 없음) -->
+  <link rel="preload" href="assets/fonts/KyoboHand.woff" as="font" type="font/woff" crossorigin>
   <!-- v190: 홈 히어로 5장(정원·봄·여름·가을·겨울) 중 직전과 다른 1장을 CSS 파싱 전에 골라 --home-hero-bg로 즉시 세팅 — 접속당 딱 1장만 내려받는다 -->
   <script>(function(){try{var n=['garden','spring','summer','autumn','winter'],last=-1;try{last=parseInt(localStorage.getItem('nyamkong_last_hero_idx'),10);}catch(e){}if(!(last>=0&&last<n.length))last=-1;var i=last<0?Math.floor(Math.random()*n.length):(function(r){return r>=last?r+1:r;})(Math.floor(Math.random()*(n.length-1)));try{localStorage.setItem('nyamkong_last_hero_idx',String(i));}catch(e){}document.documentElement.setAttribute('data-home-hero',n[i]);document.documentElement.style.setProperty('--home-hero-bg','url("assets/home_hero_'+n[i]+'.webp?v=190-hero5-crisp")');}catch(e){}})();</script>
   <!-- v198: V2.1 에디토리얼 홈 웹폰트 (Gowun Batang · Gowun Dodum · Jost · Cormorant Garamond — 교보손글씨는 로컬 NyamKyobo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=247-tried-guest-gate">
-<link rel="stylesheet" href="mykitchen.css?v=247-tried-guest-gate">
+<link rel="stylesheet" href="style.css?v=248-kyobo-font-fix">
+<link rel="stylesheet" href="mykitchen.css?v=248-kyobo-font-fix">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -547,7 +549,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=247-tried-guest-gate" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=248-kyobo-font-fix" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -2610,10 +2612,10 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v247-tried-guest-gate" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v248-kyobo-font-fix" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=247-tried-guest-gate"></script>
-<script src="tried.js?v=247-tried-guest-gate"></script>
-<script src="app.js?v=247-tried-guest-gate"></script>
+<script src="mykitchen.js?v=248-kyobo-font-fix"></script>
+<script src="tried.js?v=248-kyobo-font-fix"></script>
+<script src="app.js?v=248-kyobo-font-fix"></script>
 </body>
 </html>

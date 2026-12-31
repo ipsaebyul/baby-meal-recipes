@@ -187,6 +187,8 @@ const RECIPE_CONTENT_PATCHES = {
   },
   'potato-cheese-stick': {
     addIngredients: [{ name: '현미유', amount: '소량 (표면용)' }],
+    /* v248: 메모 첫 문장이 '재료 4가지'와 어긋나던 표기 정리 — 주재료(감자·아기치즈) 기준으로 */
+    replaceText: [['재료가 감자와 아기치즈 두 가지라 부담이 없어요.', '주재료가 감자와 아기치즈라 부담이 없어요.']],
   },
   'chicken-tofu-wanja': {
     addIngredients: [{ name: '현미유', amount: '소량 (팬용)' }],
@@ -405,7 +407,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=247-tried-guest-gate'));
+  const res = await fetch(appAsset('storage.json?v=248-kyobo-font-fix'));
   state.storage = await res.json();
 }
 
