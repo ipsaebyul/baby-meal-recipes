@@ -1,6 +1,6 @@
 {
   "generator": "build_recipe_pages.py v0.1 (stage2 draft)",
-  "generated_at": "2027-01-01T09:24:15+09:00",
+  "generated_at": "2027-01-01T11:03:52+09:00",
   "source": "recipes",
   "count": 80,
   "categories": {
@@ -10,6 +10,10 @@
     "밥": 22
   },
   "files": {
+    "recipe-links.snippet.html": {
+      "bytes": 7932,
+      "sha256": "d150710b5c68456485ee5cb2408bdb9c5fad4429d0efb9e3571ca66160c7e3fd"
+    },
     "recipes/apple-pie.html": {
       "bytes": 8830,
       "sha256": "a90787a5106518722f393e9fa7baf1e8874967eed17d1ba04b94a82342872ead"
@@ -151,8 +155,8 @@
       "sha256": "811e949e3ad8414645c23de40b85688facb3f0c5d748264f75c7fe152e1e9eeb"
     },
     "recipes/broccoli-shrimp-stirfry.html": {
-      "bytes": 8406,
-      "sha256": "882748b7495c909a3b93d07b7bb6a73e9c4c22175368e2da77d285dfb0abe40b"
+      "bytes": 8511,
+      "sha256": "a3a39ae39583940b3fc7ee45a2095ab9a3f5ce6400fb5d679883e7520c412838"
     },
     "recipes/butter-carrot-stirfry.html": {
       "bytes": 8243,
@@ -171,8 +175,8 @@
       "sha256": "a6ee4a3985156fccb1cabd7b7b736562cf38229df190763c59507b2a5839c707"
     },
     "recipes/corn-omelette.html": {
-      "bytes": 8778,
-      "sha256": "26515042c65ada7de19d57d35c4659d1f27f4859caf452b198c2e2e45cf5861d"
+      "bytes": 9095,
+      "sha256": "b273bde52ccee8a73b872b91a884f5b8f216f8779759c6b3fb05b3bd87df3c4f"
     },
     "recipes/corn-sweetpotato-tofu-cookie.html": {
       "bytes": 9353,
@@ -187,8 +191,8 @@
       "sha256": "1aa77e00e0a0016419a54fa06f6e9759cd2d5117c450a1e822b62cd0ef74b6b1"
     },
     "recipes/doenjang-chicken-rice.html": {
-      "bytes": 9056,
-      "sha256": "ba2cb3c22ce4c9593ec886a6cb7e9c33b7ee8448edd99729a1bdd0887fe27c23"
+      "bytes": 9139,
+      "sha256": "f305e08abb25f00a5231d3fab9cd390a3a58bb72588f991688a6fae944a02444"
     },
     "recipes/dubu-jorim.html": {
       "bytes": 8865,
@@ -263,8 +267,8 @@
       "sha256": "4f4d185d9c8378216d3d3b1744a5634fa8d46d04c98e0e03a7a2449efde28a27"
     },
     "recipes/pudding-egg-steam.html": {
-      "bytes": 7931,
-      "sha256": "7ca6e4963b5a62686b2357c1d365c73e812a705f1282767675c62faaf73af3b4"
+      "bytes": 7956,
+      "sha256": "28edfade5a76e9d2a6f192c461d6d57be48a868cbe5eeb8bff12eaa2b3475949"
     },
     "recipes/quail-egg-jangjorim.html": {
       "bytes": 9390,
@@ -307,16 +311,16 @@
       "sha256": "90497c74b7e443f4806af88f7546a09cd4be2e000336968db38781b9f4b91dd6"
     },
     "recipes/sweet-pumpkin-soup.html": {
-      "bytes": 8047,
-      "sha256": "7abbf5ec3ea3dc2c675027640be166c07f35315644b46a4fc6aa85fa236d5bb8"
+      "bytes": 8167,
+      "sha256": "71bee4438aea1bcc08b0735a1433fd35c8d121b58116de10f5752fc2fb6dcdb4"
     },
     "recipes/sweetpotato-broccoli-milk-braise.html": {
-      "bytes": 9133,
-      "sha256": "4d68b73224d71aa2efdfe85f5d774423a094fb871ba5c309ed7057c4e05cc3ae"
+      "bytes": 9157,
+      "sha256": "c8686796133f50c0d4d25b93dcb6263c8873b0ec00b7419a84a9f5f9cba46b5f"
     },
     "recipes/tofu-beef-soft-rice.html": {
-      "bytes": 8742,
-      "sha256": "38d3072171ddf205521d60dfeb8ef970fdc87a73bae1848218db901ae90c31b4"
+      "bytes": 8788,
+      "sha256": "98b9d42603927d0f8b8994556ad40ca1af66581075f9e3f0c188f43e0952df11"
     },
     "recipes/uueng-jorim.html": {
       "bytes": 9617,
@@ -339,8 +343,8 @@
       "sha256": "9a75d167fd04f555a35c232f53df356e7289ff2ec8e67c4a004100965b1f829d"
     },
     "rss.xml": {
-      "bytes": 11706,
-      "sha256": "a442ec0649794753c6c112ef16f45d9a525ad77ab4d0087f07fcddd62c0675e1"
+      "bytes": 11751,
+      "sha256": "0d566844e6b1c68f0f9b74fa355b5381c81ccb8c47a407aa95ce446f3eaed1a9"
     },
     "sitemap.xml": {
       "bytes": 9813,
