@@ -1,12 +1,12 @@
 /* 냠콩 오프라인 캐시 (설치용) */
-const CACHE = 'baby-meal-v254-mykitchen-pietro-faces-ext';
+const CACHE = 'baby-meal-v255-mykitchen-pietro-hairs';
 const SHELL = [
   './',
   './index.html',
   './privacy.html',
   './about.html',
-  './style.css?v=254-mykitchen-pietro-faces-ext',
-  './mykitchen.css?v=254-mykitchen-pietro-faces-ext',
+  './style.css?v=255-mykitchen-pietro-hairs',
+  './mykitchen.css?v=255-mykitchen-pietro-hairs',
   './assets/fonts/KyoboHand.woff',
   './assets/mykitchen/bg/bg_greenhouse.webp',
   './assets/mykitchen/banner/bg_greenhouse.webp',
@@ -40,9 +40,9 @@ const SHELL = [
   './assets/avatars/girl_6.webp',
   './assets/avatars/girl_7.webp',
   './assets/avatars/girl_8.webp',
-  './app.js?v=254-mykitchen-pietro-faces-ext',
-  './mykitchen.js?v=254-mykitchen-pietro-faces-ext',
-  './tried.js?v=254-mykitchen-pietro-faces-ext',
+  './app.js?v=255-mykitchen-pietro-hairs',
+  './mykitchen.js?v=255-mykitchen-pietro-hairs',
+  './tried.js?v=255-mykitchen-pietro-hairs',
   './update.js?v=1',
   './mamarun.js?v=6',
   './mamarun.css?v=3',
@@ -109,7 +109,7 @@ const SHELL = [
   './assets/home_mom_banner_mom_hug.webp?v=167-mom-meal-banner',
   './assets/header_sky_hills.webp',
   './assets/hero_kitchen.webp?v=202-paper-fill',
-  './assets/fridge_kitchen_banner.webp?v=254-mykitchen-pietro-faces-ext',
+  './assets/fridge_kitchen_banner.webp?v=255-mykitchen-pietro-hairs',
   './assets/hero_storage.webp?v=205-editorial-storage',
   './assets/hero_bedroom.webp',
   './assets/hero_living.webp',
