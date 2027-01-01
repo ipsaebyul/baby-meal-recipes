@@ -21,6 +21,12 @@
      · my_kitchen_get_state(읽기) · my_kitchen_save_state(0.5초 디바운스 저장) · my_kitchen_buy(한 개씩 순차 구매) RPC.
      · 비로그인(게스트)은 기존 localStorage 「체험 선물」 1,240P 지갑·로컬 구매를 그대로 써요(체험 저장본도 그대로 보존).
      · 게스트 저장본을 계정으로 옮기지 않아요(carryGuest 미호출) — 서버가 기준이고, 로그아웃하면 체험이 그대로 돌아와요.
+   - v259: 로그인 저장 경합 수정 — 저장·조회 응답이 오는 사이 새로 바뀐 자세·옷·위치를 옛 응답으로 덮지 않아요.
+     · remote.rev(로컬 변경 세대) — saveState 마다 +1, 계정 전환 시 0.
+     · pushRemoteState: 보낸 시점의 rev 스냅샷과 payload 복사본을 들고 있다가, 응답 시 rev 가 그대로일 때만 서버 응답을 반영.
+       · finally 에서는 saveQueued 가 있거나(대기 중 새 변경) 더 새 rev 인데 타이머가 없을 때만 한 번 더 밀어 올려요(실패 시 무한 재시도 없음).
+     · refreshRemote: 조회 중 저장 중·예약·타이머·새 변경(rev 변화)이 있었으면 서버의 옛 state 로 덮지 않고 잔액만 맞춰요.
+     · enter: saveQueued 도 대기로 보고 건너뛰어요.
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 게스트는 이 기기 localStorage(키·스키마 v1 그대로),
      로그인 계정은 서버 public.my_kitchen 이 원본이고 localStorage 는 캐시예요. */
 (function () {
@@ -145,7 +151,7 @@
 
   let owner = 'guest';
   let client = null;   /* v257: app.js 가 넘겨주는 supabase 클라이언트 (MK.setClient(sb)) */
-  const remote = { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null };
+  const remote = { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null, rev: 0 };
   let state = null;
   let wallet = null;
   const ui = { tab: 'kitchen', drawer: 'placed', catW: 'all', catS: 'all', pageW: 1, pageS: 1, pageH: 1 };
@@ -199,6 +205,7 @@
   /* v257: 게스트는 기존처럼 로컬만 저장, 로그인 계정은 캐시 즉시 + 서버 0.5초 디바운스 저장. */
   function saveState() {
     saveStateLocalOnly();
+    if (owner !== 'guest') remote.rev++;          /* v259: 로컬 변경 세대 — 응답이 옛 상태를 덮지 않게 */
     if (owner !== 'guest' && client) queueRemoteSave();
   }
 
@@ -269,14 +276,20 @@
   async function refreshRemote() {
     if (owner === 'guest' || !client || remote.loading) return;
     const uid = owner;
+    const startRev = remote.rev;
     remote.loading = true;
     try {
       const { data, error } = await client.rpc('my_kitchen_get_state');
       if (error) throw error;
       if (owner !== uid) return;                       /* 그사이 로그아웃/계정 전환 */
       const p = data || {};
-      wallet = { balance: Math.max(0, Math.round(Number(p.points) || 0)), ledger: (wallet && wallet.ledger) || [], server: true, pending: false };
-      saveWallet();
+      /* v259: 조회 중 저장 중·예약·디바운스 대기이거나 새 변경(rev)이 생겼으면 서버의 옛 state 로 덮지 않아요. 잔액만 맞춰요. */
+      const stale = remote.saving || remote.saveQueued || remote.timer || remote.rev !== startRev;
+      if (!remote.buying) {
+        wallet = { balance: Math.max(0, Math.round(Number(p.points) || 0)), ledger: (wallet && wallet.ledger) || [], server: true, pending: false };
+        saveWallet();
+      }
+      if (stale) return;
       state = adoptServerState(p);
       saveStateLocalOnly();
       remote.ready = true; remote.error = null;
@@ -309,18 +322,24 @@
     if (remote.saving) { remote.saveQueued = true; return; }
     remote.saving = true;
     const uid = owner;
-    const payload = { v: 1, equipped: state.equipped, pose: state.pose, pos: state.pos };
+    const sentRev = remote.rev;                       /* v259: 보낸 시점의 로컬 변경 세대 */
+    const payload = { v: 1, equipped: Object.assign({}, state.equipped), pose: state.pose, pos: Object.assign({}, state.pos) };
     try {
       const { data, error } = await client.rpc('my_kitchen_save_state', { p_state: payload });
       if (error) throw error;
       if (owner !== uid) return;
       remote.error = null;
-      if (data) { state = sanitizeState(data); saveStateLocalOnly(); }
+      /* v259: 응답을 기다리는 사이 새로 바뀐 게 있으면(rev 변화) 서버의 옛 응답으로 덮지 않아요. */
+      if (data && remote.rev === sentRev) { state = sanitizeState(data); saveStateLocalOnly(); }
     } catch (err) {
       if (owner === uid) remote.error = err;
     } finally {
-      remote.saving = false;
-      if (remote.saveQueued) { remote.saveQueued = false; pushRemoteState(); }
+      if (owner === uid) {
+        remote.saving = false;
+        const needFollowup = remote.saveQueued || (remote.rev !== sentRev && !remote.timer);
+        remote.saveQueued = false;
+        if (needFollowup) pushRemoteState();          /* 한 번만 더 — 같은 rev 가 실패하면 재시도하지 않아요 */
+      }
     }
   }
 
@@ -1059,7 +1078,7 @@
     clearPreview();
     renderMykitchen();
     if (owner === 'guest') return;
-    if (remote.saving || remote.timer) return;      /* 저장이 끝난 뒤 다시 들어올 때 서버 최신값을 받아요(서버의 옛 상태가 방금 꾸민 것을 덮지 않게) */
+    if (remote.saving || remote.saveQueued || remote.timer) return;      /* 저장이 끝난 뒤 다시 들어올 때 서버 최신값을 받아요(서버의 옛 상태가 방금 꾸민 것을 덮지 않게) */
     if (remote.error) {
       /* 실패했던 저장이 있으면 서버의 옛 상태로 덮어쓰지 않고, 먼저 내 모습을 밀어 올린 뒤 잔액을 다시 받아요. */
       pushRemoteState().then(function () {
@@ -1075,7 +1094,7 @@
     const next = user && user.id ? String(user.id) : 'guest';
     if (next !== owner) {
       clearTimeout(remote.timer);
-      Object.assign(remote, { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null });
+      Object.assign(remote, { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null, rev: 0 });
       owner = next;
       /* v257: 서버가 기준이므로 게스트 저장본을 계정으로 옮기지 않아요(carryGuest 미호출).
          게스트 키는 그대로 두어 로그아웃하면 체험이 그대로 돌아옵니다. */
