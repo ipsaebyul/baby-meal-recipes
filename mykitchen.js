@@ -8,6 +8,8 @@
    - v252: 아이템샵 카드·옷장·배치 중 칸의 썸네일을 「그 아이템 하나만」 보이는 단품 파일(thumbs_single/<id>.webp)로 바꿨어요.
      · 예전 thumbs/<id>.webp 는 다른 머리·표정까지 합쳐진 코디 이미지여서 단품 카드가 세트처럼 보였어요.
      · 배경(bg)은 기존대로 thumbs/<id>_sq.webp, 나머지는 전부 thumbSrc(it) 한 곳에서 정해요(생성: scripts/build_mykitchen_single_thumbs.py).
+   - v254: 피에트로 얼굴 파츠 6종(09~14, 각 60P)을 기존 표정 목록의 face_pietro_08_puffy_cheeks 바로 뒤에 추가했어요 — 하트 퐁당·윙크 찡긋·삐죽 딸기·달빛 미소·메롱 아기·눈물 한 방울.
+     · 기존 표정 13종(face_01~04·face_pietro_00~08)의 ID·순서·가격과 DEFAULT_OWNED·DEFAULT_EQUIPPED는 그대로예요.
    - v253: 피에트로 얼굴 파츠 9종(무료 기본 1 · 60P 8)을 CATALOG 표정 맨 앞에 추가했어요 — face_pietro_00_gentle_default(0P, DEFAULT_OWNED로 옷장에 기본 제공) · face_pietro_01~08(각 60P).
      · 기존 표정 4종(face_01~04)의 ID·순서·가격과 장착 기록은 그대로예요. 기존 사용자의 equipped.face도 바꾸지 않아요(sanitizeState가 DEFAULT_OWNED만 owned에 합쳐요).
      · 원본 파츠 assets/mykitchen/parts/face_pietro_*.webp(384×384) + 단품 썸네일 thumbs_single/face_pietro_*.webp(256×256).
@@ -103,6 +105,12 @@
     {"id": "face_pietro_06_strawberry_freckles", "type": "face", "name": "딸기 방울", "short": "딸기 방울", "price": 60},
     {"id": "face_pietro_07_bunny_smile", "type": "face", "name": "폭신 토끼", "short": "폭신 토끼", "price": 60},
     {"id": "face_pietro_08_puffy_cheeks", "type": "face", "name": "볼빵빵", "short": "볼빵빵", "price": 60},
+    {"id": "face_pietro_09_heart_eyes", "type": "face", "name": "하트 퐁당", "short": "하트 퐁당", "price": 60},
+    {"id": "face_pietro_10_wink", "type": "face", "name": "윙크 찡긋", "short": "윙크 찡긋", "price": 60},
+    {"id": "face_pietro_11_strawberry_pout", "type": "face", "name": "삐죽 딸기", "short": "삐죽 딸기", "price": 60},
+    {"id": "face_pietro_12_moonlight", "type": "face", "name": "달빛 미소", "short": "달빛 미소", "price": 60},
+    {"id": "face_pietro_13_playful_tongue", "type": "face", "name": "메롱 아기", "short": "메롱 아기", "price": 60},
+    {"id": "face_pietro_14_little_tear", "type": "face", "name": "눈물 한 방울", "short": "눈물 한 방울", "price": 60},
     {"id": "face_pietro_00_gentle_default", "type": "face", "name": "포근한 첫 미소", "short": "포근한 첫 미소", "price": 0},
     {"id": "face_02_happy", "type": "face", "name": "눈웃음 활짝", "short": "눈웃음 활짝", "price": 50},
     {"id": "face_01_smile", "type": "face", "name": "순한 미소", "short": "순한 미소", "price": 0},
