@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://nyamkong.com/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://nyamkong.com/about</loc>
@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://nyamkong.com/recipes/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://nyamkong.com/recipes/yogurt-pancake</loc>
@@ -287,5 +287,53 @@
   <url>
     <loc>https://nyamkong.com/recipes/mushroom-tteokgalbi</loc>
     <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/doenjang-chicken-rice</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/sweetpotato-broccoli-milk-braise</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/tofu-beef-soft-rice</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/corn-omelette</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/zucchini-egg-roll</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/shiitake-paprika-stirfry</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/spinach-namul</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/broccoli-shrimp-stirfry</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/shrimp-doenjang-soup</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/pudding-egg-steam</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/sweet-pumpkin-soup</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://nyamkong.com/recipes/eggplant-cheese-grill</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>

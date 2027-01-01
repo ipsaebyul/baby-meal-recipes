@@ -4,9 +4,145 @@
     <title>냠콩 — 엄마, 걱정말아요 · 아기 이유식·유아식 레시피</title>
     <link>https://nyamkong.com/</link>
     <atom:link href="https://nyamkong.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <description>냉장고 재료로 오늘 만들 아기 이유식·유아식 레시피 63가지. 새 레시피가 올라오면 여기서 알려요.</description>
+    <description>냉장고 재료로 오늘 만들 아기 이유식·유아식 레시피 80가지. 새 레시피가 올라오면 여기서 알려요.</description>
     <language>ko</language>
-    <lastBuildDate>Fri, 25 Dec 2026 08:11:05 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 08:28:53 +0900</lastBuildDate>
+    <item>
+      <title>가지치즈구이</title>
+      <link>https://nyamkong.com/recipes/eggplant-cheese-grill</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/eggplant-cheese-grill</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:53 +0900</pubDate>
+      <category>간식</category>
+      <description>가지치즈구이 레시피. 가지 1/2개, 아기치즈 1장, 토마토소스 약간 외 1가지 재료로 6단계 만에 완성해요. 원문은 케찹을 쓰지만 아기용 토마토소스로 바꿨어요.</description>
+    </item>
+    <item>
+      <title>단호박 스프</title>
+      <link>https://nyamkong.com/recipes/sweet-pumpkin-soup</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/sweet-pumpkin-soup</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>간식</category>
+      <description>단호박 스프 레시피. 단호박 1/4개, 우유 200ml 재료로 5단계 만에 완성해요. 우유를 처음 먹는 아이라면 조금만 먼저 먹여 보세요.</description>
+    </item>
+    <item>
+      <title>푸딩 계란찜</title>
+      <link>https://nyamkong.com/recipes/pudding-egg-steam</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/pudding-egg-steam</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>반찬</category>
+      <description>푸딩 계란찜 레시피. 달걀 2개, 멸치 다시물 200ml 재료로 5단계 만에 완성해요. 센 불이면 구멍이 생기니 꼭 약불에서 쪄 주세요.</description>
+    </item>
+    <item>
+      <title>새우 된장국</title>
+      <link>https://nyamkong.com/recipes/shrimp-doenjang-soup</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/shrimp-doenjang-soup</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>국</category>
+      <description>새우 된장국 레시피. 물 600ml, 멸치 다시마 육수팩 1개, 아기된장 1t 외 2가지 재료로 5단계 만에 완성해요. 아기된장은 짜지 않게 1t만 넣었어요.</description>
+    </item>
+    <item>
+      <title>브로콜리 새우 볶음</title>
+      <link>https://nyamkong.com/recipes/broccoli-shrimp-stirfry</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/broccoli-shrimp-stirfry</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>반찬</category>
+      <description>브로콜리 새우 볶음 레시피. 브로콜리 100g, 새우 50g, 참기름 1t 재료로 5단계 만에 완성해요. 새우를 처음 먹이는 재료라면 조금만 먼저 먹여 보세요.</description>
+    </item>
+    <item>
+      <title>시금치 나물 무침</title>
+      <link>https://nyamkong.com/recipes/spinach-namul</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/spinach-namul</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>반찬</category>
+      <description>시금치 나물 무침 레시피. 시금치 100g, 들기름 1t, 참기름 약간 외 1가지 재료로 5단계 만에 완성해요. 무염이면 아기간장을 빼고 들기름·참기름만으로 무쳐 주세요.</description>
+    </item>
+    <item>
+      <title>표고버섯 파프리카 볶음</title>
+      <link>https://nyamkong.com/recipes/shiitake-paprika-stirfry</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/shiitake-paprika-stirfry</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>반찬</category>
+      <description>표고버섯 파프리카 볶음 레시피. 표고버섯 3개, 파프리카 1/2개, 참기름 1t 외 1가지 재료로 5단계 만에 완성해요. 무염 시기에는 아기간장을 빼고 참기름만으로 볶아 주세요.</description>
+    </item>
+    <item>
+      <title>애호박 계란말이</title>
+      <link>https://nyamkong.com/recipes/zucchini-egg-roll</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/zucchini-egg-roll</guid>
+      <pubDate>Fri, 01 Jan 2027 08:28:52 +0900</pubDate>
+      <category>반찬</category>
+      <description>애호박 계란말이 레시피. 애호박 1/2개, 달걀 3개, 들기름 1t 재료로 6단계 만에 완성해요. 소금 없이도 애호박 단맛으로 충분해요.</description>
+    </item>
+    <item>
+      <title>옥수수 오믈렛</title>
+      <link>https://nyamkong.com/recipes/corn-omelette</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/corn-omelette</guid>
+      <pubDate>Fri, 01 Jan 2027 08:23:17 +0900</pubDate>
+      <category>간식</category>
+      <description>옥수수 오믈렛 레시피. 옥수수 20g, 삶은 감자 20g, 사과 20g 외 3가지 재료로 6단계 만에 완성해요. 달걀·분유·옥수수·사과·바나나가 들어 있어요.</description>
+    </item>
+    <item>
+      <title>두부소고기무른밥</title>
+      <link>https://nyamkong.com/recipes/tofu-beef-soft-rice</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/tofu-beef-soft-rice</guid>
+      <pubDate>Fri, 01 Jan 2027 08:21:17 +0900</pubDate>
+      <category>밥</category>
+      <description>두부소고기무른밥 레시피. 밥 50g, 소고기 15g, 두부 10g 외 3가지 재료로 6단계 만에 완성해요. 소고기·두부·쇠고기 육수가 들어 있어요.</description>
+    </item>
+    <item>
+      <title>고구마 브로콜리 우유조림</title>
+      <link>https://nyamkong.com/recipes/sweetpotato-broccoli-milk-braise</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/sweetpotato-broccoli-milk-braise</guid>
+      <pubDate>Fri, 01 Jan 2027 08:06:55 +0900</pubDate>
+      <category>반찬</category>
+      <description>고구마 브로콜리 우유조림 레시피. 고구마 60g, 브로콜리 20g, 우유 100ml 외 3가지 재료로 5단계 만에 완성해요. 우유를 넣으면 끓어 넘치기 쉬워 약불에서 저어 주세요.</description>
+    </item>
+    <item>
+      <title>된장닭밥</title>
+      <link>https://nyamkong.com/recipes/doenjang-chicken-rice</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/doenjang-chicken-rice</guid>
+      <pubDate>Fri, 01 Jan 2027 08:06:55 +0900</pubDate>
+      <category>밥</category>
+      <description>된장닭밥 레시피. 닭다리살 150g, 두부 75g, 밥 120g 외 5가지 재료로 6단계 만에 완성해요. 무염 시기에는 소스를 생략하고 재료만 볶아 주세요.</description>
+    </item>
+    <item>
+      <title>양송이 떡갈비</title>
+      <link>https://nyamkong.com/recipes/mushroom-tteokgalbi</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/mushroom-tteokgalbi</guid>
+      <pubDate>Mon, 28 Dec 2026 08:16:14 +0900</pubDate>
+      <category>반찬</category>
+      <description>양송이 떡갈비 레시피. 소고기다짐육 120g, 양파 30g, 당근 30g 외 5가지 재료로 6단계 만에 완성해요. 한입 크기로 잘라 주면 잡고 먹기 좋아요.</description>
+    </item>
+    <item>
+      <title>사과 토마토 찐빵</title>
+      <link>https://nyamkong.com/recipes/apple-tomato-steamed-bun</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/apple-tomato-steamed-bun</guid>
+      <pubDate>Mon, 28 Dec 2026 08:16:14 +0900</pubDate>
+      <category>간식</category>
+      <description>사과 토마토 찐빵 레시피. 사과 적당량, 방울토마토 적당량, 바나나 적당량 외 3가지 재료로 7단계 만에 완성해요. 영상에서는 분량을 따로 알려주지 않아 적당량으로 적었어요.</description>
+    </item>
+    <item>
+      <title>새우애호박밥머핀</title>
+      <link>https://nyamkong.com/recipes/shrimp-zucchini-rice-muffin</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/shrimp-zucchini-rice-muffin</guid>
+      <pubDate>Mon, 28 Dec 2026 08:16:14 +0900</pubDate>
+      <category>밥</category>
+      <description>새우애호박밥머핀 레시피. 새우 2마리, 애호박 30g, 밥 80g 외 2가지 재료로 6단계 만에 완성해요. 치즈를 맨 위에만 올리면 질겨지니 반죽 사이에 넣어 주세요.</description>
+    </item>
+    <item>
+      <title>돼지고기 미나리볼</title>
+      <link>https://nyamkong.com/recipes/pork-minari-ball</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/pork-minari-ball</guid>
+      <pubDate>Mon, 28 Dec 2026 08:16:14 +0900</pubDate>
+      <category>반찬</category>
+      <description>돼지고기 미나리볼 레시피. 돼지고기안심 150g, 미나리 15g, 마늘가루 2꼬집 외 1가지 재료로 6단계 만에 완성해요. 한 개를 4등분해 주면 처음 먹을 때 넘기기 편해요.</description>
+    </item>
+    <item>
+      <title>옥수수 고구마 두부 쿠키</title>
+      <link>https://nyamkong.com/recipes/corn-sweetpotato-tofu-cookie</link>
+      <guid isPermaLink="true">https://nyamkong.com/recipes/corn-sweetpotato-tofu-cookie</guid>
+      <pubDate>Mon, 28 Dec 2026 08:16:14 +0900</pubDate>
+      <category>간식</category>
+      <description>옥수수 고구마 두부 쿠키 레시피. 고구마 적당량, 두부 적당량, 옥수수 적당량 외 1가지 재료로 7단계 만에 완성해요. 영상에서는 분량을 따로 알려주지 않아 적당량으로 적었어요.</description>
+    </item>
     <item>
       <title>무염 새우 토마토 스튜</title>
       <link>https://nyamkong.com/recipes/baby-shrimp-tomato-stew</link>
@@ -30,142 +166,6 @@
       <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
       <category>국</category>
       <description>무염 알배추 닭곰탕 레시피. 생닭 1마리 (1kg), 무 200~400g, 알배추 5~6장 외 3가지 재료로 4단계 만에 완성해요. 가족 4~6인분이에요.</description>
-    </item>
-    <item>
-      <title>들깨 닭안심 크림 리조또</title>
-      <link>https://nyamkong.com/recipes/baby-perilla-chicken-risotto</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-perilla-chicken-risotto</guid>
-      <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
-      <category>밥</category>
-      <description>들깨 닭안심 크림 리조또 레시피. 쌀밥 지은 밥 70g, 닭안심 40g, 양파 20g 외 6가지 재료로 4단계 만에 완성해요.</description>
-    </item>
-    <item>
-      <title>아기 연어 데리야끼 덮밥</title>
-      <link>https://nyamkong.com/recipes/baby-salmon-teriyaki-rice</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-salmon-teriyaki-rice</guid>
-      <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
-      <category>밥</category>
-      <description>아기 연어 데리야끼 덮밥 레시피. 연어 60g, 양파 20g, 다진 마늘 약 5g (1작은술) 외 6가지 재료로 4단계 만에 완성해요. 후추는 빼고 아기간장은 평소 간에 맞게 줄여요.</description>
-    </item>
-    <item>
-      <title>아기 연어 리조또</title>
-      <link>https://nyamkong.com/recipes/baby-salmon-milk-risotto</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-salmon-milk-risotto</guid>
-      <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
-      <category>밥</category>
-      <description>아기 연어 리조또 레시피. 연어 소분한 것 2덩이, 우유 연어가 잠길 만큼 (농도에 따라 추가), 쌀밥 먹을 만큼 외 3가지 재료로 4단계 만에 완성해요. 아이 둘이 나눠 먹는 양이에요.</description>
-    </item>
-    <item>
-      <title>연어 단호박 주먹밥</title>
-      <link>https://nyamkong.com/recipes/baby-salmon-kabocha-rice-bites</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-salmon-kabocha-rice-bites</guid>
-      <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
-      <category>밥</category>
-      <description>연어 단호박 주먹밥 레시피. 연어 50g, 단호박 찐 것 50~60g, 시금치 30g 외 4가지 재료로 4단계 만에 완성해요. 간을 따로 하지 않아요.</description>
-    </item>
-    <item>
-      <title>무염 흰살생선 달걀 덮밥</title>
-      <link>https://nyamkong.com/recipes/baby-whitefish-egg-rice</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-whitefish-egg-rice</guid>
-      <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
-      <category>밥</category>
-      <description>무염 흰살생선 달걀 덮밥 레시피. 무 20g, 알배추 15g, 표고버섯 10~15g 외 5가지 재료로 4단계 만에 완성해요. 소금이나 간장을 넣지 않아요.</description>
-    </item>
-    <item>
-      <title>아기 순두부 달걀국</title>
-      <link>https://nyamkong.com/recipes/baby-soft-tofu-egg-soup</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-soft-tofu-egg-soup</guid>
-      <pubDate>Fri, 25 Dec 2026 08:11:05 +0900</pubDate>
-      <category>국</category>
-      <description>아기 순두부 달걀국 레시피. 달걀 2개, 순두부 반 봉, 대파 조금 외 2가지 재료로 4단계 만에 완성해요. 일반 코인육수 대신 간하지 않은 아기 야채 육수를 쓰고 참치액은 빼요.</description>
-    </item>
-    <item>
-      <title>아스파라거스 새우볶음밥</title>
-      <link>https://nyamkong.com/recipes/baby-asparagus-shrimp-fried-rice</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-asparagus-shrimp-fried-rice</guid>
-      <pubDate>Tue, 22 Dec 2026 13:14:07 +0900</pubDate>
-      <category>밥</category>
-      <description>아스파라거스 새우볶음밥 레시피. 새우 작은 것 13~15마리 (91/120 규격), 파프리카 100g, 아스파라거스 30g 외 4가지 재료로 4단계 만에 완성해요. 새우(갑각류)와 버터(우유)가 들어가요.</description>
-    </item>
-    <item>
-      <title>소고기 봄동 비빔밥</title>
-      <link>https://nyamkong.com/recipes/baby-beef-spring-cabbage-bibimbap</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-beef-spring-cabbage-bibimbap</guid>
-      <pubDate>Tue, 22 Dec 2026 13:09:35 +0900</pubDate>
-      <category>밥</category>
-      <description>소고기 봄동 비빔밥 레시피. 밥 두 끼 분량, 봄동 50g, 소고기 다짐육 60g 외 8가지 재료로 4단계 만에 완성해요.</description>
-    </item>
-    <item>
-      <title>유아식 두부강정</title>
-      <link>https://nyamkong.com/recipes/baby-tofu-gangjeong</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-tofu-gangjeong</guid>
-      <pubDate>Tue, 22 Dec 2026 13:09:35 +0900</pubDate>
-      <category>반찬</category>
-      <description>유아식 두부강정 레시피. 두부 적당량, 감자전분 두부 겉에 묻힐 만큼, 아기 케첩 1스푼 외 4가지 재료로 4단계 만에 완성해요. 두부는 대두 제품이에요.</description>
-    </item>
-    <item>
-      <title>크래미 애호박 계란볶음밥</title>
-      <link>https://nyamkong.com/recipes/baby-crami-zucchini-egg-fried-rice</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-crami-zucchini-egg-fried-rice</guid>
-      <pubDate>Tue, 22 Dec 2026 12:38:24 +0900</pubDate>
-      <category>밥</category>
-      <description>크래미 애호박 계란볶음밥 레시피. 크래미 1개, 애호박 30g, 파 10g 외 5가지 재료로 4단계 만에 완성해요. 크래미는 제품마다 나트륨 함량과 알레르기 표시가 달라요.</description>
-    </item>
-    <item>
-      <title>아기 대게살죽</title>
-      <link>https://nyamkong.com/recipes/baby-crab-rice-porridge</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-crab-rice-porridge</guid>
-      <pubDate>Tue, 22 Dec 2026 12:36:45 +0900</pubDate>
-      <category>밥</category>
-      <description>아기 대게살죽 레시피. 쌀 150g, 대게살 100g (손질한 게살), 감자 60g 외 5가지 재료로 4단계 만에 완성해요. 게는 갑각류 알레르기를 일으킬 수 있어요.</description>
-    </item>
-    <item>
-      <title>감자 브로콜리 매시 트리</title>
-      <link>https://nyamkong.com/recipes/mashed-potato-broccoli-tree</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/mashed-potato-broccoli-tree</guid>
-      <pubDate>Tue, 22 Dec 2026 12:28:26 +0900</pubDate>
-      <category>간식</category>
-      <description>감자 브로콜리 매시 트리 레시피. 감자 2개 (약 300g), 브로콜리 꽃봉오리 70g, 무염버터 15g 외 3가지 재료로 4단계 만에 완성해요. 소금과 후추는 생략해요.</description>
-    </item>
-    <item>
-      <title>식빵 트리 피자</title>
-      <link>https://nyamkong.com/recipes/bread-pizza-christmas-tree</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/bread-pizza-christmas-tree</guid>
-      <pubDate>Tue, 22 Dec 2026 12:28:26 +0900</pubDate>
-      <category>간식</category>
-      <description>식빵 트리 피자 레시피. 식빵 2장, 토마토소스 3큰술, 모차렐라 4장 외 3가지 재료로 3단계 만에 완성해요. 에어프라이어는 어른이 다뤄요.</description>
-    </item>
-    <item>
-      <title>딸기 바나나 산타와 포도 트리</title>
-      <link>https://nyamkong.com/recipes/fruit-santa-grape-tree</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/fruit-santa-grape-tree</guid>
-      <pubDate>Tue, 22 Dec 2026 12:28:26 +0900</pubDate>
-      <category>간식</category>
-      <description>딸기 바나나 산타와 포도 트리 레시피. 딸기 10알, 바나나 2개, 샤인머스캣 20알 외 1가지 재료로 4단계 만에 완성해요. 꼬치나 이쑤시개는 쓰지 않아요.</description>
-    </item>
-    <item>
-      <title>밥솥 아기 배숙</title>
-      <link>https://nyamkong.com/recipes/baby-rice-cooker-baesuk</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-rice-cooker-baesuk</guid>
-      <pubDate>Tue, 22 Dec 2026 12:21:14 +0900</pubDate>
-      <category>간식</category>
-      <description>밥솥 아기 배숙 레시피. 배 2개 (사과를 넣을 땐 배 1개), 사과 1개 (선택) · 배 1개 대신, 건대추 7~10알 외 1가지 재료로 4단계 만에 완성해요. 설탕이나 꿀을 넣지 않아요.</description>
-    </item>
-    <item>
-      <title>아기 돼지등갈비 바쿠테</title>
-      <link>https://nyamkong.com/recipes/baby-pork-rib-bakuteh</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-pork-rib-bakuteh</guid>
-      <pubDate>Mon, 21 Dec 2026 08:14:04 +0900</pubDate>
-      <category>국</category>
-      <description>아기 돼지등갈비 바쿠테 레시피. 돼지등갈비 1.5kg, 물 약 1.5L (본조리용, 등갈비가 잠길 만큼), 대파 육수용 외 4가지 재료로 5단계 만에 완성해요. 바로 먹지 않을 국물은 큰 냄비째 두지 말고 얕은 용기에 나눠 빨리 냉장해요.</description>
-    </item>
-    <item>
-      <title>아기 양배추 참치 솥밥</title>
-      <link>https://nyamkong.com/recipes/baby-cabbage-tuna-pot-rice</link>
-      <guid isPermaLink="true">https://nyamkong.com/recipes/baby-cabbage-tuna-pot-rice</guid>
-      <pubDate>Mon, 21 Dec 2026 00:09:43 +0900</pubDate>
-      <category>밥</category>
-      <description>아기 양배추 참치 솥밥 레시피. 양배추 200g, 참치캔 2개, 쌀 600g 외 4가지 재료로 4단계 만에 완성해요. 쌀 600g은 여러 사람이 나누어 먹는 전체 분량이에요.</description>
     </item>
   </channel>
 </rss>

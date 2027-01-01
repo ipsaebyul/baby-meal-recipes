@@ -181,10 +181,20 @@ def plain(memo: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<br\s*/?>", " ", memo, flags=re.I)).strip()
 
 
+def parse_iso(iso: str) -> dt.datetime:
+    """ISO 8601 타임스탬프 파싱 — Supabase가 소수점 5자리(예: 2026-12-12T00:34:16.36591+00:00)를
+    돌려줘도 fromisoformat이 ValueError를 내지 않도록 소수점 이하를 6자리로 맞춘다."""
+    s = iso.strip().replace("Z", "+00:00")
+    m = re.match(r"^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\.(\d+)(.*)$", s)
+    if m:
+        s = f"{m.group(1)}.{(m.group(2) + '000000')[:6]}{m.group(3)}"
+    return dt.datetime.fromisoformat(s)
+
+
 def kst_date(iso: str) -> str:
     if not iso:
         return ""
-    t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    t = parse_iso(iso)
     if t.tzinfo is None:
         t = t.replace(tzinfo=dt.timezone.utc)
     return t.astimezone(KST).date().isoformat()
@@ -385,7 +395,7 @@ def render_page(r: dict, recipes: list[dict]) -> str:
   <script>/* v209: 앱 레시피 상세(pushState /recipes/<id>)를 새로고침해 이 정적 페이지로 들어온 뒤 뒤로가기를 누르면
      주소만 앞 화면으로 바뀌고 이 내용이 그대로 남는 경우가 있어요(브라우저의 같은 문서 이동 처리). 주소와 화면을 맞추려고
      그 주소를 다시 불러와요. */
-  (function(){var p=location.pathname;window.addEventListener('popstate',function(){if(location.pathname!==p)location.reload();});})();</script>
+  (function(){{var p=location.pathname;window.addEventListener('popstate',function(){{if(location.pathname!==p)location.reload();}});}})();</script>
 </body>
 </html>
 '''
@@ -502,7 +512,7 @@ def rss_date(iso: str) -> str:
     """created_at(ISO) → RSS pubDate(RFC 822, KST +0900)."""
     if not iso:
         return ""
-    t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    t = parse_iso(iso)
     if t.tzinfo is None:
         t = t.replace(tzinfo=dt.timezone.utc)
     t = t.astimezone(KST)
@@ -534,7 +544,7 @@ def render_rss(recipes: list[dict], limit: int = 20) -> str:
         '    <title>냠콩 — 엄마, 걱정말아요 · 아기 이유식·유아식 레시피</title>\n'
         f'    <link>{SITE}/</link>\n'
         f'    <atom:link href="{SITE}/rss.xml" rel="self" type="application/rss+xml"/>\n'
-        '    <description>냉장고 재료로 오늘 만들 아기 이유식·유아식 레시피 63가지. 새 레시피가 올라오면 여기서 알려요.</description>\n'
+        f'    <description>냉장고 재료로 오늘 만들 아기 이유식·유아식 레시피 {len(recipes)}가지. 새 레시피가 올라오면 여기서 알려요.</description>\n'
         '    <language>ko</language>\n'
         f'    <lastBuildDate>{rss_date(build_at)}</lastBuildDate>\n'
         f'{body}\n'
