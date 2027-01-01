@@ -159,7 +159,7 @@ body.v21-mykitchen #screen-mykitchen { padding: 0; }
 #screen-mykitchen .mk21-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 #screen-mykitchen .mk21-part { min-width: 0; padding: 5px 4px 6px; background: #FFFCF6; border: 1px solid #E8DDCB; border-radius: 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: inherit; color: inherit; cursor: pointer; text-align: center; }
 #screen-mykitchen .mk21-part.is-on { border-color: var(--butter-mid); background: #FDF8EC; }
-#screen-mykitchen .mk21-part__art { position: relative; width: 100%; aspect-ratio: 5 / 3; background: #FFFDF8; border: 1px solid #EDE3D2; border-radius: 2px; overflow: hidden; display: block; }
+#screen-mykitchen .mk21-part__art { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #FFFDF8; border: 1px solid #EDE3D2; border-radius: 2px; overflow: hidden; display: block; }
 #screen-mykitchen .mk21-part__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 #screen-mykitchen .mk21-part__art.is-cover img { object-fit: cover; }
 #screen-mykitchen .mk21-part__nm { max-width: 100%; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; line-height: 1.3; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -207,8 +207,8 @@ button.mk21-card { cursor: pointer; }
 button.mk21-card:active { background-color: #FBF4E6; }
 #screen-mykitchen .mk21-card.is-preview { border-color: var(--butter-mid); background-color: #FDF8EC; }
 #screen-mykitchen .mk21-card.is-owned { cursor: default; }
-#screen-mykitchen .mk21-card__art { position: relative; display: block; height: 78px; background: #FFFDF8; border: 1px solid #E8DDCB; border-radius: 2px; overflow: hidden; }
-#screen-mykitchen .mk21-card__art img { position: absolute; inset: 4px 0; width: 100%; height: calc(100% - 8px); object-fit: contain; }
+#screen-mykitchen .mk21-card__art { position: relative; display: block; height: 108px; background: #FFFDF8; border: 1px solid #E8DDCB; border-radius: 2px; overflow: hidden; }
+#screen-mykitchen .mk21-card__art img { position: absolute; inset: 2px 0; width: 100%; height: calc(100% - 4px); object-fit: contain; }
 #screen-mykitchen .mk21-card__art img.is-cover { inset: 0; height: 100%; object-fit: cover; }
 #screen-mykitchen .mk21-card__nm { display: block; margin-top: 4px; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12.5px; line-height: 1.25; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.03em; }
 #screen-mykitchen .mk21-card__nm.is-long { font-size: 11.5px; letter-spacing: -.04em; }
@@ -273,7 +273,7 @@ button.mk21-card:active { background-color: #FBF4E6; }
   #screen-mykitchen .mk21-cats--5 { margin-left: -10px; margin-right: -10px; }
   #screen-mykitchen .mk21-cats button { font-size: 11.5px; }
   #screen-mykitchen .mk21-cats button.is-on { font-size: 12px; }
-  #screen-mykitchen .mk21-card__art { height: 70px; }
+  #screen-mykitchen .mk21-card__art { height: 92px; }
   #screen-mykitchen .mk21-card__nm { font-size: 12px; }
   #screen-mykitchen .mk21-card__nm.is-long { font-size: 11px; }
   #screen-mykitchen .mk-band__row { flex-wrap: wrap; }

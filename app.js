@@ -407,7 +407,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=255-mykitchen-pietro-hairs'));
+  const res = await fetch(appAsset('storage.json?v=256-mykitchen-done-stay'));
   state.storage = await res.json();
 }
 

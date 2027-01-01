@@ -25,6 +25,11 @@ OUT = ROOT / "assets" / "mykitchen" / "thumbs_single"
 
 SIZE = 256
 ALPHA_MIN = 16
+# v256: 옷 단품 썸네일 bbox — 알파 40 초과 픽셀이 행·열마다 3개 이상인 범위만 '옷 본체'로 봐요.
+#       (머리 지우기 뒤 남는 희미한 잔여 픽셀·가장자리 안티앨리어스에 bbox가 끌려가지 않게)
+BBOX_ALPHA = 40
+BBOX_MIN_PIXELS = 3
+OUTFIT_PAD = 0.02
 
 # 머리(민머리) 영역: base_stand 의 머리 실루엣을 기준으로 하고,
 # 파츠마다 1~3px 어긋난 윤곽까지 지우도록 3px 부풀려요.
@@ -49,9 +54,19 @@ def base_head_mask():
     return np.array(m) > 0
 
 
-def fit_square(rgba: Image.Image, pad: float) -> Image.Image:
+def content_bbox(rgba: Image.Image, alpha: int = BBOX_ALPHA, min_pixels: int = BBOX_MIN_PIXELS):
+    """알파 > alpha 인 픽셀이 행·열마다 min_pixels 개 이상인 범위만 잘라요."""
+    a = np.array(rgba)[:, :, 3] > alpha
+    rows = np.where(a.sum(axis=1) >= min_pixels)[0]
+    cols = np.where(a.sum(axis=0) >= min_pixels)[0]
+    if len(rows) == 0 or len(cols) == 0:
+        return rgba.getbbox()
+    return (int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1)
+
+
+def fit_square(rgba: Image.Image, pad: float, bbox=None) -> Image.Image:
     """알파가 있는 부분만 잘라 정사각 가운데에 놓고 SIZE 로 줄여요."""
-    bbox = rgba.getbbox()
+    bbox = bbox or rgba.getbbox()
     if not bbox:
         raise ValueError("빈 이미지")
     crop = rgba.crop(bbox)
@@ -80,7 +95,8 @@ def outfit_thumb(path: Path, head_mask, head_core, base_rgba) -> Image.Image:
         im[head_core & opaque & (diff <= SKIN_DIFF_LIMIT), 3] = 0
     else:
         im = erase_head(im, head_mask)
-    return fit_square(Image.fromarray(im.astype(np.uint8)), pad=0.08)
+    out = Image.fromarray(im.astype(np.uint8))
+    return fit_square(out, pad=OUTFIT_PAD, bbox=content_bbox(out))
 
 
 def simple_thumb(path: Path, pad: float) -> Image.Image:
@@ -99,7 +115,8 @@ def main():
         img.save(OUT / f"{path.stem[:-len('_stand')]}.webp", "WEBP", quality=90, method=6)
         made["outfit"] += 1
     # 기본 몸(체크 무늬 기저귀 차림)은 base_stand.webp 가 원본이에요.
-    fit_square(Image.fromarray(erase_head(base_rgba, head_mask).astype(np.uint8)), pad=0.08).save(
+    base_out = Image.fromarray(erase_head(base_rgba, head_mask).astype(np.uint8))
+    fit_square(base_out, pad=OUTFIT_PAD, bbox=content_bbox(base_out)).save(
         OUT / "outfit_base.webp", "WEBP", quality=90, method=6)
     made["outfit"] += 1
     for path in sorted(PARTS.glob("hair_*.webp")):

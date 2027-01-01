@@ -15,6 +15,8 @@
      · 원본 파츠 assets/mykitchen/parts/face_pietro_*.webp(384×384) + 단품 썸네일 thumbs_single/face_pietro_*.webp(256×256).
    - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P).
    - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
+   - v256: 「꾸미기 완료」는 저장만 하고 마이 키친 화면에 그대로 머물러요(냉장고로 넘어가지 않아요).
+     · 포인트 라벨은 비로그인이면 「체험 선물」, 로그인 계정이면 「내 포인트」로 renderPoints 가 4곳 모두 맞춰요.
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요(키·스키마 v1 그대로).
    - 포인트도 이 기기의 '새싹 포인트' 지갑을 써요(처음 1,240P 선물). 실제 계정 포인트(spoon_private.point_ledger)와의
      동기화 초안은 supabase/my-kitchen.sql 에 있어요(아직 실행 전). */
@@ -253,11 +255,37 @@
   /* ---------- 포인트 표시 ---------- */
   function renderPoints() {
     const txt = fmt(wallet ? wallet.balance : 0);
-    /* v211: 마이페이지 「체험 선물」 칸(#mp-points-num)도 같은 지갑 잔액을 보여줘요. */
-    ['mk-points-num', 'mk-fridge-points-num', 'mp-points-num'].forEach(id => {
+    /* v256: 비로그인(게스트)은 「체험 선물」, 로그인 계정은 「내 포인트」 — 숫자와 라벨을 4곳 모두 함께 맞춰요. */
+    const logged = owner !== 'guest';
+    const label = logged ? '내 포인트' : '체험 선물';
+    const aria = logged ? '내 포인트' : '체험 선물 포인트';
+    /* v211: 마이페이지 「체험 선물」 칸(#mp-points-num)·미니게임 카드(#v21g-mk-points)도 같은 지갑 잔액을 보여줘요. */
+    ['mk-points-num', 'mk-fridge-points-num', 'mp-points-num', 'v21g-mk-points'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = txt;
     });
+    /* 1) 마이 키친 상단 #mk-points */
+    const mkPts = document.getElementById('mk-points');
+    if (mkPts) {
+      mkPts.setAttribute('aria-label', aria);
+      const lb = mkPts.querySelector('.mk-pts__lb');
+      if (lb) lb.textContent = label;
+    }
+    /* 2) 우리집 냉장고 #mk-fridge-points */
+    const frPts = document.getElementById('mk-fridge-points');
+    if (frPts) {
+      frPts.setAttribute('aria-label', aria);
+      const lb = frPts.querySelector('.v21f-pts__lb');
+      if (lb) lb.textContent = label;
+    }
+    /* 3) 미니게임 마이 키친 카드 .v21g-mkc__ptlb */
+    const gmPts = document.querySelector('.v21g-mkc__ptlb');
+    if (gmPts) gmPts.textContent = label;
+    /* 4) 마이페이지 3칸 요약 #mp-tile-kitchen .v21a-tri__k — svg 아이콘은 두고 글자 노드만 바꿔요 */
+    const mpK = document.querySelector('#mp-tile-kitchen .v21a-tri__k');
+    if (mpK) {
+      mpK.childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = label; });
+    }
   }
 
   /* ---------- 냉장고 미니 배너 (구 배너 요소가 남아 있을 때만 갱신) ---------- */
@@ -700,8 +728,7 @@
 
   function done() {
     saveState();
-    toast('꾸미기 완료! 우리집 냉장고에 반영했어요.');
-    if (typeof window.showScreen === 'function') window.showScreen('fridge');
+    toast('꾸미기 완료! 저장했어요.');
   }
 
   /* ---------- 드래그 ---------- */
