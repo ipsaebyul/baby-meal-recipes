@@ -1114,6 +1114,7 @@ async function initAuth() {
       if (window.MK) window.MK.setUser(null);
       if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그아웃 즉시 비로그인 게이트로
       syncGamesV21();   // v206: 미니게임 마이 키친 미리보기도 로그아웃 계정 상태로
+      resetGameTierStatus();   // v258: 구간 보상 알약도 게스트 톤(로그인 시 지급 확인)으로
       guestGateApply();   // 로그아웃하면 게스트 체험이 이미 끝난 세션이라 게임을 다시 잠가요
       /* 레시피는 공개 데이터라 로그아웃해도 그대로 두고, 개인화 상태만 비워요. */
       resetFavorites();
@@ -1136,6 +1137,7 @@ async function onSignedIn(user) {
   if (window.MK) window.MK.setUser(user);
   if (window.OBS) window.OBS.refresh();   // 관찰 노트: 로그인 즉시 게이트를 걷고 전체 노트로
   syncGamesV21();   // v206: 미니게임 마이 키친 미리보기도 로그인 계정 상태로
+  loadGameTierStatus();   // v258: 로그인·계정 전환 시 이번 주 구간 보상 상태
   guestGateApply();   // 비로그인 체험 게이트에 막혀 있었다면 로그인 즉시 풀어요
   state.recipes = [];
   state.rankingReady = false;
@@ -1433,6 +1435,8 @@ function showScreen(name, detailId) {
     renderGamesV21();   // v206: 미니게임 V2.1 — 마이 키친 미리보기 카드를 저장 상태로 다시 채워요
     /* v257: 로그인 계정이면 미니게임 화면을 열 때 점수 보상이 반영된 서버 잔액으로 맞춰요(게스트는 무동작) */
     if (window.MK && window.MK.refreshRemote) window.MK.refreshRemote();
+    /* v258: 이번 주 구간 보상(알약 5칸) 상태를 불러와요 — 게스트는 조용히 미달성 톤 그대로 */
+    loadGameTierStatus();
   }
   if (name === 'fridge') { renderFridge(); if (window.MK) window.MK.renderBanner(); }
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
@@ -2957,6 +2961,110 @@ function renderGamesV21() {
 }
 /* 로그인·로그아웃으로 계정 상태가 바뀔 때, 미니게임 화면이 열려 있으면 미리보기도 다시 그려요. */
 function syncGamesV21() { if (state.screen === 'games') renderGamesV21(); }
+
+/* ---------- v258: 미니게임 구간 보상(스탬프/알약 5칸) — 이번 주 점수 구간 달성·지급 상태 (캐시버스팅 v258-game-tiers) ----------
+   · Supabase RPC public.my_game_tier_status() 가 이번 주(서울 월요일 시작) 게임별 best_score 와
+     구간 5단계(status: paid|pending|locked) · paid_points · pending_points · max_points 를 돌려줘요.
+   · 비로그인(게스트) 또는 RPC 미설치(404 PGRST202)·일시 오류일 때는 콘솔 에러 없이 조용히 폴백 —
+     알약 5칸을 연한 미달성(locked) 톤으로만 두고 우측 문구만 바꿔요(게스트: 「로그인 시 지급 확인」).
+   · 화면의 알약 칸·목표 점수 글자는 index.html 에 있고, 여기서는 상태 class·문구만 바꿔요. */
+const gameTier = { uid: null, data: null, ready: false, loading: false, error: null, seq: 0, missing: false };
+
+function gameTierFmt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+function gameTierValid(d) { return !!(d && d.games && typeof d.games === 'object'); }
+
+/* 로그아웃: 쌓아 둔 조회 결과를 버리고 게스트 톤(로그인 시 지급 확인)으로 되돌려요. */
+function resetGameTierStatus() {
+  gameTier.uid = null; gameTier.data = null; gameTier.ready = false; gameTier.loading = false; gameTier.error = null; gameTier.missing = false;
+  gameTier.seq += 1;
+  renderGameTiers();
+}
+
+/* 이번 주 구간 보상 알약 5칸 + 미니 메타 줄을 현재 상태로 그려요. */
+function renderGameTiers() {
+  const boxes = document.querySelectorAll('#screen-games .v21g-tiers[data-tier-game]');
+  if (!boxes.length) return;
+  const uid = state.user && state.user.id ? state.user.id : null;
+  const live = !!(uid && gameTier.uid === uid && !gameTier.error && gameTier.ready && gameTierValid(gameTier.data));
+  const loading = !!(uid && !live && gameTier.loading && gameTier.uid === uid);
+  boxes.forEach(function (box) {
+    const game = box.getAttribute('data-tier-game');
+    const info = live && gameTier.data.games ? gameTier.data.games[game] : null;
+    const ok = !!(info && Array.isArray(info.tiers));
+    const head = box.querySelector('.v21g-tiers__head');
+    const sum = box.querySelector('.v21g-tiers__sum');
+    const pills = box.querySelectorAll('.v21g-tier');
+    const byNo = {};
+    if (ok) info.tiers.forEach(function (t) { if (t && Number.isFinite(Number(t.no))) byNo[Number(t.no)] = t; });
+    pills.forEach(function (li, i) {
+      const no = Number(li.getAttribute('data-tier-no')) || (i + 1);
+      const t = ok ? byNo[no] : null;
+      const status = t && (t.status === 'paid' || t.status === 'pending') ? t.status : 'locked';
+      li.classList.toggle('is-paid', status === 'paid');
+      li.classList.toggle('is-pending', status === 'pending');
+      li.classList.toggle('is-locked', status === 'locked');
+      li.setAttribute('data-tier-status', status);
+      const v = li.querySelector('.v21g-tier__v');
+      const label = v ? v.textContent.trim() : '';
+      li.setAttribute('aria-label', label + ' 점 · ' + (status === 'paid' ? '지급 완료' : status === 'pending' ? '지급 대기' : '아직'));
+    });
+    if (ok) {
+      const paid = Number(info.paid_points) || 0;
+      const pending = Number(info.pending_points) || 0;
+      const max = Number(info.max_points) || 0;
+      const best = Number(info.best_score) || 0;
+      if (head) head.innerHTML = best > 0 ? '이번 주 최고 <b>' + escHtml(gameTierFmt(best) + '점') + '</b>' : '이번 주 구간 보상';
+      if (sum) {
+        if (pending > 0) { sum.textContent = gameTierFmt(paid) + 'P 완료 · ' + gameTierFmt(pending) + 'P 대기'; sum.classList.add('is-pending'); }
+        else { sum.textContent = gameTierFmt(paid) + '/' + gameTierFmt(max) + 'P'; sum.classList.remove('is-pending'); }
+      }
+      box.setAttribute('data-tier-state', 'live');
+    } else {
+      if (head) head.textContent = '이번 주 구간 보상';
+      if (sum) {
+        sum.classList.remove('is-pending');
+        sum.textContent = !uid ? '로그인 시 지급 확인' : (loading ? '···' : '각 +50P');
+      }
+      box.setAttribute('data-tier-state', !uid ? 'guest' : (loading ? 'loading' : 'fallback'));
+    }
+  });
+}
+
+/* 로그인 계정이면 이번 주 구간 보상 상태를 서버에서 받아요. 게스트·실패는 조용히 폴백(에러 표시 없음). */
+async function loadGameTierStatus() {
+  const uid = state.user && state.user.id ? state.user.id : null;
+  if (!uid || !sb) { resetGameTierStatus(); return; }
+  if (gameTier.uid !== uid) { gameTier.data = null; gameTier.ready = false; gameTier.error = null; gameTier.missing = false; }
+  /* 이 페이지 로드에서 이미 RPC 미설치(404 PGRST202)를 확인했으면 다시 부르지 않고 폴백만 보여 줘요.
+     (새로고침하면 다시 확인 — SQL 실행 뒤 새로고침 한 번이면 바로 지급 상태가 보여요) */
+  if (gameTier.missing) { gameTier.loading = false; renderGameTiers(); return; }
+  if (gameTier.loading) { renderGameTiers(); return; }
+  const seq = ++gameTier.seq;
+  gameTier.uid = uid;
+  gameTier.loading = true;
+  gameTier.error = null;
+  renderGameTiers();
+  try {
+    const { data, error } = await sb.rpc('my_game_tier_status');
+    if (seq !== gameTier.seq) return;               /* 그사이 로그아웃·계정 전환 → 이 응답은 버려요 */
+    if (error) throw error;
+    gameTier.data = (data && typeof data === 'object') ? data : null;
+    gameTier.ready = true;
+    gameTier.error = null;
+  } catch (err) {
+    if (seq !== gameTier.seq) return;
+    gameTier.data = null;
+    gameTier.ready = false;
+    gameTier.error = err || true;                   /* 404 PGRST202(미설치)·일시 오류 → 조용히 폴백 */
+    const code = err && err.code; const status = err && (err.status || err.statusCode);
+    if (code === 'PGRST202' || status === 404) gameTier.missing = true;
+  } finally {
+    if (seq === gameTier.seq) {
+      gameTier.loading = false;
+      renderGameTiers();
+    }
+  }
+}
 
 /* ---------- 냉장고 동작 (로그인 계정에 저장) ---------- */
 /* v209: 같은 이름 재고를 기한(지남/남음)으로 나눠 찾아요 (피에트로 nc-0dc0b4c4).
@@ -5507,6 +5615,8 @@ function endGameModal() {
   if (card && typeof card.focus === 'function' && document.contains(card) && card.getClientRects().length) {
     try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); }
   }
+  /* v258: 게임을 닫고 미니게임 화면으로 돌아오면 방금 기록한 이번 주 구간 보상 상태를 다시 불러와요 */
+  if (state.screen === 'games' && state.user) setTimeout(function () { if (state.screen === 'games') loadGameTierStatus(); }, 400);
 }
 function beginGameModal(rootId, card) {
   const root = document.getElementById(rootId);

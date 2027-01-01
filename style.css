@@ -8750,3 +8750,32 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__h1 { font-size: 23.5px; }
   #screen-detail .v250-dtoolbar { margin-left: 14px; margin-right: 14px; }
 }
+
+/* ══════════ v258: 미니게임 구간 보상 — 스탬프/알약 5칸 (지급 완료 · 지급 대기 · 미달성) ══════════
+   · 각 게임 행(.v21g-row) 안, .v21g-btn 바깥의 형제 요소(.v21g-tiers) — 알약을 탭해도 게임이 시작되지 않아요.
+   · 색: paid 세이지 그린 #EAF5EA / #9BC49B / #2E5E33
+         pending 버터옐로 #FFF6DA / #E3C167 / #785B16
+         locked 한지 크림 #F6F2EA / #E4DDD0 / #8D8377
+   · 5칸은 grid-template-columns: repeat(5, minmax(0, 1fr)) — 320px·390px 모두 가로 넘침 0.
+   · 상태는 app.js 가 data-tier-status(paid|pending|locked) 와 is-paid/is-pending/is-locked 로 바꿔요. */
+#screen-games .v21g-tiers { margin: 0 0 11px 74px; -webkit-user-select: none; user-select: none; }   /* 24+9+32+9 = 게임 설명 글자 시작선 */
+#screen-games .v21g-tiers__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+#screen-games .v21g-tiers__head { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.45; letter-spacing: -.01em; color: var(--v21-muted); }
+#screen-games .v21g-tiers__head b { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 11.5px; color: var(--v21-ink); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+#screen-games .v21g-tiers__sum { flex: none; white-space: nowrap; font-size: 11px; line-height: 1.45; letter-spacing: -.01em; color: var(--v21-accent-ink); font-variant-numeric: tabular-nums; }
+#screen-games .v21g-tiers__sum.is-pending { color: #785B16; }
+#screen-games .v21g-tiers__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+#screen-games .v21g-tier { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 25px; padding: 0 2px; border: 1px solid #E4DDD0; border-radius: 999px; background: #F6F2EA; color: #8D8377; font-family: "Gowun Dodum", sans-serif; font-weight: 500; font-size: 10.5px; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+#screen-games .v21g-tier__v { display: block; min-width: 0; }
+#screen-games .v21g-tier__ic { display: none; width: 9px; height: 9px; flex: none; }
+#screen-games .v21g-tier.is-paid { background: #EAF5EA; border-color: #9BC49B; color: #2E5E33; }
+#screen-games .v21g-tier.is-paid .v21g-tier__ic--paid { display: block; }
+#screen-games .v21g-tier.is-pending { background: #FFF6DA; border-color: #E3C167; color: #785B16; }
+#screen-games .v21g-tier.is-pending .v21g-tier__ic--pending { display: block; }
+
+/* 좁은 폰(320~359px): 게임 행처럼 여백을 줄이고, 알약 줄은 행 전체 너비를 써서 5칸 글자가 잘리지 않게 */
+@media (max-width: 359px) {
+  #screen-games .v21g-tiers { margin-left: 0; margin-bottom: 10px; }
+  #screen-games .v21g-tier { height: 24px; padding: 0 1px; font-size: 10px; }
+  #screen-games .v21g-tiers__head, #screen-games .v21g-tiers__sum { font-size: 10.5px; }
+}

@@ -39,8 +39,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=257-points-sync">
-<link rel="stylesheet" href="mykitchen.css?v=257-points-sync">
+<link rel="stylesheet" href="style.css?v=258-game-tiers">
+<link rel="stylesheet" href="mykitchen.css?v=258-game-tiers">
 <link rel="stylesheet" href="gyeongdan.css?v=6">
 <link rel="stylesheet" href="ssukssukpang.css?v=3">
 <link rel="stylesheet" href="ssukssukmoa.css?v=3">
@@ -84,6 +84,10 @@
   </symbol>
   <symbol id="bms-ico-plus" viewBox="0 0 12 12">
     <path d="M6 2.3v7.4M2.3 6h7.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="v21g-ico-tier-clock" viewBox="0 0 12 12">
+    <circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M6 3.6V6l1.7 1.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
   <symbol id="bms-ico-gamepad" viewBox="0 0 24 24">
     <path d="M8.4 7.8h7.2c3 0 5.3 2.4 5.6 5.5.2 2.3-1 4.1-2.8 4.1-1.3 0-2.1-.8-2.8-1.8H8.4c-.7 1-1.5 1.8-2.8 1.8-1.8 0-3-1.8-2.8-4.1.3-3.1 2.6-5.5 5.6-5.5z" fill="#EFE0F4" stroke="#C7A9D6" stroke-width="1.2" stroke-linejoin="round"/>
@@ -549,7 +553,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=257-points-sync" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=258-game-tiers" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -1176,6 +1180,19 @@
                   <span class="v21g-desc">같은 아기밥·과일 친구 두 개를 합쳐서 황금 별주먹밥까지 키워 보세요</span>
                 </span>
               </button>
+              <div class="v21g-tiers" data-tier-game="merge" data-tier-state="guest" aria-label="쑥쑥 모아 이번 주 구간 보상">
+                <div class="v21g-tiers__meta">
+                  <span class="v21g-tiers__head">이번 주 구간 보상</span>
+                  <span class="v21g-tiers__sum">로그인 시 지급 확인</span>
+                </div>
+                <ol class="v21g-tiers__list">
+                  <li class="v21g-tier is-locked" data-tier-no="1" data-tier-status="locked" aria-label="3만 점 · 아직"><span class="v21g-tier__v">3만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="2" data-tier-status="locked" aria-label="5만 점 · 아직"><span class="v21g-tier__v">5만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="3" data-tier-status="locked" aria-label="10만 점 · 아직"><span class="v21g-tier__v">10만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="4" data-tier-status="locked" aria-label="15만 점 · 아직"><span class="v21g-tier__v">15만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="5" data-tier-status="locked" aria-label="30만 점 · 아직"><span class="v21g-tier__v">30만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                </ol>
+              </div>
             </li>
             <li class="v21g-row">
               <button type="button" class="v21g-btn" data-game="ssukssukpang">
@@ -1186,6 +1203,19 @@
                   <span class="v21g-desc">같은 아기밥 친구 세 개를 맞추는 60초 퍼즐</span>
                 </span>
               </button>
+              <div class="v21g-tiers" data-tier-game="pang" data-tier-state="guest" aria-label="쑥쑥팡 이번 주 구간 보상">
+                <div class="v21g-tiers__meta">
+                  <span class="v21g-tiers__head">이번 주 구간 보상</span>
+                  <span class="v21g-tiers__sum">로그인 시 지급 확인</span>
+                </div>
+                <ol class="v21g-tiers__list">
+                  <li class="v21g-tier is-locked" data-tier-no="1" data-tier-status="locked" aria-label="5천 점 · 아직"><span class="v21g-tier__v">5천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="2" data-tier-status="locked" aria-label="7천 점 · 아직"><span class="v21g-tier__v">7천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="3" data-tier-status="locked" aria-label="8천 점 · 아직"><span class="v21g-tier__v">8천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="4" data-tier-status="locked" aria-label="1만 점 · 아직"><span class="v21g-tier__v">1만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="5" data-tier-status="locked" aria-label="1.5만 점 · 아직"><span class="v21g-tier__v">1.5만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                </ol>
+              </div>
             </li>
             <li class="v21g-row">
               <button type="button" class="v21g-btn" data-game="ssukssukmoa">
@@ -1196,6 +1226,19 @@
                   <span class="v21g-desc">가로세로로 이어진 네 개 이상을 모아 터뜨리는 60초 퍼즐</span>
                 </span>
               </button>
+              <div class="v21g-tiers" data-tier-game="bangbang" data-tier-state="guest" aria-label="쑥쑥빵빵 이번 주 구간 보상">
+                <div class="v21g-tiers__meta">
+                  <span class="v21g-tiers__head">이번 주 구간 보상</span>
+                  <span class="v21g-tiers__sum">로그인 시 지급 확인</span>
+                </div>
+                <ol class="v21g-tiers__list">
+                  <li class="v21g-tier is-locked" data-tier-no="1" data-tier-status="locked" aria-label="2만 점 · 아직"><span class="v21g-tier__v">2만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="2" data-tier-status="locked" aria-label="4만 점 · 아직"><span class="v21g-tier__v">4만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="3" data-tier-status="locked" aria-label="7만 점 · 아직"><span class="v21g-tier__v">7만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="4" data-tier-status="locked" aria-label="10만 점 · 아직"><span class="v21g-tier__v">10만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="5" data-tier-status="locked" aria-label="15만 점 · 아직"><span class="v21g-tier__v">15만</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                </ol>
+              </div>
             </li>
             <li class="v21g-row">
               <button type="button" class="v21g-btn" data-game="ssukssukbobble">
@@ -1206,6 +1249,19 @@
                   <span class="v21g-desc">같은 얼굴 세 개 이상 붙이면 터지는 구슬 쏘기</span>
                 </span>
               </button>
+              <div class="v21g-tiers" data-tier-game="bobble" data-tier-state="guest" aria-label="쑥쑥보글 이번 주 구간 보상">
+                <div class="v21g-tiers__meta">
+                  <span class="v21g-tiers__head">이번 주 구간 보상</span>
+                  <span class="v21g-tiers__sum">로그인 시 지급 확인</span>
+                </div>
+                <ol class="v21g-tiers__list">
+                  <li class="v21g-tier is-locked" data-tier-no="1" data-tier-status="locked" aria-label="2천 점 · 아직"><span class="v21g-tier__v">2천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="2" data-tier-status="locked" aria-label="3천 점 · 아직"><span class="v21g-tier__v">3천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="3" data-tier-status="locked" aria-label="4천 점 · 아직"><span class="v21g-tier__v">4천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="4" data-tier-status="locked" aria-label="6천 점 · 아직"><span class="v21g-tier__v">6천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                  <li class="v21g-tier is-locked" data-tier-no="5" data-tier-status="locked" aria-label="8천 점 · 아직"><span class="v21g-tier__v">8천</span><svg class="v21g-tier__ic v21g-tier__ic--paid" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#bms-ico-check"/></svg><svg class="v21g-tier__ic v21g-tier__ic--pending" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><use href="#v21g-ico-tier-clock"/></svg></li>
+                </ol>
+              </div>
             </li>
             <li class="v21g-row">
               <button type="button" class="v21g-btn" data-game="ssukssukbattle">
@@ -2638,10 +2694,10 @@
 <script src="ssukssukpang.js?v=12"></script>
 <script src="ssukssukmoa.js?v=8"></script>
 <script src="ssukssukbobble.js?v=11"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v257-points-sync" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v258-game-tiers" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=257-points-sync"></script>
-<script src="tried.js?v=257-points-sync"></script>
-<script src="app.js?v=257-points-sync"></script>
+<script src="mykitchen.js?v=258-game-tiers"></script>
+<script src="tried.js?v=258-game-tiers"></script>
+<script src="app.js?v=258-game-tiers"></script>
 </body>
 </html>
