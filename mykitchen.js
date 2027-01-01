@@ -17,9 +17,12 @@
    - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
    - v256: 「꾸미기 완료」는 저장만 하고 마이 키친 화면에 그대로 머물러요(냉장고로 넘어가지 않아요).
      · 포인트 라벨은 비로그인이면 「체험 선물」, 로그인 계정이면 「내 포인트」로 renderPoints 가 4곳 모두 맞춰요.
-   - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요(키·스키마 v1 그대로).
-   - 포인트도 이 기기의 '새싹 포인트' 지갑을 써요(처음 1,240P 선물). 실제 계정 포인트(spoon_private.point_ledger)와의
-     동기화 초안은 supabase/my-kitchen.sql 에 있어요(아직 실행 전). */
+   - v257: 로그인 계정은 서버 포인트(spoon_private.point_ledger) · 보유 아이템 · 꾸미기 상태를 진짜로 써요.
+     · my_kitchen_get_state(읽기) · my_kitchen_save_state(0.5초 디바운스 저장) · my_kitchen_buy(한 개씩 순차 구매) RPC.
+     · 비로그인(게스트)은 기존 localStorage 「체험 선물」 1,240P 지갑·로컬 구매를 그대로 써요(체험 저장본도 그대로 보존).
+     · 게스트 저장본을 계정으로 옮기지 않아요(carryGuest 미호출) — 서버가 기준이고, 로그아웃하면 체험이 그대로 돌아와요.
+   - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 게스트는 이 기기 localStorage(키·스키마 v1 그대로),
+     로그인 계정은 서버 public.my_kitchen 이 원본이고 localStorage 는 캐시예요. */
 (function () {
   'use strict';
 
@@ -141,6 +144,8 @@
   function emptyPreview() { return { outfit: null, hair: null, face: null, bg: null }; }
 
   let owner = 'guest';
+  let client = null;   /* v257: app.js 가 넘겨주는 supabase 클라이언트 (MK.setClient(sb)) */
+  const remote = { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null };
   let state = null;
   let wallet = null;
   const ui = { tab: 'kitchen', drawer: 'placed', catW: 'all', catS: 'all', pageW: 1, pageS: 1, pageH: 1 };
@@ -186,8 +191,15 @@
     return sanitizeState(raw);
   }
 
-  function saveState() {
+  /* v257: 캐시(localStorage)만 갱신 — 서버 푸시는 하지 않아요. */
+  function saveStateLocalOnly() {
     try { localStorage.setItem(storeKey(), JSON.stringify(state)); } catch (e) { /* 사생활 보호 모드 */ }
+  }
+
+  /* v257: 게스트는 기존처럼 로컬만 저장, 로그인 계정은 캐시 즉시 + 서버 0.5초 디바운스 저장. */
+  function saveState() {
+    saveStateLocalOnly();
+    if (owner !== 'guest' && client) queueRemoteSave();
   }
 
   function sanitizeWallet(raw) {
@@ -207,6 +219,14 @@
   function loadWallet() {
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(walletKey()) || 'null'); } catch (e) { /* 새 지갑 시작 */ }
+    if (owner !== 'guest') {
+      /* v257: 로그인 지갑은 서버(my_kitchen_get_state)가 기준.
+         v257 이전 로컬 지갑(1,240P 등)은 server:true 표시가 없으므로 캐시로 쓰지 않아요. */
+      if (raw && raw.server === true && Number.isFinite(Number(raw.balance))) {
+        return { balance: Math.max(0, Math.round(Number(raw.balance))), ledger: Array.isArray(raw.ledger) ? raw.ledger.slice(-60) : [], server: true, pending: false };
+      }
+      return { balance: 0, ledger: [], server: true, pending: true };   /* 아직 서버 잔액을 모름 — 숫자는 ··· 로 보여요 */
+    }
     const w = sanitizeWallet(raw);
     if (!raw) { try { localStorage.setItem(walletKey(), JSON.stringify(w)); } catch (e) { /* 사생활 보호 모드 */ } }
     return w;
@@ -216,7 +236,7 @@
     try { localStorage.setItem(walletKey(), JSON.stringify(wallet)); } catch (e) { /* 사생활 보호 모드 */ }
   }
 
-  /* 로그인 전(게스트)에 꾸민 키친·포인트를 첫 로그인 때 계정으로 이사해요 (아이 메모·아바타와 같은 규칙). */
+  /* v257: 게스트 저장본을 계정으로 옮기는 함수는 남겨 두되, v257 부터는 부르지 않아요(서버가 기준). */
   function carryGuest() {
     try {
       if (localStorage.getItem(storeKey()) || !localStorage.getItem(STORE_PREFIX + 'guest')) return;
@@ -227,6 +247,81 @@
       localStorage.removeItem(STORE_PREFIX + 'guest');
       localStorage.removeItem(WALLET_PREFIX + 'guest');
     } catch (e) { /* 사생활 보호 모드 */ }
+  }
+
+  /* ---------- v257: 서버 포인트 연동 (로그인 계정) ---------- */
+  /* 서버 상태를 화면 모델에 반영: owned 는 서버 계산값이 기준, equipped 는 보유한 것만 인정 */
+  function adoptServerState(p) {
+    const owned = new Set((p && p.owned ? p.owned : []).filter(id => BY_ID[id]));
+    const raw = (p && p.state) || {};
+    const src = (raw && raw.equipped) || {};
+    const eq = {};
+    ['bg', 'outfit', 'hair', 'face'].forEach(t => {
+      const id = src[t];
+      eq[t] = (BY_ID[id] && BY_ID[id].type === t && owned.has(id)) ? id : DEFAULT_EQUIPPED[t];
+    });
+    /* 서버에 저장본이 없을 때(첫 로그인)는 지금 보고 있던 자세·위치를 살리되, 옷 등은 보유한 것만 */
+    const from = (p && p.state) ? raw : (state || {});
+    return sanitizeState({ v: 1, owned: Array.from(owned), equipped: eq, pose: from.pose, pos: from.pos });
+  }
+
+  /* 서버의 최신 잔액·보유·꾸미기 상태를 받아와 화면 전체에 반영해요. */
+  async function refreshRemote() {
+    if (owner === 'guest' || !client || remote.loading) return;
+    const uid = owner;
+    remote.loading = true;
+    try {
+      const { data, error } = await client.rpc('my_kitchen_get_state');
+      if (error) throw error;
+      if (owner !== uid) return;                       /* 그사이 로그아웃/계정 전환 */
+      const p = data || {};
+      wallet = { balance: Math.max(0, Math.round(Number(p.points) || 0)), ledger: (wallet && wallet.ledger) || [], server: true, pending: false };
+      saveWallet();
+      state = adoptServerState(p);
+      saveStateLocalOnly();
+      remote.ready = true; remote.error = null;
+      if (!p.state) queueRemoteSave();                 /* 첫 동기화면 지금 모습을 서버에 한 번 올려 둠 */
+    } catch (err) {
+      if (owner === uid) {
+        remote.error = err;
+        toast('포인트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+    } finally {
+      remote.loading = false;
+      if (owner !== 'guest') {
+        renderBanner();                                /* renderPoints 포함 */
+        const screen = document.getElementById('screen-mykitchen');
+        if (screen && screen.classList.contains('active')) renderMykitchen();
+        if (typeof window.syncGamesV21 === 'function') window.syncGamesV21();   /* 미니게임 엽서 숫자 */
+      }
+    }
+  }
+
+  /* 꾸미기 저장 예약 — 0.5초 디바운스 */
+  function queueRemoteSave() {
+    clearTimeout(remote.timer);
+    remote.timer = setTimeout(() => { remote.timer = null; pushRemoteState(); }, 500);
+  }
+
+  /* 저장된 꾸미기 상태를 서버로 밀어 올려요. owned 는 보내지 않아요(서버가 계산). 실패는 조용히 보관 → 다음 변경·화면 진입 때 재시도. */
+  async function pushRemoteState() {
+    if (owner === 'guest' || !client) return;
+    if (remote.saving) { remote.saveQueued = true; return; }
+    remote.saving = true;
+    const uid = owner;
+    const payload = { v: 1, equipped: state.equipped, pose: state.pose, pos: state.pos };
+    try {
+      const { data, error } = await client.rpc('my_kitchen_save_state', { p_state: payload });
+      if (error) throw error;
+      if (owner !== uid) return;
+      remote.error = null;
+      if (data) { state = sanitizeState(data); saveStateLocalOnly(); }
+    } catch (err) {
+      if (owner === uid) remote.error = err;
+    } finally {
+      remote.saving = false;
+      if (remote.saveQueued) { remote.saveQueued = false; pushRemoteState(); }
+    }
   }
 
   /* ---------- 아바타 레이어 ---------- */
@@ -254,11 +349,13 @@
 
   /* ---------- 포인트 표시 ---------- */
   function renderPoints() {
-    const txt = fmt(wallet ? wallet.balance : 0);
+    /* v257: 로그인 직후 서버 잔액을 받기 전(pending)에는 숫자 대신 ··· — 1,240P 깜빡임 방지 */
+    const pending = !!(wallet && wallet.pending);
+    const txt = pending ? '···' : fmt(wallet ? wallet.balance : 0);
     /* v256: 비로그인(게스트)은 「체험 선물」, 로그인 계정은 「내 포인트」 — 숫자와 라벨을 4곳 모두 함께 맞춰요. */
     const logged = owner !== 'guest';
     const label = logged ? '내 포인트' : '체험 선물';
-    const aria = logged ? '내 포인트' : '체험 선물 포인트';
+    const aria = pending ? '내 포인트 불러오는 중' : (logged ? '내 포인트' : '체험 선물 포인트');
     /* v211: 마이페이지 「체험 선물」 칸(#mp-points-num)·미니게임 카드(#v21g-mk-points)도 같은 지갑 잔액을 보여줘요. */
     ['mk-points-num', 'mk-fridge-points-num', 'mp-points-num', 'v21g-mk-points'].forEach(id => {
       const el = document.getElementById(id);
@@ -598,7 +695,8 @@
     renderStage();
   }
 
-  /* 한꺼번에 구매: 합계 차감 → 선택한 아이템 전부 보유로 → 방금 산 아이템 자동 착용/배치(위치·포즈 유지) → 저장 → 미리 보기 초기화 */
+  /* 한꺼번에 구매: 합계 차감 → 선택한 아이템 전부 보유로 → 방금 산 아이템 자동 착용/배치(위치·포즈 유지) → 저장 → 미리 보기 초기화
+     v257: 게스트는 기존 로컬 차감(buyLocalSelected), 로그인 계정은 my_kitchen_buy RPC 를 한 개씩 순서대로(buyRemoteSelected). */
   function buySelected() {
     const ids = previewIds().filter(id => BY_ID[id] && state.owned.indexOf(id) === -1);
     if (!ids.length) return;
@@ -610,6 +708,12 @@
       renderBand();
       return;
     }
+    if (owner === 'guest') { buyLocalSelected(ids, total); return; }
+    buyRemoteSelected(ids);
+  }
+
+  /* 게스트 로컬 구매 — v256 그대로 */
+  function buyLocalSelected(ids, total) {
     const now = new Date().toISOString();
     wallet.balance -= total;
     ids.forEach(id => {
@@ -624,6 +728,78 @@
     renderMykitchen();
     renderPoints();
     toast(ids.length + '개를 옷장에 담고 입혀 봤어요!');
+  }
+
+  /* v257: 로그인 구매 — my_kitchen_buy 는 1개 단위 원자적 RPC 라서 순서대로 호출해요.
+     중간에 끊겨도 이미 산 것은 already owned 로 넘어가 이어서 마저 사고, 같은 아이템은 계정당 한 번만 차감돼요. */
+  async function buyRemoteSelected(ids) {
+    if (!client) return;
+    if (remote.buying) return;
+    remote.buying = true;
+    const uid = owner;
+    const btn = document.getElementById('mk-buy-all');
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    const bought = [];
+    let lastPoints = null;
+    let failMsg = '';
+    try {
+      for (const id of ids) {
+        const it = BY_ID[id];
+        const { data, error } = await client.rpc('my_kitchen_buy', { p_item_id: id, p_price: it.price, p_name: it.name });
+        if (owner !== uid) return;
+        if (error) {
+          const msg = String(error.message || '');
+          if (/already owned/i.test(msg) || error.code === '23505') { bought.push(id); continue; }   /* 응답 유실 후 재시도 = 이미 산 것 */
+          if (/insufficient points/i.test(msg)) failMsg = '포인트가 부족해요.';
+          else if (/login required/i.test(msg) || /JWT|expired|401/i.test(msg)) failMsg = '로그인이 풀렸어요. 다시 로그인해 주세요.';
+          else failMsg = '포인트를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+          break;
+        }
+        bought.push(id);
+        if (data && Number.isFinite(Number(data.points))) lastPoints = Number(data.points);
+      }
+    } catch (err) {
+      failMsg = '포인트를 저장하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+    } finally {
+      remote.buying = false;
+      if (btn) btn.removeAttribute('aria-busy');
+    }
+    if (owner !== uid) return;
+
+    if (bought.length) {
+      const now = new Date().toISOString();
+      bought.forEach(id => {
+        const it = BY_ID[id];
+        wallet.ledger.push({ amount: -it.price, reason: '마이 키친 · ' + it.name, at: now });
+        if (state.owned.indexOf(id) === -1) state.owned.push(id);
+        state.equipped[it.type] = id;                 /* 방금 산 아이템 자동 착용/배치(기존과 동일) */
+      });
+      if (lastPoints != null) wallet.balance = Math.max(0, lastPoints);
+      wallet.pending = false;
+      saveWallet();
+      saveStateLocalOnly();   /* 서버 푸시는 재동기화 뒤에 한 번만(서버의 옛 상태가 방금 산 아이템을 되돌리지 않게) */
+      clearPreview();
+      renderMykitchen(); renderPoints();
+      if (typeof window.syncGamesV21 === 'function') window.syncGamesV21();
+    }
+
+    if (failMsg) toast(failMsg);
+    else if (!bought.length) toast('구매를 마치지 못했어요. 잠시 후 다시 시도해 주세요.');
+    else toast(bought.length + '개를 옷장에 담고 입혀 봤어요!');
+
+    /* 부분 성공·응답 유실·다른 기기 구매까지 맞추도록 서버 권위값으로 다시 맞춤 */
+    await refreshRemote();
+    if (bought.length && owner === uid) {
+      /* 서버에 저장된 꾸미기 상태는 구매 직전 모습일 수 있어요 — 서버가 가진 것으로 확인된 방금 산 아이템을 다시 입혀/배치하고 저장해요. */
+      let changed = false;
+      bought.forEach(id => {
+        const it = BY_ID[id];
+        if (!it || state.owned.indexOf(id) === -1) return;
+        if (state.equipped[it.type] !== id) { state.equipped[it.type] = id; changed = true; }
+      });
+      if (changed) { saveState(); renderMykitchen(); renderPoints(); if (typeof window.syncGamesV21 === 'function') window.syncGamesV21(); }
+    }
+    renderBand();
   }
 
   /* ---------- 아이템샵 목록 ---------- */
@@ -875,19 +1051,34 @@
     renderBanner();
   }
 
-  /* 화면에 들어갈 때마다 최신 상태로 그려요. */
+  /* 화면에 들어갈 때마다 최신 상태로 그려요.
+     v257: 로그인 계정은 들어올 때마다 서버의 최신 잔액·상태를 받아요.
+     단, 저장 예약(timer)이나 저장 중(saving)이면 그 저장을 덮지 않도록 건너뛰고, 실패했던 저장이 있으면 먼저 밀어 올려요. */
   function enter() {
     if (!state) { state = loadState(); wallet = loadWallet(); }
     clearPreview();
     renderMykitchen();
+    if (owner === 'guest') return;
+    if (remote.saving || remote.timer) return;      /* 저장이 끝난 뒤 다시 들어올 때 서버 최신값을 받아요(서버의 옛 상태가 방금 꾸민 것을 덮지 않게) */
+    if (remote.error) {
+      /* 실패했던 저장이 있으면 서버의 옛 상태로 덮어쓰지 않고, 먼저 내 모습을 밀어 올린 뒤 잔액을 다시 받아요. */
+      pushRemoteState().then(function () {
+        if (owner !== 'guest' && !remote.error && !remote.saving && !remote.timer) refreshRemote();
+      });
+      return;
+    }
+    refreshRemote();
   }
 
   /* 계정이 바뀌면(로그인·로그아웃) 그 계정의 저장본으로 다시 읽어요. */
   function setUser(user) {
     const next = user && user.id ? String(user.id) : 'guest';
     if (next !== owner) {
+      clearTimeout(remote.timer);
+      Object.assign(remote, { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null });
       owner = next;
-      if (next !== 'guest') carryGuest();
+      /* v257: 서버가 기준이므로 게스트 저장본을 계정으로 옮기지 않아요(carryGuest 미호출).
+         게스트 키는 그대로 두어 로그아웃하면 체험이 그대로 돌아옵니다. */
       state = loadState();
       wallet = loadWallet();
       clearPreview();
@@ -895,6 +1086,7 @@
     renderBanner();
     const screen = document.getElementById('screen-mykitchen');
     if (screen && screen.classList.contains('active')) renderMykitchen();
+    if (owner !== 'guest') refreshRemote();      /* 로그인·계정 전환·재로그인 때마다 서버 최신값으로 */
   }
 
   window.MK = {
@@ -903,11 +1095,14 @@
     setUser: setUser,
     renderBanner: renderBanner,
     renderPoints: renderPoints,
+    setClient: function (c) { client = c; },   /* v257: app.js 가 sb 생성 직후 호출 */
+    refreshRemote: refreshRemote,              /* v257: 필요할 때(미니게임 화면 진입 등) 강제 재동기화 */
     /* 검증용 읽기 전용 */
     _debug: {
       owner: () => owner,
       state: () => JSON.parse(JSON.stringify(state)),
       wallet: () => JSON.parse(JSON.stringify(wallet)),
+      remote: () => Object.assign({}, remote),
       catalog: () => CATALOG.map(i => Object.assign({}, i)),
       ui: () => Object.assign({}, ui),
       preview: () => Object.assign({}, preview)

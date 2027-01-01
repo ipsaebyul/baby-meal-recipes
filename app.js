@@ -71,6 +71,8 @@ const sb = (window.supabase && typeof SUPABASE_URL !== 'undefined')
       global: { fetch: window.NyamUpdate?.fetch || window.fetch.bind(window) }
     })
   : null;
+/* v257: 마이 키친이 서버 포인트 RPC(my_kitchen_*)를 쓸 수 있게 클라이언트를 넘겨요 */
+if (window.MK && typeof window.MK.setClient === 'function') window.MK.setClient(sb);
 
 const state = {
   recipes: [],
@@ -407,7 +409,7 @@ function iconFor(recipe) {
 
 /* ---------- 보관기간 데이터 / 유통기한 계산 ---------- */
 async function loadStorage() {
-  const res = await fetch(appAsset('storage.json?v=256-mykitchen-done-stay'));
+  const res = await fetch(appAsset('storage.json?v=257-points-sync'));
   state.storage = await res.json();
 }
 
@@ -1427,7 +1429,11 @@ function showScreen(name, detailId) {
   if (name === 'mypage') renderMypage();
   if (name === 'mykitchen') { updateMkBack(); if (window.MK) window.MK.enter(); }
   if (name === 'tried' && window.TRIED) window.TRIED.render();   // v241: 현재 계정(또는 게스트) 키로 기록·즐겨찾기 상태를 다시 그려요
-  if (name === 'games') renderGamesV21();   // v206: 미니게임 V2.1 — 마이 키친 미리보기 카드를 저장 상태로 다시 채워요
+  if (name === 'games') {
+    renderGamesV21();   // v206: 미니게임 V2.1 — 마이 키친 미리보기 카드를 저장 상태로 다시 채워요
+    /* v257: 로그인 계정이면 미니게임 화면을 열 때 점수 보상이 반영된 서버 잔액으로 맞춰요(게스트는 무동작) */
+    if (window.MK && window.MK.refreshRemote) window.MK.refreshRemote();
+  }
   if (name === 'fridge') { renderFridge(); if (window.MK) window.MK.renderBanner(); }
   if (name === 'feedback') { renderFeedback(); fbLoad(); }
   if (name === 'admin') { renderAdmin(); adminEnter(); }
@@ -2906,7 +2912,8 @@ function renderGamesV21() {
   const pose = st && st.pose === 'sit' ? 'sit' : 'stand';
   const px = st && st.pos && Number.isFinite(Number(st.pos.x)) ? Number(st.pos.x) : GAMES_MK_DEFAULT.pos.x;
   const py = st && st.pos && Number.isFinite(Number(st.pos.y)) ? Number(st.pos.y) : GAMES_MK_DEFAULT.pos.y;
-  const balance = wl && Number.isFinite(Number(wl.balance)) ? Number(wl.balance) : GAMES_MK_DEFAULT.balance;
+  const pending = !!(wl && wl.pending);
+  const balance = (wl && !pending && Number.isFinite(Number(wl.balance))) ? Number(wl.balance) : GAMES_MK_DEFAULT.balance;
   const cat = gamesMkCatalogMap();
   const labelOf = function (id, fallback) { const it = cat[id]; return (it && (it.short || it.name)) || fallback; };
 
@@ -2941,7 +2948,7 @@ function renderGamesV21() {
   const capEl = document.getElementById('v21g-mk-cap');
   if (capEl) capEl.textContent = '지금 꾸민 아기 · ' + labelOf(eq.outfit, '니트 세트') + ' · ' + labelOf(eq.hair, '기본 숏 헤어') + ' · ' + labelOf(eq.face, '순한 미소');
   const ptsEl = document.getElementById('v21g-mk-points');
-  if (ptsEl) ptsEl.textContent = Math.round(balance).toLocaleString('ko-KR');
+  if (ptsEl) ptsEl.textContent = pending ? '···' : Math.round(balance).toLocaleString('ko-KR');
   /* v209: 배틀보글 행에만 시작 전 로그인 표기 — 게스트에게만 보이고, 로그인하면 「시작하기」로 돌아와요 */
   const battleNeed = document.getElementById('v21g-battle-need');
   const battleGo = document.getElementById('v21g-battle-go');
