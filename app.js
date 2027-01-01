@@ -2962,7 +2962,7 @@ function renderGamesV21() {
 /* 로그인·로그아웃으로 계정 상태가 바뀔 때, 미니게임 화면이 열려 있으면 미리보기도 다시 그려요. */
 function syncGamesV21() { if (state.screen === 'games') renderGamesV21(); }
 
-/* ---------- v258: 미니게임 구간 보상(스탬프/알약 5칸) — 이번 주 점수 구간 달성·지급 상태 (캐시버스팅 v258-game-tiers) ----------
+/* ---------- v258 → v261: 미니게임 구간 보상(5칸) — 이번 주 점수 구간 달성·지급 상태 (각 게임 모달 하단 · 캐시버스팅 v261-games-tier-hd) ----------
    · Supabase RPC public.my_game_tier_status() 가 이번 주(서울 월요일 시작) 게임별 best_score 와
      구간 5단계(status: paid|pending|locked) · paid_points · pending_points · max_points 를 돌려줘요.
    · 비로그인(게스트) 또는 RPC 미설치(404 PGRST202)·일시 오류일 때는 콘솔 에러 없이 조용히 폴백 —
@@ -2971,6 +2971,13 @@ function syncGamesV21() { if (state.screen === 'games') renderGamesV21(); }
 const gameTier = { uid: null, data: null, ready: false, loading: false, error: null, seq: 0, missing: false };
 
 function gameTierFmt(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); }
+/* 목표 점수 짧은 표기 — 30000 → 3만 · 15000 → 1.5만 · 5000 → 5천 (RPC thresholds 가 바뀌어도 칸 글자가 따라가요) */
+function gameTierCompact(n) {
+  n = Math.round(Number(n) || 0);
+  if (n >= 10000) { return (Math.round((n / 10000) * 10) / 10).toString().replace(/\.0$/, '') + '만'; }
+  if (n >= 1000) { return (Math.round((n / 1000) * 10) / 10).toString().replace(/\.0$/, '') + '천'; }
+  return String(n);
+}
 function gameTierValid(d) { return !!(d && d.games && typeof d.games === 'object'); }
 
 /* 로그아웃: 쌓아 둔 조회 결과를 버리고 게스트 톤(로그인 시 지급 확인)으로 되돌려요. */
@@ -2980,9 +2987,12 @@ function resetGameTierStatus() {
   renderGameTiers();
 }
 
-/* 이번 주 구간 보상 알약 5칸 + 미니 메타 줄을 현재 상태로 그려요. */
+/* v261: 이번 주 구간 보상 5칸 + 메타·꼬리말을 현재 상태로 그려요 — 대상은 게임 모달 하단의 모든 [data-tier-game] 상자.
+   · 메타 줄: 「구간 보상 · 구간마다 50P」(RPC points_per_tier) / 「로그인 시 지급 확인」·「50P 완료 · 50P 대기」·「✓ 150/250P」
+   · 꼬리말: 「✓ 이번 주 받은 구간 · 최대 250P · 게임별 주 1회」 (게스트·폴백은 「최대 250P · 게임별 주 1회」)
+   · 칸: 목표 점수(RPC score) + 실제 포인트(RPC amount) · paid ✓ / pending 시계 / locked 그대로. */
 function renderGameTiers() {
-  const boxes = document.querySelectorAll('#screen-games .v21g-tiers[data-tier-game]');
+  const boxes = document.querySelectorAll('.v21g-tiers[data-tier-game]');
   if (!boxes.length) return;
   const uid = state.user && state.user.id ? state.user.id : null;
   const live = !!(uid && gameTier.uid === uid && !gameTier.error && gameTier.ready && gameTierValid(gameTier.data));
@@ -2993,9 +3003,13 @@ function renderGameTiers() {
     const ok = !!(info && Array.isArray(info.tiers));
     const head = box.querySelector('.v21g-tiers__head');
     const sum = box.querySelector('.v21g-tiers__sum');
+    const foot = box.querySelector('.v21g-tiers__foot');
     const pills = box.querySelectorAll('.v21g-tier');
     const byNo = {};
     if (ok) info.tiers.forEach(function (t) { if (t && Number.isFinite(Number(t.no))) byNo[Number(t.no)] = t; });
+    let per = ok ? (Number(info.points_per_tier) || 0) : 0;
+    if (ok && !per) info.tiers.forEach(function (t) { if (!per && t && Number(t.amount) > 0) per = Number(t.amount); });
+    if (!per) per = 50;
     pills.forEach(function (li, i) {
       const no = Number(li.getAttribute('data-tier-no')) || (i + 1);
       const t = ok ? byNo[no] : null;
@@ -3005,26 +3019,35 @@ function renderGameTiers() {
       li.classList.toggle('is-locked', status === 'locked');
       li.setAttribute('data-tier-status', status);
       const v = li.querySelector('.v21g-tier__v');
+      const p = li.querySelector('.v21g-tier__p');
+      if (ok && t && Number(t.score) > 0 && v) v.textContent = gameTierCompact(t.score);
+      if (p) p.textContent = gameTierFmt(ok && t && Number(t.amount) > 0 ? t.amount : per) + 'P';
       const label = v ? v.textContent.trim() : '';
       li.setAttribute('aria-label', label + ' 점 · ' + (status === 'paid' ? '지급 완료' : status === 'pending' ? '지급 대기' : '아직'));
     });
     if (ok) {
       const paid = Number(info.paid_points) || 0;
       const pending = Number(info.pending_points) || 0;
-      const max = Number(info.max_points) || 0;
+      const max = Number(info.max_points) || per * 5;
       const best = Number(info.best_score) || 0;
-      if (head) head.innerHTML = best > 0 ? '이번 주 최고 <b>' + escHtml(gameTierFmt(best) + '점') + '</b>' : '이번 주 구간 보상';
+      if (head) head.innerHTML = '구간 보상 · 구간마다 <b>' + escHtml(gameTierFmt(per) + 'P') + '</b>';
       if (sum) {
-        if (pending > 0) { sum.textContent = gameTierFmt(paid) + 'P 완료 · ' + gameTierFmt(pending) + 'P 대기'; sum.classList.add('is-pending'); }
-        else { sum.textContent = gameTierFmt(paid) + '/' + gameTierFmt(max) + 'P'; sum.classList.remove('is-pending'); }
+        if (pending > 0) { sum.textContent = '✓ ' + gameTierFmt(paid) + 'P 완료 · ' + gameTierFmt(pending) + 'P 대기'; sum.classList.add('is-pending'); }
+        else { sum.textContent = (paid > 0 ? '✓ ' : '') + gameTierFmt(paid) + '/' + gameTierFmt(max) + 'P'; sum.classList.remove('is-pending'); }
+      }
+      if (foot) {
+        let ft = (paid > 0 ? '✓ 이번 주 받은 구간 · ' : (best > 0 ? '이번 주 최고 ' + gameTierFmt(best) + '점 · ' : '')) + '최대 ' + gameTierFmt(max) + 'P · 게임별 주 1회';
+        if (paid > 0 && best > 0) ft += ' · 최고 ' + gameTierFmt(best) + '점';
+        foot.textContent = ft;
       }
       box.setAttribute('data-tier-state', 'live');
     } else {
-      if (head) head.textContent = '이번 주 구간 보상';
+      if (head) head.innerHTML = '구간 보상 · 구간마다 <b>' + escHtml(gameTierFmt(per) + 'P') + '</b>';
       if (sum) {
         sum.classList.remove('is-pending');
         sum.textContent = !uid ? '로그인 시 지급 확인' : (loading ? '···' : '각 +50P');
       }
+      if (foot) foot.textContent = '최대 ' + gameTierFmt(per * 5) + 'P · 게임별 주 1회';
       box.setAttribute('data-tier-state', !uid ? 'guest' : (loading ? 'loading' : 'fallback'));
     }
   });
@@ -5557,6 +5580,10 @@ function spoonGameOptions(game) {
     live: true, rankingPlayer: player, onToast: toast,
     submitScore: (score, metric) => rpc('spoon_save_game_score', {
       p_game: game, p_score: Math.floor(score), p_metric: game === 'bobble' ? 0 : Math.floor(metric || 0)
+    }).then(function (res) {
+      /* v261: 점수 저장 뒤 이번 주 구간 보상(달성·대기) 5칸 상태를 한 번 더 받아 와요 */
+      loadGameTierStatus();
+      return res;
     }),
     listRanking: () => rpc('spoon_game_ranking', { p_game: game })
   };
@@ -5627,6 +5654,8 @@ function beginGameModal(rootId, card) {
     gameA11y.card = card || null;
   }
   setGameBackgroundInert(rootId);
+  /* v261: 게임 창을 열 때도 이번 주 구간 보상 5칸 상태를 새로 받아요 (로그인 계정만 · 게스트는 조용히 폴백) */
+  if (state.user) loadGameTierStatus();
   if (!gameA11y.observer && window.MutationObserver) {
     gameA11y.observer = new MutationObserver(() => {
       const r = document.getElementById(gameA11y.rootId || '');
@@ -6231,41 +6260,63 @@ function bind() {
     while (todayPhotoQueue.length && todayPhotoQueue[0] === failed) todayPhotoQueue.shift();
     if (todayPhotoQueue.length) applyTodayPhoto();
   });
+  /* v261: 미니게임 열기 도우미 — 게임 카드 본체(게임 시작)와 오른쪽 「랭킹」 버튼(게임 창 + 랭킹 시트)이 같은 길을 써요. */
+  function miniGameCard(key) { return document.querySelector('[data-game="' + key + '"]'); }
+  function openMiniGame(key, showRank) {
+    let api = null;
+    if (key === 'mamarun') {
+      if (!window.YM_MAMARUN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+      window.YM_MAMARUN.open({ onToast: toast });
+      beginGameModal('mamarun', miniGameCard('mamarun'));
+      focusGameClose('mamarun');
+      guestGateKick();
+      api = window.YM_MAMARUN;
+    } else if (key === 'ssukssuk') {
+      openSsukssuk();
+      api = (window.YM_GYEONGDAN && window.YM_GYEONGDAN.isOpen && window.YM_GYEONGDAN.isOpen()) ? window.YM_GYEONGDAN : null;
+    } else if (key === 'ssukssukpang') {
+      if (!window.YM_SINSUPANG) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+      window.YM_SINSUPANG.open(spoonGameOptions('pang'));
+      beginGameModal('sinsupang', miniGameCard('ssukssukpang'));
+      focusGameClose('sinsupang');
+      guestGateKick();
+      api = window.YM_SINSUPANG;
+    } else if (key === 'ssukssukmoa') {
+      if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+      window.YM_SINSUMOA.open(spoonGameOptions('bangbang'));
+      beginGameModal('sinsumoa', miniGameCard('ssukssukmoa'));
+      focusGameClose('sinsumoa');
+      guestGateKick();
+      api = window.YM_SINSUMOA;
+    } else if (key === 'ssukssukbobble') {
+      if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
+      window.YM_BOBBLE.open(spoonGameOptions('bobble'));
+      beginGameModal('bobble', miniGameCard('ssukssukbobble'));
+      focusGameClose('bobble');
+      guestGateKick();
+      api = window.YM_BOBBLE;
+    } else if (key === 'ssukssukbattle') {
+      openBobbleBattle();
+      return;
+    }
+    if (showRank && api && typeof api.openRanking === 'function') {
+      try { api.openRanking(); } catch (e) { /* 랭킹 시트를 못 열어도 게임 창은 그대로 */ }
+    }
+  }
   const mamarunCard = document.querySelector('[data-game="mamarun"]');
-  if (mamarunCard) mamarunCard.addEventListener('click', () => {
-    if (!window.YM_MAMARUN) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_MAMARUN.open({ onToast: toast });
-    beginGameModal('mamarun', mamarunCard);
-    focusGameClose('mamarun');
-    guestGateKick();
-  });
+  if (mamarunCard) mamarunCard.addEventListener('click', () => openMiniGame('mamarun'));
   const ssukCard = document.querySelector('[data-game="ssukssuk"]');
-  if (ssukCard) ssukCard.addEventListener('click', openSsukssuk);
+  if (ssukCard) ssukCard.addEventListener('click', () => openMiniGame('ssukssuk'));
   const pangCard = document.querySelector('[data-game="ssukssukpang"]');
-  if (pangCard) pangCard.addEventListener('click', () => {
-    if (!window.YM_SINSUPANG) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_SINSUPANG.open(spoonGameOptions('pang'));
-    beginGameModal('sinsupang', pangCard);
-    focusGameClose('sinsupang');
-    guestGateKick();
-  });
+  if (pangCard) pangCard.addEventListener('click', () => openMiniGame('ssukssukpang'));
   const moaCard = document.querySelector('[data-game="ssukssukmoa"]');
-  if (moaCard) moaCard.addEventListener('click', () => {
-    if (!window.YM_SINSUMOA) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_SINSUMOA.open(spoonGameOptions('bangbang'));
-    beginGameModal('sinsumoa', moaCard);
-    focusGameClose('sinsumoa');
-    guestGateKick();
-  });
+  if (moaCard) moaCard.addEventListener('click', () => openMiniGame('ssukssukmoa'));
   const battleCard = document.querySelector('[data-game="ssukssukbattle"]');
   if (battleCard) battleCard.addEventListener('click', openBobbleBattle);
   const bobbleCard = document.querySelector('[data-game="ssukssukbobble"]');
-  if (bobbleCard) bobbleCard.addEventListener('click', () => {
-    if (!window.YM_BOBBLE) { toast('게임을 불러오지 못했어요. 새로고침 해 주세요.'); return; }
-    window.YM_BOBBLE.open(spoonGameOptions('bobble'));
-    beginGameModal('bobble', bobbleCard);
-    focusGameClose('bobble');
-    guestGateKick();
+  if (bobbleCard) bobbleCard.addEventListener('click', () => openMiniGame('ssukssukbobble'));
+  document.querySelectorAll('#screen-games [data-game-rank]').forEach(function (b) {
+    b.addEventListener('click', function () { openMiniGame(b.getAttribute('data-game-rank'), true); });
   });
 
   /* 이런것도 있어요! */

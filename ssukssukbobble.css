@@ -153,6 +153,7 @@ body:has(.survival:not([hidden])) { overflow-y: hidden; }
 .bobble__chip--warn { background: rgba(237, 156, 180, .9); color: #7a3a48; }
 .survival__canvas {
   display: block;
+  image-rendering: auto;   /* v261: PC 1× DPR에서도 매끈하게 — pixelated 금지 */
   width: 100%;
   height: 100%;
   touch-action: none;

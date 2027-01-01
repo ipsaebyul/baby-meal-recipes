@@ -55,6 +55,36 @@
   var el = {};
   var ctx = null;
 
+  /* v261: PC 1× DPR 고화질 — 512px 원본 스프라이트를 작은 타일로 그릴 때 계단·번짐이 없도록
+     절반씩 줄여 둔 미프맵 캔버스를 캐시하고 imageSmoothingQuality='high' 로 그려요.
+     그리는 원본만 바꿀 뿐 좌표계·물리 판정(S.metrics·S.dpr)은 그대로예요. */
+  var HD_MIP = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  function hdDraw(g, img, dx, dy, dw, dh, dev) {
+    if (!img || !img.naturalWidth) { return; }
+    var src = img;
+    var target = Math.max(Math.abs(dw), Math.abs(dh)) * (dev > 0 ? dev : 1);
+    if (HD_MIP && target > 0 && img.naturalWidth >= 128 && img.naturalHeight >= 128) {
+      var mips = HD_MIP.get(img);
+      if (!mips) { mips = []; HD_MIP.set(img, mips); }
+      var need = img, cw = img.naturalWidth, ch = img.naturalHeight, li = 0;
+      while (cw >= 128 && ch >= 128 && Math.max(cw, ch) / 2 >= target) {
+        var nw = Math.max(1, Math.round(cw / 2)), nh = Math.max(1, Math.round(ch / 2));
+        if (mips[li] && mips[li].width === nw && mips[li].height === nh) {
+          need = mips[li];
+        } else {
+          var c = document.createElement('canvas'); c.width = nw; c.height = nh;
+          var cg = c.getContext('2d');
+          cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high';
+          cg.drawImage(need, 0, 0, nw, nh);
+          mips[li] = c; need = c;
+        }
+        cw = nw; ch = nh; li += 1;
+      }
+      src = need;
+    }
+    g.drawImage(src, dx, dy, dw, dh);
+  }
+
   function grabDom() {
     el.root = $('#sinsupang');
     el.panel = $('.sinsupang__panel', el.root);
@@ -874,7 +904,7 @@
     var img = set && (set[face] && set[face].naturalWidth ? set[face] : set[0]);
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     if (img && img.naturalWidth) {
-      ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
+      hdDraw(ctx, img, cx - size / 2, cy - size / 2, size, size, S.dpr);
     } else {
       /* 그림을 못 받았을 때 — 색 원과 이름 첫 글자 */
       ctx.beginPath();
@@ -1135,6 +1165,8 @@
   function draw() {
     if (!ctx || !S || !S.board) { return; }
     var w = S.w, h = S.h, m = S.metrics;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
@@ -1396,13 +1428,15 @@
   function resize() {
     if (!el.stage || !el.canvas || !S) { return; }
     fitStage();
-    var rect = el.stage.getBoundingClientRect();
-    var w = Math.max(90, Math.round(rect.width));
-    var h = Math.max(90, Math.round(rect.height));
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    /* v261: 패널 등장 애니메이션(scale) 중에도 흔들리지 않도록 transform 이 아닌 실제 내용 크기로 재요소 — 캔버스 CSS 100% 와 정확히 일치 */
+    var w = Math.max(90, Math.round(el.stage.clientWidth));
+    var h = Math.max(90, Math.round(el.stage.clientHeight));
+    /* v261: PC 1× DPR 모니터에서도 최소 2배로 그려 타일 외곽선을 매끈하게 (폰은 기존 3 상한 유지) */
+    var dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
     S.w = w; S.h = h; S.dpr = dpr;
     el.canvas.width = Math.round(w * dpr);
     el.canvas.height = Math.round(h * dpr);
+    if (ctx) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }   /* v261: 캔버스 크기 변경은 ctx 상태를 초기화하므로 다시 지정 */
     var pad = Math.max(4, Math.min(w, h) * 0.018);
     var cell = (Math.min(w, h) - pad * 2) / COLS;
     S.metrics = {
@@ -2018,6 +2052,7 @@
   window.YM_SINSUPANG = {
     open: openGame,
     close: closeGame,
+    openRanking: openRanking,   /* v261: 목록 「랭킹」 버튼 — 게임 창을 연 뒤 랭킹 시트를 바로 보여 줘요 */
     isOpen: function () { return !!opened && el.root && !el.root.hidden; },
     localBest: localBest,
     /* v155 — 비로그인 체험 게이트가 잠글 때 멈추고, 풀릴 때 이어 갑니다 */

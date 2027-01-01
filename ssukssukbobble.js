@@ -78,6 +78,36 @@
   var el = {};
   var ctx = null;
 
+  /* v261: PC 1× DPR 고화질 — 512px 구슬 스프라이트를 작게 그릴 때 계단·번짐이 없도록
+     절반씩 줄여 둔 미프맵 캔버스를 캐시하고 imageSmoothingQuality='high' 로 그려요.
+     그리는 원본만 바꿀 뿐 좌표계·물리 판정(S.k·S.dh·S.dpr)은 그대로예요. */
+  var HD_MIP = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  function hdDraw(g, img, dx, dy, dw, dh, dev) {
+    if (!img || !img.naturalWidth) { return; }
+    var src = img;
+    var target = Math.max(Math.abs(dw), Math.abs(dh)) * (dev > 0 ? dev : 1);
+    if (HD_MIP && target > 0 && img.naturalWidth >= 128 && img.naturalHeight >= 128) {
+      var mips = HD_MIP.get(img);
+      if (!mips) { mips = []; HD_MIP.set(img, mips); }
+      var need = img, cw = img.naturalWidth, ch = img.naturalHeight, li = 0;
+      while (cw >= 128 && ch >= 128 && Math.max(cw, ch) / 2 >= target) {
+        var nw = Math.max(1, Math.round(cw / 2)), nh = Math.max(1, Math.round(ch / 2));
+        if (mips[li] && mips[li].width === nw && mips[li].height === nh) {
+          need = mips[li];
+        } else {
+          var c = document.createElement('canvas'); c.width = nw; c.height = nh;
+          var cg = c.getContext('2d');
+          cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high';
+          cg.drawImage(need, 0, 0, nw, nh);
+          mips[li] = c; need = c;
+        }
+        cw = nw; ch = nh; li += 1;
+      }
+      src = need;
+    }
+    g.drawImage(src, dx, dy, dw, dh);
+  }
+
   function grabDom() {
     el.root = $('#bobble');
     el.panel = $('.survival__panel', el.root);
@@ -755,19 +785,50 @@
     }
   }
 
+  /* v261: 모달 하단에 구간 보상 상자가 붙어도 판·버튼·안내가 모달 안에 다 들어오도록
+     남은 세로를 재어 판 높이를 맞춰요 (390×844 등 넉넉한 화면에선 기존 비율 그대로). */
+  function fitStageHeight(w) {
+    var desired = Math.max(360, Math.round(w * STAGE_RATIO));
+    var panel = el.panel, root = el.root;
+    if (!panel || !root) { return desired; }
+    var pcs = window.getComputedStyle(panel);
+    var rcs = window.getComputedStyle(root);
+    var padY = (parseFloat(pcs.paddingTop) || 0) + (parseFloat(pcs.paddingBottom) || 0);
+    var borderY = (parseFloat(pcs.borderTopWidth) || 0) + (parseFloat(pcs.borderBottomWidth) || 0);
+    /* 모달이 받을 수 있는 최대 높이(오버레이 안쪽)에서 판 말고 다른 것들이 쓰는 세로를 빼요.
+       panel.clientHeight 를 쓰면 판 높이를 줄일 때마다 값이 따라 줄어드는 되먹임이 생기므로 root 기준으로 계산해요. */
+    var maxPanel = root.clientHeight - (parseFloat(rcs.paddingTop) || 0) - (parseFloat(rcs.paddingBottom) || 0);
+    var other = 0;
+    for (var i = 0; i < panel.children.length; i++) {
+      var child = panel.children[i];
+      if (!child || child === el.stage) { continue; }
+      var cs = window.getComputedStyle(child);
+      if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') { continue; }
+      other += child.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    }
+    var scs = window.getComputedStyle(el.stage);
+    var stageMargin = (parseFloat(scs.marginTop) || 0) + (parseFloat(scs.marginBottom) || 0);
+    var room = maxPanel - borderY - padY - other - stageMargin;
+    if (!(room > 0)) { return desired; }
+    return Math.max(240, Math.min(desired, Math.floor(room) - 4));
+  }
+
   function resize() {
     if (!el.canvas || !el.stage || !S) { return; }
     var rect = el.stage.getBoundingClientRect();
     var w = Math.max(280, Math.floor(rect.width));
     /* 판 높이는 CSS 비율에 맡기지 않고 가로에서 직접 정해 판과 캔버스에 똑같이 적용 — 12/7 폰에서 판은 길고 그림은 정사각으로 남아 아래에 띠가 생기던 문제 방지 */
-    var h = Math.max(360, Math.round(w * STAGE_RATIO));
+    var h = fitStageHeight(w);
     el.stage.style.height = h + 'px';
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    /* v261: PC 1× DPR 모니터에서도 최소 2배로 그려 구슬 외곽선을 매끈하게 (폰은 기존 2배 유지) */
+    var dpr = Math.max(2, Math.min(2, window.devicePixelRatio || 1));
     el.canvas.width = Math.floor(w * dpr);
     el.canvas.height = Math.floor(h * dpr);
     el.canvas.style.width = w + 'px';
     el.canvas.style.height = h + 'px';
-    S.w = w; S.h = h;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    S.w = w; S.h = h; S.dpr = dpr;
     S.k = w / DESIGN_H;                       // 가로 기준 배율 — 판을 세로로 늘려도 구슬 크기는 그대로
     S.dw = DESIGN_H;                          // 디자인 가로 폭 (늘 540)
     S.dh = h / S.k;                           // 디자인 세로 폭 — 화면 비율만큼 (정사각 540 · 두 줄 확장 625)
@@ -805,7 +866,7 @@
     var set = sprites.bubbles[color];
     var img = set && (set[face || 0] && set[face || 0].naturalWidth ? set[face || 0] : set[0]);
     if (img && img.naturalWidth) {
-      ctx.drawImage(img, x - rr, y - rr, rr * 2, rr * 2);   /* 테두리 없이 얼굴 그림만 (신수팡·신수모아와 같은 표현) */
+      hdDraw(ctx, img, x - rr, y - rr, rr * 2, rr * 2, (S.dpr || 1) * (S.k || 1));   /* 테두리 없이 얼굴 그림만 — v261 미프맵 고화질 */
     } else {
       ctx.fillStyle = FALLBACK_COLORS[color % FALLBACK_COLORS.length];
       ctx.beginPath();
@@ -819,6 +880,8 @@
 
   function draw() {
     if (!ctx || !S) { return; }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     /* 캔버스 전체를 지우고 바탕색부터 — 그리는 영역 밖에 지난 그림이 남아 띠처럼 보이는 문제 방지 */
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -831,7 +894,7 @@
     if (bg && bg.naturalWidth) {
       var bh = S.dw * (bg.naturalHeight / bg.naturalWidth);
       ctx.globalAlpha = 0.9;
-      ctx.drawImage(bg, 0, Math.min(0, S.dh - bh), S.dw, Math.max(bh, S.dh));   // 세로가 긴 그림은 아래(연못 쪽)를 맞춤
+      hdDraw(ctx, bg, 0, Math.min(0, S.dh - bh), S.dw, Math.max(bh, S.dh), (S.dpr || 1) * (S.k || 1));   // 세로가 긴 그림은 아래(연못 쪽)를 맞춤 · v261 고화질
       ctx.globalAlpha = 1;
     } else {
       ctx.fillStyle = '#f9ecdd';
@@ -1685,5 +1748,11 @@
   window.YM_BOBBLE = { open: open, close: close,
     setPaused: function (on) { gatePaused = !!on; if (S) { S.lastTs = 0; } },   /* v155 — 비로그인 체험 게이트 */
     isBattle: function () { return !!(S && S.battle); },
-    openBattle: function () { loadBattle(true); } };
+    openBattle: function () { loadBattle(true); },
+    /* v261: 목록 「랭킹」 버튼 — 게임 창을 연 뒤 랭킹(내 기록) 시트를 바로 보여 줘요 */
+    openRanking: function () {
+      if (S && S.battle) { loadBattle(true); return; }
+      if (ranking.status === 'ready' || ranking.status === 'guest') { loadRanking(); }
+      openSheet('rank');
+    } };
 })();

@@ -161,6 +161,7 @@ body:has(.sinsupang:not([hidden])) { overflow-y: hidden; }
 }
 .sinsupang__canvas {
   display: block;
+  image-rendering: auto;   /* v261: PC 1× DPR에서도 매끈하게 — pixelated 금지 */
   width: 100%;
   height: 100%;
   touch-action: none;

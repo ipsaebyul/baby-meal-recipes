@@ -134,14 +134,44 @@
     return spriteReady[tier] ? sprites[tier] : null;
   }
 
+  /* v261: PC 1× DPR 고화질 — 512px 원본 스프라이트를 작은 경단으로 그릴 때 계단·번짐이 없도록
+     절반씩 줄여 둔 미프맵 캔버스를 캐시하고 imageSmoothingQuality='high' 로 그려요.
+     그리는 원본만 바꿀 뿐 좌표계·물리 판정(view·W·H·반지름)은 그대로예요. */
+  var HD_MIP = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  function hdDraw(g, img, dx, dy, dw, dh, dev) {
+    if (!img || !img.naturalWidth) { return; }
+    var src = img;
+    var target = Math.max(Math.abs(dw), Math.abs(dh)) * (dev > 0 ? dev : 1);
+    if (HD_MIP && target > 0 && img.naturalWidth >= 128 && img.naturalHeight >= 128) {
+      var mips = HD_MIP.get(img);
+      if (!mips) { mips = []; HD_MIP.set(img, mips); }
+      var need = img, cw = img.naturalWidth, ch = img.naturalHeight, li = 0;
+      while (cw >= 128 && ch >= 128 && Math.max(cw, ch) / 2 >= target) {
+        var nw = Math.max(1, Math.round(cw / 2)), nh = Math.max(1, Math.round(ch / 2));
+        if (mips[li] && mips[li].width === nw && mips[li].height === nh) {
+          need = mips[li];
+        } else {
+          var c = document.createElement('canvas'); c.width = nw; c.height = nh;
+          var cg = c.getContext('2d');
+          cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high';
+          cg.drawImage(need, 0, 0, nw, nh);
+          mips[li] = c; need = c;
+        }
+        cw = nw; ch = nh; li += 1;
+      }
+      src = need;
+    }
+    g.drawImage(src, dx, dy, dw, dh);
+  }
+
   /** 그림의 '몸통'이 반지름 bodyR 이 되도록 (cx, cy)에 그립니다 — SPRITE_BALL·SPRITE_OFF 반영 */
-  function drawSpriteArt(g, tier, cx, cy, bodyR) {
+  function drawSpriteArt(g, tier, cx, cy, bodyR, dev) {
     var img = spriteOf(tier);
     if (!img) { return false; }
     var ball = SPRITE_BALL[tier] || 0.94;
     var size = (bodyR * 2) / ball;
     var off = SPRITE_OFF[tier] || [0, 0];
-    g.drawImage(img, cx - size / 2 - off[0] * size, cy - size / 2 - off[1] * size, size, size);
+    hdDraw(g, img, cx - size / 2 - off[0] * size, cy - size / 2 - off[1] * size, size, size, dev || (view.dpr * view.scale) || 1);
     return true;
   }
 
@@ -908,7 +938,7 @@
     }
   }
 
-  function drawGyeongdan(g, tier, cx, cy, r, alpha) {
+  function drawGyeongdan(g, tier, cx, cy, r, alpha, dev) {
     var T = TIERS[tier];
     if (!T) { return; }
 
@@ -917,7 +947,7 @@
     if (img) {
       g.save();
       if (alpha !== undefined && alpha !== 1) { g.globalAlpha = alpha; }
-      drawSpriteArt(g, tier, cx, cy, r * SPRITE_FILL);
+      drawSpriteArt(g, tier, cx, cy, r * SPRITE_FILL, dev);
       g.restore();
       return;
     }
@@ -1786,7 +1816,8 @@
     var w = Math.round(el.stage.clientWidth);
     var h = Math.round(el.stage.clientHeight);
     if (w < 40 || h < 40) { return; }   // 아직 화면에 올라오기 전
-    var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    /* v261: PC 1× DPR 모니터에서도 최소 2배로 그려 작은 경단 외곽선을 매끈하게 (폰은 기존 2.5 상한 유지) */
+    var dpr = Math.max(2, Math.min(2.5, window.devicePixelRatio || 1));
     var oldW = W, oldH = H;
     /* 그림이 테두리에 잘려 보이지 않도록 가장자리에 살짝 여유 */
     var padX = Math.max(2, Math.round(w * 0.006));
@@ -1799,6 +1830,7 @@
     el.canvas.height = Math.round(h * dpr);
     el.canvas.style.width = w + 'px';
     el.canvas.style.height = h + 'px';
+    if (ctx) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }   /* v261: 캔버스 크기 변경은 ctx 상태를 초기화하므로 다시 지정 */
     /* 판 크기가 바뀌면 경단도 같이 — 반지름은 너비를 따릅니다 */
     if (S && oldW > 40 && (oldW !== w || oldH !== h)) {
       var sx = w / oldW, sy = h / oldH;
@@ -1913,6 +1945,8 @@
 
   function draw() {
     if (!ctx) { return; }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (backdrop) {
       ctx.drawImage(backdrop, 0, 0);
@@ -2508,10 +2542,11 @@
   function paintChartIcons() {
     $$('canvas[data-tier], canvas[data-spark]', el.sheet).forEach(function (c) {
       var size = 30;
-      var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      var dpr = Math.max(2, Math.min(2.5, window.devicePixelRatio || 1));   /* v261: PC 최소 2배 */
       c.width = Math.round(size * dpr);
       c.height = Math.round(size * dpr);
       var g = c.getContext('2d');
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, size, size);
       if (c.getAttribute('data-spark')) {
@@ -2526,7 +2561,7 @@
       if (spriteOf(tier)) {
         /* 도감 원본 그림 — 줄마다 같은 크기로 놓습니다(원본 도감처럼).
            v151 미니멀 그림은 귀·잎·새싹까지 30px 안에 들어오도록 몸통 반지름을 size×0.34 로 잡습니다. */
-        drawSpriteArt(g, tier, size / 2, size / 2, size * 0.34);
+        drawSpriteArt(g, tier, size / 2, size / 2, size * 0.34, dpr);
         return;
       }
       drawGyeongdan(g, tier, size / 2, size / 2, size * (ICON_RATIO[tier] || 0.28), 1);
@@ -2855,6 +2890,7 @@
   window.YM_GYEONGDAN = {
     open: openGame,
     close: closeGame,
+    openRanking: openRanking,   /* v261: 목록 「랭킹」 버튼 — 게임 창을 연 뒤 랭킹 시트를 바로 보여 줘요 */
     isOpen: function () { return !!opened && el.root && !el.root.hidden; },
     localBest: localBest,
     /* v155 — 비로그인 체험 게이트가 잠글 때 멈추고, 풀릴 때 이어 갑니다 */
@@ -2876,7 +2912,7 @@
         c.width = s2; c.height = s2;
         var g = c.getContext('2d');
         var t = clampInt(tier, 1, LAST_TIER, 1);
-        drawGyeongdan(g, t, s2 / 2, s2 / 2, s2 * 0.3, 1);
+        drawGyeongdan(g, t, s2 / 2, s2 / 2, s2 * 0.3, 1, 1);
         return c.toDataURL('image/png');
       },
       add: function (tier, x, y, vx, vy) {

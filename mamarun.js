@@ -98,6 +98,37 @@
 
   var el = {};
   var ctx = null;
+  var deviceDpr = 2;   /* v261: 캔버스 장치 배율(PC 1× DPR에서도 최소 2배) — 미프맵 고를 때 써요 */
+
+  /* v261: PC 1× DPR 고화질 — 512px 스프라이트를 작게 그릴 때 계단·번짐이 없도록
+     절반씩 줄여 둔 미프맵 캔버스를 캐시하고 imageSmoothingQuality='high' 로 그려요.
+     그리는 원본만 바꿀 뿐 좌표계·물리 판정은 그대로예요. */
+  var HD_MIP = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  function hdDraw(g, img, dx, dy, dw, dh, dev) {
+    if (!img || !img.naturalWidth) { return; }
+    var src = img;
+    var target = Math.max(Math.abs(dw), Math.abs(dh)) * (dev > 0 ? dev : 1);
+    if (HD_MIP && target > 0 && img.naturalWidth >= 128 && img.naturalHeight >= 128) {
+      var mips = HD_MIP.get(img);
+      if (!mips) { mips = []; HD_MIP.set(img, mips); }
+      var need = img, cw = img.naturalWidth, ch = img.naturalHeight, li = 0;
+      while (cw >= 128 && ch >= 128 && Math.max(cw, ch) / 2 >= target) {
+        var nw = Math.max(1, Math.round(cw / 2)), nh = Math.max(1, Math.round(ch / 2));
+        if (mips[li] && mips[li].width === nw && mips[li].height === nh) {
+          need = mips[li];
+        } else {
+          var c = document.createElement('canvas'); c.width = nw; c.height = nh;
+          var cg = c.getContext('2d');
+          cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high';
+          cg.drawImage(need, 0, 0, nw, nh);
+          mips[li] = c; need = c;
+        }
+        cw = nw; ch = nh; li += 1;
+      }
+      src = need;
+    }
+    g.drawImage(src, dx, dy, dw, dh);
+  }
 
   function grabDom() {
     el.root = $('#mamarun');
@@ -238,11 +269,15 @@
     var rect = el.stage.getBoundingClientRect();
     var w = Math.max(280, Math.floor(rect.width));
     var h = Math.max(200, Math.floor(rect.height));
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    /* v261: PC 1× DPR 모니터에서도 최소 2배로 그려 외곽선을 매끈하게 (폰은 기존 2배 유지) */
+    var dpr = Math.max(2, Math.min(2, window.devicePixelRatio || 1));
+    deviceDpr = dpr;
     el.canvas.width = Math.floor(w * dpr);
     el.canvas.height = Math.floor(h * dpr);
     el.canvas.style.width = w + 'px';
     el.canvas.style.height = h + 'px';
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     S.w = w;
     S.h = h;
     S.scale = h / DESIGN_H;
@@ -430,7 +465,7 @@
       /* cover — 세로를 꽉 채우고 가로는 가운데만 */
       var sc = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
-      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      hdDraw(ctx, img, (w - dw) / 2, (h - dh) / 2, dw, dh, deviceDpr);
     } else {
       var grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#cfe4f2');
@@ -453,7 +488,7 @@
     y -= liftPx(ITEM_H + bob, s);
     var iw = S.h * 0.15 * s;
     if (spriteReady(key)) {
-      ctx.drawImage(sprites[key], x - iw / 2, y - iw / 2, iw, iw);
+      hdDraw(ctx, sprites[key], x - iw / 2, y - iw / 2, iw, iw, deviceDpr);
     } else {
       ctx.fillStyle = key === 'poison' ? '#8b6bb1' : (key === 'tart' ? '#f0a59d' : '#f0cf7a');
       ctx.beginPath();
@@ -476,7 +511,7 @@
 
     if (spriteReady(spec.sprite)) {
       /* 그림 안 내용의 아래변이 땅(y)에 닿도록 */
-      ctx.drawImage(sprites[spec.sprite], x - wpx / 2, y - hpx * (1 - spec.bg), wpx, hpx);
+      hdDraw(ctx, sprites[spec.sprite], x - wpx / 2, y - hpx * (1 - spec.bg), wpx, hpx, deviceDpr);
     } else {
       var vwpx = spec.vw * S.w * 0.34 * s;
       var vhpx = vwpx * spec.ch / spec.cw;
@@ -512,7 +547,7 @@
 
     var dy = gy - lift + bob;
     if (spriteReady(key)) {
-      ctx.drawImage(sprites[key], x - size / 2, dy - size, size, size);
+      hdDraw(ctx, sprites[key], x - size / 2, dy - size, size, size, deviceDpr);
     } else {
       ctx.fillStyle = '#9fc4e8';
       ctx.beginPath();
@@ -523,6 +558,8 @@
 
   function draw() {
     if (!ctx || !S) { return; }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     drawBg();
 
     /* 먼 것부터 그려서 가까운 것이 앞에 오게 */
@@ -789,6 +826,7 @@
   window.YM_MAMARUN = {
     open: open,
     close: close,
+    openRanking: openSheet,   /* v261: 목록 「랭킹」 버튼 — 게임 창을 연 뒤 기록 시트를 바로 보여 줘요 */
     localBest: localBest,
     isOpen: function () { return !!el.root && !el.root.hidden; },
     /* v155 — 비로그인 체험 게이트가 잠글 때 멈추고, 풀릴 때 이어 갑니다 */
