@@ -8,6 +8,9 @@
    - v252: 아이템샵 카드·옷장·배치 중 칸의 썸네일을 「그 아이템 하나만」 보이는 단품 파일(thumbs_single/<id>.webp)로 바꿨어요.
      · 예전 thumbs/<id>.webp 는 다른 머리·표정까지 합쳐진 코디 이미지여서 단품 카드가 세트처럼 보였어요.
      · 배경(bg)은 기존대로 thumbs/<id>_sq.webp, 나머지는 전부 thumbSrc(it) 한 곳에서 정해요(생성: scripts/build_mykitchen_single_thumbs.py).
+   - v253: 피에트로 얼굴 파츠 9종(무료 기본 1 · 60P 8)을 CATALOG 표정 맨 앞에 추가했어요 — face_pietro_00_gentle_default(0P, DEFAULT_OWNED로 옷장에 기본 제공) · face_pietro_01~08(각 60P).
+     · 기존 표정 4종(face_01~04)의 ID·순서·가격과 장착 기록은 그대로예요. 기존 사용자의 equipped.face도 바꾸지 않아요(sanitizeState가 DEFAULT_OWNED만 owned에 합쳐요).
+     · 원본 파츠 assets/mykitchen/parts/face_pietro_*.webp(384×384) + 단품 썸네일 thumbs_single/face_pietro_*.webp(256×256).
    - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P).
    - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요(키·스키마 v1 그대로).
@@ -92,6 +95,15 @@
     {"id": "hair_12_ash_curl_ribbons", "type": "hair", "name": "애쉬 곱슬 리본핀", "short": "애쉬 리본핀", "price": 110},
     {"id": "hair_13_blonde_short", "type": "hair", "name": "허니 블론드 숏헤어", "short": "블론드 숏헤어", "price": 80},
     {"id": "hair_14_black_neat_short", "type": "hair", "name": "네이비블랙 숏헤어", "short": "블랙 숏헤어", "price": 80},
+    {"id": "face_pietro_01_first_teeth", "type": "face", "name": "첫니 방긋", "short": "첫니 방긋", "price": 60},
+    {"id": "face_pietro_02_peach_dimple", "type": "face", "name": "복숭아 보조개", "short": "복숭아 보조개", "price": 60},
+    {"id": "face_pietro_03_sunshine_laugh", "type": "face", "name": "햇살 눈웃음", "short": "햇살 눈웃음", "price": 60},
+    {"id": "face_pietro_04_choco_smile", "type": "face", "name": "초코 생긋", "short": "초코 생긋", "price": 60},
+    {"id": "face_pietro_05_soft_smile", "type": "face", "name": "사르르 미소", "short": "사르르 미소", "price": 60},
+    {"id": "face_pietro_06_strawberry_freckles", "type": "face", "name": "딸기 방울", "short": "딸기 방울", "price": 60},
+    {"id": "face_pietro_07_bunny_smile", "type": "face", "name": "폭신 토끼", "short": "폭신 토끼", "price": 60},
+    {"id": "face_pietro_08_puffy_cheeks", "type": "face", "name": "볼빵빵", "short": "볼빵빵", "price": 60},
+    {"id": "face_pietro_00_gentle_default", "type": "face", "name": "포근한 첫 미소", "short": "포근한 첫 미소", "price": 0},
     {"id": "face_02_happy", "type": "face", "name": "눈웃음 활짝", "short": "눈웃음 활짝", "price": 50},
     {"id": "face_01_smile", "type": "face", "name": "순한 미소", "short": "순한 미소", "price": 0},
     {"id": "face_03_curious", "type": "face", "name": "호기심 가득", "short": "호기심 눈", "price": 50},
@@ -103,7 +115,7 @@
   const TYPE_LABEL = { bg: '주방 스킨', outfit: '아기옷', hair: '머리', face: '표정', prop: '소품' };
   const TYPE_TAG = { bg: 'skin', outfit: 'cloth', hair: 'hair', face: 'face', prop: 'prop' };
 
-  const DEFAULT_OWNED = ['bg_greenhouse', 'outfit_10_ivory_knit_set', 'outfit_base', 'hair_00_basic_short', 'face_01_smile'];
+  const DEFAULT_OWNED = ['bg_greenhouse', 'outfit_10_ivory_knit_set', 'outfit_base', 'hair_00_basic_short', 'face_01_smile', 'face_pietro_00_gentle_default'];
   const DEFAULT_EQUIPPED = { bg: 'bg_greenhouse', outfit: 'outfit_10_ivory_knit_set', hair: 'hair_00_basic_short', face: 'face_01_smile' };
 
   const WARD_CATS = [['all', '전체'], ['hair', '머리'], ['face', '표정'], ['outfit', '아기옷'], ['bg', '주방']];
