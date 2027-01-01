@@ -82,11 +82,22 @@
      절반씩 줄여 둔 미프맵 캔버스를 캐시하고 imageSmoothingQuality='high' 로 그려요.
      그리는 원본만 바꿀 뿐 좌표계·물리 판정(S.k·S.dh·S.dpr)은 그대로예요. */
   var HD_MIP = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  var HD_DECODED = (typeof WeakSet !== 'undefined') ? new WeakSet() : null;
+  /* decoding='async' 이미지는 onload 직후 아직 디코딩 전일 수 있어요 — 그 상태로 미프맵을 만들면 빈 캔버스가 캐시되므로,
+     decode() 가 끝난 뒤 다음 프레임부터 미프맵을 만들어요. 그전에는 원본을 그대로 그려요. */
+  function hdReady(img) {
+    if (!HD_DECODED || HD_DECODED.has(img)) { return true; }
+    if (typeof img.decode === 'function') {
+      try { img.decode().then(function () { HD_DECODED.add(img); }, function () { HD_DECODED.add(img); }); }
+      catch (e) { HD_DECODED.add(img); }
+    } else { HD_DECODED.add(img); }
+    return false;
+  }
   function hdDraw(g, img, dx, dy, dw, dh, dev) {
     if (!img || !img.naturalWidth) { return; }
     var src = img;
     var target = Math.max(Math.abs(dw), Math.abs(dh)) * (dev > 0 ? dev : 1);
-    if (HD_MIP && target > 0 && img.naturalWidth >= 128 && img.naturalHeight >= 128) {
+    if (HD_MIP && target > 0 && img.naturalWidth >= 128 && img.naturalHeight >= 128 && hdReady(img)) {
       var mips = HD_MIP.get(img);
       if (!mips) { mips = []; HD_MIP.set(img, mips); }
       var need = img, cw = img.naturalWidth, ch = img.naturalHeight, li = 0;
@@ -1155,6 +1166,9 @@
     }
     var tiers = $('#bb-tiers');
     if (tiers) { tiers.style.display = (S && S.battle) ? 'none' : ''; }
+    /* v261: 모달 하단 구간 보상 5칸 — 배틀 판(공유 모달)에서는 싱글 주간 보상이라 숨겨요 */
+    var tierBox = el.root && el.root.querySelector ? el.root.querySelector('.v21g-tiers') : null;
+    if (tierBox) { tierBox.style.display = (S && S.battle) ? 'none' : ''; }
   }
   function paintCombo() {
     if (!el.combo) { return; }
