@@ -10,7 +10,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app/icon-192.png">
 <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png">
 <link rel="canonical" href="https://nyamkong.com/privacy">
+<link rel="preload" href="assets/fonts/KyoboHand.woff" as="font" type="font/woff" crossorigin>
 <style>
+  @font-face {
+    font-family: "NyamKyobo";
+    src: url("assets/fonts/KyoboHand.woff") format("woff");
+    font-display: swap;
+  }
   :root {
     --bg: #FFFFFF;
     --card: #FFFCF6;
@@ -39,21 +45,38 @@
   a:focus-visible, button:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; border-radius: 6px; }
   .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 40px; }
 
-  /* 위쪽 안내줄 */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 14px 2px 6px;
+  /* v251: 52px 1줄 통일 냠콩 헤더 (앱 .v9-head와 동일 — 높이 52 = 8+44 · 로고 26 · 제목 NyamKyobo 400 26/23.5 · 아이콘 19(38×44) · 밑줄 46×3) */
+  .v9-head { position: relative; max-width: 560px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
+  .v9-head::after {
+    content: ""; position: absolute; left: 20px; bottom: -1px; width: 46px; height: 3px;
+    border-radius: 2px; background: #93533A; pointer-events: none;
   }
-  .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
-  .brand img { height: 28px; width: auto; display: block; }
-  .back {
-    display: inline-flex; align-items: center; gap: 4px;
-    min-height: 36px; padding: 6px 12px;
-    border: 1.5px solid var(--border-strong); border-radius: 999px;
-    background: #FFFCF6; color: #8A6A5C; font-size: 12.5px; font-weight: 700;
-    text-decoration: none; white-space: nowrap;
+  .v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; }
+  .v9-head__name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .v9-head a.v9-head__home {
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+    margin: -8px -6px -8px -8px; padding: 0; color: #54463E; background: none; border: 0;
+    text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: none;
   }
-  .back svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .v9-head__mark { display: block; height: 26px; width: auto; flex: none; }
+  .v9-head__h1 {
+    margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400;
+    font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: #3E332C; white-space: nowrap;
+  }
+  .v9-head__ics { display: inline-flex; align-items: center; gap: 0; flex: none; color: #54463E; }
+  .v9-head a.v9-ico {
+    display: grid; place-items: center; width: 38px; height: 44px; padding: 0;
+    color: #54463E; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: none;
+  }
+  .v9-ico svg {
+    display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.45;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .v9-head__home:focus-visible, .v9-ico:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 8px; }
+  @media (max-width: 359px) {
+    .v9-head { padding-left: 10px; padding-right: 8px; }
+    .v9-head__h1 { font-size: 20.5px; }
+  }
 
   /* 제목 */
   .hero { text-align: center; padding: 14px 8px 18px; }
@@ -174,17 +197,23 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="topbar">
-    <a class="brand" href="./" aria-label="냠콩 홈으로">
-      <picture><source srcset="assets/nyamkong_logo.webp" type="image/webp"><img src="assets/nyamkong_logo.png" alt="냠콩"></picture>
-    </a>
-    <a class="back" href="./">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
-      냠콩으로
-    </a>
+<!-- v251: 52px 1줄 통일 냠콩 헤더 — 냠콩 로고(홈) + 「개인정보처리방침」 + 홈(→ ./) -->
+<header class="v9-head">
+  <div class="v9-head__bar">
+    <div class="v9-head__name">
+      <a class="v9-head__home" href="./" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+        <img class="v9-head__mark" src="assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+      </a>
+      <p class="v9-head__h1">개인정보처리방침</p>
+    </div>
+    <span class="v9-head__ics">
+      <a class="v9-ico" href="./" aria-label="냠콩 홈으로" title="냠콩 홈으로">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.8 10.8 12 4l8.2 6.8"/><path d="M6.3 9.4V19a1.2 1.2 0 0 0 1.2 1.2h9a1.2 1.2 0 0 0 1.2-1.2V9.4"/><path d="M10 20.2v-5.2h4v5.2"/></svg>
+      </a>
+    </span>
   </div>
+</header>
+<div class="wrap">
 
   <header class="hero">
     <span class="hero__badge">🔒 소중한 정보를 안전하게</span>

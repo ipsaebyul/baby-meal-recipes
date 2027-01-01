@@ -1,6 +1,6 @@
 {
   "generator": "build_recipe_pages.py v0.1 (stage2 draft)",
-  "generated_at": "2027-01-01T09:01:06+09:00",
+  "generated_at": "2027-01-01T09:24:15+09:00",
   "source": "recipes",
   "count": 80,
   "categories": {
@@ -10,337 +10,333 @@
     "밥": 22
   },
   "files": {
-    "recipe-links.snippet.html": {
-      "bytes": 7932,
-      "sha256": "d150710b5c68456485ee5cb2408bdb9c5fad4429d0efb9e3571ca66160c7e3fd"
-    },
     "recipes/apple-pie.html": {
-      "bytes": 7984,
-      "sha256": "82bd26300f70c78121f43238a1cb498ec1098f55985e5c035efd304c2415e70c"
+      "bytes": 8830,
+      "sha256": "a90787a5106518722f393e9fa7baf1e8874967eed17d1ba04b94a82342872ead"
     },
     "recipes/apple-tomato-steamed-bun.html": {
-      "bytes": 8454,
-      "sha256": "23a5e2f380c02f60c1f4e7746eb285460c91653f65143aa5b4ac4b05dde17a16"
+      "bytes": 9300,
+      "sha256": "2c7b007a5668febfd9493917cf280f1ccdacc10e21ae30662325abe9807f3159"
     },
     "recipes/baby-airfryer-pork-ribs.html": {
-      "bytes": 8669,
-      "sha256": "287582c52788aac60207d83a6bbcee2d95ff59f0d814b0fb55ebf110bd99ae81"
+      "bytes": 9515,
+      "sha256": "b960a60c5f66b43e7374f40b2112793750dac8668e93e18955e296ca6e307730"
     },
     "recipes/baby-apple-pork-suyuk.html": {
-      "bytes": 8472,
-      "sha256": "f130ca85abb02dbcf714078bd67f9483e99c0684ede5ce37d6d18541e3df0989"
+      "bytes": 9318,
+      "sha256": "93d35111d38dc1139c2a4768294e5d2796ec643fd82e5fd60f24ea9a04342e4c"
     },
     "recipes/baby-asparagus-shrimp-fried-rice.html": {
-      "bytes": 8883,
-      "sha256": "919f307b3c1dae1c96652632a0bda9c4fd6d664a6929a01a43b3638f2c4f850c"
+      "bytes": 9729,
+      "sha256": "2909c1ad4e3278e9eb148a786a3a0b14acda05d198d8da3c50db3dea98aa2d24"
     },
     "recipes/baby-beef-egg-curry.html": {
-      "bytes": 8487,
-      "sha256": "50086325717a29e9f200fa179a519bab7b51187b399ec785b20c4e35eb6afe59"
+      "bytes": 9333,
+      "sha256": "c2d8380e96eb5abcdcd29921a00788b94dc1479b7b002a21e062afe35f1b11b5"
     },
     "recipes/baby-beef-spring-cabbage-bibimbap.html": {
-      "bytes": 9068,
-      "sha256": "d1b0b0da8bed91063e9c3c05ac6f212c86cf3662083148a33492c947fdac48ae"
+      "bytes": 9914,
+      "sha256": "0ab911d296e6dfaa9cf57042cdcdb48f7ede7f48c062c5ac07038f13daf59d7c"
     },
     "recipes/baby-bulgogi.html": {
-      "bytes": 8400,
-      "sha256": "f88dca21d19a028f02c23e450b6fff1bb67e91b9904950fa28f99ba21138a5be"
+      "bytes": 9246,
+      "sha256": "5c3323fef49174167574a0f067af46cce7bbec224a936dde90b30c04809424b3"
     },
     "recipes/baby-cabbage-tuna-pot-rice.html": {
-      "bytes": 8814,
-      "sha256": "84c4c9743002f11f6107805b0cebef53cefde2c56b3f987ed27c6d81edec36ae"
+      "bytes": 9660,
+      "sha256": "37585da5666b20db0c86a0af4bc283a696526ea7f2846deed3f952a8c9facf4c"
     },
     "recipes/baby-crab-rice-porridge.html": {
-      "bytes": 8415,
-      "sha256": "51efa04fe2ebf18ddf97facf20af857d61ef77952b9353c221b8ad315d4d585b"
+      "bytes": 9261,
+      "sha256": "dd585836fe25ac58c05eb1722fe5b3f6b469971c59fe1af0d7b7b0ecc3b1eee4"
     },
     "recipes/baby-crami-zucchini-egg-fried-rice.html": {
-      "bytes": 8774,
-      "sha256": "ab36f246fcb45e282880d2b3346fc841c23d9f240c48c9bdeaee0455e29140d5"
+      "bytes": 9620,
+      "sha256": "75c345190fd8e5cfb6208738089881dce1e30b2fc57def7d744ee5ffb2574170"
     },
     "recipes/baby-eggplant-beef-rice.html": {
-      "bytes": 8918,
-      "sha256": "6346a54d172307ce9961a9fffa515f4b87dd6f1f3a4d74ab394937d3eab51701"
+      "bytes": 9764,
+      "sha256": "9f3aa57ba1fc0019d44ed5c91e380f2653a3ec0ed9f967ea3630a1033b6e84c4"
     },
     "recipes/baby-napa-chicken-soup.html": {
-      "bytes": 8226,
-      "sha256": "b3295fe55716072938ffff47da6f6e7cc487a4cbb3bb7e14d24eea882f58a611"
+      "bytes": 9072,
+      "sha256": "5d2557d249a467ae47223585154ed0b7cb041013ca3d33278cc47888673b67a9"
     },
     "recipes/baby-perilla-bracken-pasta.html": {
-      "bytes": 9290,
-      "sha256": "a8d36561e3866064231b0b7fda9787b8d2485167273455762aadc8255a2bb8fe"
+      "bytes": 10136,
+      "sha256": "2366eb226ae366005d421f41cc5984d9bbc34cad08a8ad9ea37160767c78f19d"
     },
     "recipes/baby-perilla-chicken-risotto.html": {
-      "bytes": 8324,
-      "sha256": "210e070724fe4162ad361941c53c1ade777df33b686970d007d4df8db5e3e2a2"
+      "bytes": 9170,
+      "sha256": "05e3d768100c8cee19ac0aa92d921a63700f3e6a0eeeefa6c5dbd10c5bb625f4"
     },
     "recipes/baby-pollock-egg-soup.html": {
-      "bytes": 8376,
-      "sha256": "e95c1af2da621f6324b279ab60a1fa4bd30399b5eceacfd77df122fb036978b9"
+      "bytes": 9222,
+      "sha256": "c38429c0098a86aee32f45691129253455df8bfceb6ed2113597db80605694b6"
     },
     "recipes/baby-pork-rib-bakuteh.html": {
-      "bytes": 9621,
-      "sha256": "8dc02aac701f893940930af3492da06097f30ce26bbe787fb51a72333942af8e"
+      "bytes": 10467,
+      "sha256": "0f3bfb03e63931321783c3f9f2c5b71c02e026b122ed77780ac22f2e914a6316"
     },
     "recipes/baby-radish-mushroom-jorim.html": {
-      "bytes": 8265,
-      "sha256": "08f9bc969df0a31b9efe8014b386e010f811576bbd2b2ae5be858d576b7caf9b"
+      "bytes": 9111,
+      "sha256": "91e54290b24abeaa427974d68648b098bee2867e91e54e0f80a689145a8a6224"
     },
     "recipes/baby-rice-cooker-baesuk.html": {
-      "bytes": 8646,
-      "sha256": "bfae8ebfd9bbee009eeabc735f8503c369ca70e3086920117d4687a0a3322f1e"
+      "bytes": 9492,
+      "sha256": "2f1f40859e0758dcde8fce0e639a0b915b653b0807a84c0480b6b6005f93d52c"
     },
     "recipes/baby-salmon-kabocha-rice-bites.html": {
-      "bytes": 8232,
-      "sha256": "09c77583913ac756f1856bf37c676bb03ef3d90be89d735b79747f9ea50277f4"
+      "bytes": 9078,
+      "sha256": "ce38a9698f9b862dd4f93ccdec5b398f9c67a0cf85ac9d8d259a74b21a5cc9eb"
     },
     "recipes/baby-salmon-milk-risotto.html": {
-      "bytes": 8464,
-      "sha256": "7f6011b378d213729e1e91e1f485551784ddd363920899e791952d925e291cab"
+      "bytes": 9310,
+      "sha256": "195ec3e26c3d0a91a761be76e5ee7c493766bb6eb86ae4eea91b16cc9263dd5c"
     },
     "recipes/baby-salmon-teriyaki-rice.html": {
-      "bytes": 8691,
-      "sha256": "2398839166e47b3273bb05b29d672ff8d797fc7b495bbd054cad6f720a8627bd"
+      "bytes": 9537,
+      "sha256": "7dad9e2e34aadea47d06c12b409eac77f68ece9450656d023364896d2fb1bd67"
     },
     "recipes/baby-sausage.html": {
-      "bytes": 8602,
-      "sha256": "fbf3dbce7a94f651d7d1b5805b8fa30589f6a6753425165b6b2dbd1fb39c733b"
+      "bytes": 9448,
+      "sha256": "d31b9d38d76f8e172b3fac38779b2d6cbf46ccece3d43b810f29f93109ac437a"
     },
     "recipes/baby-shrimp-tomato-risotto.html": {
-      "bytes": 8580,
-      "sha256": "3d0d5b191d44c022de988d46f140e9e4b560bfadc976ecebb40af6ff1cb65d54"
+      "bytes": 9426,
+      "sha256": "65241c825bd4f62abdf8c6fb2742fb50e8bd8ed391b9688317e3cc9ae7a3bd0c"
     },
     "recipes/baby-shrimp-tomato-stew.html": {
-      "bytes": 8769,
-      "sha256": "30e95f65b298fb45bede96ba51a23a90a60568485c77b308a7de3a9946b205b3"
+      "bytes": 9615,
+      "sha256": "f76b04c6e2d5528c45d84f041df926eb5b19f4ca28fb15f817dac2ab2a9b78b3"
     },
     "recipes/baby-soft-tofu-egg-soup.html": {
-      "bytes": 8274,
-      "sha256": "cf6e04bd001bb0070732c25581749f4dbfd947c28e2ed6ed8427fd5f45289de6"
+      "bytes": 9120,
+      "sha256": "5644f59b29238b1b5cb80dd7b242eed0b15e7334f84e394a146e66e19776c323"
     },
     "recipes/baby-soy-chicken.html": {
-      "bytes": 9482,
-      "sha256": "201ca7b557e0341c73086059720cf006503e7d4172d6308796953d43157f2dc9"
+      "bytes": 10328,
+      "sha256": "8b5b0bce81f594c2930b8c0cb7b5cdd761db916250e7c565eec80f5799a5d15e"
     },
     "recipes/baby-tofu-gangjeong.html": {
-      "bytes": 8626,
-      "sha256": "423a186e42dc447db6f93a50f8c54a2e2a937b16d20b750df7a8c3ce85f5af0c"
+      "bytes": 9472,
+      "sha256": "7ab01763d6c2a0b69c17e621ae69930f7d8cf3b563697f89a0cceb301e25011f"
     },
     "recipes/baby-tuna-rice-patties.html": {
-      "bytes": 8641,
-      "sha256": "78c327a13bb492caa0fce74a7f8e6cf4fe5e7f18fdb0aca0ba6b7c400778d3de"
+      "bytes": 9487,
+      "sha256": "d0815914c28397100881d9a58c70923cf39b4850db7f9b0e980cf9f6066d5382"
     },
     "recipes/baby-tuna-vegetable-porridge.html": {
-      "bytes": 8764,
-      "sha256": "9b3028eaad06993d5ee6d3d6e07f9faf9ad1c235add56f81142c326db8ce5f9b"
+      "bytes": 9610,
+      "sha256": "4004bad4b4a46578ea1027206fbdc8cb0b5e310534bc92f8d417622c66f8645b"
     },
     "recipes/baby-whitefish-egg-rice.html": {
-      "bytes": 8451,
-      "sha256": "f8d24090e02357f3c835fbad3835d29d524fe77602215e80279c3c811a8ba470"
+      "bytes": 9297,
+      "sha256": "aff7c2dd8cea2691d018e526ad93608c08b293ff3020db3bfe782f4188874e51"
     },
     "recipes/baby-zucchini-seaweed-salad.html": {
-      "bytes": 8486,
-      "sha256": "725874c13881c4c81edb7f4770baecb2e4d9cdc3ab03eef9b9cf008023260b12"
+      "bytes": 9332,
+      "sha256": "201ea9e1a2fa9e9158091cf924e1655241c79ead70900cdf0ccdd9ae5a3990d4"
     },
     "recipes/baechu-doenjang-guk.html": {
-      "bytes": 8151,
-      "sha256": "0b4be493fdd983faef7d6cf6f9558d55d6deb1e696354153d911216300eea443"
+      "bytes": 8997,
+      "sha256": "f8973fdc464310c51b63390eaed627b3af9021cf8a16d96705cce10fdf1ced79"
     },
     "recipes/bakuteh.html": {
-      "bytes": 8863,
-      "sha256": "c7397a9ed8185be1f3aaf1fca5084bfe774615844ff44708a34afc108caa4e1d"
+      "bytes": 9709,
+      "sha256": "99fcc712a0181edfd48e11dfc2171e3ec9025fe2c86551ff74c9e896613451a2"
     },
     "recipes/bread-pizza-christmas-tree.html": {
-      "bytes": 8311,
-      "sha256": "898c2ed0913dd6f12b72da6e9beae968c14bf52823bdfc0a6927d4cb1dfc2e78"
+      "bytes": 9157,
+      "sha256": "811e949e3ad8414645c23de40b85688facb3f0c5d748264f75c7fe152e1e9eeb"
     },
     "recipes/broccoli-shrimp-stirfry.html": {
-      "bytes": 7560,
-      "sha256": "36b51f1165c3bd84dbab9f8b15d0f5858a66dcbb9f48fad81b578ab439fb6728"
+      "bytes": 8406,
+      "sha256": "882748b7495c909a3b93d07b7bb6a73e9c4c22175368e2da77d285dfb0abe40b"
     },
     "recipes/butter-carrot-stirfry.html": {
-      "bytes": 7397,
-      "sha256": "3bd7814cb281c4365ab555868a6ce2581b02a3c0b4088132155361e7fd9a0356"
+      "bytes": 8243,
+      "sha256": "d941249c584682f629c9819b42fd48ce316a1a872b56c93ee5d5079795001103"
     },
     "recipes/carrot-cabbage-shrimp-jeon.html": {
-      "bytes": 9033,
-      "sha256": "70719e89d6f787d7cb4679c1cd313bc9b724c405a009ae72d22b4d8cb8c10f65"
+      "bytes": 9879,
+      "sha256": "22b8337dc11036939a9675c8138ecb5ae98ae0784e332b941d0cb9157345f08a"
     },
     "recipes/chicken-cream-stew.html": {
-      "bytes": 9854,
-      "sha256": "4d16f1d4317217fdaae9684c0077fce8dca1d3a0078c3e639bcfab524f8bcc4c"
+      "bytes": 10700,
+      "sha256": "730c6288a0d6b07882a14c2c8b4a8eeb07c84a7b4cf3a130ce60a7fdd2af1a64"
     },
     "recipes/chicken-tofu-wanja.html": {
-      "bytes": 8375,
-      "sha256": "21a015b25ae0fc15e6b210d6945d18c8cbc2d013c33c8a98fd3da480c3498f73"
+      "bytes": 9221,
+      "sha256": "a6ee4a3985156fccb1cabd7b7b736562cf38229df190763c59507b2a5839c707"
     },
     "recipes/corn-omelette.html": {
-      "bytes": 7932,
-      "sha256": "ef326cb666ad11fd7abed25d893cc3944be04344a1af01ecc41084b951099518"
+      "bytes": 8778,
+      "sha256": "26515042c65ada7de19d57d35c4659d1f27f4859caf452b198c2e2e45cf5861d"
     },
     "recipes/corn-sweetpotato-tofu-cookie.html": {
-      "bytes": 8507,
-      "sha256": "a6c0e3477b9001da0bfcafbb6cb13ebe273c59b5c9f4bf088591a8f166dd3145"
+      "bytes": 9353,
+      "sha256": "0ea5f025f7f77477cd0898072c3db4b281ae3b85eb3157d72992c6156914122e"
     },
     "recipes/cream-potato-gnocchi.html": {
-      "bytes": 9136,
-      "sha256": "6faae7637fb5ed796a7ac58c5f51126a4d082f551f658be10e17171589eba092"
+      "bytes": 9982,
+      "sha256": "7f1f5e5f6db8130719d7678f04e61cc369653113ef9e0938a161894933a10e1c"
     },
     "recipes/dangmyeon-egg-mandu.html": {
-      "bytes": 8688,
-      "sha256": "dcb49997f076152739433ac3e35adf69a9881ce7353dd26972d3b6690e14544f"
+      "bytes": 9534,
+      "sha256": "1aa77e00e0a0016419a54fa06f6e9759cd2d5117c450a1e822b62cd0ef74b6b1"
     },
     "recipes/doenjang-chicken-rice.html": {
-      "bytes": 8210,
-      "sha256": "9fa58994469bab633bb7bd17325c4dd0adad950a2b70e9f0dcd809b1676bedf5"
+      "bytes": 9056,
+      "sha256": "ba2cb3c22ce4c9593ec886a6cb7e9c33b7ee8448edd99729a1bdd0887fe27c23"
     },
     "recipes/dubu-jorim.html": {
-      "bytes": 8019,
-      "sha256": "d8d6dc3d40ee9f799f7d90fc468f0dfcd4eee3f62929d937bfc250b19f60a91a"
+      "bytes": 8865,
+      "sha256": "d9e18979354ac13e4d3d37fca576e463ee5e3682e2fffce6721b6d6bcdd8a518"
     },
     "recipes/dubu-saewoo-jeon.html": {
-      "bytes": 8406,
-      "sha256": "fd942f5a80376f1121e34518d62b33217ca90aa710f7a116a973cb5600cf7476"
+      "bytes": 9252,
+      "sha256": "9493d2d1d0e94b3696b9bf04317d916545ccccb36d4ff9faaabf840924bfebaa"
     },
     "recipes/dwaeji-sukju-bokkeum.html": {
-      "bytes": 8056,
-      "sha256": "bb646f4f6e523c5cfa338dcb3dc0c139c1978cbba5a948bdead6f70d18bd4c90"
+      "bytes": 8902,
+      "sha256": "94ad437c377785496044fce522754bf1eff0386f9bf3be06eaf82fe6f979c82a"
     },
     "recipes/eggplant-cheese-grill.html": {
-      "bytes": 7875,
-      "sha256": "c4a38493354146c623a374016f1cf5b5a3edf79b6b111b13a53edb0eebc89ef0"
+      "bytes": 8721,
+      "sha256": "33464bf261d02935666a05cbdd664199a9dca1d8fa7c32d3fb08dd4a0e784540"
     },
     "recipes/fruit-santa-grape-tree.html": {
-      "bytes": 8337,
-      "sha256": "577ffe5dc868b77a19b99721ce379a71a6c9fe02dfef81d8307f915703dc47c9"
+      "bytes": 9183,
+      "sha256": "edd97b2285a223819e522244f463ea499831e6697cb03e748d5dea2eb0e57207"
     },
     "recipes/gaji-lasagna.html": {
-      "bytes": 8429,
-      "sha256": "1e46602896ae5993ba1b55956c3f7b8ef77f8c7a32c6f96fbaa399494a4d8231"
+      "bytes": 9275,
+      "sha256": "20f2394f376fe0bb369e8a6a19706b0f23bcc182ca78ac68d308d6c26a1e8bc8"
     },
     "recipes/goguma-cheese-gyeranmari.html": {
-      "bytes": 8297,
-      "sha256": "a4128a23f3655486e4cc979f572885fb3101de6d6986b8b3bb82e18a366aa1bc"
+      "bytes": 9143,
+      "sha256": "11cc661e98ad164b0f0fb9d065dcd90e6b7aa2a9c5d7042aa312ce3640248b21"
     },
     "recipes/gyul-mini-muffin.html": {
-      "bytes": 8462,
-      "sha256": "b01a322176336e2f7b6d9f413ef0afdd86d759c4436e36d7d004d14cab69dc2d"
+      "bytes": 9308,
+      "sha256": "f5a5f332e78d841a8135745ebcdfbe42ef79a0937b78e6a64848c93e96149e02"
     },
     "recipes/index.html": {
-      "bytes": 32351,
-      "sha256": "21aaaba2edec044eedc068f4127866e596d4dbf3716948b3fbe03f494b76cff9"
+      "bytes": 33127,
+      "sha256": "f0642adc11e8622edd446dbde0a32c76509ab55e48e03093d65d19d75193665f"
     },
     "recipes/janchi-guksu.html": {
-      "bytes": 8285,
-      "sha256": "f7eacde79db6250fc0088876e2ee55673885a7e64503a05f001fbe3759e9d2aa"
+      "bytes": 9131,
+      "sha256": "03836188de68c7fbdad2333128e0bf3cc92a014de178e249d565dd60c17607a9"
     },
     "recipes/jidori-udon.html": {
-      "bytes": 8116,
-      "sha256": "295b26a20b31e6aabee392e7b8fb688ef8bae17758ec3c3b726e6dc3b2570dbf"
+      "bytes": 8962,
+      "sha256": "59c6d08148cc33d747d5f17746f4b5180b34efaa7261dc6df97218455f5c1de4"
     },
     "recipes/mashed-potato-broccoli-tree.html": {
-      "bytes": 8603,
-      "sha256": "faac321b1065b815193647737af2ae36f34a1e58a4facf2495d4c20f228b8386"
+      "bytes": 9449,
+      "sha256": "6a296cd3d4a9d6e68069947f0b34c99080d08d90a7336419f49652c0bbfdb43a"
     },
     "recipes/mushroom-tteokgalbi.html": {
-      "bytes": 8231,
-      "sha256": "73497928b053c89697366bf362650283f73a3af32dd4d253dbb1955cbb914691"
+      "bytes": 9077,
+      "sha256": "942ef82203d081dc2e9ab3e4e322b0c44c776139a545e11dac9ef093d8d28f80"
     },
     "recipes/neutari-bokkeum.html": {
-      "bytes": 8002,
-      "sha256": "e50792f2f33da29ac0c6de71f6b1bfec1db571e4e1a121792c72857d04f28176"
+      "bytes": 8848,
+      "sha256": "87d8734a86e6fa22fb97bc2ad8aebe3ffe6d3676d50f6f09b730d183039469af"
     },
     "recipes/pear-balloonflower-potato-jorim.html": {
-      "bytes": 7824,
-      "sha256": "587ae23448d4643fe864fa1648644f71476593a9e0516756e537edbfe1a2608c"
+      "bytes": 8670,
+      "sha256": "7b8b7ebeab401bee466aaf8f4ae3be0ab6f68a76eecb995a00e02d3ea04f726b"
     },
     "recipes/pork-minari-ball.html": {
-      "bytes": 8351,
-      "sha256": "6ca810e5d78f6ec43b12cc5b7af81d2075536e1eb4d96b18bbbb421c55c6ea49"
+      "bytes": 9197,
+      "sha256": "6468b8e7114c419820e1ad6ba36f0588c311a540a75485e9bbed918bf38753da"
     },
     "recipes/potato-cheese-stick.html": {
-      "bytes": 7849,
-      "sha256": "7fe9321d720a207f07883a2a90e77ed2c013380638d9e48f669f0c63cf8ba880"
+      "bytes": 8695,
+      "sha256": "7ff702d721e16587553fe00fe2f536784e687333f4168289c52f7c6e50d43b14"
     },
     "recipes/potato-jeon.html": {
-      "bytes": 9099,
-      "sha256": "82d9720a4c83b89ee0dd43773af73ad34004c2325e8cac40db6bc54e3627f31d"
+      "bytes": 9945,
+      "sha256": "4f4d185d9c8378216d3d3b1744a5634fa8d46d04c98e0e03a7a2449efde28a27"
     },
     "recipes/pudding-egg-steam.html": {
-      "bytes": 7085,
-      "sha256": "f1ed162ec589171e1562b4de442339650cbeb29b82da9659e3a1343b28ed16ab"
+      "bytes": 7931,
+      "sha256": "7ca6e4963b5a62686b2357c1d365c73e812a705f1282767675c62faaf73af3b4"
     },
     "recipes/quail-egg-jangjorim.html": {
-      "bytes": 8544,
-      "sha256": "b47c2753e17583fd0551b67127e58cb2d203ade061e6edb7d71402f49ebf7dd6"
+      "bytes": 9390,
+      "sha256": "99d23530ab1fa6cd4e4c896421830fff815e829983eb3ef6b8334908f7ec94e3"
     },
     "recipes/recipe-page.css": {
-      "bytes": 4870,
-      "sha256": "47cb954908e0b4bc750eb8006f38bcb10c18ecab65ce6d6d49bcb3274e2adcfa"
+      "bytes": 6196,
+      "sha256": "28480f499306dfeba9adacb8c1374e19bdaa2b4d119b7d95d507976df7d24422"
     },
     "recipes/shiitake-paprika-stirfry.html": {
-      "bytes": 7850,
-      "sha256": "69b92b36ede13d7b5ddd65a37671607ffe9ed1f604b09438028f53caee2df227"
+      "bytes": 8696,
+      "sha256": "db558c736cdf4896678f2cd9078f62e8e3e4710981680c2c8307a39e76590862"
     },
     "recipes/shrimp-doenjang-soup.html": {
-      "bytes": 7487,
-      "sha256": "fb970807f9bd95e81bfeab6536b7310072ffc466aafd29fab47761fca6193397"
+      "bytes": 8333,
+      "sha256": "27829d4942131d1721b628e67c9a093cbc226feea8d7a47f68c73a7dc5e4f973"
     },
     "recipes/shrimp-zucchini-rice-muffin.html": {
-      "bytes": 8289,
-      "sha256": "fef1409a701bcc8e4f7adca4072799fd8617aedba6247e91bfacc775bc736e61"
+      "bytes": 9135,
+      "sha256": "a875c3284e9cd5436a58250c6c76118277296da5962063c4410de18266474090"
     },
     "recipes/sigeumchi-oat-pancake.html": {
-      "bytes": 8678,
-      "sha256": "ef75142e48d2b803c1da1b146c3b2cade3e76aa17b784dc3aac0d42d5d2ce49a"
+      "bytes": 9524,
+      "sha256": "6a31e21b13508b770b9c86f5ce6b31bc05d267b16137dd1a1c73469f711aa32b"
     },
     "recipes/sogogi-miyeokguk.html": {
-      "bytes": 8478,
-      "sha256": "ebe38d137f512b0255f5c60d14fce613940f9b5c14c348eeb148f1a84eb35096"
+      "bytes": 9324,
+      "sha256": "b959b3bb1d72767a43aa8e83b07b68884b0ef285ab98613f0228292b8849c65a"
     },
     "recipes/sogogi-tomato-stew.html": {
-      "bytes": 9941,
-      "sha256": "d5787449398539d8ef7da2886b09ce854dededdc9b341a4a331035607e64ada3"
+      "bytes": 10787,
+      "sha256": "a8375ce3c8577a5794e7311716906b367b2f2ef34f7f040b23869dae3a02974b"
     },
     "recipes/spinach-frittata.html": {
-      "bytes": 9501,
-      "sha256": "321704e9cd39e5c22baa3f6ff0f9b1ccccb822f554a87823528316b03cb840cc"
+      "bytes": 10347,
+      "sha256": "0af6d12a2b7cd6285fc7dac3cf3fedbdf828cea71decaeed13ea0832fa8f8ed0"
     },
     "recipes/spinach-namul.html": {
-      "bytes": 7502,
-      "sha256": "aac79e1efaf1d4b853ec68c459a87dfcb5383fae05020e007ba9765937f012af"
+      "bytes": 8348,
+      "sha256": "90497c74b7e443f4806af88f7546a09cd4be2e000336968db38781b9f4b91dd6"
     },
     "recipes/sweet-pumpkin-soup.html": {
-      "bytes": 7201,
-      "sha256": "ca2982e95fce7e1f67d79863b6c63446f968ab71bec813795014d55d7e28a985"
+      "bytes": 8047,
+      "sha256": "7abbf5ec3ea3dc2c675027640be166c07f35315644b46a4fc6aa85fa236d5bb8"
     },
     "recipes/sweetpotato-broccoli-milk-braise.html": {
-      "bytes": 8287,
-      "sha256": "41e457227a90e4c23032e7f6a4057caef2b52744b16b2f97d22be6d88801c017"
+      "bytes": 9133,
+      "sha256": "4d68b73224d71aa2efdfe85f5d774423a094fb871ba5c309ed7057c4e05cc3ae"
     },
     "recipes/tofu-beef-soft-rice.html": {
-      "bytes": 7896,
-      "sha256": "098261ef03750c1b0ddb3d94fcf3326695583f8d7fa556939e02c0270e12f73e"
+      "bytes": 8742,
+      "sha256": "38d3072171ddf205521d60dfeb8ef970fdc87a73bae1848218db901ae90c31b4"
     },
     "recipes/uueng-jorim.html": {
-      "bytes": 8771,
-      "sha256": "e144a9f27e1f24747cb751547cb7a66e756a8ae0c2669b17e6238f4ebdad6c0e"
+      "bytes": 9617,
+      "sha256": "987591e24d1fe1a659afa2f1e28dc219a6f6c4f9e0b2757824699a090a266ccf"
     },
     "recipes/yeongeun-deulkkae-jorim.html": {
-      "bytes": 8232,
-      "sha256": "457495bbb4061b37f35145736f234dd97f3e6d3753f79f5a5cf4d574e462f0da"
+      "bytes": 9078,
+      "sha256": "a7843931833c173228036a170823db149238fe07200b48d99992f5a74b941fa3"
     },
     "recipes/yogurt-pancake.html": {
-      "bytes": 7915,
-      "sha256": "7c81df19f09ef72578cc049ae320eeb70a63f7c73ae5ff46da6743f5a7d869e8"
+      "bytes": 8761,
+      "sha256": "a19a198d0e0ce018955d8733f134a0830f88de6aeb5fd85b74e7d6634b333774"
     },
     "recipes/zucchini-egg-roll.html": {
-      "bytes": 7613,
-      "sha256": "f4bb5aa944a8dda87e5dbdf097d7aee795e98f7c53b7d103fa5507911838eb78"
+      "bytes": 8459,
+      "sha256": "82ed79856f4eb5399c051ff46e90d2660715de0322e59555128217b2daa01e27"
     },
     "recipes/zucchini-potato-jorim.html": {
-      "bytes": 8243,
-      "sha256": "78701f9f09740ed063039dfc508641e6bc48a34d0c06cb6b1578c425c24de7ea"
+      "bytes": 9089,
+      "sha256": "9a75d167fd04f555a35c232f53df356e7289ff2ec8e67c4a004100965b1f829d"
     },
     "rss.xml": {
       "bytes": 11706,

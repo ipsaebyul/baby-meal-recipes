@@ -1,5 +1,6 @@
 /* 냠콩 정적 레시피 페이지 전용 스타일 (recipes/recipe-page.css) — 앱 style.css와 분리된 소형 파일.
    앱 테마 D(차분한 크림 · 로즈 포인트) 색 변수만 그대로 가져왔어요. */
+@font-face { font-family: "NyamKyobo"; src: url("../assets/fonts/KyoboHand.woff") format("woff"); font-display: swap; }
 :root {
   --bg: #FFFFFF; --ink: #6B584C; --ink-soft: #7A6A5B;
   --accent: #E4B8BC; --accent-deep: #96505F; --btn-bg: #A85B68; --btn-ink: #FFFFFF;
@@ -14,11 +15,38 @@ body {
 }
 a { color: var(--accent-deep); }
 a:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.rp-brand { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 800; color: var(--ink); text-decoration: none; font-size: 1.02rem; }
-.rp-app-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 34px; padding: 0.3rem 0.75rem; border: 1.5px solid var(--border-strong); border-radius: 999px; background: #FFFDF9; color: var(--accent-deep); font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.rp-app-link:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.rp-brand img { width: 30px; height: 30px; border-radius: 9px; display: block; }
+/* v251: 52px 1줄 통일 냠콩 헤더 (앱 .v9-head와 동일 — 높이 52 = 8+44 · 로고 26 · 제목 NyamKyobo 400 26/23.5 · 아이콘 19(38×44) · 세이지 밑줄 46×3 #5B7F60) */
+.v9-head { position: relative; max-width: 720px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
+.v9-head::after {
+  content: ""; position: absolute; left: 20px; bottom: -1px; width: 46px; height: 3px;
+  border-radius: 2px; background: #5B7F60; pointer-events: none;
+}
+.v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; }
+.v9-head__name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.v9-head a.v9-head__home {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  margin: -8px -6px -8px -8px; padding: 0; color: #54463E; background: none; border: 0;
+  text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: none;
+}
+.v9-head__mark { display: block; height: 26px; width: auto; flex: none; }
+.v9-head__h1 {
+  margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400;
+  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: #3E332C; white-space: nowrap;
+}
+.v9-head__ics { display: inline-flex; align-items: center; gap: 0; flex: none; color: #54463E; }
+.v9-head a.v9-ico {
+  display: grid; place-items: center; width: 38px; height: 44px; padding: 0;
+  color: #54463E; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: none;
+}
+.v9-ico svg {
+  display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.45;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.v9-head__home:focus-visible, .v9-ico:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 8px; }
+@media (max-width: 359px) {
+  .v9-head { padding-left: 10px; padding-right: 8px; }
+  .v9-head__h1 { font-size: 23.5px; }
+}
 .rp-main { max-width: 720px; margin: 0 auto; padding: 0.4rem 1.1rem 2.2rem; }
 .rp-art img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #FFFDF9;
   border: 1.5px solid var(--border); border-radius: var(--radius); }

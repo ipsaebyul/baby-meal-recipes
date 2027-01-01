@@ -56,6 +56,7 @@ TITLE_SUFFIX = " | 냠콩 이유식·유아식 레시피"
 RECIPE_PAGE_CSS = """\
 /* 냠콩 정적 레시피 페이지 전용 스타일 (recipes/recipe-page.css) — 앱 style.css와 분리된 소형 파일.
    앱 테마 D(차분한 크림 · 로즈 포인트) 색 변수만 그대로 가져왔어요. */
+@font-face { font-family: "NyamKyobo"; src: url("../assets/fonts/KyoboHand.woff") format("woff"); font-display: swap; }
 :root {
   --bg: #FFFFFF; --ink: #6B584C; --ink-soft: #7A6A5B;
   --accent: #E4B8BC; --accent-deep: #96505F; --btn-bg: #A85B68; --btn-ink: #FFFFFF;
@@ -70,11 +71,38 @@ body {
 }
 a { color: var(--accent-deep); }
 a:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.rp-top { max-width: 720px; margin: 0 auto; padding: 1rem 1.1rem 0.2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
-.rp-brand { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 800; color: var(--ink); text-decoration: none; font-size: 1.02rem; }
-.rp-app-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 34px; padding: 0.3rem 0.75rem; border: 1.5px solid var(--border-strong); border-radius: 999px; background: #FFFDF9; color: var(--accent-deep); font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.rp-app-link:focus-visible { outline: 2px solid #94616B; outline-offset: 2px; }
-.rp-brand img { width: 30px; height: 30px; border-radius: 9px; display: block; }
+/* v251: 52px 1줄 통일 냠콩 헤더 (앱 .v9-head와 동일 — 높이 52 = 8+44 · 로고 26 · 제목 NyamKyobo 400 26/23.5 · 아이콘 19(38×44) · 세이지 밑줄 46×3 #5B7F60) */
+.v9-head { position: relative; max-width: 720px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
+.v9-head::after {
+  content: ""; position: absolute; left: 20px; bottom: -1px; width: 46px; height: 3px;
+  border-radius: 2px; background: #5B7F60; pointer-events: none;
+}
+.v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; }
+.v9-head__name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.v9-head a.v9-head__home {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  margin: -8px -6px -8px -8px; padding: 0; color: #54463E; background: none; border: 0;
+  text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: none;
+}
+.v9-head__mark { display: block; height: 26px; width: auto; flex: none; }
+.v9-head__h1 {
+  margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400;
+  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: #3E332C; white-space: nowrap;
+}
+.v9-head__ics { display: inline-flex; align-items: center; gap: 0; flex: none; color: #54463E; }
+.v9-head a.v9-ico {
+  display: grid; place-items: center; width: 38px; height: 44px; padding: 0;
+  color: #54463E; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; text-decoration: none;
+}
+.v9-ico svg {
+  display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.45;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.v9-head__home:focus-visible, .v9-ico:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 8px; }
+@media (max-width: 359px) {
+  .v9-head { padding-left: 10px; padding-right: 8px; }
+  .v9-head__h1 { font-size: 23.5px; }
+}
 .rp-main { max-width: 720px; margin: 0 auto; padding: 0.4rem 1.1rem 2.2rem; }
 .rp-art img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #FFFDF9;
   border: 1.5px solid var(--border); border-radius: var(--radius); }
@@ -361,12 +389,26 @@ def render_page(r: dict, recipes: list[dict]) -> str:
   <meta name="twitter:image" content="{OG_IMAGE}">
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/app/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/app/apple-touch-icon.png">
-  <link rel="stylesheet" href="recipe-page.css?v=1">
+  <link rel="preload" href="../assets/fonts/KyoboHand.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="recipe-page.css?v=2">
   {jsonld_script(recipe_jsonld(r, desc))}
 </head>
 <body>
-  <header class="rp-top">
-    <a class="rp-brand" href="../"><img src="../assets/nyamkong_logo.webp" alt="" width="30" height="30">냠콩</a>
+  <!-- v251: 52px 1줄 통일 냠콩 헤더 — 냠콩 로고(홈) + 「레시피」 + 홈(→ ../) -->
+  <header class="v9-head">
+    <div class="v9-head__bar">
+      <div class="v9-head__name">
+        <a class="v9-head__home" href="../" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+          <img class="v9-head__mark" src="../assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+        </a>
+        <p class="v9-head__h1">레시피</p>
+      </div>
+      <span class="v9-head__ics">
+        <a class="v9-ico" href="../" aria-label="냠콩 홈으로" title="냠콩 홈으로">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.8 10.8 12 4l8.2 6.8"/><path d="M6.3 9.4V19a1.2 1.2 0 0 0 1.2 1.2h9a1.2 1.2 0 0 0 1.2-1.2V9.4"/><path d="M10 20.2v-5.2h4v5.2"/></svg>
+        </a>
+      </span>
+    </div>
   </header>
   <main class="rp-main">
     <article class="rp-recipe">
@@ -466,13 +508,26 @@ def render_index_page(recipes: list[dict]) -> str:
   <meta name="twitter:image" content="{OG_IMAGE}">
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/app/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/app/apple-touch-icon.png">
-  <link rel="stylesheet" href="recipe-page.css?v=1">
+  <link rel="preload" href="../assets/fonts/KyoboHand.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="recipe-page.css?v=2">
   {ld}
 </head>
 <body>
-  <header class="rp-top">
-    <a class="rp-brand" href="../"><img src="../assets/nyamkong_logo.webp" alt="" width="30" height="30">냠콩</a>
-    <a class="rp-app-link" href="../?go=recipes">앱에서 재료로 검색하기 →</a>
+  <!-- v251: 52px 1줄 통일 냠콩 헤더 — 냠콩 로고(홈) + 「유아식 레시피」 + 홈(→ ../) -->
+  <header class="v9-head">
+    <div class="v9-head__bar">
+      <div class="v9-head__name">
+        <a class="v9-head__home" href="../" aria-label="냠콩 홈으로 이동" title="누르면 홈으로 돌아가요">
+          <img class="v9-head__mark" src="../assets/home_v21/nyamkong_mark_v2.png" alt="" width="182" height="216">
+        </a>
+        <p class="v9-head__h1">유아식 레시피</p>
+      </div>
+      <span class="v9-head__ics">
+        <a class="v9-ico" href="../" aria-label="냠콩 홈으로" title="냠콩 홈으로">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.8 10.8 12 4l8.2 6.8"/><path d="M6.3 9.4V19a1.2 1.2 0 0 0 1.2 1.2h9a1.2 1.2 0 0 0 1.2-1.2V9.4"/><path d="M10 20.2v-5.2h4v5.2"/></svg>
+        </a>
+      </span>
+    </div>
   </header>
   <main class="rp-main">
     <h1>레시피 전체 <span>{len(recipes)}</span>가지</h1>
