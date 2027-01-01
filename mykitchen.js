@@ -5,6 +5,9 @@
      · 보유 중인 아이템은 구매 조합에 들어가지 않아요. 합계가 보유 포인트를 넘으면 구매 버튼을 잠그고 부족액을 안내해요.
      · 한꺼번에 구매하면 합계를 한 번에 차감하고, 방금 산 아이템을 자동으로 착용/배치해요(위치·포즈는 그대로).
    - v240: 신규 아바타 아이템 12종(아기옷 10 · 머리 2)을 CATALOG 맨 앞에 등록했어요 — outfit_22~outfit_31 · hair_22_bunny_clip · hair_23_strawberry_beret(+오리 우주복 전용 __duck_* 앞머리 마스크). 가격·로직 변경 없음.
+   - v252: 아이템샵 카드·옷장·배치 중 칸의 썸네일을 「그 아이템 하나만」 보이는 단품 파일(thumbs_single/<id>.webp)로 바꿨어요.
+     · 예전 thumbs/<id>.webp 는 다른 머리·표정까지 합쳐진 코디 이미지여서 단품 카드가 세트처럼 보였어요.
+     · 배경(bg)은 기존대로 thumbs/<id>_sq.webp, 나머지는 전부 thumbSrc(it) 한 곳에서 정해요(생성: scripts/build_mykitchen_single_thumbs.py).
    - v172: 신규 15종(주방 스킨 3 · 머리 6 · 아기옷 6) 추가 — 기존 35종 가격은 그대로, 신규만 상단 티어(합계 4,950P).
    - v209: 미니게임에서 들어왔으면 app.js 의 mkBackScreen() 이 'games' 를 돌려줘 미니게임으로 돌아가요(라벨·aria 도 app.js 가 함께 바꿔요).
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 이 기기 localStorage 에 계정별로 저장해요(키·스키마 v1 그대로).
@@ -250,8 +253,9 @@
   }
 
   /* ---------- 마이 키친 화면 ---------- */
+  /* v252: 단품 썸네일 — 배경은 정사각 배경(thumbs/<id>_sq.webp), 옷·머리·표정은 그 아이템만 보이는 단품 파일(thumbs_single/<id>.webp). */
   function thumbSrc(it) {
-    return ASSET + 'thumbs/' + (it.type === 'bg' ? (it.id + '_sq.webp') : (it.id + '.webp'));
+    return ASSET + (it.type === 'bg' ? 'thumbs/' + it.id + '_sq.webp' : 'thumbs_single/' + it.id + '.webp');
   }
 
   function partStatusHtml(it) {
@@ -582,7 +586,7 @@
   function shopCardHtml(it) {
     const owned = state.owned.indexOf(it.id) !== -1;
     const isBg = it.type === 'bg';
-    const art = '<span class="mk21-card__art"><img class="' + (isBg ? 'is-cover' : '') + '" src="' + ASSET + 'thumbs/' + it.id + '.webp" alt="" loading="lazy"></span>';
+    const art = '<span class="mk21-card__art"><img class="' + (isBg ? 'is-cover' : '') + '" src="' + thumbSrc(it) + '" alt="" loading="lazy"></span>';
     const nm = '<span class="mk21-card__nm' + (it.name.length >= 14 ? ' is-long' : '') + '">' + esc(it.name) + '</span>';
     const price = '<span class="mk-price"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#mk-ic-sprout"/></svg>' + fmt(it.price) + 'P</span>';
     if (owned) {
