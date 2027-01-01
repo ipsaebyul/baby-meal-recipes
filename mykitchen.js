@@ -27,6 +27,9 @@
        · finally 에서는 saveQueued 가 있거나(대기 중 새 변경) 더 새 rev 인데 타이머가 없을 때만 한 번 더 밀어 올려요(실패 시 무한 재시도 없음).
      · refreshRemote: 조회 중 저장 중·예약·타이머·새 변경(rev 변화)이 있었으면 서버의 옛 state 로 덮지 않고 잔액만 맞춰요.
      · enter: saveQueued 도 대기로 보고 건너뛰어요.
+   - v260: 세션 세대(sessionGen) 가드 — 로그아웃 뒤 같은 계정으로 다시 로그인해도 이전 세션의 늦은 저장·조회·구매 응답이 화면·캐시를 되돌리지 않아요.
+     · sessionGen 은 setUser 마다 1씩 올라가는 단조 카운터(0으로 되돌리지 않음). pushRemoteState · refreshRemote · buyRemoteSelected 가 보낸 시점의 세대를 기록하고 응답·catch·finally 에서 현재 세대와 같을 때만 반영해요.
+     · 아이템샵 체험 안내: 게스트가 아이템샵 탭을 보면 「체험 선물」 잔액 바로 아래에 「체험 포인트와 아이템은 이 브라우저의 체험용이에요. 로그인하면 별도의 내 포인트로 이용해요.」 한 줄을 보여 줘요(로그인 계정에서는 숨김).
    - 상태(착용 머리·표정·옷·주방, 자세, 드래그 위치, 보유 목록)는 게스트는 이 기기 localStorage(키·스키마 v1 그대로),
      로그인 계정은 서버 public.my_kitchen 이 원본이고 localStorage 는 캐시예요. */
 (function () {
@@ -150,6 +153,7 @@
   function emptyPreview() { return { outfit: null, hair: null, face: null, bg: null }; }
 
   let owner = 'guest';
+  let sessionGen = 0;  /* v260: 세션 세대 — setUser 마다 +1 (0으로 되돌리지 않아요) */
   let client = null;   /* v257: app.js 가 넘겨주는 supabase 클라이언트 (MK.setClient(sb)) */
   const remote = { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null, rev: 0 };
   let state = null;
@@ -277,9 +281,11 @@
     if (owner === 'guest' || !client || remote.loading) return;
     const uid = owner;
     const startRev = remote.rev;
+    const sentSession = sessionGen;                  /* v260: 보낸 시점의 세션 세대 */
     remote.loading = true;
     try {
       const { data, error } = await client.rpc('my_kitchen_get_state');
+      if (sentSession !== sessionGen) return;        /* v260: 그사이 로그아웃·재로그인(같은 uid 포함) → 옛 응답 무시 */
       if (error) throw error;
       if (owner !== uid) return;                       /* 그사이 로그아웃/계정 전환 */
       const p = data || {};
@@ -295,17 +301,19 @@
       remote.ready = true; remote.error = null;
       if (!p.state) queueRemoteSave();                 /* 첫 동기화면 지금 모습을 서버에 한 번 올려 둠 */
     } catch (err) {
-      if (owner === uid) {
+      if (sentSession === sessionGen && owner === uid) {
         remote.error = err;
         toast('포인트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
       }
     } finally {
-      remote.loading = false;
-      if (owner !== 'guest') {
-        renderBanner();                                /* renderPoints 포함 */
-        const screen = document.getElementById('screen-mykitchen');
-        if (screen && screen.classList.contains('active')) renderMykitchen();
-        if (typeof window.syncGamesV21 === 'function') window.syncGamesV21();   /* 미니게임 엽서 숫자 */
+      if (sentSession === sessionGen) {               /* v260: 옛 세션의 finally 는 새 세션 상태를 건드리지 않아요 */
+        remote.loading = false;
+        if (owner !== 'guest') {
+          renderBanner();                                /* renderPoints 포함 */
+          const screen = document.getElementById('screen-mykitchen');
+          if (screen && screen.classList.contains('active')) renderMykitchen();
+          if (typeof window.syncGamesV21 === 'function') window.syncGamesV21();   /* 미니게임 엽서 숫자 */
+        }
       }
     }
   }
@@ -322,19 +330,21 @@
     if (remote.saving) { remote.saveQueued = true; return; }
     remote.saving = true;
     const uid = owner;
+    const sentSession = sessionGen;                   /* v260: 보낸 시점의 세션 세대 */
     const sentRev = remote.rev;                       /* v259: 보낸 시점의 로컬 변경 세대 */
     const payload = { v: 1, equipped: Object.assign({}, state.equipped), pose: state.pose, pos: Object.assign({}, state.pos) };
     try {
       const { data, error } = await client.rpc('my_kitchen_save_state', { p_state: payload });
+      if (sentSession !== sessionGen) return;         /* v260: 이전 세션 응답은 반영하지 않아요(같은 uid 재로그인 포함) */
       if (error) throw error;
       if (owner !== uid) return;
       remote.error = null;
       /* v259: 응답을 기다리는 사이 새로 바뀐 게 있으면(rev 변화) 서버의 옛 응답으로 덮지 않아요. */
       if (data && remote.rev === sentRev) { state = sanitizeState(data); saveStateLocalOnly(); }
     } catch (err) {
-      if (owner === uid) remote.error = err;
+      if (sentSession === sessionGen && owner === uid) remote.error = err;
     } finally {
-      if (owner === uid) {
+      if (sentSession === sessionGen && owner === uid) {   /* v260: 옛 세션의 finally 는 새 세션의 saving·큐를 건드리지 않아요 */
         remote.saving = false;
         const needFollowup = remote.saveQueued || (remote.rev !== sentRev && !remote.timer);
         remote.saveQueued = false;
@@ -402,6 +412,9 @@
     if (mpK) {
       mpK.childNodes.forEach(n => { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = label; });
     }
+    /* v260: 게스트 아이템샵 체험 안내 — 「체험 선물」 바로 아래 한 줄, 게스트가 아이템샵을 볼 때만 보여요 */
+    const guestNote = document.getElementById('mk-guest-note');
+    if (guestNote) guestNote.hidden = !(owner === 'guest' && ui.tab === 'shop');
   }
 
   /* ---------- 냉장고 미니 배너 (구 배너 요소가 남아 있을 때만 갱신) ---------- */
@@ -756,6 +769,7 @@
     if (remote.buying) return;
     remote.buying = true;
     const uid = owner;
+    const sentSession = sessionGen;                   /* v260: 보낸 시점의 세션 세대 */
     const btn = document.getElementById('mk-buy-all');
     if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
     const bought = [];
@@ -765,6 +779,7 @@
       for (const id of ids) {
         const it = BY_ID[id];
         const { data, error } = await client.rpc('my_kitchen_buy', { p_item_id: id, p_price: it.price, p_name: it.name });
+        if (sentSession !== sessionGen) return;       /* v260: 세션 전환 뒤 옛 구매 응답은 반영하지 않아요 */
         if (owner !== uid) return;
         if (error) {
           const msg = String(error.message || '');
@@ -778,11 +793,14 @@
         if (data && Number.isFinite(Number(data.points))) lastPoints = Number(data.points);
       }
     } catch (err) {
-      failMsg = '포인트를 저장하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
+      if (sentSession === sessionGen) failMsg = '포인트를 저장하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.';
     } finally {
-      remote.buying = false;
-      if (btn) btn.removeAttribute('aria-busy');
+      if (sentSession === sessionGen) {               /* v260: 옛 세션의 finally 는 새 세션의 buying·busy 를 건드리지 않아요 */
+        remote.buying = false;
+        if (btn) btn.removeAttribute('aria-busy');
+      }
     }
+    if (sentSession !== sessionGen) return;
     if (owner !== uid) return;
 
     if (bought.length) {
@@ -808,6 +826,7 @@
 
     /* 부분 성공·응답 유실·다른 기기 구매까지 맞추도록 서버 권위값으로 다시 맞춤 */
     await refreshRemote();
+    if (sentSession !== sessionGen) return;           /* v260: 재동기화 사이 세션이 바뀌면 옛 구매 후처리 금지 */
     if (bought.length && owner === uid) {
       /* 서버에 저장된 꾸미기 상태는 구매 직전 모습일 수 있어요 — 서버가 가진 것으로 확인된 방금 산 아이템을 다시 입혀/배치하고 저장해요. */
       let changed = false;
@@ -1081,8 +1100,9 @@
     if (remote.saving || remote.saveQueued || remote.timer) return;      /* 저장이 끝난 뒤 다시 들어올 때 서버 최신값을 받아요(서버의 옛 상태가 방금 꾸민 것을 덮지 않게) */
     if (remote.error) {
       /* 실패했던 저장이 있으면 서버의 옛 상태로 덮어쓰지 않고, 먼저 내 모습을 밀어 올린 뒤 잔액을 다시 받아요. */
+      const startSession = sessionGen;               /* v260: 세션이 바뀌면 옛 재진입의 후속 조회를 건너뛰어요 */
       pushRemoteState().then(function () {
-        if (owner !== 'guest' && !remote.error && !remote.saving && !remote.timer) refreshRemote();
+        if (startSession === sessionGen && owner !== 'guest' && !remote.error && !remote.saving && !remote.timer) refreshRemote();
       });
       return;
     }
@@ -1092,9 +1112,13 @@
   /* 계정이 바뀌면(로그인·로그아웃) 그 계정의 저장본으로 다시 읽어요. */
   function setUser(user) {
     const next = user && user.id ? String(user.id) : 'guest';
+    sessionGen++;                                    /* v260: 세션 전환(로그아웃·로그인·같은 uid 재로그인)마다 단조 증가 — 0으로 되돌리지 않음 */
+    clearTimeout(remote.timer);
+    /* v260: 새 세션 세대에서는 이전 세션의 비동기 응답·finally 를 모두 무시하므로, 진행 플래그와 타이머를 새 세대 기준으로 정리해요. */
+    Object.assign(remote, { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null, rev: 0 });
+    const buyBtn = document.getElementById('mk-buy-all');
+    if (buyBtn) buyBtn.removeAttribute('aria-busy');  /* 이전 세션 구매의 busy 표시 정리 */
     if (next !== owner) {
-      clearTimeout(remote.timer);
-      Object.assign(remote, { ready: false, loading: false, saving: false, saveQueued: false, buying: false, error: null, timer: null, rev: 0 });
       owner = next;
       /* v257: 서버가 기준이므로 게스트 저장본을 계정으로 옮기지 않아요(carryGuest 미호출).
          게스트 키는 그대로 두어 로그아웃하면 체험이 그대로 돌아옵니다. */
@@ -1119,6 +1143,7 @@
     /* 검증용 읽기 전용 */
     _debug: {
       owner: () => owner,
+      sessionGen: () => sessionGen,                  /* v260: 검증용 — 단조 증가 세션 세대 */
       state: () => JSON.parse(JSON.stringify(state)),
       wallet: () => JSON.parse(JSON.stringify(wallet)),
       remote: () => Object.assign({}, remote),
