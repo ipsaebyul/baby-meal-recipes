@@ -131,6 +131,8 @@ const state = {
   adminDetailLoading: false,
   adminDetailError: false,
   adminSheetOpen: false,
+  adminDetailPage: 1,      // v263: 회원 상세 「최근 포인트 내역」 페이지 (10건씩)
+  adminPointsPage: 1,      // v263: 운영진 「포인트」 탭 내역 페이지 (10건씩)
   adminBusy: false,
   adminPointAmount: '',
   adminPointReason: '',
@@ -8250,6 +8252,8 @@ function adminResetState() {
   state.adminDetailError = false;
   state.adminDetailTarget = '';
   state.adminSheetOpen = false;
+  state.adminDetailPage = 1;
+  state.adminPointsPage = 1;
   state.adminBusy = false;
   state.adminPointAmount = '';
   state.adminPointReason = '';
@@ -8710,6 +8714,52 @@ function adminMembersHtml() {
     <div id="adm-visits"></div>`;
 }
 
+/* v263: 포인트 내역 10건씩 페이지 나눔 — 회원 상세 시트·운영진 「포인트」 탭 공용 */
+const ADMIN_PAGE_SIZE = 10;
+function adminPagerSlice(total, page) {
+  const pages = Math.max(1, Math.ceil(Math.max(0, adminNum(total)) / ADMIN_PAGE_SIZE));
+  const cur = Math.min(Math.max(1, adminNum(page) || 1), pages);
+  return { page: cur, pages, start: (cur - 1) * ADMIN_PAGE_SIZE, end: cur * ADMIN_PAGE_SIZE };
+}
+function adminPagerHtml(attr, pg) {
+  if (!pg || pg.pages <= 1) return '';
+  const prevOff = pg.page <= 1;
+  const nextOff = pg.page >= pg.pages;
+  return `<nav class="a21-pager" aria-label="포인트 내역 페이지">
+      <button type="button" class="a21-pager__btn" data-${attr}="prev" aria-label="이전 페이지"${prevOff ? ' disabled' : ''}>‹ 이전</button>
+      <span class="a21-pager__num" aria-live="polite">${pg.page} / ${pg.pages}</span>
+      <button type="button" class="a21-pager__btn" data-${attr}="next" aria-label="다음 페이지"${nextOff ? ' disabled' : ''}>다음 ›</button>
+    </nav>`;
+}
+function adminPagerFocus(attr, dir) {
+  const root = document.getElementById('screen-admin');
+  if (!root) return;
+  const want = dir === 'next' ? 'prev' : 'next';
+  const btn = root.querySelector(`[data-${attr}="${dir}"]:not([disabled])`) || root.querySelector(`[data-${attr}="${want}"]:not([disabled])`);
+  if (btn) btn.focus({ preventScroll: true });
+}
+function adminPageDetail(dir) {
+  const d = state.adminDetail;
+  const ledger = d && Array.isArray(d.recent_ledger) ? d.recent_ledger : [];
+  const pg = adminPagerSlice(ledger.length, state.adminDetailPage);
+  const next = dir === 'next' ? pg.page + 1 : pg.page - 1;
+  if (next === pg.page || next < 1 || next > pg.pages) return;
+  state.adminDetailPage = next;
+  renderAdminSheet();
+  adminPagerFocus('admin-detail-page', dir);
+}
+function adminPageLedger(dir) {
+  const rows = state.adminLedger || [];
+  const filter = state.adminLedgerFilter || 'all';
+  const shown = filter === 'all' ? rows : rows.filter(r => adminLedgerKind(r) === filter);
+  const pg = adminPagerSlice(shown.length, state.adminPointsPage);
+  const next = dir === 'next' ? pg.page + 1 : pg.page - 1;
+  if (next === pg.page || next < 1 || next > pg.pages) return;
+  state.adminPointsPage = next;
+  renderAdminBody();
+  adminPagerFocus('admin-ledger-page', dir);
+}
+
 function adminLedgerRowHtml(row) {
   const r = row || {};
   const amt = adminNum(r.amount);
@@ -8732,13 +8782,16 @@ function adminPointsHtml() {
   const counts = { all: rows.length, grant: 0, deduct: 0, game: 0 };
   rows.forEach(r => { counts[adminLedgerKind(r)] += 1; });
   const shown = filter === 'all' ? rows : rows.filter(r => adminLedgerKind(r) === filter);
+  const pg = adminPagerSlice(shown.length, state.adminPointsPage);
+  const pageRows = shown.slice(pg.start, pg.end);
   const chip = (key, label) => `<button type="button" class="a21-chip${filter === key ? ' is-on' : ''}" data-admin-ledger-filter="${key}" aria-pressed="${filter === key}">${label} <em>${adminFmtNum(counts[key])}</em></button>`;
   const emptyMsg = filter === 'all' ? '아직 기록된 포인트 내역이 없어요.' : '해당 유형의 포인트 내역이 없어요.';
   return `<div class="a21-chips" role="group" aria-label="포인트 유형 필터">
       ${chip('all', '전체')}${chip('grant', '지급')}${chip('deduct', '차감')}${chip('game', '미니게임')}
     </div>
     <div class="a21-sechead"><h2>최근 포인트 내역</h2><span>최근 ${adminFmtNum(shown.length)}건</span></div>
-    <div class="a21-ledger">${shown.length ? shown.map(adminLedgerRowHtml).join('') : `<div class="a21-empty">${emptyMsg}</div>`}</div>`;
+    <div class="a21-ledger">${pageRows.length ? pageRows.map(adminLedgerRowHtml).join('') : `<div class="a21-empty">${emptyMsg}</div>`}</div>
+    ${adminPagerHtml('admin-ledger-page', pg)}`;
 }
 
 function renderAdminTabs() {
@@ -8864,6 +8917,7 @@ async function adminLoad(force) {
     state.adminMembers = adminNormalizeRows(memRes.data);
     state.adminMembersAll = adminNormalizeRows(allRes.data);
     state.adminLedger = adminNormalizeRows(ledRes.data);
+    state.adminPointsPage = 1;
     state.adminLoaded = true;
     state.adminError = false;
     state.adminMissing = false;
@@ -8960,7 +9014,9 @@ function adminSheetInnerHtml() {
   const points = adminNum(d.points);
   const badge = op ? '<span class="a21-badge a21-badge--op">운영자</span>' : '<span class="a21-badge a21-badge--gen">일반</span>';
   const ledger = Array.isArray(d.recent_ledger) ? d.recent_ledger : [];
-  const ledgerHtml = ledger.length ? ledger.map(row => {
+  const ledgerPg = adminPagerSlice(ledger.length, state.adminDetailPage);
+  const ledgerRows = ledger.slice(ledgerPg.start, ledgerPg.end);
+  const ledgerHtml = ledgerRows.length ? ledgerRows.map(row => {
     const r = row || {};
     const amt = adminNum(r.amount);
     const plus = amt > 0;
@@ -8997,6 +9053,7 @@ function adminSheetInnerHtml() {
     </div>
     <p class="a21-cap">최근 포인트 내역</p>
     <div class="a21-miniledger">${ledgerHtml}</div>
+    ${adminPagerHtml('admin-detail-page', ledgerPg)}
     <div class="a21-block">
       <div class="a21-blockhead"><b>포인트 지급 · 차감</b><span>보유 ${adminFmtNum(points)} P</span></div>
       <div class="a21-fields">
@@ -9048,6 +9105,7 @@ async function adminOpenDetail(userId) {
   state.adminDetailTarget = userId;
   state.adminPointAmount = '';
   state.adminPointReason = '';
+  state.adminDetailPage = 1;
   state.adminSheetOpen = true;
   state.adminReturnFocus = document.activeElement;
   renderAdminSheet();
@@ -9164,8 +9222,11 @@ async function adminAdjustPoints(action) {
       reason: labelPrefix + reason,
       recorded_at: data.recorded_at || new Date().toISOString(),
     };
-    d.recent_ledger = [entry, ...(Array.isArray(d.recent_ledger) ? d.recent_ledger : [])].slice(0, 8);
+    /* v263: 새 내역이 1페이지 맨 위에 바로 보이게 페이지를 1로 되돌려요. */
+    d.recent_ledger = [entry, ...(Array.isArray(d.recent_ledger) ? d.recent_ledger : [])].slice(0, 50);
+    state.adminDetailPage = 1;
     state.adminLedger = [Object.assign({ nickname: name }, entry), ...(state.adminLedger || [])].slice(0, 50);
+    state.adminPointsPage = 1;
     [state.adminMembers, state.adminMembersAll].forEach(list => {
       const row = (list || []).find(r => r.user_id === d.user_id);
       if (row) row.points = d.points;
@@ -9522,10 +9583,13 @@ function bindAdmin() {
       if (next) next.focus({ preventScroll: true });
       return;
     }
+    if (t.dataset.adminDetailPage) { adminPageDetail(t.dataset.adminDetailPage); return; }
+    if (t.dataset.adminLedgerPage) { adminPageLedger(t.dataset.adminLedgerPage); return; }
     if (t.dataset.adminLedgerFilter) {
       const val = t.dataset.adminLedgerFilter;
       if (!['all', 'grant', 'deduct', 'game'].includes(val)) return;
       state.adminLedgerFilter = val;
+      state.adminPointsPage = 1;
       renderAdminBody();
       const next = root.querySelector(`[data-admin-ledger-filter="${val}"]`);
       if (next) next.focus({ preventScroll: true });

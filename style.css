@@ -7220,13 +7220,28 @@ body.v21-admin .tabbar { display: none; }
 #screen-admin .a21-overlay { position: fixed; inset: 0; z-index: 65; display: flex; align-items: flex-end; justify-content: center; }
 #screen-admin .a21-overlay__scrim { position: absolute; inset: 0; background: rgba(62, 51, 44, .42); }
 #screen-admin .a21-sheet {
+  --a21-sheet-px: 20px;
   position: relative; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   border-radius: 24px 24px 0 0; border-top: 1px solid var(--a21-line);
   background-color: var(--a21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
-  padding: 8px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--a21-sheet-px) calc(20px + env(safe-area-inset-bottom, 0px));
 }
-#screen-admin .a21-grabber { width: 36px; height: 4px; margin: 0 auto 8px; border-radius: 999px; background: #D8C8B6; }
-#screen-admin .a21-sheet__head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+#screen-admin .a21-grabber { width: 36px; height: 4px; margin: 8px auto 10px; border-radius: 999px; background: #D8C8B6; }
+/* v263: 시트를 내려도 제목·× 닫기 버튼이 상단에 고정 (불투명 종이 배경 + 얇은 구분선) */
+#screen-admin .a21-sheet__head {
+  position: sticky; top: 0; z-index: 3;
+  display: flex; align-items: center; gap: 11px; min-width: 0;
+  margin: 0 calc(var(--a21-sheet-px) * -1); padding: 6px var(--a21-sheet-px) 10px;
+  background-color: var(--a21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
+  border-bottom: 1px solid var(--a21-line-soft); border-radius: 24px 24px 0 0;
+}
+/* v263: 포인트 내역 페이지 바 (10건씩) */
+#screen-admin .a21-pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 20px 0; }
+#screen-admin .a21-sheet .a21-pager { margin: 8px 0 0; }
+#screen-admin .a21-pager__btn { display: inline-flex; align-items: center; justify-content: center; min-width: 74px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--a21-line); background: var(--a21-note); font-size: 12px; font-weight: 700; letter-spacing: -.02em; color: var(--a21-accent-ink); white-space: nowrap; }
+#screen-admin .a21-pager__btn:not([disabled]):active { background: var(--a21-band); }
+#screen-admin .a21-pager__btn[disabled] { opacity: .42; color: var(--a21-faint); cursor: default; }
+#screen-admin .a21-pager__num { min-width: 44px; text-align: center; font-family: "Gowun Batang", "Apple SD Gothic Neo", serif; font-weight: 700; font-size: 12.5px; color: var(--a21-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #screen-admin .a21-sheet__ava { flex: none; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; border: 2px solid var(--a21-note); background: var(--a21-band); box-shadow: 0 0 0 1px var(--a21-line); }
 #screen-admin .a21-sheet__ava--op { box-shadow: 0 0 0 1px var(--a21-accent-line); }
 #screen-admin .a21-sheet__ava img { width: 100%; height: 100%; object-fit: cover; }
@@ -7336,6 +7351,7 @@ body.v21-admin #temp-pw-modal .btn-block { display: inline-flex; align-items: ce
   #screen-admin .a21-chip:not(.is-on):hover, #screen-admin .a21-row__btn:hover, #screen-admin .a21-btn--ghost:hover, #screen-admin .a21-btn2--line:hover, #screen-admin .a21-btn-pw:not([disabled]):hover { background: #FFF9F2; }
   #screen-admin .a21-tab:not(.is-on):hover { color: var(--a21-muted); }
   body.v21-admin .del-btns .btn-ghost:hover { background: #FFF9F2; }
+  #screen-admin .a21-pager__btn:not([disabled]):hover { background: #FFF9F2; }
 }
 @media (max-width: 359px) {
   #screen-admin .a21-head { padding-left: 14px; padding-right: 14px; }
@@ -7343,7 +7359,8 @@ body.v21-admin #temp-pw-modal .btn-block { display: inline-flex; align-items: ce
   #screen-admin .a21-chips, #screen-admin .a21-list, #screen-admin .a21-letters, #screen-admin .a21-sechead { padding-left: 14px; padding-right: 14px; }
   #screen-admin .a21-rule, #screen-admin .a21-tabs, #screen-admin .a21-searchwrap, #screen-admin .a21-visits, #screen-admin .a21-ledger, #screen-admin #adm-body > .a21-inline-note { margin-left: 14px; margin-right: 14px; }
   #screen-admin .a21-tabs { gap: 18px; }
-  #screen-admin .a21-sheet { padding-left: 14px; padding-right: 14px; }
+  #screen-admin .a21-sheet { --a21-sheet-px: 14px; }
+  #screen-admin #adm-body > .a21-pager { margin-left: 14px; margin-right: 14px; }
   #screen-admin .a21-row { gap: 7px; }
   #screen-admin .a21-row__btn { padding: 0 9px; }
 }
