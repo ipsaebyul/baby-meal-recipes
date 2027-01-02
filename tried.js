@@ -36,7 +36,14 @@
               v245에만 있던 「가려움」은 그 기록에 한해 그대로 칩으로 보여 줘요. 예전 date(날짜만)는 ateAt 으로 옮기고 시간은 비워 둬요.
            ⑦ 비로그인 게이트(v247 B안 계승): 헤더·안내 카드·119 바 아래에 당근 1개 선명(상세 펼침) + 블러 2개(감자·시금치) + 초대 패널.
               블러 복제 영역은 inert + tabindex="-1" 로 키보드 초점 차단. 맛보기 3상태 알약·즐겨찾기는 저장하지 않고 로그인 모달로.
-           ⑧ v241~243 게스트 키(nyamkong:tried:v1:guest 등)가 실제로 남아 있을 때만 비로그인 상태에서 조용한 「예전 기록 지우기」 경로 유지. */
+           ⑧ v241~243 게스트 키(nyamkong:tried:v1:guest 등)가 실제로 남아 있을 때만 비로그인 상태에서 조용한 「예전 기록 지우기」 경로 유지.
+   · v262 (승인 시안 B안 · 피에트로 c-1fd0b6c1):
+           ① 세이지 카드에 「초기엔 뭐부터? · 그다음 순서는? ›」 링크 한 줄 추가(회원·게스트 공개) → 04 초기·순서 안내 시트.
+           ② 04 초기·순서 안내 시트 — 제목·부제 · 「흔히 시작하는 초기 재료」(약 6개월 전후 기준 · 칩 11종: 청경채 제외) + 안심 메모 · 「그 이후엔 뭘 먹여볼까?」(4가지 기준) · 안내 줄 · 면책 1줄.
+           ③ 회원 전용 「오늘 이거 어때요?」 카드(6분류 칩 아래·목록 위) — 재료 칩을 누르면 해당 카드로 스크롤·펼침, 「다른 재료 보기 ↻」는 후보 순환.
+              자동 추천 제외: 먹여봤어요·잠시 쉬어요 / 반응 기록이 한 번이라도 남은 재료(아직이에요로 돌아가도 제외) /
+              주의재료 카테고리 · 알레르기 주의·소아과 안내(care) · 질산염 N6(당근·시금치·배추) · G?/[확인 필요] 제한 불명확(다시마·미역·김·비타민·무염버터·청경채·무·삼치).
+              추천 후보가 0명이면 카드를 조용히 숨기고, 상태·반응 기록이 바뀌면 즉시 다시 그려요. */
 (function () {
   'use strict';
 
@@ -96,6 +103,55 @@
   var RX_ALERT_BODY = '지금 증상이 있다면 기록은 나중에 적어도 괜찮아요.';
   var RX_MEMO_PH = '기억나는 만큼만 적어 주세요. 예: 완숙 노른자 반쪽, 푹 익혀 으깸';
   var EMG_TEXT = '호흡이 어렵거나 갑자기 축 처지면 즉시 119';
+
+  /* ── v262: 04 초기·순서 안내 시트 문구 (피에트로 c-1fd0b6c1 — 청경채는 초기 칩에서 제외) ──────────── */
+  var GUIDE_TITLE = '초기엔 뭐부터? · 그다음 순서는?';
+  var GUIDE_SUB = '정해진 순서는 없어요. 우리 아기 속도로 천천히요';
+  var GUIDE_STARTERS = [
+    { name: '쌀' }, { name: '소고기', tag: '(철분)' }, { name: '애호박' }, { name: '단호박' },
+    { name: '감자' }, { name: '고구마' }, { name: '브로콜리' }, { name: '양배추' },
+    { name: '사과' }, { name: '배' }, { name: '바나나' }
+  ];
+  var GUIDE_MEMO = '애호박·단호박은 푹 익혀 곱게 으깨 소량부터 시작해요. 4~5개월에 일찍 시작한다면 소아과와 먼저 상의해요. 당근·시금치·배추·청경채는 질산염 주의로 6개월 이후 후보로 나눠 두었어요(국내 일률적 금지 기준은 아니에요).';
+  var GUIDE_CRITERIA = [
+    { no: '01', t: '정해진 순서는 없어요', d: '못 먹였다고 걱정하지 않아도 돼요.' },
+    { no: '02', t: '철분 재료 꾸준히', d: '소고기·닭고기·두부·달걀노른자 등.' },
+    { no: '03', t: '색깔·식품군 번갈아 보기', d: '오늘은 안 먹인 초록 채소, 다음엔 노란 채소나 과일.' },
+    { no: '04', t: '질감만 천천히 올리기', d: '매끈하게 으깬 형태 → 곱게 다진 형태 → 부드러운 작은 덩어리.' }
+  ];
+  var GUIDE_FOOT = '새 재료는 한 번에 하나씩 며칠간 관찰해요. 가급적 진료 가능한 평일 오전이면 편해요. 중증 습진이나 기존 알레르기·의심 반응이 있다면 소아과와 먼저 상의해요.';
+  var GUIDE_DISC = '일반적인 참고 안내예요. 걱정될 땐 병원이나 119에 물어보세요.';
+
+  /* ── v262: 「오늘 이거 어때요?」 자동 추천 제외 목록 (피에트로 안전 검토) ────────────────────────────
+     · 주의재료 카테고리(cat === 'care') 와 앱에서 「알레르기 주의 · 소아과 안내」(it.care) 로 표시한 재료는 제외.
+     · N6 질산염(당근·시금치·배추)은 6개월 이후 권장 — 월령을 입력받지 않으므로 자동 추천하지 않아요.
+     · G?/[확인 필요] 제한 불명확: 다시마·미역·김·비타민(채소)·무염 버터 · 청경채(피에트로 c-1fd0b6c1: 6개월 이후 후보로 분리) ·
+       무(질산염 수치 확인 필요) · 삼치(수은 어종 확인 필요). (들깨·메밀도 G? 지만 주의재료 카테고리라 이미 제외) */
+  var PICK_EXCLUDE_IDS = {
+    carrot: 1, spinach: 1, napa_cabbage: 1,
+    kelp: 1, seaweed: 1, laver: 1, vitamin_greens: 1, unsalted_butter: 1,
+    bok_choy: 1, radish: 1, spanish_mackerel: 1
+  };
+  var PICK_NOTE = '순서는 정해져 있지 않아요 · 하루 한 가지씩';
+  /* 재료별 짧은 안내 — SAFETY 본문·힌트(카탈로그 데이터)를 한 줄로 줄인 말 */
+  var PICK_TIPS = {
+    rice: '완전히 익혀 매끈하게', brown_rice: '가루나 익혀 으깬 형태로', oats: '부드럽게 익혀 으깨요',
+    potato: '푹 익혀 으깨요', sweet_potato: '푹 익혀 곱게 으깨요', corn: '곱게 갈거나 으깨서',
+    glutinous_rice: '죽처럼 충분히 익혀요', barley: '가루나 푹 익혀 으깨요', millet: '부드럽게 익혀 으깨요',
+    quinoa: '씻어 충분히 익혀요', zucchini: '부드럽게 익혀 으깨요', pumpkin: '부드럽게 익혀 으깨요',
+    broccoli: '줄기 빼고 잘게 익혀요', cabbage: '익혀 잘게 다져요', onion: '충분히 익혀 잘게 다져요',
+    cucumber: '껍질·씨 빼고 익혀요', eggplant: '익혀 껍질 빼고 으깨요', paprika: '익혀 껍질·씨를 빼요',
+    tomato: '잘 익혀 부드럽게', button_mushroom: '익혀 잘게 다져요', shiitake: '줄기 빼고 곱게 다져요',
+    king_oyster: '익혀 곱게 다져요', cauliflower: '줄기 빼고 으깨요', asparagus: '연한 끝만 익혀 잘게요',
+    green_pea: '껍질·모양 없게 으깨요', beef: '충분히 익혀 곱게 갈아요', chicken: '완전히 익혀 잘게',
+    pork: '기름기 적게 익혀 다져요', cod: '가시 빼고 익혀 으깨요', flounder: '가시·껍질 빼고 익혀요',
+    salmon: '완전히 익혀 가시를 빼요', anchovy: '잘게 다져 넣어요', pollock: '불려 익혀 곱게 찢어요',
+    egg_yolk: '완숙으로 익혀 으깨요', tofu: '익혀 으깨고 무염으로', soft_tofu: '익혀 더 부드럽게',
+    yogurt: '무가당 플레인으로', cheese: '살균·저염으로 곱게', apple: '익혀 갈거나 으깨요',
+    pear: '익혀 부드럽게 으깨요', banana: '잘 익은 것 으깨요', tangerine: '씨·껍질 빼고 잘게요',
+    shinemuscat: '길게 4등분해요', blueberry: '4등분하거나 으깨요', avocado: '잘 익은 과육 으깨요',
+    mango: '잘 익은 과육 으깨요', watermelon: '씨 빼고 얇게 잘라요'
+  };
 
   /* ── v247/v249: 비로그인 게이트 (당근 질산염 맛보기 + 초대 패널) ─────────────── */
   var GATE_IC = {
@@ -328,7 +384,8 @@
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5.5" y="10.5" width="12" height="9.2" rx="2"/><path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     book: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5.6h9.2a2 2 0 0 1 2 2v10.8H7a2 2 0 0 1-2-2Z"/><path d="M16.2 7.6H19v10.8h-2.8"/><path d="M8 9.4h5.2M8 12.4h4"/></svg>',
-    rxchk: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.6l4.2 4.2L19 7.2"/></svg>'
+    rxchk: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.6l4.2 4.2L19 7.2"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 11.2a7.8 7.8 0 1 0-2.1 5.9"/><path d="M19.8 5.6v5.6h-5.6"/></svg>'
   };
   var CAT_DOTS = { grain: '#C9A55C', veg: '#7FA77F', protein: '#7FA3BF', egg: '#A78FC2', fruit: '#D98F7C', care: '#B9806F' };
 
@@ -338,9 +395,10 @@
     cat: 'all',              /* 선택한 분류 칩 (화면 상태만) */
     q: '',                   /* 검색어 (화면 상태만) */
     openId: null,            /* 「상세 안내」 펼친 재료 1개 (화면 상태만) */
-    sheet: null,             /* null | 'safety' | 'rx' */
+    sheet: null,             /* null | 'safety' | 'rx' | 'guide' */
     sheetId: null,           /* 03 반응 기록 시트 대상 재료 */
-    sheetOpener: null        /* 시트를 연 버튼 — 닫을 때 초점 복귀 */
+    sheetOpener: null,       /* 시트를 연 버튼 — 닫을 때 초점 복귀 */
+    pickId: null             /* v262: 지금 보여 주는 「오늘 이거 어때요?」 재료 id (화면 상태 · 저장 안 함) */
   };
   var built = false;
   var bound = false;
@@ -680,6 +738,113 @@
     if (row) row.hidden = !isBookmarked();
   }
 
+  /* ── v262: 「오늘 이거 어때요?」 추천 (로그인 회원 전용) ────────────────────────
+     자동 추천 풀 = 아직 안 먹여 보고 · 반응 기록도 없는 · 안전 제한이 분명한 일반 재료만.
+     · 먹여봤어요·잠시 쉬어요 제외 · 반응 기록이 한 번이라도 남으면 상태가 아직이에요로 돌아가도 제외.
+     · 주의재료 카테고리 · 알레르기 주의·소아과 안내(care) · N6 · G?/[확인 필요] 제외.
+     · 후보가 0명이면 카드를 조용히 숨겨요 — 완주 압박·재도전 유도 문구는 없어요. */
+  function pickEligible(it) {
+    if (!it) return false;
+    if (it.cat === 'care') return false;
+    if (it.care) return false;
+    if (PICK_EXCLUDE_IDS[it.id]) return false;
+    var sf = it.safety || {};
+    if (sf.n6 || sf.t === 'age') return false;
+    if (sf.t !== 'choke' && sf.t !== 'allergy') return false;
+    if (stateOf(it.id) !== 'wait') return false;
+    if (rxRecords && rxRecords[it.id]) return false;   /* 증상·메모 기록이 남아 있으면 무조건 제외 */
+    return true;
+  }
+  function pickPool() {
+    return ITEMS.filter(pickEligible);
+  }
+  function pickTip(it) {
+    if (PICK_TIPS[it.id]) return PICK_TIPS[it.id];
+    var body = (it.safety && it.safety.body) || it.hint || '';
+    var first = String(body).split('. ')[0].replace(/[.。]$/, '');
+    return first.length > 20 ? first.slice(0, 20) + '…' : first;
+  }
+  /* 처음 보여 줄 후보 — 날짜와 계정으로 정해지지만, 다른 재료 보기로 언제든 바꾼 뒤 그 상태를 유지해요. */
+  function pickDayStart(n) {
+    if (n <= 1) return 0;
+    var h = 0, i, s = todayStr();
+    for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003;
+    if (isLoggedIn()) {
+      var u = String(userPart());
+      for (i = 0; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) % 1000003;
+    }
+    return h % n;
+  }
+  function currentPickItem() {
+    var pool = pickPool();
+    if (!pool.length) { ui.pickId = null; return null; }
+    var k, i = -1;
+    for (k = 0; k < pool.length; k++) if (pool[k].id === ui.pickId) { i = k; break; }
+    if (i >= 0) return pool[i];
+    /* 보여 주던 재료가 이제 제외 대상이 됐다면(방금 먹여봤어요·잠시 쉬어요·반응 기록 추가) 카탈로그 순서로 그다음 후보 */
+    if (ui.pickId) {
+      var oldIdx = -1;
+      for (k = 0; k < ITEMS.length; k++) if (ITEMS[k].id === ui.pickId) { oldIdx = k; break; }
+      if (oldIdx >= 0) {
+        for (var d = 1; d <= ITEMS.length; d++) {
+          var cand = ITEMS[(oldIdx + d) % ITEMS.length];
+          if (pickEligible(cand)) { ui.pickId = cand.id; return cand; }
+        }
+      }
+    }
+    ui.pickId = pool[pickDayStart(pool.length)].id;
+    return ITEM_BY_ID[ui.pickId];
+  }
+  function syncPick() {
+    var box = $('tried-pick');
+    if (!box) return;
+    var chip = $('tried-pick-chip'), desc = $('tried-pick-desc');
+    function hidePick() {
+      box.hidden = true;
+      if (chip) { chip.textContent = ''; chip.removeAttribute('data-v9-pick-open'); chip.setAttribute('aria-label', '오늘의 추천 재료 카드로 이동'); }
+      if (desc) desc.textContent = '';
+    }
+    if (!isLoggedIn()) { hidePick(); ui.pickId = null; return; }
+    var it = currentPickItem();
+    if (!it) { hidePick(); return; }
+    if (chip) {
+      chip.textContent = it.name;
+      chip.setAttribute('data-v9-pick-open', it.id);
+      chip.setAttribute('aria-label', it.name + ' 카드로 이동해 상세 안내 펼치기');
+    }
+    if (desc) desc.textContent = pickTip(it);
+    box.hidden = false;
+  }
+  function cyclePick() {
+    var pool = pickPool();
+    if (!pool.length) { ui.pickId = null; syncPick(); return; }
+    var k, idx = 0;
+    for (k = 0; k < pool.length; k++) if (pool[k].id === ui.pickId) { idx = k; break; }
+    ui.pickId = pool[(idx + 1) % pool.length].id;
+    syncPick();
+  }
+  /* 추천 칩 클릭 — 해당 재료 카드로 스크롤하고 「상세 안내」를 펼쳐요. 분류·검색에 가려 있으면 전체 목록으로 되돌려요. */
+  function openPickCard(id) {
+    var it = ITEM_BY_ID[id];
+    if (!it) return;
+    var sel = '#tried-list .v9-card[data-v9-card="' + id + '"]';
+    var card = document.querySelector(sel);
+    if (!card) {
+      ui.cat = 'all'; ui.q = '';
+      var s = $('tried-search'); if (s) s.value = '';
+      syncChips(); renderList(); syncAll(); syncPick();
+      card = document.querySelector(sel);
+    }
+    if (!card) return;
+    var prev = ui.openId;
+    ui.openId = id;
+    if (prev && prev !== id && ITEM_BY_ID[prev]) syncCard(ITEM_BY_ID[prev]);
+    syncCard(it);
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { try { card.scrollIntoView(); } catch (e2) { /* 스크롤 불가 */ } }
+    var det = card.querySelector('.v9-card__detail');
+    if (det) { try { det.focus({ preventScroll: true }); } catch (e3) { det.focus(); } }
+  }
+
   /* ── 로그인 연결 · 게스트 안내 ─────────────────────────────────────────────── */
   var GUEST_NOTE = '로그인하면 먹여본 재료를 이 기기에 안전하게 저장해 둘 수 있어요';
   function openLogin() {
@@ -750,6 +915,34 @@
       + '</div></div>';
   }
 
+  /* ── v262: 04 초기·순서 안내 시트 「초기엔 뭐부터? · 그다음 순서는?」 ───────────── */
+  function guideSheetHTML() {
+    var chips = GUIDE_STARTERS.map(function (c) {
+      return '<span class="v9-gchip">' + esc(c.name) + (c.tag ? '<span class="v9-gchip__tag">' + esc(c.tag) + '</span>' : '') + '</span>';
+    }).join('');
+    var criteria = GUIDE_CRITERIA.map(function (c) {
+      return '<li><span class="v9-gno" aria-hidden="true">' + c.no + '</span><div><b>' + esc(c.t) + '</b><p>' + esc(c.d) + '</p></div></li>';
+    }).join('');
+    return '<div class="v9-sheetroot" id="v9-sheet-guide" hidden>'
+      + '<div class="v9-dim" data-v9-dim="guide" aria-hidden="true"></div>'
+      + '<div class="v9-sheet v9-sheet--guide" role="dialog" aria-modal="true" aria-labelledby="v9-guide-title" tabindex="-1">'
+      + '<div class="v9-sheet__grab" aria-hidden="true"></div>'
+      + '<div class="v9-sheet__head"><div><h2 class="v9-sheet__title" id="v9-guide-title">' + esc(GUIDE_TITLE) + '</h2><p class="v9-sheet__sub">' + esc(GUIDE_SUB) + '</p></div>'
+      + '<button type="button" class="v9-sheet__x" data-v9-close aria-label="안내 닫기">' + SVGC.x + '</button></div>'
+      + '<section class="v9-gsec" aria-label="흔히 시작하는 초기 재료">'
+      + '<div class="v9-gsec__h"><h3>흔히 시작하는 초기 재료</h3><span>약 6개월 전후 기준</span></div>'
+      + '<div class="v9-gchips">' + chips + '</div>'
+      + '<p class="v9-gnote"><b>안심 메모</b>' + esc(GUIDE_MEMO) + '</p>'
+      + '</section>'
+      + '<section class="v9-gsec" aria-label="그 이후엔 뭘 먹여볼까">'
+      + '<div class="v9-gsec__h"><h3>그 이후엔 뭘 먹여볼까?</h3><span>4가지 기준</span></div>'
+      + '<ol class="v9-glist">' + criteria + '</ol>'
+      + '</section>'
+      + '<p class="v9-gfoot">' + esc(GUIDE_FOOT) + '</p>'
+      + '<p class="v9-gdisc">' + esc(GUIDE_DISC) + '</p>'
+      + '</div></div>';
+  }
+
   function rxChipsHTML() {
     return RX_CHIPS.map(function (c) {
       return '<button type="button" class="v9-rxchip" data-v9-sym="' + esc(c.label) + '" aria-pressed="false">' + SVGC.rxchk + '<span>' + esc(c.label) + '</span></button>';
@@ -802,12 +995,14 @@
   function ensureSheets() {
     var L = $('tried-sheet-layer');
     if (!L || L.getAttribute('data-built') === '1') return;
-    L.innerHTML = safetySheetHTML() + rxSheetHTML();
+    L.innerHTML = safetySheetHTML() + rxSheetHTML() + guideSheetHTML();
     L.setAttribute('data-built', '1');
     L.addEventListener('click', onSheetClick);
   }
 
-  function sheetRoot(kind) { return $(kind === 'rx' ? 'v9-sheet-rx' : 'v9-sheet-safety'); }
+  function sheetRoot(kind) {
+    return $(kind === 'rx' ? 'v9-sheet-rx' : (kind === 'guide' ? 'v9-sheet-guide' : 'v9-sheet-safety'));
+  }
 
   function alertOn(root) {
     if (!root) return false;
@@ -881,9 +1076,10 @@
     ui.sheetId = (kind === 'rx') ? (id || null) : null;
     ui.sheetOpener = (opener && opener !== document.body) ? opener : null;
     L.hidden = false;
-    var a = sheetRoot('safety'), b = sheetRoot('rx');
+    var a = sheetRoot('safety'), b = sheetRoot('rx'), g = sheetRoot('guide');
     if (a) a.hidden = kind !== 'safety';
     if (b) b.hidden = kind !== 'rx';
+    if (g) g.hidden = kind !== 'guide';
     if (kind === 'rx') fillRx(ui.sheetId);
     syncLegacyNote();
     syncAll();
@@ -900,12 +1096,14 @@
     ui.sheet = null;
     ui.sheetId = null;
     ui.sheetOpener = null;
-    var a = sheetRoot('safety'), b = sheetRoot('rx');
+    var a = sheetRoot('safety'), b = sheetRoot('rx'), g = sheetRoot('guide');
     if (a) a.hidden = true;
     if (b) b.hidden = true;
+    if (g) g.hidden = true;
     if (L) L.hidden = true;
     syncLegacyNote();
     syncAll();
+    syncPick();   /* v262: 반응 기록 저장·삭제 뒤 추천 카드도 즉시 갱신 */
     if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
       try { opener.focus({ preventScroll: true }); } catch (e) { /* 초점 복귀 불가 */ }
     }
@@ -1136,6 +1334,7 @@
     else records[id] = st;   /* v245: 상태를 바꿔도 알레르기 반응 기록(rxRecords)은 지우지 않고 보관해요 */
     var ok = saveRecords(records);
     syncAll();
+    syncPick();   /* v262: 상태가 바뀌면 「오늘 이거 어때요?」도 즉시 갱신 */
     if (!ok) { toastMsg('이 브라우저에는 저장할 수 없어요. 설정을 확인해 주세요.'); return; }
     if (st === 'rest') openSheet('rx', id);   /* v249: 「잠시 쉬어요」 → 03 반응 기록 시트 */
   }
@@ -1151,6 +1350,10 @@
     if (st) { pickState(st.getAttribute('data-v9-for'), st.getAttribute('data-v9-state')); return; }
     var rx = t.closest('[data-v9-rxopen]');
     if (rx) { openSheet('rx', rx.getAttribute('data-v9-rxopen')); return; }
+    /* v262: 「오늘 이거 어때요?」 — 재료 칩은 카드로 스크롤·펼침, 「다른 재료 보기」는 후보 순환 */
+    var pick = t.closest('[data-v9-pick-open]');
+    if (pick) { openPickCard(pick.getAttribute('data-v9-pick-open')); return; }
+    if (t.closest('#tried-pick-more')) { cyclePick(); return; }
   }
 
   /* 라디오 그룹 키보드: 화살표·Home·End 로 상태를 옮겨요 (초점도 같이 이동) */
@@ -1221,6 +1424,7 @@
     rxRecords = {};
     if (ui.sheet === 'rx') closeSheet();
     syncAll();
+    syncPick();
     toastMsg('기록을 모두 지웠어요.');
   }
 
@@ -1259,6 +1463,7 @@
     syncMypageRow();
     syncAuthUi();
     syncGate();   /* v247/v249: 비로그인 게이트 ↔ 로그인 80종 목록 */
+    syncPick();   /* v262: 로그인 회원 전용 「오늘 이거 어때요?」 */
     fitFixedbar();
   }
 
@@ -1284,6 +1489,8 @@
     if (clear) clear.addEventListener('click', clearAll);
     var safetyOpen = $('v9-safety-open');
     if (safetyOpen) safetyOpen.addEventListener('click', function () { openSheet('safety'); });
+    var guideOpen = $('tried-guide-open');
+    if (guideOpen) guideOpen.addEventListener('click', function () { openSheet('guide'); });   /* v262: 04 초기·순서 안내 시트 */
     var emg = $('v9-emg-bar');
     if (emg) emg.addEventListener('click', function () { openSheet('safety'); });
     var gateHost = $('tried-gate');
@@ -1325,8 +1532,10 @@
     setBookmark: function (on) { if (!isLoggedIn()) { showGuestNote(); return; } writeBookmark(!!on); syncFavUi(); syncMypageRow(); },
     clear: clearAll,
     openSafety: function () { openSheet('safety'); },
+    openGuide: function () { openSheet('guide'); },
     openRx: function (id) { openSheet('rx', id); },
     closeSheet: closeSheet,
+    pick: function () { return { id: ui.pickId, pool: pickPool().map(function (it) { return it.id; }), hidden: $('tried-pick') ? $('tried-pick').hidden : null }; },
     data: function () {
       return {
         care: CARE, guide: GUIDE, peanutNote: PEANUT_NOTE, n6Hint: N6_HINT, rxDisc: RX_DISC,

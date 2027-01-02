@@ -8805,3 +8805,111 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   .v21g-tier { height: 32px; }
   .v21g-tiers__foot { display: none; }   /* 아주 낮은 창에선 꼬리말을 접어 판 높이를 지켜요 */
 }
+
+/* ══════════ v262: 「이건 먹여봤어요」 초기·순서 안내 + 「오늘 이거 어때요?」 B안 ══════════
+   · 승인 시안 downloads/nyamkong-tried-guide-mockups-0102/mockup-B-link-plus-today-pick.png · mockup-sheet-guide.png
+   · 피에트로 c-1fd0b6c1 반영: 초기 칩 11종(청경채 제외) · 안심 메모/안내 줄 문구 · 반응 기록 남은 재료 자동 추천 제외
+   · 모두 #screen-tried 아래로 좁혀 다른 화면은 건드리지 않아요. 버튼은 리셋(1,1,1)을 이기도록 `#screen-tried .v21t button.v9-…`. */
+
+/* A안: 세이지 카드 두 번째 링크 줄 — 기존 .v9-pre__go 와 같은 모양, 위 점선만 이어 붙여요 */
+#screen-tried .v21t button.v9-pre__go + button.v9-pre__go { margin-top: 0; }
+
+/* B안: 목록 위 「오늘 이거 어때요?」 가벼운 한 장 (로그인 회원 전용 · 후보 0명이면 hidden) */
+#screen-tried .v9-pick {
+  margin: 7px 16px 0; padding: 7px 11px 8px;
+  border: 1px solid var(--v9-line); border-radius: 12px;
+  background-color: var(--v9-note);
+  background-image: url("assets/home_v21/paper_note.webp");
+  background-repeat: repeat;
+}
+#screen-tried .v9-pick__head { display: flex; align-items: baseline; gap: 6px; }
+#screen-tried .v9-pick__k {
+  flex: none; margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13px; line-height: 1.3;
+  letter-spacing: -.02em; color: #2E4A38;
+}
+#screen-tried .v9-pick__note {
+  margin: 0 0 0 auto; font-family: "Gowun Dodum", sans-serif; font-size: 10.4px; line-height: 1.35;
+  color: #7A6A5B; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-pick__row { display: flex; align-items: center; gap: 8px; margin-top: 5px; min-width: 0; }
+#screen-tried .v21t button.v9-pick__chip {
+  display: inline-flex; align-items: center; flex: none; height: 28px; margin: 0; padding: 0 11px;
+  border: 1.5px solid #9EBD98; border-radius: 999px; background: #E9F2E6;
+  font-family: "Gowun Dodum", sans-serif; font-weight: 700; font-size: 12.2px; line-height: 1;
+  color: #33503C; letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
+}
+#screen-tried .v9-pick__d {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: "Gowun Dodum", sans-serif; font-size: 12.2px; line-height: 1.4;
+  color: #54463E; letter-spacing: -.015em;
+}
+#screen-tried .v21t button.v9-pick__more {
+  display: inline-flex; align-items: center; gap: 3px; flex: none; margin: 0 0 0 auto; height: 26px; padding: 0 8px 0 9px;
+  border: 1px solid #E1D4C1; border-radius: 999px; background: #FBF7EF;
+  font-family: "Gowun Dodum", sans-serif; font-size: 10.8px; line-height: 1; color: #7E422C;
+  letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
+}
+#screen-tried .v9-pick__more svg { width: 11px; height: 11px; stroke-width: 1.9; color: #7E422C; flex: none; }
+#screen-tried .v9-pick ~ .v9-list { margin-top: 6px; }
+#screen-tried .v9-pick__chip:focus-visible, #screen-tried .v9-pick__more:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 999px; }
+
+/* 공통 안내 시트 「초기엔 뭐부터? · 그다음 순서는?」 — 라이브 .v9-sheet 틀 그대로 */
+#screen-tried .v9-sheet--guide .v9-sheet__head { align-items: flex-start; }
+#screen-tried .v9-sheet--guide .v9-sheet__title { font-size: 20px; }
+#screen-tried .v9-sheet--guide .v9-sheet__sub { margin-top: 4px; }
+#screen-tried .v9-gsec { margin-top: 9px; }
+#screen-tried .v9-gsec + .v9-gsec { padding-top: 9px; border-top: 1px dashed #DCCDB9; }
+#screen-tried .v9-gsec__h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+#screen-tried .v9-gsec h3 {
+  margin: 0; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 14.5px; line-height: 1.3;
+  letter-spacing: -.02em; color: var(--v9-ink);
+}
+#screen-tried .v9-gsec__h > span {
+  flex: none; font-family: "Gowun Dodum", sans-serif; font-size: 10.8px; line-height: 1.3;
+  color: #7A6A5B; letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-gchips { display: flex; flex-wrap: wrap; gap: 5px; }
+#screen-tried .v9-gchip {
+  display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 10px;
+  border: 1px solid #E1D4C1; border-radius: 999px; background: #FBF7EF;
+  font-family: "Gowun Dodum", sans-serif; font-size: 11.6px; line-height: 1; color: #5F5146;
+  letter-spacing: -.01em; white-space: nowrap;
+}
+#screen-tried .v9-gchip__tag { font-size: 10.2px; color: #93533A; letter-spacing: -.01em; }
+#screen-tried .v21t p.v9-gnote {
+  margin: 8px 0 0; padding: 7px 10px 8px; border: 1px solid var(--v9-sage-line); border-radius: 8px;
+  background: #F3F7F1; font-family: "Gowun Dodum", sans-serif; font-size: 11.2px; line-height: 1.55;
+  color: #46503F; letter-spacing: -.015em;
+}
+#screen-tried .v9-gnote b { font-weight: 400; color: #2E4A38; margin-right: 4px; }
+#screen-tried .v9-glist { list-style: none; margin: 0; padding: 0; }
+#screen-tried .v9-glist li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0 7px; border-top: 1px dashed #EADFCD; }
+#screen-tried .v9-glist li:first-child { border-top: 0; padding-top: 0; }
+#screen-tried .v9-gno {
+  flex: none; width: 16px; margin-top: 1px; font-family: "Cormorant Garamond", serif; font-style: italic;
+  font-weight: 600; font-size: 15px; line-height: 1.1; color: #93533A; letter-spacing: .01em;
+}
+#screen-tried .v9-glist b {
+  display: block; font-family: "Gowun Batang", serif; font-weight: 700; font-size: 13.8px; line-height: 1.35;
+  letter-spacing: -.02em; color: var(--v9-ink);
+}
+#screen-tried .v9-glist p {
+  margin: 2px 0 0; font-family: "Gowun Dodum", sans-serif; font-size: 12px; line-height: 1.55;
+  color: #4C4038; letter-spacing: -.015em;
+}
+#screen-tried .v21t p.v9-gfoot {
+  margin: 9px 0 0; padding-top: 8px; border-top: 1px dashed #DCCDB9;
+  font-family: "Gowun Dodum", sans-serif; font-size: 11px; line-height: 1.55; color: #6A5A4E;
+  letter-spacing: -.015em;
+}
+#screen-tried .v21t p.v9-gdisc {
+  margin: 7px 0 0; text-align: center; font-family: "Gowun Dodum", sans-serif; font-size: 10.6px;
+  line-height: 1.45; color: #7A6A5B; letter-spacing: -.01em;
+}
+@media (max-width: 359px) {
+  #screen-tried .v9-pick { margin-left: 12px; margin-right: 12px; }
+  #screen-tried .v9-pick__k { font-size: 12.4px; }
+  #screen-tried .v9-pick__note { font-size: 9.5px; gap: 0; }
+  #screen-tried .v9-pick__head { gap: 4px; }
+  #screen-tried .v9-sheet--guide .v9-sheet__title { font-size: 17px; }
+}

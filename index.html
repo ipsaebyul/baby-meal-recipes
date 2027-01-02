@@ -39,8 +39,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=261-games-tier-hd">
-<link rel="stylesheet" href="mykitchen.css?v=261-games-tier-hd">
+<link rel="stylesheet" href="style.css?v=262-tried-guide">
+<link rel="stylesheet" href="mykitchen.css?v=262-tried-guide">
 <link rel="stylesheet" href="gyeongdan.css?v=7">
 <link rel="stylesheet" href="ssukssukpang.css?v=4">
 <link rel="stylesheet" href="ssukssukmoa.css?v=4">
@@ -553,7 +553,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=261-games-tier-hd" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=262-tried-guide" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -1858,8 +1858,8 @@
       </div>
     </section>
 
-    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 V2 · v242 80종 · v243 안전 문구 · v244 버튼 CSS·비로그인 저장 제한 · v245 월령·안전 메모·반응 기록 · v246 수정/삭제 · v247 비로그인 게이트 B안 · v249 1줄 슬림 헤더·세이지 안내 카드·119 바·검색+6분류 칩+80종 카드·안전 안내 시트(02)·반응 기록 시트(03)) -->
-    <!-- 80종 카드·분류 칩·바텀 시트(02 안전 안내 · 03 반응 기록)는 tried.js 가 그려요. 「상세 안내」 펼침은 저장하지 않고, 3상태·반응 기록만 저장합니다. -->
+    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 V2 · v242 80종 · v243 안전 문구 · v244 버튼 CSS·비로그인 저장 제한 · v245 월령·안전 메모·반응 기록 · v246 수정/삭제 · v247 비로그인 게이트 B안 · v249 1줄 슬림 헤더·세이지 안내 카드·119 바·검색+6분류 칩+80종 카드·안전 안내 시트(02)·반응 기록 시트(03) · v262 초기·순서 안내 링크/시트 + 오늘 이거 어때요? B안) -->
+    <!-- 80종 카드·분류 칩·바텀 시트(02 안전 안내 · 03 반응 기록 · v262 초기·순서 안내)는 tried.js 가 그려요. 「상세 안내」 펼침은 저장하지 않고, 3상태·반응 기록만 저장합니다. -->
     <section id="screen-tried" class="screen" aria-label="이건 먹여봤어요">
       <div class="v21t" id="tried-v21">
         <!-- v249: 52px 1줄 슬림 헤더 — 냠콩 로고(홈) + 「이건 먹여봤어요」(교보손글씨 NyamKyobo 400) + 검색 · ≡ -->
@@ -1887,6 +1887,8 @@
           </div>
           <p class="v9-pre__d">컨디션 좋은 날, 가능하면 평일 오전에. 새 재료는 하나씩, 반응은 며칠간 살펴봐요.</p>
           <button type="button" class="v9-pre__go" id="v9-safety-open"><span>알레르기 반응과 관찰 방법 보기</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.5 6 6 6-6 6"/></svg></button>
+          <!-- v262 A안: 세이지 카드 두 번째 링크 줄 — 회원·게스트 모두 공개, 04 초기·순서 안내 시트를 열어요 -->
+          <button type="button" class="v9-pre__go v9-pre__go--guide" id="tried-guide-open"><span>초기엔 뭐부터? · 그다음 순서는?</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.5 6 6 6-6 6"/></svg></button>
         </section>
 
         <!-- v249 ② 슬림 연로즈 119 바 — 회원·비회원 모두 공개 · 누르면 02 안전 안내 시트가 열려요 -->
@@ -1899,6 +1901,18 @@
             <input type="search" id="tried-search" placeholder="식재료 찾아보기" aria-label="식재료 찾아보기" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           </div>
           <div class="v9-chipwrap"><div class="v9-chips" id="tried-chips" role="tablist" aria-label="식재료 분류"></div></div>
+          <!-- v262 B안: 「오늘 이거 어때요?」 — 로그인 회원 전용 · 6분류 칩 바로 아래·목록 바로 위 · 추천 후보가 0명이면 조용히 숨겨요(tried.js 가 채우고 숨김) -->
+          <section class="v9-pick" id="tried-pick" aria-label="오늘의 추천 재료" hidden>
+            <div class="v9-pick__head">
+              <h3 class="v9-pick__k">오늘 이거 어때요?</h3>
+              <span class="v9-pick__note">순서는 정해져 있지 않아요 · 하루 한 가지씩</span>
+            </div>
+            <div class="v9-pick__row">
+              <button type="button" class="v9-pick__chip" id="tried-pick-chip" data-v9-pick-open="" aria-label="오늘의 추천 재료 카드로 이동"></button>
+              <span class="v9-pick__d" id="tried-pick-desc" aria-live="polite"></span>
+              <button type="button" class="v9-pick__more" id="tried-pick-more" aria-label="다른 재료 보기"><span>다른 재료 보기</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 11.2a7.8 7.8 0 1 0-2.1 5.9"/><path d="M19.8 5.6v5.6h-5.6"/></svg></button>
+            </div>
+          </section>
           <!-- v249: 기존 「쉬어 가요」 참고 메모(꿀·우유·양념·설탕·견과) — 「주의재료」 칩을 골랐을 때 목록 위에 보여요 (문구는 v241 그대로) -->
           <section class="v9-carememo" id="tried-care-memo" aria-label="쉬어 가요 참고 메모" hidden>
             <div class="v9-carememo__h"><svg class="v9-carememo__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 14.6A7.6 7.6 0 0 1 9.4 5 7.6 7.6 0 1 0 19 14.6Z"/></svg><h2>쉬어 가요</h2><span class="v9-carememo__tag">참고 메모</span></div>
@@ -2703,10 +2717,10 @@
 <script src="ssukssukpang.js?v=14"></script>
 <script src="ssukssukmoa.js?v=10"></script>
 <script src="ssukssukbobble.js?v=13"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v261-games-tier-hd" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v262-tried-guide" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=261-games-tier-hd"></script>
-<script src="tried.js?v=261-games-tier-hd"></script>
-<script src="app.js?v=261-games-tier-hd"></script>
+<script src="mykitchen.js?v=262-tried-guide"></script>
+<script src="tried.js?v=262-tried-guide"></script>
+<script src="app.js?v=262-tried-guide"></script>
 </body>
 </html>
