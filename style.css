@@ -7218,23 +7218,39 @@ body.v21-admin .tabbar { display: none; }
 #screen-admin .a21-replybox__b p { margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: #3E5345; white-space: pre-line; }
 
 /* ───────── 회원 상세 시트 ───────── */
-#screen-admin .a21-overlay { position: fixed; inset: 0; z-index: 65; display: flex; align-items: flex-end; justify-content: center; }
-#screen-admin .a21-overlay__scrim { position: absolute; inset: 0; background: rgba(62, 51, 44, .42); }
+/* v268: iOS Safari에서도 주소창·툴바에 가리지 않게 overlay 높이를 지금 보이는 화면(100dvh)에 맞춰요 */
+#screen-admin .a21-overlay { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; z-index: 65; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; overscroll-behavior: contain; }
+#screen-admin .a21-overlay__scrim { position: absolute; inset: 0; background: rgba(62, 51, 44, .42); touch-action: none; }
+/* v268: position: sticky 대신 구조로 분리 — 시트는 flex 세로 칸(overflow: hidden),
+   잡는 바·헤더·× 는 scroll 되지 않는 .a21-sheet__top, 스크롤은 .a21-sheet__body 만 */
 #screen-admin .a21-sheet {
   --a21-sheet-px: 20px;
-  position: relative; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  position: relative; display: flex; flex-direction: column;
+  width: 100%; max-width: 560px;
+  max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+  overflow: hidden; overscroll-behavior: contain;
   border-radius: 24px 24px 0 0; border-top: 1px solid var(--a21-line);
   background-color: var(--a21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
-  padding: 0 var(--a21-sheet-px) calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 0;
+}
+#screen-admin .a21-sheet__top {
+  flex: 0 0 auto;
+  background-color: var(--a21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
+  border-radius: 24px 24px 0 0;
+  touch-action: none;
 }
 #screen-admin .a21-grabber { width: 36px; height: 4px; margin: 8px auto 10px; border-radius: 999px; background: #D8C8B6; }
-/* v263: 시트를 내려도 제목·× 닫기 버튼이 상단에 고정 (불투명 종이 배경 + 얇은 구분선) */
+/* v268: 제목·× 닫기 버튼은 흐르는 자리 그대로(고정 헤더 안) — 불투명 종이 배경 + 얇은 구분선 */
 #screen-admin .a21-sheet__head {
-  position: sticky; top: 0; z-index: 3;
   display: flex; align-items: center; gap: 11px; min-width: 0;
-  margin: 0 calc(var(--a21-sheet-px) * -1); padding: 6px var(--a21-sheet-px) 10px;
+  padding: 6px var(--a21-sheet-px) 10px;
   background-color: var(--a21-paper); background-image: url("assets/home_v21/paper_a.webp"); background-repeat: repeat;
-  border-bottom: 1px solid var(--a21-line-soft); border-radius: 24px 24px 0 0;
+  border-bottom: 1px solid var(--a21-line-soft);
+}
+#screen-admin .a21-sheet__body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 0 var(--a21-sheet-px) calc(20px + env(safe-area-inset-bottom, 0px));
 }
 /* v263: 포인트 내역 페이지 바 (10건씩) */
 #screen-admin .a21-pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 20px 0; }

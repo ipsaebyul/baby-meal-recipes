@@ -8993,24 +8993,25 @@ function adminSetTab(tab) {
 
 function adminSheetInnerHtml() {
   const closeBtn = '<button type="button" class="a21-sheet__x" data-admin-sheet-close aria-label="닫기"><svg class="a21-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></svg></button>';
+  /* v268: 잡는 바·헤더(제목·× 닫기)는 스크롤되지 않는 상단 고정 영역(.a21-sheet__top),
+     스크롤은 본문(.a21-sheet__body)만 — iOS Safari에서도 × 가 화면 밖으로 밀리지 않게 구조를 분리 */
+  const frame = (headHtml, bodyHtml) => `<div class="a21-sheet__top"><div class="a21-grabber" aria-hidden="true"></div>${headHtml}</div>
+    <div class="a21-sheet__body">${bodyHtml}</div>`;
   if (state.adminDetailLoading && !state.adminDetail) {
-    return `<div class="a21-grabber" aria-hidden="true"></div>
-      <div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>잠시만 기다려 주세요</p></div>${closeBtn}</div>
-      <p class="a21-loading">회원 정보를 불러오는 중이에요…</p>`;
+    return frame(`<div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>잠시만 기다려 주세요</p></div>${closeBtn}</div>`,
+      `<p class="a21-loading">회원 정보를 불러오는 중이에요…</p>`);
   }
   if (state.adminDetailError && !state.adminDetail) {
-    return `<div class="a21-grabber" aria-hidden="true"></div>
-      <div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>불러오지 못했어요</p></div>${closeBtn}</div>
-      <div class="a21-inline-note a21-inline-note--sheet" role="status">
+    return frame(`<div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2><p>불러오지 못했어요</p></div>${closeBtn}</div>`,
+      `<div class="a21-inline-note a21-inline-note--sheet" role="status">
         <p class="a21-inline-note__txt">회원 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         <div class="a21-inline-note__btns"><button type="button" class="a21-btn2 a21-btn2--primary" data-admin-detail-retry>다시 시도</button></div>
-      </div>`;
+      </div>`);
   }
   const d = state.adminDetail;
   if (!d) {
-    return `<div class="a21-grabber" aria-hidden="true"></div>
-      <div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2></div>${closeBtn}</div>
-      <div class="a21-empty">회원 정보가 없어요.</div>`;
+    return frame(`<div class="a21-sheet__head"><div class="a21-sheet__who"><h2 id="adm-ms-title">회원 정보</h2></div>${closeBtn}</div>`,
+      `<div class="a21-empty">회원 정보가 없어요.</div>`);
   }
   const name = (d.nickname || '').trim() || '회원';
   const op = d.is_operator === true;
@@ -9042,12 +9043,11 @@ function adminSheetInnerHtml() {
     : op
       ? '운영자 계정은 강퇴할 수 없어요. 운영자 지정을 먼저 해제해 주세요'
       : '강퇴하면 냉장고·즐겨찾기·포인트·게임 기록·문의 내역이 지워지고 복구할 수 없어요';
-  return `<div class="a21-grabber" aria-hidden="true"></div>
-    <header class="a21-sheet__head">
+  return frame(`<header class="a21-sheet__head">
       <span class="a21-sheet__ava${op ? ' a21-sheet__ava--op' : ''}"><img src="${adminAvatarSrc(d.avatar_id, op)}" alt=""></span>
       <div class="a21-sheet__who"><h2 id="adm-ms-title">${mpEsc(name)} ${badge}</h2><p>가입 ${adminFmtDate(d.created_at)} · 최근 접속 ${mpEsc(adminFmtAccess(d.last_sign_in_at))}</p></div>
       ${closeBtn}
-    </header>
+    </header>`, `
     <p class="a21-cap">활동 요약</p>
     <div class="a21-stat4">
       <div><span>냉장고</span><strong>${adminFmtNum(d.fridge_count)}<small>개</small></strong></div>
@@ -9083,7 +9083,7 @@ function adminSheetInnerHtml() {
         <div class="a21-rowline__txt"><b>회원 강퇴</b><span>${kickNote}</span></div>
         <button type="button" class="a21-btn-kick" data-admin-kick${kickBlocked || state.adminBusy ? ' disabled' : ''}>회원 강퇴</button>
       </div>
-    </div>`;
+    </div>`);
 }
 
 function renderAdminSheet() {
@@ -9093,9 +9093,12 @@ function renderAdminSheet() {
   overlay.hidden = false;
   const panel = overlay.querySelector('.a21-sheet');
   if (!panel) return;
-  const prevScroll = panel.scrollTop;
+  /* v268: 스크롤은 본문(.a21-sheet__body)만 한다 — 다시 그려도 본문 스크롤 위치를 지켜요. */
+  const prevBody = panel.querySelector('.a21-sheet__body');
+  const prevScroll = prevBody ? prevBody.scrollTop : 0;
   panel.innerHTML = adminSheetInnerHtml();
-  panel.scrollTop = prevScroll;
+  const nextBody = panel.querySelector('.a21-sheet__body');
+  if (nextBody && prevScroll) nextBody.scrollTop = prevScroll;
   updateAdminAdjustUi();
 }
 
@@ -9113,6 +9116,9 @@ async function adminOpenDetail(userId) {
   state.adminSheetOpen = true;
   state.adminReturnFocus = document.activeElement;
   renderAdminSheet();
+  /* v268: 새 회원 상세는 본문 맨 위부터 보여 줘요. */
+  const openBody = document.querySelector('#admin-sheet .a21-sheet__body');
+  if (openBody) openBody.scrollTop = 0;
   syncBodyLock();
   const firstClose = document.querySelector('#admin-sheet .a21-sheet__x');
   if (firstClose) firstClose.focus({ preventScroll: true });
