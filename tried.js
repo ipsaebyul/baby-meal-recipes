@@ -43,7 +43,14 @@
            ③ 회원 전용 「오늘 이거 어때요?」 카드(6분류 칩 아래·목록 위) — 재료 칩을 누르면 해당 카드로 스크롤·펼침, 「다른 재료 보기 ↻」는 후보 순환.
               자동 추천 제외: 먹여봤어요·잠시 쉬어요 / 반응 기록이 한 번이라도 남은 재료(아직이에요로 돌아가도 제외) /
               주의재료 카테고리 · 알레르기 주의·소아과 안내(care) · 질산염 N6(당근·시금치·배추) · G?/[확인 필요] 제한 불명확(다시마·미역·김·비타민·무염버터·청경채·무·삼치).
-              추천 후보가 0명이면 카드를 조용히 숨기고, 상태·반응 기록이 바뀌면 즉시 다시 그려요. */
+              추천 후보가 0명이면 카드를 조용히 숨기고, 상태·반응 기록이 바뀌면 즉시 다시 그려요.
+   · v264 (피에트로 nc-a951eae2 교차검수 4건 반영 · 2027-01-02):
+           ① 「오늘 이거 어때요?」 보조 문구(PICK_NOTE) 「정해진 순서는 없어요 · 새 재료는 한 번에 하나씩」 — 가이드 '며칠간 관찰'과 충돌 없이 통일.
+           ② 자동 추천 안전성: 멸치(anchovy)는 짧은 팁에 통멸치·잔뼈/짠 건멸치 제외 조건을 다 담을 수 없어 자동 후보에서 제외(수동 전체 목록·카드·상세는 그대로).
+              황태채(pollock) 짧은 팁에 「가시 없는 살만 완전 가열 · 짠·건조 그대로 X」를 담아 자동 후보 유지.
+              카드 셋째 줄에 「이유식을 시작한 아기의 일반 예시예요 · 준비·질감은 아기에게 맞춰요」 — 개인 월령 맞춤 추천으로 읽히지 않게.
+           ③ 청경채(bok_choy) 개별 카드: 힌트 「6개월 이후 안내 · 연한 잎 위주」·배지 「6개월 이후 안내 · 질산염」·상세에 질산염/해외 예방 안내(국내 일률적 금지 기준은 아니에요) 명시, 6개월 전 상담 문구 유지.
+           ④ 초기·순서 안내 시트 면책(GUIDE_DISC): 「걱정되는 증상은 소아청소년과에 문의하고, 응급상황이면 즉시 119에 연락해요.」 — 일반 상담과 응급 연락 분리. */
 (function () {
   'use strict';
 
@@ -120,19 +127,25 @@
     { no: '04', t: '질감만 천천히 올리기', d: '매끈하게 으깬 형태 → 곱게 다진 형태 → 부드러운 작은 덩어리.' }
   ];
   var GUIDE_FOOT = '새 재료는 한 번에 하나씩 며칠간 관찰해요. 가급적 진료 가능한 평일 오전이면 편해요. 중증 습진이나 기존 알레르기·의심 반응이 있다면 소아과와 먼저 상의해요.';
-  var GUIDE_DISC = '일반적인 참고 안내예요. 걱정될 땐 병원이나 119에 물어보세요.';
+  var GUIDE_DISC = '걱정되는 증상은 소아청소년과에 문의하고, 응급상황이면 즉시 119에 연락해요.';
 
-  /* ── v262: 「오늘 이거 어때요?」 자동 추천 제외 목록 (피에트로 안전 검토) ────────────────────────────
+  /* ── v262/v264: 「오늘 이거 어때요?」 자동 추천 제외 목록 (피에트로 안전 검토) ────────────────────────────
      · 주의재료 카테고리(cat === 'care') 와 앱에서 「알레르기 주의 · 소아과 안내」(it.care) 로 표시한 재료는 제외.
      · N6 질산염(당근·시금치·배추)은 6개월 이후 권장 — 월령을 입력받지 않으므로 자동 추천하지 않아요.
      · G?/[확인 필요] 제한 불명확: 다시마·미역·김·비타민(채소)·무염 버터 · 청경채(피에트로 c-1fd0b6c1: 6개월 이후 후보로 분리) ·
-       무(질산염 수치 확인 필요) · 삼치(수은 어종 확인 필요). (들깨·메밀도 G? 지만 주의재료 카테고리라 이미 제외) */
+       무(질산염 수치 확인 필요) · 삼치(수은 어종 확인 필요). (들깨·메밀도 G? 지만 주의재료 카테고리라 이미 제외)
+     · v264 (피에트로 nc-a951eae2): 멸치는 짧은 팁에 「통멸치·잔뼈는 피하고 뼈 없는 살, 짠 건멸치 주의」를 다 담을 수 없어
+       자동 후보에서 제외해요 — 카탈로그(수동 전체 목록)의 멸치 카드·힌트·상세는 그대로 보존해요.
+       황태채(pollock)는 짧은 팁에 「가시 없는 살만 완전 가열 · 짠·건조 그대로 X」를 담았으니 자동 후보에 유지해요. */
   var PICK_EXCLUDE_IDS = {
     carrot: 1, spinach: 1, napa_cabbage: 1,
     kelp: 1, seaweed: 1, laver: 1, vitamin_greens: 1, unsalted_butter: 1,
-    bok_choy: 1, radish: 1, spanish_mackerel: 1
+    bok_choy: 1, radish: 1, spanish_mackerel: 1,
+    anchovy: 1
   };
-  var PICK_NOTE = '순서는 정해져 있지 않아요 · 하루 한 가지씩';
+  var PICK_NOTE = '정해진 순서는 없어요 · 새 재료는 한 번에 하나씩';
+  /* v264: 문장이 길어 한 줄로는 안전 문구가 잘리는 재료 — 두 줄까지 자연스럽게 펼쳐 보여 줘요 */
+  var PICK_TIP_WRAP = { pollock: 1 };
   /* 재료별 짧은 안내 — SAFETY 본문·힌트(카탈로그 데이터)를 한 줄로 줄인 말 */
   var PICK_TIPS = {
     rice: '완전히 익혀 매끈하게', brown_rice: '가루나 익혀 으깬 형태로', oats: '부드럽게 익혀 으깨요',
@@ -145,7 +158,8 @@
     king_oyster: '익혀 곱게 다져요', cauliflower: '줄기 빼고 으깨요', asparagus: '연한 끝만 익혀 잘게요',
     green_pea: '껍질·모양 없게 으깨요', beef: '충분히 익혀 곱게 갈아요', chicken: '완전히 익혀 잘게',
     pork: '기름기 적게 익혀 다져요', cod: '가시 빼고 익혀 으깨요', flounder: '가시·껍질 빼고 익혀요',
-    salmon: '완전히 익혀 가시를 빼요', anchovy: '잘게 다져 넣어요', pollock: '불려 익혀 곱게 찢어요',
+    salmon: '완전히 익혀 가시를 빼요',
+    pollock: '가시 없는 살만 완전 가열 · 짠\u2060·\u2060건조 그대로 X',   /* v264: 자동 후보 유지 — 피에트로 nc-a951eae2 · 짠·건조는 줄바꿈으로 갈라지지 않게 단어 이음 */
     egg_yolk: '완숙으로 익혀 으깨요', tofu: '익혀 으깨고 무염으로', soft_tofu: '익혀 더 부드럽게',
     yogurt: '무가당 플레인으로', cheese: '살균·저염으로 곱게', apple: '익혀 갈거나 으깨요',
     pear: '익혀 부드럽게 으깨요', banana: '잘 익은 것 으깨요', tangerine: '씨·껍질 빼고 잘게요',
@@ -195,7 +209,7 @@
     button_mushroom: { t: 'choke', badge: '조리 팁', body: '익혀 부드럽게 잘게 다져요. 시판 식용버섯만, 질긴 식감은 월령보다 먼저 주의해요.' },
     shiitake: { t: 'choke', badge: '조리 팁', body: '질긴 줄기를 빼고 완전히 익혀 곱게 다져요.' },
     king_oyster: { t: 'choke', badge: '조리 팁', body: '질긴 큰 덩어리는 피하고 완전히 익혀 곱게 다져요.' },
-    bok_choy: { t: 'choke', badge: '조리 팁', body: '연한 부분을 부드럽게 익혀 잘게. 6개월 전에 시작하려면 소아과에 먼저 물어봐 주세요.' },
+    bok_choy: { t: 'choke', badge: '6개월 이후 안내 · 질산염', body: '질산염 때문에 해외에서는 생후 6개월 이후로 안내해요(국내 일률적 금지 기준은 아니에요). 연한 잎 위주로 부드럽게 익혀 잘게. 6개월 전에 시작하려면 소아과에 먼저 물어봐 주세요.' },
     napa_cabbage: { t: 'age', n6: true, badge: '6개월 이후 권장 · 질산염', body: '질산염 때문에 어린 월령에는 피하고 생후 6개월 이후를 권장해요. 이유식을 일찍 시작했다면 소아과에 먼저 물어봐 주세요. 신선하게 익혀 부드럽게 잘게.' },
     cauliflower: { t: 'choke', badge: '조리 팁', body: '부드럽게 익혀 으깨고, 질긴 줄기와 큰 꽃봉오리는 제거해요.' },
     vitamin_greens: { t: 'choke', badge: '조리 팁', body: '시판명 비타민 채소는 정확한 품종을 먼저 확인하고, 고정된 월령 기준은 두지 마세요. 이른 도입은 소아과에 물어봐 주세요.' },
@@ -294,7 +308,7 @@
       { id: 'button_mushroom', name: '양송이버섯', hint: '후기 · 잘게 다져 완전 가열' },
       { id: 'shiitake', name: '표고버섯', hint: '후기 · 잘게 다져 완전 가열' },
       { id: 'king_oyster', name: '새송이버섯', hint: '후기 · 잘게 다져 완전 가열' },
-      { id: 'bok_choy', name: '청경채', hint: '초기 · 연한 잎 위주' },
+      { id: 'bok_choy', name: '청경채', hint: '6개월 이후 안내 · 연한 잎 위주' },
       { id: 'napa_cabbage', name: '배추', hint: N6_HINT },
       { id: 'cauliflower', name: '콜리플라워', hint: '초기 · 꽃봉오리 잘게' },
       { id: 'vitamin_greens', name: '비타민', hint: '초기 · 데쳐서 잘게' },
@@ -802,7 +816,7 @@
     function hidePick() {
       box.hidden = true;
       if (chip) { chip.textContent = ''; chip.removeAttribute('data-v9-pick-open'); chip.setAttribute('aria-label', '오늘의 추천 재료 카드로 이동'); }
-      if (desc) desc.textContent = '';
+      if (desc) { desc.textContent = ''; desc.classList.remove('is-wrap'); }
     }
     if (!isLoggedIn()) { hidePick(); ui.pickId = null; return; }
     var it = currentPickItem();
@@ -812,7 +826,10 @@
       chip.setAttribute('data-v9-pick-open', it.id);
       chip.setAttribute('aria-label', it.name + ' 카드로 이동해 상세 안내 펼치기');
     }
-    if (desc) desc.textContent = pickTip(it);
+    if (desc) {
+      desc.textContent = pickTip(it);
+      desc.classList.toggle('is-wrap', !!PICK_TIP_WRAP[it.id]);   /* v264: 황태채처럼 긴 팁은 두 줄로 펼쳐요 */
+    }
     box.hidden = false;
   }
   function cyclePick() {
@@ -1447,6 +1464,9 @@
       chips.innerHTML = chipsHTML();
       chips.setAttribute('data-built', '1');
     }
+    /* v264: 「오늘 이거 어때요?」 보조 문구는 PICK_NOTE 한 곳에서 관리해요 */
+    var pickNote = document.querySelector('#tried-pick .v9-pick__note');
+    if (pickNote) pickNote.textContent = PICK_NOTE;
     built = true;
   }
 

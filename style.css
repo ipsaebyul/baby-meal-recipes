@@ -8860,6 +8860,9 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   font-family: "Gowun Dodum", sans-serif; font-size: 12.2px; line-height: 1.4;
   color: #54463E; letter-spacing: -.015em;
 }
+#screen-tried .v9-pick__d.is-wrap {
+  white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.32;
+}
 #screen-tried .v21t button.v9-pick__more {
   display: inline-flex; align-items: center; gap: 3px; flex: none; margin: 0 0 0 auto; height: 26px; padding: 0 8px 0 9px;
   border: 1px solid #E1D4C1; border-radius: 999px; background: #FBF7EF;
@@ -8867,6 +8870,11 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
 }
 #screen-tried .v9-pick__more svg { width: 11px; height: 11px; stroke-width: 1.9; color: #7E422C; flex: none; }
+/* v264: 개인 월령 맞춤이 아닌 일반 예시·준비 안내 한 줄 (피에트로 nc-a951eae2) */
+#screen-tried .v21t p.v9-pick__ex {
+  margin: 5px 0 0; font-family: "Gowun Dodum", sans-serif; font-size: 10.2px; line-height: 1.35;
+  color: #7A6A5B; letter-spacing: -.01em;
+}
 #screen-tried .v9-pick ~ .v9-list { margin-top: 6px; }
 #screen-tried .v9-pick__chip:focus-visible, #screen-tried .v9-pick__more:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 999px; }
 
@@ -8926,7 +8934,8 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 @media (max-width: 359px) {
   #screen-tried .v9-pick { margin-left: 12px; margin-right: 12px; }
   #screen-tried .v9-pick__k { font-size: 12.4px; }
-  #screen-tried .v9-pick__note { font-size: 9.5px; gap: 0; }
-  #screen-tried .v9-pick__head { gap: 4px; }
+  #screen-tried .v9-pick__note { font-size: 9px; letter-spacing: -.02em; gap: 0; }
+  #screen-tried .v9-pick__head { gap: 3px; }
+  #screen-tried .v21t p.v9-pick__ex { font-size: 9.2px; }
   #screen-tried .v9-sheet--guide .v9-sheet__title { font-size: 17px; }
 }

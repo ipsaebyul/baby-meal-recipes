@@ -39,8 +39,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jost:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css?v=263-admin-member-paging">
-<link rel="stylesheet" href="mykitchen.css?v=263-admin-member-paging">
+<link rel="stylesheet" href="style.css?v=264-tried-safety-polish">
+<link rel="stylesheet" href="mykitchen.css?v=264-tried-safety-polish">
 <link rel="stylesheet" href="gyeongdan.css?v=7">
 <link rel="stylesheet" href="ssukssukpang.css?v=4">
 <link rel="stylesheet" href="ssukssukmoa.css?v=4">
@@ -553,7 +553,7 @@
         <section class="v21f-hero" aria-label="부엌 배너">
           <figure class="v21-photo">
             <span class="v21-tape" aria-hidden="true"></span>
-            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=263-admin-member-paging" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
+            <img class="v21f-photo__img" src="assets/fridge_kitchen_banner.webp?v=264-tried-safety-polish" alt="연분홍과 크림 냄비에 채소 수프가 보글보글 끓고 도마와 미니 밥솥이 놓인 따뜻한 부엌 그림" width="1024" height="439" decoding="async">
           </figure>
           <p class="v21f-hero__cap">있는 재료로도 충분한 하루</p>
         </section>
@@ -1858,7 +1858,7 @@
       </div>
     </section>
 
-    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 V2 · v242 80종 · v243 안전 문구 · v244 버튼 CSS·비로그인 저장 제한 · v245 월령·안전 메모·반응 기록 · v246 수정/삭제 · v247 비로그인 게이트 B안 · v249 1줄 슬림 헤더·세이지 안내 카드·119 바·검색+6분류 칩+80종 카드·안전 안내 시트(02)·반응 기록 시트(03) · v262 초기·순서 안내 링크/시트 + 오늘 이거 어때요? B안) -->
+    <!-- 화면 5-3: 「이건 먹여봤어요」 이유식 식재료 수첩 (v241 V2 · v242 80종 · v243 안전 문구 · v244 버튼 CSS·비로그인 저장 제한 · v245 월령·안전 메모·반응 기록 · v246 수정/삭제 · v247 비로그인 게이트 B안 · v249 1줄 슬림 헤더·세이지 안내 카드·119 바·검색+6분류 칩+80종 카드·안전 안내 시트(02)·반응 기록 시트(03) · v262 초기·순서 안내 링크/시트 + 오늘 이거 어때요? B안 · v264 피에트로 검수 4건: 추천 안전 문구·멸치 제외·황태채 팁·청경채 표기·면책 분리) -->
     <!-- 80종 카드·분류 칩·바텀 시트(02 안전 안내 · 03 반응 기록 · v262 초기·순서 안내)는 tried.js 가 그려요. 「상세 안내」 펼침은 저장하지 않고, 3상태·반응 기록만 저장합니다. -->
     <section id="screen-tried" class="screen" aria-label="이건 먹여봤어요">
       <div class="v21t" id="tried-v21">
@@ -1905,13 +1905,15 @@
           <section class="v9-pick" id="tried-pick" aria-label="오늘의 추천 재료" hidden>
             <div class="v9-pick__head">
               <h3 class="v9-pick__k">오늘 이거 어때요?</h3>
-              <span class="v9-pick__note">순서는 정해져 있지 않아요 · 하루 한 가지씩</span>
+              <span class="v9-pick__note">정해진 순서는 없어요 · 새 재료는 한 번에 하나씩</span>
             </div>
             <div class="v9-pick__row">
               <button type="button" class="v9-pick__chip" id="tried-pick-chip" data-v9-pick-open="" aria-label="오늘의 추천 재료 카드로 이동"></button>
               <span class="v9-pick__d" id="tried-pick-desc" aria-live="polite"></span>
               <button type="button" class="v9-pick__more" id="tried-pick-more" aria-label="다른 재료 보기"><span>다른 재료 보기</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 11.2a7.8 7.8 0 1 0-2.1 5.9"/><path d="M19.8 5.6v5.6h-5.6"/></svg></button>
             </div>
+            <!-- v264: 개인 월령 맞춤 추천으로 읽히지 않도록 일반 예시·준비 안내를 한 줄 곁들여요 (피에트로 nc-a951eae2) -->
+            <p class="v9-pick__ex">이유식을 시작한 아기의 일반 예시예요 · 준비·질감은 아기에게 맞춰요</p>
           </section>
           <!-- v249: 기존 「쉬어 가요」 참고 메모(꿀·우유·양념·설탕·견과) — 「주의재료」 칩을 골랐을 때 목록 위에 보여요 (문구는 v241 그대로) -->
           <section class="v9-carememo" id="tried-care-memo" aria-label="쉬어 가요 참고 메모" hidden>
@@ -2717,10 +2719,10 @@
 <script src="ssukssukpang.js?v=14"></script>
 <script src="ssukssukmoa.js?v=10"></script>
 <script src="ssukssukbobble.js?v=13"></script>
-<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v263-admin-member-paging" role="status" aria-live="polite" hidden></div>
+<div id="nyam-update-notice" class="nyam-update-notice" data-version="baby-meal-v264-tried-safety-polish" role="status" aria-live="polite" hidden></div>
 <script src="update.js?v=1"></script>
-<script src="mykitchen.js?v=263-admin-member-paging"></script>
-<script src="tried.js?v=263-admin-member-paging"></script>
-<script src="app.js?v=263-admin-member-paging"></script>
+<script src="mykitchen.js?v=264-tried-safety-polish"></script>
+<script src="tried.js?v=264-tried-safety-polish"></script>
+<script src="app.js?v=264-tried-safety-polish"></script>
 </body>
 </html>
