@@ -7350,12 +7350,16 @@ function closeDeleteModal() {
   }
 }
 
-/* 이 기기에 남은 이 회원의 데이터를 지워요 (아이 메모·아바타·이사 기록·미니게임 기록·남은 로그인 토큰). */
+/* 이 기기에 남은 이 회원의 데이터를 지워요 (아이 메모·아바타·이사 기록·미니게임 기록·이건 먹여봤어요 기록·남은 로그인 토큰). */
 function clearAccountLocalData(uid) {
   try {
     const keys = [FRIDGE_KEY];
     if (uid) keys.push(MP_MEMO_PREFIX + ':' + uid, MP_AVATAR_PREFIX + uid, MIGRATED_PREFIX + uid,
-      'nyam.mykitchen.v1:' + uid, 'nyam.mykitchen.wallet.v1:' + uid);
+      'nyam.mykitchen.v1:' + uid, 'nyam.mykitchen.wallet.v1:' + uid,
+      /* v267: 「이건 먹여봤어요」(tried.js) 계정별 3키 — 섭취 상태·★ 즐겨찾기·알레르기 반응 기록 */
+      'nyamkong:tried:v1:' + uid, 'nyamkong:tried:bookmark:v1:' + uid, 'nyamkong:tried:rx:v1:' + uid,
+      /* v267: v241~243 예전 비회원(게스트) 키 2개 — 이 기기에 남아 있을 때만 함께 정리 */
+      'nyamkong:tried:v1:guest', 'nyamkong:tried:bookmark:v1:guest');
     keys.forEach(k => localStorage.removeItem(k));
     const extraKeys = [];
     for (let i = 0; i < localStorage.length; i += 1) {

@@ -240,7 +240,7 @@ begin
     from spoon_private.point_ledger l
     where l.player = target_user_id
     order by l.recorded_at desc
-    limit 8
+    limit 50
   ) x;
 
   return jsonb_build_object(
