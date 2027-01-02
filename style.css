@@ -5013,7 +5013,8 @@ body.v21-home .fbar { display: none; }
 }
 #app .v21-tabbar .tb-ico svg { width: 23px; height: 23px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #app .v21-tabbar .tb-ico svg [data-fill] { fill: currentColor; stroke: none; }
-#app .v21-tabbar .nx-tab .nx-tab__label { font-size: 12px; line-height: 1.3; letter-spacing: .02em; white-space: nowrap; }
+/* v266: 200% 확대(320px)에서 「미니게임·궁금해요」 라벨이 옆 탭과 겹치지 않도록 줄바꿈 허용(100%에서는 한 줄 유지) */
+#app .v21-tabbar .nx-tab .nx-tab__label { font-size: 12px; line-height: 1.3; letter-spacing: .02em; white-space: normal; word-break: normal; overflow-wrap: anywhere; text-align: center; text-wrap: balance; }
 #app .v21-tabbar .tb-dot { width: 13px; height: 2.5px; border-radius: 2px; background: var(--tb-tone); margin-top: 2px; visibility: hidden; }
 #app .v21-tabbar .nx-tab.is-active { color: var(--tb-deep); }
 #app .v21-tabbar .nx-tab.is-active .tb-ico { background: var(--tb-tint); }
@@ -8228,9 +8229,13 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   --v9-butter-bg: #FAEFD7;
   --v9-butter-line: #E9D3A6;
   --v9-butter-ink: #74501E;
-  --v21t-tabh: 66px;   /* 실측 .v21-tabbar 높이 66px (라이브는 tried.js fitFixedbar 가 계산) */
-  padding-bottom: 104px;
-  padding-bottom: calc(104px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+  /* v266: --v21t-tabh / --v21t-fbh 는 tried.js fitFixedbar 가 <html> 에 실측값으로 넣어요(기본값은 var() 폴백).
+     200% 확대에서 탭바 라벨·하단 고정줄이 두 줄로 접혀 높이가 커져도 목록 끝이 가리지 않게 동적 반영. */
+  padding-bottom: calc(var(--v21t-tabh, 66px) + var(--v21t-fbh, 28px) + 10px);
+}
+/* v266: 「이건 먹여봤어요」에서 Tab·초점 이동으로 마지막 카드까지 내려갈 때도 고정줄·탭바 위에 초점이 보이도록 스크롤 여백 확보 */
+html:has(body.v21-tried) {
+  scroll-padding-bottom: calc(var(--v21t-tabh, 66px) + var(--v21t-fbh, 28px) + 14px);
 }
 
 /* ── 상단 헤더 한 줄: 냠콩 로고(홈) + 「이건 먹여봤어요」(교보손글씨) + 즐겨찾기 · 검색 · 메뉴 ── */
@@ -8239,7 +8244,7 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   content: ""; position: absolute; left: 20px; bottom: -1px; width: 46px; height: 3px;
   border-radius: 2px; background: #93533A; pointer-events: none;
 }
-#screen-tried .v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; }
+#screen-tried .v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; }
 #screen-tried .v9-head__name { display: flex; align-items: center; gap: 5px; min-width: 0; }
 #screen-tried .v21t button.v9-head__home {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none;
@@ -8248,7 +8253,9 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 #screen-tried .v9-head__mark { height: 26px; width: auto; flex: none; }
 #screen-tried .v9-head__h1 {
   margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400;
-  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: var(--v9-ink); white-space: nowrap;
+  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: var(--v9-ink);
+  /* v266: 200% 확대에서 제목이 검색/메뉴 아이콘을 침범하지 않도록 줄바꿈 허용(100%에서는 한 줄 유지) */
+  white-space: normal; word-break: keep-all; overflow-wrap: break-word; min-width: 0;
 }
 #screen-tried .v9-head__ics { display: inline-flex; align-items: center; gap: 0; flex: none; color: var(--v9-ink-soft); }
 #screen-tried .v21t button.v9-ico {
@@ -8658,7 +8665,9 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 
 /* 하단 고정 줄 — 회원/비회원 문구 전환 (좁은 화면에서는 비회원 안내가 두 줄로 접혀요) */
 #screen-tried .v9-fixedbar { white-space: normal; text-align: center; line-height: 1.4; }
-#screen-tried .v9-fixedbar__m { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* v266: 200% 확대에서 문구·「기록 모두 지우기」가 320px 양옆으로 잘리지 않도록 줄바꿈 허용(100% 한 줄 유지) */
+#screen-tried .v9-fixedbar__m { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 5px; min-width: 0; max-width: 100%; white-space: normal; }
+#screen-tried .v9-fixedbar__m > span { min-width: 0; }
 #screen-tried .v9-fixedbar__g { display: inline; }
 #screen-tried .v21t button.v9-fblink:focus-visible { outline: 2px solid #93533A; outline-offset: 2px; border-radius: 999px; }
 
@@ -8688,8 +8697,7 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 /* 좁은 폰(320~359px) 보완 — 시안 390 기준 여백을 줄여 가로 넘침 0 유지 */
 @media (max-width: 359px) {
   #screen-tried .v21t {
-    padding-bottom: 112px;
-    padding-bottom: calc(112px + max(0px, env(safe-area-inset-bottom, 0px) - 8px));
+    padding-bottom: calc(var(--v21t-tabh, 66px) + var(--v21t-fbh, 28px) + 18px);
   }
   #screen-tried .v9-head { padding-left: 10px; padding-right: 8px; }
   #screen-tried .v9-head__h1 { font-size: 23.5px; }
@@ -8728,7 +8736,7 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
   content: ""; position: absolute; left: 20px; bottom: -1px; width: 46px; height: 3px;
   border-radius: 2px; background: #93533A; pointer-events: none;
 }
-:is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 44px; }
+:is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; }
 :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__name { display: flex; align-items: center; gap: 5px; min-width: 0; }
 :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) button.v9-head__home {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none;
@@ -8738,7 +8746,9 @@ body.v21-tried #screen-tried { padding: 0; max-width: none; }
 :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__mark { display: block; height: 26px; width: auto; flex: none; }
 :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__h1 {
   margin: 0; font-family: "NyamKyobo", "Kyobo Hand", cursive; font-weight: 400;
-  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: #3E332C; white-space: nowrap;
+  font-size: 26px; line-height: 1.1; letter-spacing: -.005em; color: #3E332C;
+  /* v266: 200% 확대에서도 제목이 아이콘을 침범하지 않도록(100%에서는 한 줄 유지) */
+  white-space: normal; word-break: keep-all; overflow-wrap: break-word; min-width: 0;
 }
 :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) .v9-head__ics { display: inline-flex; align-items: center; gap: 0; flex: none; color: #54463E; }
 :is(#screen-detail, #screen-admin, #screen-archive, #screen-feedback) button.v9-ico {

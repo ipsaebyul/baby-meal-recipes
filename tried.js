@@ -1314,16 +1314,18 @@
     syncLegacyNote();
   }
 
-  /* 하단 고정 줄이 5탭 바 바로 위에 붙도록 탭 바 높이를 재서 --v21t-tabh 에 넣어요. */
+  /* 하단 고정 줄이 5탭 바 바로 위에 붙도록 탭 바 높이를 재서 --v21t-tabh 에 넣어요.
+     v266: 값을 <html> 에 넣어 .v21t padding-bottom 과 html scroll-padding-bottom(초점 스크롤 여백)이 함께 써요. */
   function fitFixedbar() {
     var root = $('tried-v21');
     if (!root) return;
+    var docEl = document.documentElement;
     var tb = root.querySelector('.v21-tabbar');
     var h = tb ? tb.getBoundingClientRect().height : 0;
-    if (h > 0) root.style.setProperty('--v21t-tabh', Math.round(h) + 'px');
+    if (h > 0) docEl.style.setProperty('--v21t-tabh', Math.round(h) + 'px');
     var fb = root.querySelector('.v9-fixedbar');
     var fh = fb ? fb.getBoundingClientRect().height : 0;
-    if (fh > 0) root.style.setProperty('--v21t-fbh', Math.round(fh) + 'px');
+    if (fh > 0) docEl.style.setProperty('--v21t-fbh', Math.round(fh) + 'px');
   }
 
   /* ── 동작 ───────────────────────────────────────────────────────────────── */
